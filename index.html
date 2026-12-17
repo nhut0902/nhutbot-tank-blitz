@@ -742,8 +742,9 @@
     Xe <b>2 nòng</b> (ST-II, Object 703-II, IS-2-II) giữ BẮN bắn luân phiên 2 nòng, mỗi nòng nạp riêng;
     khi cả 2 nòng sẵn sàng bấm nút <b>SALVO</b> (phím V) bắn cả 2 nòng cùng lúc.</div>
     <div style="margin-top:6px"><b>Ẩn giấu:</b> căn cứ hai phe ở hai đầu map, mới vào trận chưa chạm địch.
-    Nấp trong <b>bụi cỏ/rừng</b> và <b>đứng yên</b> thì địch phát hiện muộn hơn nhiều; chạy nhanh hoặc
-    <b>bắn</b> là lộ vị trí. Minimap và tên địch chỉ hiện khi đã bị phát hiện — chữ dưới thanh máu báo
+    Nấp trong <b>bụi cỏ/rừng</b> và <b>đứng yên</b> thì địch phát hiện muộn hơn nhiều — đứng yên
+    càng lâu càng ẩn kỹ, nấp sâu trong bụi/tán cây + lưới ngụy trang thì địch phải áp sát mới thấy;
+    chạy nhanh hoặc <b>bắn</b> là lộ vị trí (bắn xong lộ khoảng 4 giây rồi ẩn lại được). Minimap và tên địch chỉ hiện khi đã bị phát hiện — chữ dưới thanh máu báo
     fen đang ẩn nấp hay đã bị lộ. Tab <b>Đạn</b> chọn 3 loại đạn mang theo + số lượng từng loại
     (phím 1/2/3 hoặc X đổi đạn trong trận), tab <b>Trang bị</b> chọn 3 món trang bị kiểu WoT.</div>
     <div style="margin-top:6px"><b>Chế độ THỰC TẾ</b> (nút cạnh VÀO TRẬN): tái hiện 6 trận chiến thật —
@@ -4911,37 +4912,38 @@ function losBlocked(ax,az,bx,bz){
   return false;
 }
 function concealmentAt(x,z){
-  // bụi cỏ + tán rừng che giấu: 0 = lộ thiên, ~0.9 = nấp sâu trong cụm bụi
+  // bụi cỏ + tán rừng che giấu: 0 = lộ thiên, ~0.95 = nấp sâu trong cụm bụi
   let best=0;
   for(const zn of bushZones){
     const dx=x-zn.x,dz=z-zn.z,d2=dx*dx+dz*dz;
     if(d2<zn.r*zn.r){
-      const f=0.92*(1-Math.sqrt(d2)/zn.r*0.45);
+      const f=0.95*(1-Math.sqrt(d2)/zn.r*0.36); // rìa bụi vẫn che khá
       if(f>best)best=f;
     }
   }
   for(const c of colliders){
     if(c.dead||c.type!=="tree")continue;
     const dx=x-c.x,dz=z-c.z;
-    if(dx*dx+dz*dz<20.25&&best<0.68)best=0.68; // dưới tán cây rừng
+    if(dx*dx+dz*dz<25&&best<0.74)best=0.74; // dưới tán cây rừng (bán kính 5m)
   }
   return best;
 }
 function detectionRange(a,b){
   // tầm a phát hiện được b: đứng yên + bụi cỏ + lưới ngụy trang làm ngắn lại,
   // chạy nhanh làm dài ra, vừa bắn thì lộ vị trí trong tầm rất xa
-  const still=Math.abs(b.speedCur)<0.6&&b.stillT>1.2;
+  const still=Math.abs(b.speedCur)<0.6&&b.stillT>0.9;
   const speedRatio=clamp(Math.abs(b.speedCur)/b.cls.speed,0,1);
-  const classCamo={light:0.8,td:0.78,medium:0.92,heavy:1.06,spg:0.95}[b.cls.clsType]||1;
+  const classCamo={light:0.77,td:0.75,medium:0.9,heavy:1.04,spg:0.93}[b.cls.clsType]||1;
   let factor=classCamo*(b.camoMult||1);
-  factor*=still?0.6:lerp(0.8,1.14,speedRatio);
+  // đứng yên càng lâu càng ẩn kỹ (kíp lái tắt máy, phủ lưới): 0.60 -> 0.54
+  factor*=still?Math.max(0.54,0.6-Math.min(b.stillT,5)*0.012):lerp(0.77,1.1,speedRatio);
   const cover=concealmentAt(b.group.position.x,b.group.position.z);
-  if(cover>0)factor*=1-cover*(still?0.62:0.42);
+  if(cover>0)factor*=1-cover*(still?0.64:0.45);
   let view=a.cls.view*(a.viewMult||1)*(G.realistic?0.74:1); // tầm nhìn hạn chế
   if(a.equip&&a.equip.binoc&&a.stillT>2.5)view*=1.28; // ống nhòm: đứng yên nhìn xa hơn
   let range=view*factor;
-  if(G.elapsed-b.lastFired<4.5)range=Math.max(range,235); // bắn là lộ vị trí
-  return Math.max(range,30); // sát nhau 30m thì kiểu gì cũng thấy
+  if(G.elapsed-b.lastFired<3.8)range=Math.max(range,220); // bắn là lộ vị trí (lộ ngắn hơn)
+  return Math.max(range,27); // áp sát 27m thì kiểu gì cũng thấy
 }
 function canSee(a,b){
   if(!a.alive||!b.alive)return false;
@@ -4952,7 +4954,7 @@ function canSee(a,b){
   const dr=detectionRange(a,b);
   if(d2>dr*dr)return false;
   // hàng bụi cỏ chắn giữa hai xe cũng cắt tầm nhìn ở cự ly xa
-  if(d2>4900&&G.elapsed-b.lastFired>=4.5){
+  if(d2>3844&&G.elapsed-b.lastFired>=3.8){
     let crossed=0;
     for(const zn of bushZones){
       if(zn.r<6)continue;
@@ -4960,7 +4962,7 @@ function canSee(a,b){
       let t=((zn.x-ax)*dx+(zn.z-az)*dz)/len2;
       if(t<0.12||t>0.92)continue;
       const px=ax+dx*t-zn.x,pz=az+dz*t-zn.z;
-      if(px*px+pz*pz<zn.r*zn.r*0.55&&++crossed>=2)return false;
+      if(px*px+pz*pz<zn.r*zn.r*0.65&&++crossed>=2)return false;
     }
   }
   // smoke screen: a cloud between (or covering) either tank cuts vision
@@ -4970,7 +4972,7 @@ function canSee(a,b){
     let t=((c.x-ax)*dx+(c.z-az)*dz)/len2;
     t=clamp(t,0,1);
     const px=ax+dx*t-c.x,pz=az+dz*t-c.z;
-    if(px*px+pz*pz<c.r*c.r*0.72)return false;
+    if(px*px+pz*pz<c.r*c.r*0.8)return false;
   }
   return !losBlocked(ax,az,bx,bz);
 }
@@ -7430,7 +7432,7 @@ function cycleAmmo(){
 const EQUIPMENT=[
   {id:"rammer",name:"Nạp đạn nhanh",tag:"HỎA LỰC",desc:"Cơ cấu nạp đạn cải tiến: nạp nhanh hơn 10% mọi loại pháo, băng đạn và cả 2 nòng."},
   {id:"binoc",name:"Ống nhòm",tag:"TRINH SÁT",desc:"Đứng yên trên 2,5 giây: tầm phát hiện địch +28%. Di chuyển thì mất tác dụng."},
-  {id:"camonet",name:"Lưới ngụy trang",tag:"ẨN GIẤU",desc:"Đứng yên khó bị phát hiện hơn 22%, nấp bụi cỏ càng khó lộ."},
+  {id:"camonet",name:"Lưới ngụy trang",tag:"ẨN GIẤU",desc:"Đứng yên khó bị phát hiện hơn 26%, nấp bụi cỏ càng khó lộ."},
   {id:"spall",name:"Giáp phụ",tag:"PHÒNG THỦ",desc:"Giáp hiệu dụng +8%, giảm 28% sát thương nổ văng HE/HESH và nổ diện rộng."},
   {id:"turbo",name:"Động cơ tăng áp",tag:"CƠ ĐỘNG",desc:"Tốc độ tiến/lùi +11%, tăng tốc và thoát hiểm nhanh hơn."},
   {id:"vent",name:"Quạt thông gió",tag:"KÍP LÁI",desc:"Kíp lái +5%: nạp nhanh 4%, xoay tháp +7%, tầm nhìn +5%."},
@@ -7453,7 +7455,7 @@ function applyEquipment(tank,ids){
   for(const id of ids)tank.equip[id]=true;
   tank.rlMult=(tank.equip.rammer?0.9:1)*(tank.equip.vent?0.96:1)*(tank.equip.food?0.95:1);
   tank.viewMult=(tank.equip.vent?1.05:1)*(tank.equip.food?1.06:1);
-  tank.camoMult=tank.equip.camonet?0.78:1;
+  tank.camoMult=tank.equip.camonet?0.74:1;
   tank.armorMult=tank.equip.spall?1.08:1;
   tank.speedMult=(tank.equip.turbo?1.11:1)*(tank.equip.food?1.03:1);
   tank.turretMult=(tank.equip.vent?1.07:1)*(tank.equip.food?1.06:1);
@@ -7465,7 +7467,7 @@ lockRing.rotation.x=-Math.PI/2;lockRing.visible=false;lockRing.renderOrder=3;
 scene.add(lockRing);
 function deploySmoke(tank){
   const p=tank.group.position;
-  G.smoke.push({x:p.x,z:p.z,r:11.5,t:9});
+  G.smoke.push({x:p.x,z:p.z,r:12.5,t:10});
   for(let i=0;i<30;i++){
     const a=rand(0,TAU),d=rand(0,6.5);
     V1.set(p.x+Math.cos(a)*d,groundHeightAt(p.x,p.z)+rand(0.6,3.4),p.z+Math.sin(a)*d);
@@ -8386,7 +8388,7 @@ function updateSpotting(){
     if(e.alive){
       for(const a of G.tanks){
         if(a.team!==0||!a.alive)continue;
-        if(canSee(a,e)){e.spottedUntil=G.elapsed+4.5;break;} // còn hiện 4,5s sau khi mất dấu
+        if(canSee(a,e)){e.spottedUntil=G.elapsed+3.8;break;} // còn hiện 3,8s sau khi mất dấu
       }
     }
     e.spotted=e.alive&&G.elapsed<e.spottedUntil;
@@ -8402,9 +8404,14 @@ function updateSpotting(){
     else{
       const detected=G.tanks.some(e=>e.team===1&&e.alive&&canSee(e,p));
       const cover=concealmentAt(p.group.position.x,p.group.position.z);
-      const still=Math.abs(p.speedCur)<0.6&&p.stillT>1.2;
+      const still=Math.abs(p.speedCur)<0.6&&p.stillT>0.9;
+      const inSmoke=G.smoke.some(c=>c.t>0&&
+        (p.group.position.x-c.x)*(p.group.position.x-c.x)+
+        (p.group.position.z-c.z)*(p.group.position.z-c.z)<c.r*c.r);
       el.classList.toggle("detected",detected);
       el.textContent=detected?"ĐÃ BỊ PHÁT HIỆN!":
+        inSmoke?"TRONG KHÓI — ĐỊCH MẤT DẤU":
+        cover>0.6&&p.stillT>3.5?"ẨN NẤP KỸ — ĐỊCH RẤT KHÓ THẤY":
         cover>0.35?(still?"ĐANG ẨN NẤP TRONG BỤI CỎ":"TRONG BỤI CỎ — ĐỨNG YÊN ĐỂ ẨN KỸ HƠN"):
         still?"ĐỨNG YÊN — KHÓ BỊ PHÁT HIỆN":"CHƯA BỊ PHÁT HIỆN";
     }
