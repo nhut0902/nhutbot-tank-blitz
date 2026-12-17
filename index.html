@@ -358,7 +358,11 @@
     background:rgba(14,18,8,.72)}
   @media (max-width:560px){ #minimap{width:96px;height:96px} #minimapWrap{right:8px} }
 
-  #playerBar{position:absolute;left:50%;transform:translateX(-50%);
+  /* z-index 7: thanh máu/đạn phải nằm TRÊN vùng joystick (#joyZone đứng sau
+     trong DOM, rộng 44–46vw × 68–72% màn hình) — không là nó phủ mất nút
+     đạn AP/APCR ở giữa màn hình, chạm vào chỉ hiện joystick chứ không đổi đạn.
+     Chỉ #ammoBar có pointer-events:auto nên phần còn lại vẫn xuyên qua cho joystick. */
+  #playerBar{position:absolute;left:50%;transform:translateX(-50%);z-index:7;
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
     width:min(340px,44vw);text-align:center}
   #playerHpTxt{font-weight:900;font-size:15px;text-shadow:0 1px 8px #000}
@@ -395,7 +399,7 @@
   .equipCard .es{font-size:10.5px;font-weight:700;color:#cfd8b4;line-height:1.45;margin-top:2px;min-height:46px}
   .equipCard .et{font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffb02e;margin-top:3px}
   #ammoBar{display:flex;justify-content:center;gap:6px;margin-top:5px;pointer-events:auto}
-  .ammoBtn{min-width:64px;padding:5px 8px;border-radius:9px;border:1.5px solid rgba(255,255,255,.35);
+  .ammoBtn{touch-action:none;pointer-events:auto;position:relative;min-width:64px;min-height:42px;padding:5px 8px;border-radius:9px;border:1.5px solid rgba(255,255,255,.35);
     background:rgba(16,20,8,.72);color:#eef2e2;font-weight:900;font-size:12px;cursor:pointer}
   .ammoBtn small{display:block;font-size:9px;color:#c9d4a8;letter-spacing:.06em}
   .ammoBtn.on{border-color:#ffb02e;background:rgba(120,64,10,.88);color:#ffd76a}
@@ -415,33 +419,53 @@
   #crewNative{font-size:clamp(17px,3.4vw,24px);font-weight:900;color:#ffd76a;
     text-shadow:0 2px 12px rgba(0,0,0,.9);letter-spacing:.02em}
   #crewVn{font-size:13px;font-weight:800;color:#eef2e2;text-shadow:0 1px 8px rgba(0,0,0,.9)}
-  /* bố cục trận đấu màn dọc riêng: nút to, không che nhau */
+  /* bố cục trận đấu màn dọc riêng: HUD gọn ôm sát mép, giữa màn hình để
+     trống cho kính ngắm; nút đạn/kỹ năng >=44px dễ bấm, vùng joystick chỉ
+     ở góc dưới-trái nên không chồng lên hàng nút đạn */
   @media (orientation:portrait){
-    #hud #topbar{left:8px;transform:none;width:calc(100vw - 106px)}
-    #hud #minimap{width:84px;height:84px}
+    #hud #topbar{left:8px;transform:none;width:calc(100vw - 96px)}
+    #hud #score{font-size:18px;gap:8px}
+    #hud #timer{font-size:12px;padding:1px 9px}
+    #hud #capwrap{padding:3px 7px 4px;margin-top:2px}
+    #hud #caplabel{font-size:9px;letter-spacing:.08em}
+    #hud .capbar{height:5px;margin-top:2px}
+    #hud .caprow{font-size:10px;grid-template-columns:30px 1fr 30px}
+    #hud #minimap{width:76px;height:76px}
     #hud #minimapWrap{right:8px}
-    #hud #btnPause{left:10px;right:auto;top:calc(env(safe-area-inset-top,0px) + 96px);bottom:auto;width:46px;height:46px}
-    #hud #btnRotateHud{left:64px;right:auto;top:calc(env(safe-area-inset-top,0px) + 96px);bottom:auto;width:46px;height:46px}
+    #hud #btnPause{left:8px;right:auto;top:calc(env(safe-area-inset-top,0px) + 88px);bottom:auto;width:42px;height:42px}
+    #hud #btnRotateHud{left:56px;right:auto;top:calc(env(safe-area-inset-top,0px) + 88px);bottom:auto;width:42px;height:42px}
     #hud #killfeed{left:8px;transform:none;width:calc(100vw - 110px);text-align:left;
-      top:calc(env(safe-area-inset-top,0px) + 150px);font-size:12px}
-    #hud #announce{top:27%;font-size:18px;width:94vw}
-    #hud #joyZone{width:44vw;height:68%}
-    #hud #joyBase{width:104px;height:104px}
-    #hud #joyKnob{width:50px;height:50px}
+      top:calc(env(safe-area-inset-top,0px) + 136px);font-size:11px;line-height:1.55}
+    #hud #announce{top:24%;font-size:16px;width:94vw}
+    #hud #joyZone{width:40vw;height:56%}
+    #hud #joyBase{width:96px;height:96px}
+    #hud #joyKnob{width:46px;height:46px}
     #hud #joyLabel{left:84px}
-    #hud #btnFire{width:104px;height:104px;right:16px;font-size:18px;
+    #hud #btnFire{width:96px;height:96px;right:14px;font-size:17px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px)}
+    #hud #btnSniper{width:58px;height:58px;right:122px;
       bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px)}
-    #hud #btnSniper{width:64px;height:64px;right:134px;
-      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px)}
-    #hud #btnArty{width:64px;height:64px;right:24px;
-      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 142px)}
-    #hud #playerBar{width:min(220px,58vw);
-      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 148px)}
-    #hud #reloadTxt{font-size:10.5px}
-    #hud #ammoPips{min-height:20px}
-    #hud .pip{width:10px;height:20px}
+    #hud #btnArty{width:56px;height:56px;right:10px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 126px)}
+    /* thanh máu/đạn nén thấp xuống dưới kính ngắm: bỏ pip đạn (số đạn đã
+       hiện trên nút), chữ nhỏ lại, hàng nút đạn giãn hết bề ngang */
+    #hud #playerBar{width:min(248px,64vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 128px)}
+    #hud #playerHpTxt{font-size:13px;line-height:1.2}
+    #hud #playerHpBar{height:9px;margin-top:2px}
+    #hud #reloadTxt{font-size:10px;margin-top:2px}
+    #hud #ammoPips{display:none}
+    #hud #ammoLabel{font-size:9px;letter-spacing:.05em;margin-top:1px}
+    #hud #ammoBar{gap:5px;margin-top:4px}
+    #hud .ammoBtn{flex:1 1 0;min-width:0;min-height:46px;padding:4px 2px;font-size:12.5px}
+    #hud .ammoBtn small{font-size:8.5px}
+    #hud #stealthTxt{font-size:9.5px;margin-top:2px;min-height:12px}
     #crewSub{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 252px)}
-    #hud #cross{width:68px;height:68px}
+    #hud #cross{width:62px;height:62px}
+    #hud #penTxt{top:calc(50% + 40px);font-size:11.5px}
+    #hud #sarmatHud{top:calc(env(safe-area-inset-top,0px) + 118px)}
+    #hud #sarmatHud button{padding:6px 12px;font-size:11.5px}
+    #hud #spectate{top:14%}
   }
   /* ability bar: khói / sửa / tăng tốc / khóa / đạn đặc biệt */
   #abilityBar{position:absolute;right:16px;
@@ -464,10 +488,13 @@
     .abtn small{display:none}
   }
   @media (orientation:portrait){
-    #abilityBar{right:8px;top:calc(env(safe-area-inset-top,0px) + 102px);bottom:auto;
-      flex-direction:column;gap:6px}
-    .abtn{width:56px;height:50px;font-size:11.5px}
+    /* cột kỹ năng sát mép phải, mỗi nút 46x44 vẫn đủ ngón tay mà không
+       lấn vào vòng kính ngắm ở giữa màn hình */
+    #abilityBar{right:8px;top:calc(env(safe-area-inset-top,0px) + 92px);bottom:auto;
+      flex-direction:column;gap:5px}
+    .abtn{width:46px;height:44px;font-size:11px;border-radius:12px;padding:0 2px;line-height:1.1}
     .abtn small{display:none}
+    .abtn .cd{font-size:11px}
   }
   /* crosshair */
   #cross{position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%)}
@@ -482,6 +509,12 @@
   #scope:after{top:50%;left:0;height:1.5px;width:100%}
   #scope svg{position:absolute;left:50%;top:50%;width:min(92vmin,760px);height:min(92vmin,760px);
     transform:translate(-50%,-50%);overflow:visible}
+  @media (orientation:portrait){
+    /* kính ngắm dọc mở rộng hơn: HUD đã gọn ôm mép nên vòng ngắm to ra
+       vẫn không bị thanh máu/cột kỹ năng che */
+    #scope{background:radial-gradient(circle at 50% 50%, transparent 0 37vmin, rgba(0,0,0,.92) 40.5vmin)}
+    #scope svg{width:min(102vmin,760px);height:min(102vmin,760px)}
+  }
   #btnMode{display:block;margin:6px auto 0;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;border:1.5px solid rgba(143,224,74,.6);
     background:rgba(16,20,8,.78);color:#c8f0a8;border-radius:999px;padding:5px 14px;
     font-weight:900;font-size:12px;letter-spacing:.04em;cursor:pointer}
@@ -510,7 +543,7 @@
   #penTxt.on{opacity:1}
   #penTxt.good{color:#5dff7a}#penTxt.mid{color:#ffd76a}#penTxt.bad{color:#ff5a4a}
   /* HUD camera theo dõi Sarmat: pha bay, độ cao, mục tiêu, nút điều khiển */
-  #sarmatHud{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 128px);
+  #sarmatHud{position:absolute;left:50%;z-index:7;top:calc(env(safe-area-inset-top,0px) + 128px);
     transform:translateX(-50%);text-align:center;pointer-events:none;width:min(560px,94vw)}
   @media (orientation:landscape) and (max-height:560px){
     #sarmatHud{top:calc(env(safe-area-inset-top,0px) + 94px)}
@@ -583,7 +616,7 @@
   .dmgnum.nopen{color:#ffb0a4;font-size:16px;letter-spacing:.04em}
   .dmgnum.hurt{color:#ff7a6a;font-size:16px}
   .dmgnum.hurt b{display:block;font-size:22px;color:#fff}
-  #spectate{position:absolute;left:50%;transform:translateX(-50%);top:16%;text-align:center;width:92vw}
+  #spectate{position:absolute;left:50%;transform:translateX(-50%);top:16%;text-align:center;width:92vw;z-index:7}
   #spectate .big{font-size:clamp(20px,5vw,32px);font-weight:900;color:#ff7a6a;text-shadow:0 2px 14px #000}
   #spectate p{font-weight:700;text-shadow:0 1px 8px #000;margin:6px 0 12px}
   .bigbtn{pointer-events:auto;border:0;border-radius:14px;padding:14px 34px;font-size:17px;font-weight:900;
@@ -7014,10 +7047,12 @@ function setupInput(){
       if(G.state==="battle")tryPlayerFire();
       return;
     }
+    // nút bấm xét TRƯỚC vùng joystick: chạm nút đạn AP/APCR/HE (hay kính
+    // ngắm/pháo binh/tạm dừng) là bấm nút, không bao giờ thành joystick lái
+    if(t.closest&&t.closest("button"))return; // nút tự xử lý ở listener của nó
     if(t.closest&&t.closest("#joyZone")&&input.joyId===null){
       startJoy(e);e.preventDefault();return;
     }
-    if(t.closest&&t.closest("button"))return; // kính ngắm/pháo binh/tạm dừng tự xử lý
     if(input.aimId!==null)return;
     // joystick đã có ngón trái giữ: ngón mới chạm lệch phải trong vùng lái vẫn là ngắm
     if(e.pointerType==="mouse"&&e.button!==0)return;
@@ -7370,7 +7405,8 @@ function renderAmmoBar(){
       '" data-ammo-slot="'+i+'">'+id+' ×'+n+'<small>PHÍM '+(i+1)+'</small></button>';
   }).join("");
   bar.querySelectorAll("[data-ammo-slot]").forEach(b=>
-    b.addEventListener("pointerdown",e=>{e.preventDefault();selectAmmoSlot(+b.dataset.ammoSlot);}));
+    b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
+      selectAmmoSlot(+b.dataset.ammoSlot);}));
   const at=$("ammoType");
   if(at)at.textContent=currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0);
 }
