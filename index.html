@@ -608,6 +608,48 @@
   #film{position:fixed;inset:0;z-index:27;pointer-events:none;
     background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(8,10,4,.34) 100%),
       linear-gradient(180deg,rgba(255,214,140,.07),transparent 22%,transparent 82%,rgba(6,8,3,.16))}
+  /* bóng đèn Giác Quan Thứ Sáu kiểu WoT: sáng lên khi bị địch phát hiện */
+  #senseBulb{position:absolute;left:50%;top:calc(50% - 132px);transform:translateX(-50%) scale(.55);
+    width:58px;text-align:center;pointer-events:none;opacity:0;
+    transition:opacity .18s ease,transform .18s ease;z-index:8}
+  #senseBulb svg{width:46px;height:56px;overflow:visible}
+  #senseBulb .glass{fill:rgba(255,214,90,.16);stroke:#ffd76a;stroke-width:2.4}
+  #senseBulb .fil{fill:none;stroke:#ffb02e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  #senseBulb .base{fill:#cfd8b4}
+  #senseBulb .rays{stroke:#ffd76a;stroke-width:3;stroke-linecap:round;opacity:0}
+  #senseBulb span{display:inline-block;margin-top:1px;padding:2px 9px;border-radius:999px;
+    background:rgba(30,20,2,.72);border:1px solid rgba(255,215,106,.65);
+    color:#ffd76a;font-size:10px;font-weight:900;letter-spacing:.14em;white-space:nowrap;
+    text-shadow:0 1px 4px #000}
+  #senseBulb.on{opacity:1;transform:translateX(-50%) scale(1);
+    animation:bulbPop .45s cubic-bezier(.18,1.7,.36,1) both}
+  #senseBulb.on .glass{fill:#ffd76a}
+  #senseBulb.on .fil{stroke:#8a4d02}
+  #senseBulb.on svg{filter:drop-shadow(0 0 16px rgba(255,190,40,.95)) drop-shadow(0 0 42px rgba(255,160,20,.55));
+    animation:bulbPulse .85s ease-in-out .45s infinite alternate}
+  #senseBulb.on .rays{opacity:1}
+  @keyframes bulbPop{0%{transform:translateX(-50%) scale(.4) rotate(-7deg)}
+    55%{transform:translateX(-50%) scale(1.22) rotate(4deg)}
+    78%{transform:translateX(-50%) scale(.94) rotate(-2deg)}
+    100%{transform:translateX(-50%) scale(1) rotate(0)}}
+  @keyframes bulbPulse{from{filter:drop-shadow(0 0 10px rgba(255,190,40,.8)) drop-shadow(0 0 26px rgba(255,160,20,.4))}
+    to{filter:drop-shadow(0 0 20px rgba(255,205,70,1)) drop-shadow(0 0 52px rgba(255,160,20,.7))}}
+  @media (orientation:landscape) and (max-height:560px){#senseBulb{top:calc(50% - 112px);width:50px}
+    #senseBulb svg{width:38px;height:46px}}
+  @media (prefers-reduced-motion:reduce){#senseBulb.on,#senseBulb.on svg{animation:none}}
+  /* pop cho thông báo / hitmark / killfeed */
+  #announce.pop{animation:announcePop .38s cubic-bezier(.18,1.5,.36,1) both}
+  @keyframes announcePop{0%{transform:translateX(-50%) scale(.72)}60%{transform:translateX(-50%) scale(1.07)}
+    100%{transform:translateX(-50%) scale(1)}}
+  #hitmark.pop{animation:hitPop .22s ease-out both}
+  @keyframes hitPop{0%{transform:translate(-50%,-50%) rotate(45deg) scale(1.55)}
+    100%{transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
+  #killfeed div{animation:kfIn .32s cubic-bezier(.2,1.2,.36,1) both}
+  @keyframes kfIn{from{opacity:0;transform:translateY(-9px) scale(.94)}to{opacity:1;transform:none}}
+  .tcard{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .tcard.sel{transform:translateY(-3px)}
+  .tcard:active{transform:scale(.965)}
+  #btnFire{transition:transform .09s ease,background .12s ease}
   .dmgnum{position:absolute;font-weight:900;font-size:19px;color:#ffd76a;text-shadow:0 2px 6px #000;
     transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;text-align:center;line-height:1.15}
   .dmgnum.pen{color:#ffd76a;font-size:17px;letter-spacing:.04em}
@@ -826,6 +868,19 @@
       </g>
       <circle id="crossDot" cx="37" cy="37" r="2" fill="#ffd76a"/>
     </svg>
+  </div>
+  <div id="senseBulb" aria-hidden="true">
+    <svg viewBox="0 0 48 58">
+      <g class="rays"><line x1="24" y1="1" x2="24" y2="7"/><line x1="5" y1="10" x2="9.5" y2="14.5"/>
+      <line x1="43" y1="10" x2="38.5" y2="14.5"/><line x1="1.5" y1="26" x2="7.5" y2="26"/>
+      <line x1="46.5" y1="26" x2="40.5" y2="26"/></g>
+      <path class="glass" d="M24 8a15 15 0 0 1 8.6 27.2c-1.9 1.7-2.6 3.1-2.6 5.3H18c0-2.2-.7-3.6-2.6-5.3A15 15 0 0 1 24 8z"/>
+      <path class="fil" d="M18.5 40.5v-6l3-4.5 2.5 4 2.5-4 3 4.5v6"/>
+      <rect class="base" x="18" y="43.5" width="12" height="3.4" rx="1.4"/>
+      <rect class="base" x="19.2" y="48.4" width="9.6" height="3.2" rx="1.4"/>
+      <path class="base" d="M20.5 53h7l-1.6 3.4h-3.8z"/>
+    </svg>
+    <span>BỊ PHÁT HIỆN</span>
   </div>
   <div id="penTxt"></div>
   <div id="sarmatHud" class="hidden">
@@ -1260,7 +1315,7 @@ try{
   const rname=ext0?String(gl0.getParameter(ext0.UNMASKED_RENDERER_WEBGL)):"";
   SOFTWARE_GL=/swiftshader|llvmpipe|software/i.test(rname);
 }catch(e){}
-const PR_CAP=SOFTWARE_GL?0.8:Math.min(window.devicePixelRatio||1,IS_MOBILE?1.3:1.75);
+const PR_CAP=SOFTWARE_GL?0.8:Math.min(window.devicePixelRatio||1,IS_MOBILE?1.45:2);
 let dynPR=PR_CAP;
 renderer.setPixelRatio(dynPR);
 renderer.setSize(innerWidth,innerHeight);
@@ -1285,7 +1340,7 @@ garageCam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,300);
    Every surface gets a canvas-painted texture (paint wear, camo, brick,
    wood, rock, ground biomes...) so the Blender models read as real
    materials instead of flat colours. Textures are cached and shared. */
-const MAX_ANISO=SOFTWARE_GL?1:Math.min(4,renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4);
+const MAX_ANISO=SOFTWARE_GL?1:Math.min(8,renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():8);
 function cnv(s,h){const c=document.createElement("canvas");c.width=s;c.height=h||s;return c;}
 function speckle(g,w,h,n,cols,r0,r1,a0,a1){
   for(let i=0;i<n;i++){
@@ -1749,7 +1804,7 @@ const texCache=new Map();
 function procTexture(kind,rx,ry){
   if(!texCache.has(kind)){
     const big=/Ground|Road|plaza|brick|building/.test(kind);
-    const s=big?512:256;
+    const s=SOFTWARE_GL?(big?512:256):(big?768:384); // texture nét hơn khi nhìn gần
     const c=cnv(s),g=c.getContext("2d");
     TEX_DRAW[kind](g,s);
     const t=new THREE.CanvasTexture(c);
@@ -1919,11 +1974,13 @@ function addLights(sc,sunIntensity,isBattle){
   if(isBattle)sceneHemi=hemi;
   const sun=new THREE.DirectionalLight(0xfff2d8,sunIntensity);
   sun.position.copy(SUN_DIR).multiplyScalar(135);sun.castShadow=!SOFTWARE_GL;
-  const sm=SOFTWARE_GL?1024:(IS_MOBILE?1024:2048);sun.shadow.mapSize.set(sm,sm);
-  sun.shadow.camera.left=-64;sun.shadow.camera.right=64;
-  sun.shadow.camera.top=64;sun.shadow.camera.bottom=-64;
+  const sm=SOFTWARE_GL?1024:(IS_MOBILE?1536:2048);sun.shadow.mapSize.set(sm,sm);
+  // khung bóng ôm sát quanh xe (mặt trời bám theo người chơi): texel nhỏ
+  // hơn ~40% nên bóng xích/tháp pháo sắc nét thay vì mờ nhòe
+  sun.shadow.camera.left=-56;sun.shadow.camera.right=56;
+  sun.shadow.camera.top=56;sun.shadow.camera.bottom=-56;
   sun.shadow.camera.near=10;sun.shadow.camera.far=320;
-  sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.03;sun.shadow.radius=4;
+  sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;sun.shadow.radius=3;
   sc.add(sun);sc.add(sun.target);
   return sun;
 }
@@ -4007,11 +4064,46 @@ function applyVariant(hull,tpl,def,team){
   gun.scale.set(gun.scale.x*def.caliber,gun.scale.y*def.caliber,gun.scale.z*def.barrel);
   return{turret,gun};
 }
+/* Bóng tiếp đất mềm dưới thân xe: xe "dính" xuống mặt đất kể cả khi
+   ngoài khung bóng mặt trời, nhìn có chiều sâu hơn hẳn. */
+let contactGeo=null,contactMat=null;
+function addContactShadow(group,w,l){
+  if(!contactGeo){
+    contactGeo=new THREE.CircleGeometry(1,26);
+    contactMat=new THREE.MeshBasicMaterial({map:TEX_SOFT,color:0x000000,
+      transparent:true,opacity:0.42,depthWrite:false});
+  }
+  const m=new THREE.Mesh(contactGeo,contactMat);
+  m.rotation.x=-Math.PI/2;m.position.y=0.07;m.scale.set(w,l,1);m.renderOrder=1;
+  group.add(m);return m;
+}
+/* Mỗi xe một bản material xích riêng để cuộn vân xích theo tốc độ thật
+   của chính nó (material gốc dùng chung cho cả đội). */
+function cloneTrackMats(hull){
+  const mats=[];
+  hull.traverse(o=>{
+    if(o.isMesh&&o.material&&/track/i.test(o.material.name||"")){
+      const m=o.material.clone();
+      if(m.map){m.map=m.map.clone();m.map.needsUpdate=true;}
+      if(m.bumpMap){m.bumpMap=m.bumpMap.clone();m.bumpMap.needsUpdate=true;}
+      o.material=m;mats.push(m);
+    }});
+  return mats;
+}
+function scrollTracks(mats,dist){
+  if(!mats||!dist)return;
+  for(const m of mats){
+    const off=(m.map?m.map.offset.y:0)+dist;
+    if(m.map)m.map.offset.y=off;
+    if(m.bumpMap)m.bumpMap.offset.y=off;
+  }
+}
 function createTank(team,def,name,isPlayer,x,z,heading){
   const cls=def,tpl=templateFor(def);
   const hull=tpl.hull.clone(true);
   const parts=applyVariant(hull,tpl,def,team);
   decorateTank(hull,parts.turret,parts.gun,def,team,tpl);
+  const trackMats=cloneTrackMats(hull);
   let missileMesh=null;
   if(def.rocket===3)parts.turret.traverse(o=>{
     if(o.isMesh&&o.material&&/missile_steel/.test(o.material.name||""))missileMesh=o;});
@@ -4020,6 +4112,7 @@ function createTank(team,def,name,isPlayer,x,z,heading){
   group.position.set(x,groundHeightAt(x,z),z);
   group.rotation.order="YXZ"; // yaw, then pitch/roll from the ground under the tracks
   group.rotation.y=heading;
+  addContactShadow(group,cls.radius*1.12,cls.len*0.6);
   scene.add(group);
   const tank={
     id:tankIdSeq++,team,cls,clsKey:def.baseKey,def,name,isPlayer:!!isPlayer,
@@ -4031,9 +4124,11 @@ function createTank(team,def,name,isPlayer,x,z,heading){
     reloadT:0,lastFired:-99,lastHitBy:null,
     ammo:cls.mag,clipReloadT:0,reloadQueue:[],salvoLeft:0,salvoT:0,salvoShot:null,
     barrelT:[0,0],nextBarrel:0,lastBarrel:0,barrelRecoil:[0,0],barrelRecoilV:[0,0],
-    spotted:false,spottedUntil:-99,stillT:0,fireT:0,trackT:0,equip:{},
+    spotted:false,spottedUntil:-99,stillT:0,coverT:0,fireT:0,trackT:0,equip:{},
     rlMult:1,viewMult:1,camoMult:1,armorMult:1,speedMult:1,turretMult:1,
     fireTimer:0,recoil:0,recoilV:0,vel:new THREE.Vector3(),
+    antenna:parts.turret.userData.antenna||null,trackMats,
+    turretVel:0,pitchVel:0,antX:0,antZ:0,antVX:0,antVZ:0,wreckPitch:-0.14,
     // suspension spring state + driving inertia
     baseHullY:hull.position.y,heightTop:def.rocket===3?3.4:tpl.height*def.h,
     suspY:0,suspVY:0,suspPitch:0,suspVP:0,suspRoll:0,suspVR:0,
@@ -4244,11 +4339,19 @@ function decorateTank(hull,turret,gun,def,team,tpl){
   // whip antenna, rear-left of the roof, slight rake
   const antH=hh*1.35;
   bucketPush(turretBuckets,detailMats.darkMetal,geoAt(detailGeos.cylLow,
-    -tw*0.34,tb.max.y+antH/2,tb.max.z-tl*0.16,0.035,antH,0.035,0.06,0,0.05));
-  bucketPush(turretBuckets,detailMats.darkMetal,geoAt(detailGeos.cylLow,
     -tw*0.34,tb.max.y+0.09,tb.max.z-tl*0.16,0.17,0.2,0.17,0,0,0));
-  bucketPush(turretBuckets,detailMats.rust,geoAt(detailGeos.sphere,
-    -tw*0.34-antH*0.05,tb.max.y+antH,tb.max.z-tl*0.16+antH*0.06,0.07,0.07,0.07,0,0,0));
+  /* Ăng-ten roi là nhóm riêng có trục ở chân đế: uốn cong theo quán tính
+     khi xe tăng tốc / cua gấp / giật pháo, rung nhẹ theo gió khi chạy
+     nhanh — thay vì cứng đơ như cột sắt hàn chết vào tháp pháo. */
+  const ant=new THREE.Group();
+  ant.position.set(-tw*0.34,tb.max.y+0.12,tb.max.z-tl*0.16);
+  const antRod=new THREE.Mesh(detailGeos.cylLow,detailMats.darkMetal);
+  antRod.scale.set(0.035,antH,0.035);antRod.position.y=antH/2;ant.add(antRod);
+  const antTip=new THREE.Mesh(detailGeos.sphere,detailMats.rust);
+  antTip.scale.setScalar(0.07);antTip.position.y=antH;ant.add(antTip);
+  ant.rotation.set(0.06,0,0.05);
+  turret.add(ant);
+  turret.userData.antenna=ant;
   // rear stowage basket with rolled tarp
   bucketPush(turretBuckets,detailMats.darkMetal,geoAt(detailGeos.box,
     0,tb.min.y+th*0.42,tb.max.z+0.2,tw*0.82,th*0.5,0.4,0,0,0));
@@ -4425,7 +4528,13 @@ function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opt
   scene.add(sp);
   G.particles.push({sp,vel:vel.clone(),life,maxLife:life,size,opacity,grow:grow||0,
     gravity:gravity||0,additive:!!additive,drag:opts.drag||0,sx,sy,
-    rotV:opts.rotV!==undefined?opts.rotV:(additive?0:rand(-0.75,0.75))});
+    rotV:opts.rotV!==undefined?opts.rotV:(additive?0:rand(-0.75,0.75)),
+    seed:rand(0,TAU),
+    // lửa nguội dần theo tuổi hạt: trắng nóng -> cam -> đỏ sẫm -> tắt
+    c0:opts.col2?new THREE.Color(color):null,
+    c1:opts.col2?new THREE.Color(opts.col2):null,
+    // khói/bụi xoáy nhẹ theo gió thay vì bay thẳng đơ
+    turb:opts.turb!==undefined?opts.turb:(additive?0:0.55)});
 }
 
 const shockRings=[];
@@ -4561,8 +4670,8 @@ function clearTrackMarks(){
 function explosionFX(posIn,big){
   const pos=posIn.clone();
   // white-hot core + fireball + star flare
-  spawnParticle(pos,V1.set(0,1.2,0),big?0.5:0.34,big?5.2:3.1,0xfff3d0,1,true,2.6,0);
-  spawnParticle(pos,V1.set(0,0.8,0),big?0.85:0.55,big?4:2.4,0xff9a2e,0.95,true,2.2,0.6);
+  spawnParticle(pos,V1.set(0,1.2,0),big?0.5:0.34,big?5.2:3.1,0xfff3d0,1,true,2.6,0,{col2:0xff7a2e});
+  spawnParticle(pos,V1.set(0,0.8,0),big?0.85:0.55,big?4:2.4,0xff9a2e,0.95,true,2.2,0.6,{col2:0x8a2e12});
   spawnParticle(pos,V1.set(0,0.4,0),big?0.34:0.22,big?11:6.5,0xffd9a0,0.9,true,0.7,0,
     {tex:"flare",rot:rand(0,TAU)});
   const n=Math.round((big?52:24)*FX_Q);
@@ -4570,14 +4679,14 @@ function explosionFX(posIn,big){
     V1.set(rand(-1,1),rand(-0.15,1.25),rand(-1,1)).normalize().multiplyScalar(rand(3.5,big?19:11));
     spawnParticle(pos,V1,rand(0.35,big?1.15:0.7),rand(1.1,big?3.6:2.3),
       [0xffd76a,0xff9a2e,0xff5a2e,0xfff0c0][(Math.random()*4)|0],0.95,true,2.4,-2,
-      {drag:2.4});
+      {drag:2.4,col2:0x6e1e08});
   }
   sparkFX(pos,null,big?26:12);
   // embers: long-lived burning bits that arc out and fall
   for(let i=0;i<Math.round((big?16:7)*FX_Q);i++){
     V1.set(rand(-1,1),rand(0.8,1.9),rand(-1,1)).normalize().multiplyScalar(rand(5,big?14:9));
     spawnParticle(pos,V1,rand(0.9,1.9),rand(0.22,0.45),
-      [0xffb35a,0xff7a2e,0xffd76a][(Math.random()*3)|0],1,true,-0.3,-11,{drag:0.7});
+      [0xffb35a,0xff7a2e,0xffd76a][(Math.random()*3)|0],1,true,-0.3,-11,{drag:0.7,col2:0x3a1406});
   }
   for(let i=0;i<Math.round((big?26:11)*FX_Q);i++){ // rolling smoke
     V1.set(rand(-1,1),rand(0.7,2.4),rand(-1,1)).multiplyScalar(rand(1.6,4.8));
@@ -4779,15 +4888,15 @@ function muzzleFX(tank,barrel){
   V3.copy(V1).addScaledVector(V2,0.9);
   // elongated flash + core + side vents
   const flashPos=V3.clone();
-  spawnParticle(flashPos,V2.clone().multiplyScalar(9),0.13,3.4,0xffd76a,1,true,2.6,0);
+  spawnParticle(flashPos,V2.clone().multiplyScalar(9),0.13,3.4,0xffd76a,1,true,2.6,0,{col2:0xff6a1e});
   spawnParticle(flashPos,V2.clone().multiplyScalar(6),0.1,6.8,0xffe2b0,0.95,true,0.5,0,
     {tex:"flare",rot:rand(-0.4,0.4),sx:1.5,sy:0.72});
   for(const sgn of [-1,1]){ // muzzle-brake side vents
     V1.set(-V2.z*sgn,0.25,V2.x*sgn).multiplyScalar(rand(6,8.5)).addScaledVector(V2,1.6);
     spawnParticle(flashPos,V1,rand(0.5,0.9),rand(0.8,1.3),0xb8b4a4,0.4,false,2.6,0.5,{drag:3});
   }
-  spawnParticle(flashPos,V2.clone().multiplyScalar(5),0.2,2.1,0xfff3d0,1,true,2,0);
-  spawnParticle(flashPos,V2.clone().multiplyScalar(3),0.34,1.8,0xff9a2e,0.9,true,2.2,0);
+  spawnParticle(flashPos,V2.clone().multiplyScalar(5),0.2,2.1,0xfff3d0,1,true,2,0,{col2:0xff8a2e});
+  spawnParticle(flashPos,V2.clone().multiplyScalar(3),0.34,1.8,0xff9a2e,0.9,true,2.2,0,{col2:0x7a2408});
   sparkFX(flashPos,V2,7);
   for(let i=0;i<7;i++){ // propellant smoke rolling forward
     V1.set(rand(-1,1),rand(0.3,1.2),rand(-1,1)).multiplyScalar(rand(1,2.6)).addScaledVector(V2,rand(3.5,6));
@@ -4810,6 +4919,11 @@ function updateParticles(dt){
     if(p.life<=0){scene.remove(p.sp);p.sp.material.dispose();G.particles.splice(i,1);continue;}
     p.vel.y+=p.gravity*dt;
     if(p.drag)p.vel.multiplyScalar(Math.exp(-p.drag*dt)); // air drag: blasts bloom, then hang
+    if(p.turb){
+      const tt=performance.now()*0.001+p.seed;
+      p.vel.x+=Math.sin(tt*2.1+p.sp.position.y*0.35)*p.turb*dt;
+      p.vel.z+=Math.cos(tt*1.7+p.sp.position.y*0.3)*p.turb*dt;
+    }
     p.sp.position.addScaledVector(p.vel,dt);
     const floorY=groundHeightAt(p.sp.position.x,p.sp.position.z)+0.25;
     if(p.sp.position.y<floorY){
@@ -4819,6 +4933,7 @@ function updateParticles(dt){
     }
     if(p.rotV)p.sp.material.rotation+=p.rotV*dt;
     const f=p.life/p.maxLife;
+    if(p.c1)p.sp.material.color.copy(p.c1).lerp(p.c0,Math.pow(f,0.55));
     // smoke fades in (no pop), everything fades out
     p.sp.material.opacity=p.opacity*Math.min(1,f*2.2)*(p.additive?1:Math.min(1,(1-f)*7));
     const s=p.size*(1+p.grow*(1-f));
@@ -4931,14 +5046,21 @@ function concealmentAt(x,z){
 function detectionRange(a,b){
   // tầm a phát hiện được b: đứng yên + bụi cỏ + lưới ngụy trang làm ngắn lại,
   // chạy nhanh làm dài ra, vừa bắn thì lộ vị trí trong tầm rất xa
-  const still=Math.abs(b.speedCur)<0.6&&b.stillT>0.9;
   const speedRatio=clamp(Math.abs(b.speedCur)/b.cls.speed,0,1);
   const classCamo={light:0.77,td:0.75,medium:0.9,heavy:1.04,spg:0.93}[b.cls.clsType]||1;
   let factor=classCamo*(b.camoMult||1);
-  // đứng yên càng lâu càng ẩn kỹ (kíp lái tắt máy, phủ lưới): 0.60 -> 0.54
-  factor*=still?Math.max(0.54,0.6-Math.min(b.stillT,5)*0.012):lerp(0.77,1.1,speedRatio);
-  const cover=concealmentAt(b.group.position.x,b.group.position.z);
-  if(cover>0)factor*=1-cover*(still?0.64:0.45);
+  /* Ẩn giấu thích ứng + chuyển mượt theo tốc độ (không còn nhảy bậc
+     đứng yên/di chuyển): di chuyển ẩn hơn trước một chút (0.72->1.02
+     thay vì 0.77->1.10), đứng yên càng lâu càng ẩn kỹ (0.60->0.54),
+     và nấp chậm trong bụi càng lâu xe càng "hòa vào cảnh". */
+  const stillness=clamp(1-Math.abs(b.speedCur)/2.4,0,1)*clamp(b.stillT/1.1,0,1);
+  const moveFactor=lerp(0.72,1.02,speedRatio);
+  const stillFactor=Math.max(0.54,0.6-Math.min(b.stillT,5)*0.012);
+  factor*=lerp(moveFactor,stillFactor,stillness);
+  const coverRaw=concealmentAt(b.group.position.x,b.group.position.z);
+  const adapt=clamp((b.coverT||0)/3.5,0,1);
+  const cover=coverRaw+adapt*0.16*(1-coverRaw); // thích ứng bù tối đa 16% phần chưa che
+  if(cover>0)factor*=1-cover*lerp(0.52,0.66,stillness); // lướt trong bụi: 0.45 -> 0.52
   let view=a.cls.view*(a.viewMult||1)*(G.realistic?0.74:1); // tầm nhìn hạn chế
   if(a.equip&&a.equip.binoc&&a.stillT>2.5)view*=1.28; // ống nhòm: đứng yên nhìn xa hơn
   let range=view*factor;
@@ -5248,6 +5370,7 @@ function fireShell(tank,dirOverride,opts){
     tank.reloadT=def.reload*(tank.rlMult||1);
   }
   tank.lastFired=G.elapsed;
+  tank.coverT=0; // chớp lửa đầu nòng phá vỡ ngụy trang thích ứng
   tank.recoilV=def.rocket?2.5:(def.twin?3.2:8.5); // spring slams the gun back, then it returns past battery
   if(def.twin)tank.barrelRecoilV[barrel]=8.5; // chỉ nòng vừa bắn giật lùi
   muzzleWorld(tank,V1,barrel);
@@ -5328,7 +5451,8 @@ function fireShell(tank,dirOverride,opts){
   muzzleFX(tank,barrel);
   const distP=G.player?tank.group.position.distanceTo(G.player.group.position):0;
   AudioSys.boom(def.rocket===3?1.2:tank.isPlayer?0.85:0.6,tank.isPlayer?0:distP);
-  if(tank.isPlayer){G.stats.shots++;G.shake=Math.min(G.shake+(def.rocket===3?0.4:0.14),0.55);}
+  if(tank.isPlayer){G.stats.shots++;G.shake=Math.min(G.shake+(def.rocket===3?0.4:0.14),0.55);
+    G.scopeKick=Math.min(0.022,(G.scopeKick||0)+0.006+def.caliber*0.007);}
   if(def.rocket===3){
     if(tank.isPlayer)announce("RS-28 SARMAT ĐÃ PHÓNG! Bay ra ngoài khí quyển — đầu đạn MIRV sắp tách!");
     else if(distP<260)announce("CẢNH BÁO: SARMAT ĐỊCH ĐÃ PHÓNG — MIRV ĐANG TỚI!");
@@ -5401,6 +5525,7 @@ function killTank(target,attacker){
   // wreck look
   target.hull.traverse(o=>{if(o.isMesh){if(o.material&&o.material.transparent)o.visible=false;else o.material=wreckMat;}});
   target.wreckYaw=target.turret.rotation.y+rand(-0.85,0.85);
+  target.wreckPitch=rand(-0.2,-0.1);target.turretVel=0;target.pitchVel=0;
   target.wreckList=rand(-0.035,0.05);target.wreckRoll=rand(-0.065,0.065);
   target.suspVY+=1.7;target.suspVP+=rand(-1.5,1.5);target.suspVR+=rand(-1.7,1.7);
   if((attacker&&attacker.isPlayer)||target.isPlayer)G.slowT=0.16; // hit-stop
@@ -5715,9 +5840,14 @@ function updateShells(dt){
     if(!s.rocket)s.mesh.scale.z=9+s.vel.length()*0.055; // vệt đạn dài theo tốc độ
     // tracer trail spaced by distance travelled, not by frame rate
     s.trailAcc+=s.vel.length()*dt;
-    if(s.trailAcc>2.6){
+    if(s.trailAcc>1.7){
       s.trailAcc=0;
-      spawnParticle(s.pos,V1.set(0,0,0),0.3,0.6,0xffc46a,0.55,true,0.4,0);
+      spawnParticle(s.pos,V1.set(0,0,0),0.22,0.5,0xffc46a,0.5,true,0.4,0,{col2:0xff7a2e});
+    }
+    // quầng sáng đầu đạn nhấp nháy nhẹ theo quãng bay, vệt đạn "sống" hơn
+    if(!s.rocket&&s.mesh.children[0]){
+      const gs=2.1*(1+Math.sin(s.dist*1.9)*0.16);
+      s.mesh.children[0].scale.set(gs,gs,1);
     }
     if(s.splash>0&&Math.random()<dt*20){ // artillery shell leaves a smoke arc
       spawnParticle(s.pos,V1.set(rand(-0.4,0.4),rand(-0.2,0.5),rand(-0.4,0.4)),
@@ -5937,10 +6067,33 @@ function updateSuspension(tank,dt){
     }
   }
   if(recoilActive)applyTurret(tank);
+  // vân xích cuộn theo quãng đường thật (cua tại chỗ cũng cuộn) thay vì trượt cứng
+  if(tank.trackMats&&tank.alive)
+    scrollTracks(tank.trackMats,(tank.speedCur+tank.turnVel*0.9)*dt*0.14);
+  // ăng-ten roi: lò xo uốn theo gia tốc dọc/ngang + rung gió theo tốc độ
+  if(tank.antenna){
+    const tA=performance.now()*0.001+tank.id*1.7;
+    const flutter=tank.alive?Math.min(Math.abs(tank.speedCur),14)*0.0035:0;
+    const bendX=tank.alive?clamp(accel*0.012,-0.16,0.16)+Math.sin(tA*11)*flutter:0.22;
+    const bendZ=tank.alive?clamp(tank.turnVel*tank.speedCur*0.011,-0.2,0.2)+
+      Math.cos(tA*9.3)*flutter:-0.3;
+    const subA=Math.max(1,Math.ceil(dt/0.0167)),sdtA=dt/subA;
+    for(let i=0;i<subA;i++){
+      tank.antVX+=((bendX-tank.antX)*46-tank.antVX*5.2)*sdtA;
+      tank.antX=clamp(tank.antX+tank.antVX*sdtA,-0.45,0.45);
+      tank.antVZ+=((bendZ-tank.antZ)*46-tank.antVZ*5.2)*sdtA;
+      tank.antZ=clamp(tank.antZ+tank.antVZ*sdtA,-0.45,0.45);
+    }
+    tank.antenna.rotation.x=0.06+tank.antX;
+    tank.antenna.rotation.z=0.05+tank.antZ;
+  }
   if(!tank.alive&&tank.wreckYaw!==undefined){
     // wreck turret slews to rest under its own weight instead of snapping
     const dy=angNorm(tank.wreckYaw-tank.turret.rotation.y);
     tank.turret.rotation.y+=dy*(1-Math.exp(-dt*2.2));
+    // nòng pháo xệ dần xuống khi xe cháy, không còn chĩa thẳng như xe sống
+    tank.pitch+=((tank.wreckPitch||-0.14)-tank.pitch)*(1-Math.exp(-dt*1.6));
+    applyTurret(tank);
   }
 }
 function moveTank(tank,throttle,turnInput,dt){
@@ -6244,19 +6397,30 @@ function aimTurret(tank,wantYaw,wantPitch,dt){
     const rel=clamp(angNorm(wantYaw-tank.heading),-tank.cls.traverse,tank.cls.traverse);
     wantYaw=tank.heading+rel;
   }
-  const maxStep=tank.cls.turret*(tank.turretMult||1)*dt;
+  /* Servo tháp pháo có quán tính thật: tăng tốc êm từ đứng yên, hãm dần
+     khi sắp tới hướng ngắm, đổi chiều không giật cục. Vẫn đạt tốc độ
+     quay tối đa sau ~0,15s nên ngắm bắn không bị ì. */
+  const maxV=tank.cls.turret*(tank.turretMult||1);
   const dy=angNorm(wantYaw-tank.turretYaw);
-  const ease=clamp(Math.abs(dy)*5,0.35,1); // full speed on big swings, settle on target
-  tank.turretYaw+=clamp(dy,-maxStep*ease,maxStep*ease);
+  const wantV=clamp(dy*7,-maxV,maxV);
+  tank.turretVel=(tank.turretVel||0)+
+    clamp(wantV-(tank.turretVel||0),-maxV*7*dt,maxV*7*dt);
+  let step=tank.turretVel*dt;
+  if(Math.abs(step)>Math.abs(dy)&&Math.abs(dy)<0.02){step=dy;tank.turretVel=0;}
+  tank.turretYaw+=step;
   const dp=wantPitch-tank.pitch;
-  const pStep=0.55*dt*clamp(Math.abs(dp)*4,0.35,1);
-  tank.pitch+=clamp(dp,-pStep,pStep);
-  tank.pitch=clamp(tank.pitch,-0.16,0.38);
+  const wantPV=clamp(dp*8,-0.55,0.55);
+  tank.pitchVel=(tank.pitchVel||0)+
+    clamp(wantPV-(tank.pitchVel||0),-3.6*dt,3.6*dt);
+  let pStep=tank.pitchVel*dt;
+  if(Math.abs(pStep)>Math.abs(dp)&&Math.abs(dp)<0.01){pStep=dp;tank.pitchVel=0;}
+  tank.pitch=clamp(tank.pitch+pStep,-0.16,0.38);
   applyTurret(tank);
 }
 function applyTurret(tank){
   tank.turret.rotation.y=angNorm(tank.turretYaw-tank.heading);
-  tank.gun.rotation.x=tank.pitch-tank.recoil*0.05;
+  // ổn định pháo: nòng bù 55% độ lắc của thân, giữ đường ngắm êm khi chạy
+  tank.gun.rotation.x=tank.pitch-tank.recoil*0.05-(tank.suspPitch||0)*0.55;
   tank.gun.position.z=tank.gun.userData.baseZ!==undefined?tank.gun.userData.baseZ:(tank.gun.userData.baseZ=tank.gun.position.z);
   tank.gun.position.z=tank.gun.userData.baseZ+tank.recoil*0.34;
   if(tank.gun.userData.barrels&&tank.barrelRecoil)
@@ -6611,6 +6775,7 @@ function updateResources(){
 let announceTimer=null;
 function announce(txt){
   const el=$("announce");el.textContent=txt;el.style.opacity=1;
+  el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   clearTimeout(announceTimer);
   announceTimer=setTimeout(()=>el.style.opacity=0,2600);
 }
@@ -6676,6 +6841,7 @@ function updateScore(){
 let hitmarkTimer=null;
 function showHitmark(){
   const el=$("hitmark");el.style.opacity=1;
+  el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   clearTimeout(hitmarkTimer);
   hitmarkTimer=setTimeout(()=>el.style.opacity=0,180);
 }
@@ -7673,7 +7839,11 @@ function clearBattle(){
     if(trajLine)trajLine.visible=false;
     const hud=$("sarmatHud");if(hud)hud.classList.add("hidden");
     if(skyDome)skyDome.material.uniforms.uSpace.value=0;}
-  for(const t of G.tanks)scene.remove(t.group);
+  for(const t of G.tanks){scene.remove(t.group);
+    if(t.trackMats)for(const m of t.trackMats){
+      if(m.map)m.map.dispose();
+      if(m.bumpMap&&m.bumpMap!==m.map)m.bumpMap.dispose();
+      m.dispose();}}
   for(const s of G.shells){scene.remove(s.mesh);
     if(s.marker){scene.remove(s.marker);s.marker.geometry.dispose();s.marker.material.dispose();}}
   for(const p of G.particles){scene.remove(p.sp);p.sp.material.dispose();}
@@ -7683,6 +7853,8 @@ function clearBattle(){
   for(const r of shockRings){scene.remove(r.mesh);r.mesh.geometry.dispose();r.mesh.material.dispose();}
   shockRings.length=0;
   clearTrackMarks();
+  G.senseOn=false;G.senseT=0;G.senseHold=0;
+  const sb=$("senseBulb");if(sb)sb.classList.remove("on");
   $("killfeed").innerHTML="";
   for(const d of dmgNumPool){d.active=false;d.div.style.display="none";}
 }
@@ -8320,16 +8492,28 @@ function buildGarageUI(){
   });
 }
 function showGarageTank(def){
-  if(G.garageTank){garageScene.remove(G.garageTank.group);G.garageTank=null;}
+  if(G.garageTank){
+    garageScene.remove(G.garageTank.group);
+    if(G.garageTank.trackMats)for(const m of G.garageTank.trackMats){
+      if(m.map)m.map.dispose();
+      if(m.bumpMap&&m.bumpMap!==m.map)m.bumpMap.dispose();
+      m.dispose();}
+    G.garageTank=null;
+  }
   const tpl=templateFor(def);if(!tpl)return;
   const hull=tpl.hull.clone(true);
   const parts=applyVariant(hull,tpl,def,0);
   decorateTank(hull,parts.turret,parts.gun,def,0,tpl);
+  const trackMats=cloneTrackMats(hull);
   if(window.__garageFlagMat)window.__garageFlagMat.map=flagTexture(def.code);
   const group=new THREE.Group();group.add(hull);
   group.rotation.y=G.garageYaw;
+  addContactShadow(group,def.radius*1.12,def.len*0.6);
   garageScene.add(group);
-  G.garageTank={group,turret:parts.turret,gun:parts.gun,hull,baseHullY:hull.position.y,def};
+  G.garageTank={group,turret:parts.turret,gun:parts.gun,hull,
+    baseHullY:hull.position.y,def,trackMats,
+    antenna:parts.turret.userData.antenna||null,antX:0};
+  G.garageAnimT=0; // xe lăn bánh vào vị trí trưng bày thay vì hiện hình đột ngột
 }
 
 /* ---------------- per-frame updates ---------------- */
@@ -8400,9 +8584,20 @@ function updateSpotting(){
   }
   const p=G.player,el=$("stealthTxt");
   if(p&&el){
-    if(!p.alive){el.textContent="";}
+    if(!p.alive){el.textContent="";G.senseOn=false;G.senseT=0;
+      const b0=$("senseBulb");if(b0)b0.classList.remove("on");}
     else{
       const detected=G.tanks.some(e=>e.team===1&&e.alive&&canSee(e,p));
+      /* Bóng đèn Giác Quan Thứ Sáu kiểu WoT: địch nhìn thấy mình liên tục
+         ~0,66s thì bóng đèn bật sáng (kèm tiếng "ting" nhẹ), giữ sáng
+         trong lúc còn bị thấy và nán lại 2,2s sau khi địch mất dấu. */
+      if(detected){G.senseT=(G.senseT||0)+0.22;G.senseHold=2.2;}
+      else{G.senseT=0;G.senseHold=Math.max(0,(G.senseHold||0)-0.22);}
+      const bulbOn=G.senseT>=0.66||(G.senseOn&&G.senseHold>0);
+      if(bulbOn&&!G.senseOn)AudioSys.tone(1568,0.16,0.09,"sine");
+      G.senseOn=bulbOn;
+      const bulb=$("senseBulb");
+      if(bulb)bulb.classList.toggle("on",!!bulbOn);
       const cover=concealmentAt(p.group.position.x,p.group.position.z);
       const still=Math.abs(p.speedCur)<0.6&&p.stillT>0.9;
       const inSmoke=G.smoke.some(c=>c.t>0&&
@@ -8411,6 +8606,7 @@ function updateSpotting(){
       el.classList.toggle("detected",detected);
       el.textContent=detected?"ĐÃ BỊ PHÁT HIỆN!":
         inSmoke?"TRONG KHÓI — ĐỊCH MẤT DẤU":
+        (p.coverT||0)>2.6&&cover>0.3?"ẨN GIẤU THÍCH ỨNG — ĐÃ HÒA VÀO CẢNH, ĐỊCH RẤT KHÓ THẤY":
         cover>0.6&&p.stillT>3.5?"ẨN NẤP KỸ — ĐỊCH RẤT KHÓ THẤY":
         cover>0.35?(still?"ĐANG ẨN NẤP TRONG BỤI CỎ":"TRONG BỤI CỎ — ĐỨNG YÊN ĐỂ ẨN KỸ HƠN"):
         still?"ĐỨNG YÊN — KHÓ BỊ PHÁT HIỆN":"CHƯA BỊ PHÁT HIỆN";
@@ -8538,7 +8734,9 @@ function updateCamera(dt){
     V2.set(p.x+V1.x*cp*0.7,p.y+2.5+Math.sin(focus.pitch)*0.7,p.z+V1.z*cp*0.7);
     V2.y=Math.max(V2.y,groundHeightAt(V2.x,V2.z)+1.5);
     camPos.copy(V2);camera.position.copy(V2);
-    V3.set(V2.x+V1.x*cp*70,V2.y+Math.sin(focus.pitch)*70,V2.z+V1.z*cp*70);
+    // kính ngắm nảy lên theo phát bắn rồi tự hồi về tâm như pháo thật
+    G.scopeKick=(G.scopeKick||0)*Math.exp(-dt*7);
+    V3.set(V2.x+V1.x*cp*70,V2.y+(Math.sin(focus.pitch)+(G.scopeKick||0))*70,V2.z+V1.z*cp*70);
     camLook.copy(V3);camera.lookAt(V3);
     if(G.shake>0.001){
       const tS=performance.now()*0.001,amp=G.shake*G.shake*1.6;
@@ -8585,6 +8783,8 @@ function updateCamera(dt){
   V3.y=p.y+2.1+Math.sin(G.aimPitch)*26;
   camLook.lerp(V3,clamp(1-Math.pow(0.00001,dt),0,1));
   camera.lookAt(camLook);
+  // camera nghiêng nhẹ theo cua xe: cảm giác thân xe đang quăng vào khúc cua
+  camera.rotateZ(clamp(-focus.turnVel*0.035,-0.035,0.035));
   // speed widens the view a touch; sniper scope stays locked
   const targetFov=(isPortrait()?(G.realistic?68:78):(G.realistic?54:62))+
     clamp(Math.abs(focus.speedCur)/focus.cls.speed,0,1)*4.5;
@@ -8615,10 +8815,9 @@ function spawnInfantry(battle){
     geoAt(detailGeos.sphere,0,1.62,0,0.32,0.36,0.32,0,0,0),
     geoAt(detailGeos.cyl,0,1.74,0,0.44,0.16,0.44,0,0,0)
   ]);
-  const legGeo=mergeGeos([
-    geoAt(detailGeos.box,-0.12,-0.36,0,0.17,0.72,0.22,0,0,0),
-    geoAt(detailGeos.box,0.12,-0.36,0,0.17,0.72,0.22,0,0,0)
-  ]);
+  // hai chân tách riêng để vung ngược pha nhau như người chạy thật
+  const legGeoL=geoAt(detailGeos.box,-0.12,-0.36,0,0.17,0.72,0.22,0,0,0);
+  const legGeoR=geoAt(detailGeos.box,0.12,-0.36,0,0.17,0.72,0.22,0,0,0);
   const rifleGeo=geoAt(detailGeos.box,0.24,1.24,-0.42,0.07,0.09,0.95,0.12,0,0);
   const mk=(geo)=>{
     const m=new THREE.InstancedMesh(geo,
@@ -8626,15 +8825,16 @@ function spawnInfantry(battle){
     m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;
     scene.add(m);return m;
   };
-  const bodies=mk(bodyGeo),legs=mk(legGeo),rifles=mk(rifleGeo);
-  infantryMeshes=[bodies,legs,rifles];
+  const bodies=mk(bodyGeo),legsL=mk(legGeoL),legsR=mk(legGeoR),rifles=mk(rifleGeo);
+  infantryMeshes=[bodies,legsL,legsR,rifles];
   const col=new THREE.Color();
   for(let team=0;team<2;team++){
     const dir=team===0?-1:1;
     for(let i=0;i<perSide;i++){
       const lane=[-84,-48,-16,16,48,84][i%6]+rand(-7,7);
       const x=lane,z=-dir*(138+rand(0,26));
-      infantry.push({team,x,z,heading:dir<0?0:Math.PI,hp:2,alive:true,
+      infantry.push({team,x,z,heading:dir<0?0:Math.PI,wantHeading:dir<0?0:Math.PI,
+        hp:2,alive:true,speedCur:0,crouch:0,recoilT:0,
         phase:rand(0,TAU),shootCd:rand(0.4,2),thinkT:rand(0,0.3),target:null,
         stage:0,lane,coverT:0,deadT:0,
         stages:[104,58,12,-38,-92,-140].map(v=>dir*v)});
@@ -8643,7 +8843,7 @@ function spawnInfantry(battle){
       col.setHex(infCols[team*2]).multiplyScalar(rand(0.85,1.12));
       bodies.setColorAt(idx,col);
       col.setHex(infCols[team*2+1]).multiplyScalar(rand(0.85,1.1));
-      legs.setColorAt(idx,col);
+      legsL.setColorAt(idx,col);legsR.setColorAt(idx,col);
       rifles.setColorAt(idx,col.setHex(0x3a2e20));
     }
   }
@@ -8665,17 +8865,20 @@ function damageInfantryRadius(pos,r){
 const _infDummy=new THREE.Object3D();
 function updateInfantry(dt){
   if(!infantry.length||!infantryMeshes)return;
-  const [bodies,legs,rifles]=infantryMeshes;
+  const [bodies,legsL,legsR,rifles]=infantryMeshes;
   for(let i=0;i<infantry.length;i++){
     const s=infantry[i];
     const gy=groundHeightAt(s.x,s.z);
     if(!s.alive){
+      // ngã xuống có đà trong 0,5s thay vì nằm bẹp tức thì
       s.deadT+=dt;
-      _infDummy.position.set(s.x,gy+0.22,s.z);
-      _infDummy.rotation.set(-Math.PI/2+0.12,s.heading,0);
+      const ft=clamp(s.deadT/0.5,0,1),fe=1-Math.pow(1-ft,3);
+      _infDummy.position.set(s.x,gy+0.22*fe+Math.sin(ft*Math.PI)*0.05,s.z);
+      _infDummy.rotation.set(-(Math.PI/2-0.12)*fe,s.heading,0);
       _infDummy.scale.setScalar(1);_infDummy.updateMatrix();
       bodies.setMatrixAt(i,_infDummy.matrix);
-      legs.setMatrixAt(i,_infDummy.matrix);
+      legsL.setMatrixAt(i,_infDummy.matrix);
+      legsR.setMatrixAt(i,_infDummy.matrix);
       rifles.setMatrixAt(i,_infDummy.matrix);
       continue;
     }
@@ -8699,9 +8902,9 @@ function updateInfantry(dt){
     let moving=0;
     const tgt=s.target;
     if(tgt&&tgt.alive&&s.targetD<60){
-      s.heading=headingOf(tgt.x-s.x,tgt.z-s.z);
+      s.wantHeading=headingOf(tgt.x-s.x,tgt.z-s.z);
       if(s.shootCd<=0){
-        s.shootCd=rand(0.55,1.5);
+        s.shootCd=rand(0.55,1.5);s.recoilT=1;
         V1.set(s.x,gy+1.35,s.z);
         V2.set(tgt.x-s.x,0.2,tgt.z-s.z).normalize();
         spawnParticle(V1.clone().addScaledVector(V2,0.8),V2.multiplyScalar(26),
@@ -8714,9 +8917,9 @@ function updateInfantry(dt){
       }
     }else if(s.nearTank&&s.nearTank.alive&&s.nearTankD<22){
       const t=s.nearTank;
-      s.heading=headingOf(t.group.position.x-s.x,t.group.position.z-s.z);
+      s.wantHeading=headingOf(t.group.position.x-s.x,t.group.position.z-s.z);
       if(s.shootCd<=0){ // súng chống tăng / lựu đạn: cắn xích, lộ vị trí xe địch
-        s.shootCd=rand(2.2,3.6);
+        s.shootCd=rand(2.2,3.6);s.recoilT=1;
         V1.set(s.x,gy+1.35,s.z);
         spawnParticle(V1,V2.set(t.group.position.x-s.x,1,t.group.position.z-s.z).normalize().multiplyScalar(30),
           0.4,0.5,0xffc46a,0.95,true,0,0);
@@ -8733,10 +8936,10 @@ function updateInfantry(dt){
       if(d<6&&s.stage<s.stages.length-1){s.stage++;s.coverT=rand(1.5,4);}
       else if(s.coverT>0){s.coverT-=dt;}
       else if(d>1){
-        s.heading=headingOf(dx,dz);
-        const sp=3.4;
-        s.x+=dx/d*sp*dt;s.z+=dz/d*sp*dt;moving=1;
-        s.phase+=dt*9.5;
+        s.wantHeading=headingOf(dx,dz);
+        s.speedCur=Math.min(3.4,(s.speedCur||0)+dt*7); // tăng tốc dần, không vọt
+        s.x+=dx/d*s.speedCur*dt;s.z+=dz/d*s.speedCur*dt;moving=1;
+        s.phase+=dt*(3+s.speedCur*2.1); // nhịp chân khớp tốc độ chạy
       }
     }
     // xe tăng cán qua bộ binh địch
@@ -8746,16 +8949,37 @@ function updateInfantry(dt){
       if(dx*dx+dz*dz<7.3&&Math.abs(t.speedCur)>1.2){killSoldier(s);break;}
     }
     if(!s.alive)continue;
-    const bob=moving?Math.abs(Math.sin(s.phase))*0.07:0;
-    _infDummy.position.set(s.x,gy+bob,s.z);
-    _infDummy.rotation.set(moving?0.14:0.03,s.heading,0);
+    if(!moving)s.speedCur=Math.max(0,(s.speedCur||0)-dt*9);
+    s.heading+=angNorm((s.wantHeading!==undefined?s.wantHeading:s.heading)-s.heading)*
+      (1-Math.exp(-dt*7)); // quay người êm, không snap hướng
+    s.recoilT=Math.max(0,(s.recoilT||0)-dt*7);
+    // đứng bắn / nấp bụi thì khom người xuống, chạy thì thẳng người lao tới
+    const wantCrouch=moving?0:0.85;
+    s.crouch=(s.crouch||0)+(wantCrouch-(s.crouch||0))*(1-Math.exp(-dt*6));
+    const runF=clamp((s.speedCur||0)/3.4,0,1);
+    const bob=runF*Math.abs(Math.sin(s.phase))*0.09;
+    const crouchY=s.crouch*0.3;
+    const lean=0.03+runF*0.16+s.crouch*0.22+s.recoilT*0.1;
+    _infDummy.position.set(s.x,gy+bob-crouchY,s.z);
+    _infDummy.rotation.set(lean,s.heading,Math.sin(s.phase)*0.07*runF);
     _infDummy.scale.setScalar(1);_infDummy.updateMatrix();
     bodies.setMatrixAt(i,_infDummy.matrix);
-    rifles.setMatrixAt(i,_infDummy.matrix);
-    _infDummy.position.set(s.x,gy+0.72+bob,s.z);
-    _infDummy.rotation.set(moving?Math.sin(s.phase)*0.62:0,s.heading,0);
+    // súng giật lùi theo phát bắn
+    _infDummy.position.set(
+      s.x+Math.sin(s.heading)*s.recoilT*0.1,gy+bob-crouchY,
+      s.z+Math.cos(s.heading)*s.recoilT*0.1);
+    _infDummy.rotation.set(lean+s.recoilT*0.16,s.heading,Math.sin(s.phase)*0.07*runF);
     _infDummy.updateMatrix();
-    legs.setMatrixAt(i,_infDummy.matrix);
+    rifles.setMatrixAt(i,_infDummy.matrix);
+    // hai chân vung ngược pha; khom người thì gập gối về trước
+    const swing=Math.sin(s.phase)*0.68*runF;
+    _infDummy.position.set(s.x,gy+0.72+bob-crouchY,s.z);
+    _infDummy.rotation.set(swing+s.crouch*0.55,s.heading,0);
+    _infDummy.updateMatrix();
+    legsL.setMatrixAt(i,_infDummy.matrix);
+    _infDummy.rotation.set(-swing+s.crouch*0.38,s.heading,0);
+    _infDummy.updateMatrix();
+    legsR.setMatrixAt(i,_infDummy.matrix);
   }
   for(const m of infantryMeshes)m.instanceMatrix.needsUpdate=true;
 }
@@ -8776,6 +9000,14 @@ function updateBattle(dt){
   for(const t of G.tanks){
     if(t.alive&&Math.abs(t.speedCur)<0.6&&Math.abs(t.turnVel)<0.08)t.stillT+=dt;
     else t.stillT=0;
+    // ẩn giấu thích ứng: nấp chậm trong bụi/dưới tán cây thì dần hòa vào
+    // cảnh (tối đa sau ~3,5s), chạy nhanh hoặc rời bụi thì mất dần
+    if(t.alive){
+      const cv=concealmentAt(t.group.position.x,t.group.position.z);
+      if(cv>0.3&&Math.abs(t.speedCur)<t.cls.speed*0.45)
+        t.coverT=Math.min(4,(t.coverT||0)+dt);
+      else t.coverT=Math.max(0,(t.coverT||0)-dt*2.2);
+    }
     if(t.trackT>0)t.trackT-=dt*(t.equip&&t.equip.toolbox?2:1);
     if(t.alive&&t.fireT>0){
       t.fireT-=dt;
@@ -8785,7 +9017,7 @@ function updateBattle(dt){
         V1.copy(t.group.position);V1.y+=1.7;
         V1.x+=rand(-1,1);V1.z+=rand(-1,1);
         spawnParticle(V1,V2.set(rand(-0.4,0.4),rand(1.6,3),rand(-0.4,0.4)),
-          rand(0.5,1),rand(0.9,1.7),Math.random()<0.5?0xff7a2e:0xffb02e,0.85,true,1.6,0.8);
+          rand(0.5,1),rand(0.9,1.7),Math.random()<0.5?0xff7a2e:0xffb02e,0.85,true,1.6,0.8,{col2:0x5e1a06,turb:0.8});
       }
       if(t.isPlayer&&Math.random()<dt*2)showToast("XE ĐANG CHÁY! "+(t.equip.extinguisher?"Bình chữa cháy đang dập…":"Không có bình chữa cháy!"));
       if(t.hp<=0){t.fireT=0;killTank(t,t.lastHitBy);}
@@ -8826,7 +9058,7 @@ function updateBattle(dt){
       if(Math.random()<dt*16){
         V1.copy(t.group.position);V1.x+=rand(-1.2,1.2);V1.z+=rand(-1.2,1.2);V1.y+=1.8;
         spawnParticle(V1,V2.set(rand(-0.5,0.5),rand(2,4),rand(-0.5,0.5)),
-          rand(0.4,0.8),rand(1,1.9),[0xff9a2e,0xff5a2e,0xffd76a][(Math.random()*3)|0],0.9,true,1.4,1.5);
+          rand(0.4,0.8),rand(1,1.9),[0xff9a2e,0xff5a2e,0xffd76a][(Math.random()*3)|0],0.9,true,1.4,1.5,{col2:0x5e1a06,turb:0.8});
       }
       if(Math.random()<dt*7)flashLight(t.group.position,rand(60,150));
       if(Math.random()<dt*6){
@@ -8896,11 +9128,27 @@ function animateFrame(){
       if(input.garageDragId===null)G.garageYaw+=dt*0.35;
       G.garageTank.group.rotation.y=G.garageYaw;
       const tG=performance.now()*0.001;
-      if(G.garageTank.turret)G.garageTank.turret.rotation.y=Math.sin(tG*0.4)*0.5;
+      /* Đổi xe: xe lăn bánh từ bên trái vào giữa sân (easeOutCubic 0,85s),
+         xích cuộn theo, tháp pháo quét về chính diện, thân nhún một nhịp
+         khi dừng hẳn, ăng-ten ngả theo đà rồi hồi lại. */
+      G.garageAnimT=Math.min(1,(G.garageAnimT===undefined?1:G.garageAnimT)+dt/0.85);
+      const at=G.garageAnimT,ae=1-Math.pow(1-at,3);
+      G.garageTank.group.position.set((1-ae)*-8.5,0,(1-ae)*2.5);
+      if(at<1)scrollTracks(G.garageTank.trackMats,dt*3.4*(1-at));
+      if(G.garageTank.turret)G.garageTank.turret.rotation.y=
+        Math.sin(tG*0.4)*0.5+(1-ae)*-0.85;
       if(G.garageTank.gun)G.garageTank.gun.rotation.x=Math.sin(tG*0.45)*0.035;
       // idling engine: the hull trembles almost imperceptibly on its springs
-      G.garageTank.hull.position.y=G.garageTank.baseHullY+Math.sin(tG*9.5)*0.006+Math.sin(tG*1.7)*0.014;
+      G.garageTank.hull.position.y=G.garageTank.baseHullY+
+        Math.sin(tG*9.5)*0.006+Math.sin(tG*1.7)*0.014+
+        Math.sin(ae*Math.PI*2)*(1-ae)*0.045;
       G.garageTank.hull.rotation.z=Math.sin(tG*0.9)*0.004;
+      if(G.garageTank.antenna){
+        G.garageTank.antX+=(((1-ae)*0.3+Math.sin(tG*9)*0.01)-G.garageTank.antX)*
+          (1-Math.exp(-dt*7));
+        G.garageTank.antenna.rotation.x=0.06+G.garageTank.antX;
+        G.garageTank.antenna.rotation.z=0.05+Math.cos(tG*7.3)*0.012;
+      }
     }
     if(window.__garageDust)window.__garageDust.rotation.y+=dt*0.012;
     const portrait=innerHeight>innerWidth,short=innerHeight<560;
