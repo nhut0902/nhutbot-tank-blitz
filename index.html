@@ -719,6 +719,130 @@
   #rotateBlock h2{margin:4px 0 0;font-size:clamp(23px,6.4vw,34px);font-weight:900;letter-spacing:.02em}
   #rotateBlock h2 span{color:#ffb02e}
   #rotateBlock p{margin:0;color:#cfd8b4;font-weight:700;font-size:14.5px;line-height:1.55;max-width:340px}
+
+  /* ============ GIAO DIỆN MỚI: thép tối + vàng VIP, góc cắt kiểu WoT ============ */
+  .menuBtn,.playerPlate,.res,#statPanel,.sheet,.tcard,.chip,.gtab{
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .menuBtn{border-radius:4px 12px 4px 12px;background:linear-gradient(160deg,rgba(24,30,16,.92),rgba(10,13,6,.9));
+    border-color:rgba(255,215,106,.28)}
+  .menuBtn.active{background:linear-gradient(160deg,rgba(122,78,14,.95),rgba(66,42,6,.95));color:#ffe9a8}
+  #btnSettings{border-color:rgba(255,215,106,.75);color:#ffd76a;
+    background:linear-gradient(160deg,rgba(84,58,10,.95),rgba(38,28,6,.94))}
+  .playerPlate{border-radius:4px 14px 4px 14px;border-color:rgba(255,215,106,.4)}
+  .res{border-radius:4px 12px 4px 12px;border-color:rgba(255,215,106,.3)}
+  #btnBattleMain{border-radius:6px 18px 6px 18px;letter-spacing:.1em}
+  #btnToMap,#btnMode{border-radius:4px 10px 4px 10px}
+  .sheet{border-radius:8px 18px 8px 18px;background:linear-gradient(180deg,rgba(17,22,10,.94),rgba(9,12,5,.95));
+    border-color:rgba(255,215,106,.38)}
+  #statPanel{border-radius:6px 16px 6px 16px;background:linear-gradient(165deg,rgba(20,26,13,.92),rgba(9,12,5,.92))}
+  .tcard{border-radius:6px 14px 6px 14px}
+  .chip{border-radius:4px 10px 4px 10px}
+  .gtab{border-radius:4px 10px 4px 10px}
+  #tankHead .tankName{letter-spacing:.015em}
+  /* ---- panel CÀI ĐẶT một nút: cửa hàng + âm thanh + đồ họa ---- */
+  #settingsOverlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,7,3,.78);
+    padding:14px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
+  #settingsOverlay.hidden{display:none!important}
+  #settingsPanel{width:min(880px,96vw);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(165deg,#1c2412,#0d1207 70%);border:1.5px solid rgba(255,215,106,.55);
+    border-radius:10px 24px 10px 24px;box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 34px rgba(255,176,46,.14)}
+  .setHead{display:flex;align-items:center;gap:12px;padding:14px 18px 10px;border-bottom:1px solid rgba(255,215,106,.25)}
+  .setHead h2{margin:0;font-size:clamp(19px,3.4vw,26px);font-weight:900;letter-spacing:.06em;color:#ffe9a8;flex:1}
+  .setHead h2 span{color:#ffb02e}
+  #btnCloseSettings{width:44px;height:44px;flex:none;border-radius:6px 14px 6px 14px;border:1.5px solid rgba(255,215,106,.6);
+    background:rgba(66,44,8,.9);color:#ffe9a8;font-size:20px;font-weight:900}
+  .setWallet{display:flex;gap:7px;flex-wrap:wrap}
+  .setTabs{display:flex;gap:7px;padding:12px 18px 0}
+  .setTab{flex:1;padding:12px 8px;border-radius:6px 14px 6px 14px;border:1.5px solid rgba(255,255,255,.2);
+    background:rgba(35,43,21,.9);color:#c9d4a8;font-size:clamp(13px,2.6vw,16px);font-weight:900;letter-spacing:.05em}
+  .setTab.on{background:linear-gradient(180deg,#ffa02e,#f06a12);color:#fff;border-color:#ffd76a;
+    text-shadow:0 1px 3px rgba(0,0,0,.4)}
+  #settingsBody{overflow-y:auto;padding:16px 18px 20px;touch-action:pan-y;overscroll-behavior:contain}
+  .setSectionTitle{font-size:13px;font-weight:900;letter-spacing:.16em;color:#ffb02e;margin:4px 0 10px}
+  .shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+  .shopCard{background:linear-gradient(165deg,rgba(42,52,26,.95),rgba(18,23,11,.95));
+    border:1.5px solid rgba(255,215,106,.32);border-radius:8px 18px 8px 18px;padding:13px 14px;
+    display:flex;flex-direction:column;gap:6px}
+  .shopCard .sTag{font-size:10px;font-weight:900;letter-spacing:.14em;color:#ffb02e}
+  .shopCard .sName{font-size:16.5px;font-weight:900;color:#fff;line-height:1.2}
+  .shopCard .sDesc{font-size:12.5px;font-weight:600;color:#cfd8b4;line-height:1.5;flex:1}
+  .shopCard .sLv{display:flex;gap:4px}
+  .shopCard .sLv i{width:26px;height:7px;border-radius:3px;background:#2a3319;display:block}
+  .shopCard .sLv i.on{background:linear-gradient(90deg,#ffb02e,#ffd76a)}
+  .buyBtn{margin-top:4px;padding:11px;border:0;border-radius:5px 13px 5px 13px;font-weight:900;font-size:14.5px;
+    background:linear-gradient(180deg,#ffe9a8,#ffb02e 60%,#e08a10);color:#2a1c02;
+    box-shadow:0 4px 14px rgba(255,176,46,.35)}
+  .buyBtn:disabled{opacity:.42;box-shadow:none}
+  .buyBtn.ghost{background:rgba(35,43,21,.95);color:#ffd76a;border:1.5px solid rgba(255,215,106,.55);box-shadow:none}
+  .setRow{display:flex;align-items:center;gap:14px;padding:13px 14px;margin-bottom:9px;
+    background:rgba(28,36,17,.9);border:1px solid rgba(255,255,255,.13);border-radius:7px 16px 7px 16px}
+  .setRow .rTxt{flex:1;min-width:0}
+  .setRow .rName{font-weight:900;font-size:15px;color:#fff}
+  .setRow .rDesc{font-size:12px;font-weight:600;color:#b9c39a;line-height:1.45;margin-top:2px}
+  .setRow input[type=range]{width:min(230px,42vw);accent-color:#ffb02e;height:34px}
+  .setVal{font-weight:900;color:#ffd76a;min-width:52px;text-align:right;font-size:14px}
+  .toggleBtn{min-width:86px;padding:11px 14px;border-radius:5px 13px 5px 13px;border:1.5px solid rgba(255,255,255,.25);
+    background:rgba(20,26,12,.95);color:#c9d4a8;font-weight:900;font-size:14px}
+  .toggleBtn.on{background:linear-gradient(180deg,#8fe04a,#5da32c);color:#12240a;border-color:#b6f07e}
+  .segRow{display:flex;gap:6px;flex-wrap:wrap}
+  .segBtn{padding:11px 15px;border-radius:5px 13px 5px 13px;border:1.5px solid rgba(255,255,255,.22);
+    background:rgba(20,26,12,.95);color:#c9d4a8;font-weight:900;font-size:13.5px}
+  .segBtn.on{background:linear-gradient(180deg,#ffa02e,#f06a12);color:#fff;border-color:#ffd76a}
+  .premShopCard{border-color:rgba(255,215,106,.75);
+    background:linear-gradient(165deg,rgba(84,62,14,.95),rgba(34,28,9,.96))}
+  @media (orientation:portrait){
+    .setHead{padding:11px 12px 8px}.setTabs{padding:10px 12px 0}
+    #settingsBody{padding:13px 12px 16px}
+    .shopGrid{grid-template-columns:1fr 1fr;gap:8px}
+    .shopCard{padding:10px}.shopCard .sName{font-size:14px}.shopCard .sDesc{font-size:11px}
+    .setRow{flex-wrap:wrap;gap:8px}
+  }
+  /* ============ HUD TRONG TRẬN GỌN KIỂU WoT ============ */
+  body.compactHud .roster{width:128px;opacity:.92}
+  body.compactHud .rrow{background:rgba(8,11,4,.55);border-radius:3px 9px 3px 9px;padding:1px 6px 3px;margin-bottom:2px}
+  body.compactHud .rrow .rn{font-size:10px}
+  body.compactHud #topbar{width:min(400px,54vw)}
+  body.compactHud #score{font-size:clamp(16px,3.6vw,23px);gap:10px}
+  body.compactHud #capwrap{background:rgba(8,11,4,.5);border-radius:4px 11px 4px 11px;padding:4px 8px 5px}
+  body.compactHud #minimap{width:116px;height:116px;border-radius:5px 14px 5px 14px;border-color:rgba(255,215,106,.45)}
+  body.compactHud #playerBar{width:min(340px,44vw)}
+  body.compactHud #playerHpBar{height:11px;border-radius:4px 10px 4px 10px}
+  body.compactHud .abtn{width:54px;height:49px;border-radius:6px 15px 6px 15px;background:rgba(10,14,6,.72)}
+  body.compactHud .ammoBtn{min-width:56px;min-height:38px;border-radius:4px 11px 4px 11px;background:rgba(10,14,6,.72)}
+  body.compactHud #btnFire{width:92px;height:92px}
+  body.compactHud #killfeed{font-size:11.5px;line-height:1.55}
+  @media (max-width:820px){body.compactHud .roster{width:96px}}
+
+  /* ---- cụm mũi tên lái xe kiểu WoT Blitz ---- */
+  #joyBase,#joyLabel{display:none!important}
+  #drivePad{position:absolute;left:14px;z-index:8;display:grid;
+    grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:5px;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}
+  #drivePad.hidden{display:none!important}
+  .padBtn{touch-action:none;pointer-events:auto;border-radius:8px 18px 8px 18px;
+    border:1.5px solid rgba(255,215,106,.5);background:rgba(12,16,7,.66);
+    display:flex;align-items:center;justify-content:center;padding:0}
+  .padBtn svg{width:30px;height:30px;fill:none;stroke:#ffe9a8;stroke-width:3.4;
+    stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .padBtn.on{background:rgba(240,106,18,.88);border-color:#ffd76a}
+  .padBtn.on svg{stroke:#fff}
+  #padFwd{grid-column:2;grid-row:1}#padLeft{grid-column:1;grid-row:2}
+  #padRight{grid-column:3;grid-row:2}#padBack{grid-column:2;grid-row:3}
+  #padMid{grid-column:2;grid-row:2;border-radius:50%;border:1.5px dashed rgba(255,215,106,.35);
+    display:flex;align-items:center;justify-content:center;color:rgba(255,233,168,.75);
+    font-size:9px;font-weight:900;letter-spacing:.1em;background:rgba(12,16,7,.4)}
+  @media (orientation:portrait){
+    #drivePad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;left:8px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px)}
+    #hud #playerBar{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 158px)!important;
+      width:min(240px,62vw)}
+    .setRow .rTxt{flex:1 1 100%}
+    .setRow input[type=range]{width:min(300px,68vw)}
+  }
+  @media (max-height:480px){
+    #drivePad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+  }
 </style>
 </head>
 <body>
@@ -741,7 +865,7 @@
 <div id="loading">
   <div>
     <div class="logo">NHUTBOT<br><span>TANK BLITZ</span></div>
-    <div class="sub" style="margin-top:10px">Đang nạp xe tăng 3D từ Blender…</div>
+    <div class="sub" style="margin-top:10px">Đang nạp model Blender: xe VIP, gara, chiến trường…</div>
   </div>
   <div id="loadbar"><div id="loadfill"></div></div>
   <div id="loadtxt">0%</div>
@@ -782,10 +906,9 @@
     <button class="menuBtn" id="menuHelp">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1112 12.6V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>HƯỚNG DẪN
     </button>
-    <button class="menuBtn active" id="btnCrew" aria-label="Bật/tắt giọng kíp lái">
-      <svg viewBox="0 0 24 24"><path d="M12 3a3.2 3.2 0 013.2 3.2v4.1a3.2 3.2 0 01-6.4 0V6.2A3.2 3.2 0 0112 3z"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>KÍP LÁI
+    <button class="menuBtn" id="btnSettings" aria-label="Cài đặt: cửa hàng, âm thanh, đồ họa">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>CÀI ĐẶT
     </button>
-    <button class="menuBtn" id="btnSoundGarage" aria-label="Bật/tắt tiếng"></button>
     <button class="menuBtn" id="btnRotateGarage" aria-label="Xoay ngang / toàn màn hình">
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>TOÀN MÀN
     </button>
@@ -795,7 +918,7 @@
   <div id="statPanel"></div>
   <div id="helpCard" class="hidden">
     <h3>CÁCH CHƠI — ĐA CHẠM 3 NGÓN</h3>
-    <div><b>Ngón trái</b> giữ joystick lái xe liên tục · <b>Ngón phải</b> vuốt ngắm tháp pháo ·
+    <div><b>Ngón trái</b> giữ các mũi tên tiến/lùi/trái/phải kiểu WoT Blitz để lái xe · <b>Ngón phải</b> vuốt ngắm tháp pháo ·
     <b>Ngón thứ ba</b> chạm/giữ nút <b>BẮN</b> — cả ba cùng lúc, xe đang chạy vẫn ngắm bắn được,
     vòng ngắm nở ra khi di chuyển nên đạn tản hơn.</div>
     <div style="margin-top:6px">Kéo trên nhà chứa để xoay quanh xe, cuộn chuột để zoom.
@@ -808,7 +931,7 @@
     <b>RS-28 Sarmat</b> phóng thẳng lên ngoài khí quyển rồi tách 6 đầu đạn MIRV rơi xuống điểm ngắm pháo binh.
     Xe <b>2 nòng</b> (ST-II, Object 703-II, IS-2-II) giữ BẮN bắn luân phiên 2 nòng, mỗi nòng nạp riêng;
     khi cả 2 nòng sẵn sàng bấm nút <b>SALVO</b> (phím V) bắn cả 2 nòng cùng lúc.</div>
-    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 34 xe vàng cấp XI siêu mạnh —
+    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 34 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
     mỗi xe một cơ chế riêng: pháo điện từ xuyên táo, hút máu, khiên năng lượng, đạn EMP liệt xe, đạn cháy,
     rocket dẫn đường, tàng hình, tự sửa nano… Trong trận thường mỗi đội cũng có xe premium tham chiến!</div>
     <div style="margin-top:6px"><b>Vật lý phá hủy:</b> bắn vào <b>cây</b> là cây gãy đổ, bắn <b>nhà</b> nhà nứt rồi sập thành đống gạch
@@ -830,12 +953,12 @@
     chiến lược hiện đại — fen lái <b>RS-28 Sarmat</b>, đồng đội có Katyusha, Smerch, TOS-1A, Iskander-M,
     T-14 Armata, BMPT Terminator… đấu 12 xe hiện đại phe địch (Abrams, Merkava Mk.4, K2, HIMARS…), bộ binh hai phía xung phong.
     Khi phóng Sarmat, <b>camera tự bay theo tên lửa ra ngoài khí quyển</b>, đầu đạn <b>tự khóa mục tiêu</b>;
-    fen dùng <b>joystick/WASD lái điểm rơi</b> lúc bay, nút TỰ ĐỘNG KHÓA bật/tắt khóa, nút VỀ XE cắt camera về xe.</div>
+    fen dùng <b>mũi tên lái/WASD lái điểm rơi</b> lúc bay, nút TỰ ĐỘNG KHÓA bật/tắt khóa, nút VỀ XE cắt camera về xe.</div>
     <div style="margin-top:6px"><b>Màu xuyên giáp ở tâm ngắm:</b> ngắm vào xe địch, vòng ngắm đổi màu theo khả năng xuyên
     đúng điểm đang ngắm (kể cả góc giáp và cự ly): <b style="color:#5dff7a">xanh = xuyên tốt</b>,
     <b style="color:#ffd76a">vàng = hên xui, giáp vừa tầm đạn</b>, <b style="color:#ff5a4a">đỏ = không xuyên nổi</b> — đổi đạn APCR/HEAT hoặc vòng ra sườn/sau lưng địch.</div>
     <div style="margin-top:6px"><b>Kíp lái</b> đọc theo quốc gia của xe đang chọn (Đức, Liên Xô, Mỹ…) kèm phụ đề tiếng Việt —
-    bật/tắt ở nút <b>KÍP LÁI</b> trong menu trái. Tiêu diệt địch kiếm <b>vàng</b>, gây sát thương kiếm <b>bạc</b>, thắng trận kiếm <b>sao</b>.</div>
+    bật/tắt và chỉnh âm lượng ở nút <b>CÀI ĐẶT → ÂM THANH</b>. Cửa hàng nâng cấp và đồ họa cũng nằm trong nút CÀI ĐẶT đó. Tiêu diệt địch kiếm <b>vàng</b>, gây sát thương kiếm <b>bạc</b>, thắng trận kiếm <b>sao</b>.</div>
   </div>
 
   <div class="bottom">
@@ -870,6 +993,26 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<div id="settingsOverlay" class="hidden" role="dialog" aria-label="Cài đặt">
+  <div id="settingsPanel">
+    <div class="setHead">
+      <h2>CÀI ĐẶT <span>&amp; CỬA HÀNG</span></h2>
+      <div class="setWallet">
+        <div class="res"><span id="setGold">0</span> <small>VÀNG</small></div>
+        <div class="res"><span id="setSilver">0</span> <small>BẠC</small></div>
+        <div class="res"><span id="setStar">0</span> <small>SAO</small></div>
+      </div>
+      <button id="btnCloseSettings" aria-label="Đóng cài đặt">✕</button>
+    </div>
+    <div class="setTabs">
+      <button class="setTab on" data-set-tab="shop">CỬA HÀNG</button>
+      <button class="setTab" data-set-tab="sound">ÂM THANH</button>
+      <button class="setTab" data-set-tab="graphics">ĐỒ HỌA</button>
+    </div>
+    <div id="settingsBody"></div>
   </div>
 </div>
 
@@ -917,7 +1060,7 @@
   <div id="sarmatHud" class="hidden">
     <div class="sTitle">RS-28 SARMAT · CAMERA QUỸ ĐẠO</div>
     <div class="sInfo" id="sarmatInfo">Đang phóng…</div>
-    <div class="sHint">Joystick / WASD lái điểm rơi đầu đạn · tự động khóa mục tiêu đang bật</div>
+    <div class="sHint">Mũi tên lái / WASD lái điểm rơi đầu đạn · tự động khóa mục tiêu đang bật</div>
     <div class="sBtns">
       <button id="btnSarmatAuto" class="on" type="button">TỰ ĐỘNG KHÓA: BẬT</button>
       <button id="btnSarmatCam" type="button">VỀ XE</button>
@@ -943,6 +1086,13 @@
   </div>
 
   <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div><div id="joyLabel">LÁI</div></div>
+  <div id="drivePad" class="hidden" aria-label="Mũi tên lái xe">
+    <button class="padBtn" id="padFwd" data-drive="fwd" aria-label="Tiến"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 8 8"/></svg></button>
+    <button class="padBtn" id="padLeft" data-drive="left" aria-label="Quẹo trái"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button>
+    <div id="padMid">LÁI</div>
+    <button class="padBtn" id="padRight" data-drive="right" aria-label="Quẹo phải"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button>
+    <button class="padBtn" id="padBack" data-drive="back" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button>
+  </div>
   <button id="btnSniper" aria-label="Kính ngắm bắn tỉa">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>
   </button>
@@ -1024,19 +1174,19 @@ function headingOf(dx,dz){return Math.atan2(-dx,-dz);}
 function fwdOf(h,out){out.set(-Math.sin(h),0,-Math.cos(h));return out;}
 
 const CLASSES={
-  light:{key:"light",file:"assets/tank-light.glb",clsName:"Tăng nhẹ",name:"Báo Đốm",
+  light:{key:"light",file:"assets/blender-d046d27dd477.glb",clsName:"Tăng nhẹ",name:"Báo Đốm",
     desc:"Nhanh như chớp, vòng sau lưng địch",hp:680,speed:16.5,rev:8,turn:1.0,turret:1.25,
     dmg:118,reload:3.1,len:6.6,radius:1.95,view:135,prefRange:42},
-  medium:{key:"medium",file:"assets/tank-medium.glb",clsName:"Tăng trung",name:"Sói Xám",
+  medium:{key:"medium",file:"assets/blender-4e5092d290d7.glb",clsName:"Tăng trung",name:"Sói Xám",
     desc:"Cân bằng mọi mặt, dễ chơi nhất",hp:980,speed:12.5,rev:6.5,turn:0.8,turret:1.0,
     dmg:172,reload:4.4,len:7.6,radius:2.15,view:128,prefRange:56},
-  heavy:{key:"heavy",file:"assets/tank-heavy.glb",clsName:"Tăng nặng",name:"Voi Thép",
+  heavy:{key:"heavy",file:"assets/blender-5fabaa5f7377.glb",clsName:"Tăng nặng",name:"Voi Thép",
     desc:"Giáp dày đạn to, chậm mà chắc",hp:1480,speed:9.2,rev:5,turn:0.58,turret:0.72,
     dmg:248,reload:6.4,len:8.6,radius:2.4,view:120,prefRange:48},
-  td:{key:"td",file:"assets/tank-medium.glb",clsName:"Pháo chống tăng",clsShort:"TD",name:"Sát Thủ Mai Phục",
+  td:{key:"td",file:"assets/blender-5eee25566630.glb",clsName:"Pháo chống tăng",clsShort:"TD",name:"Sát Thủ Mai Phục",
     desc:"Thân thấp, tháp cố định, pháo cực mạnh bắn tỉa từ xa",hp:1080,speed:11.2,rev:6,turn:0.78,turret:0.85,
     dmg:305,reload:6.2,len:7.9,radius:2.1,view:142,prefRange:84},
-  spg:{key:"spg",file:"assets/tank-light.glb",clsName:"Pháo tự hành",clsShort:"SPG",name:"Sấm Sét",
+  spg:{key:"spg",file:"assets/blender-7ac930826944.glb",clsName:"Pháo tự hành",clsShort:"SPG",name:"Sấm Sét",
     desc:"Pháo binh bắn cầu vồng nổ diện rộng từ hậu phương",hp:640,speed:12.2,rev:6,turn:0.82,turret:0.9,
     dmg:325,reload:11,len:7.1,radius:2.0,view:108,prefRange:125}
 };
@@ -1153,46 +1303,46 @@ const TANK_RAW=[
  {id:"e100",n:"E 100",nat:"Đức",code:"DE",cls:"heavy",hp:2250,sp:7.8,kmh:40,dmg:372,rl:8.8,tur:0.44,view:128,pref:72,pen:322,armor:262,col:0x6e6244,col2:0x4e4a38,bar:1.3,cal:1.48,w:1.2,h:1.16,l:1.24,tw:1.24,th:1.14,tl:1.16,gun:"Pháo 150 mm KwK 44 L/38",desc:"E 100 siêu nặng Đức 140 tấn: giáp trước dày nhất game, pháo 150 mm bắn phát nào địch bốc hơi phát đó, chậm như pháo đài di động."},
  {id:"jgpze100",n:"Jagdpanzer E 100",nat:"Đức",code:"DE",cls:"td",hp:2080,sp:7.4,kmh:40,dmg:438,rl:10.6,tur:0.5,trav:0.3,view:134,pref:92,pen:352,armor:268,col:0x655a40,col2:0x48422f,bar:1.42,cal:1.62,w:1.2,h:1.1,l:1.26,tw:1.3,th:0.62,tl:1.34,gun:"Pháo 170 mm PaK 44",desc:"Jagdpanzer E 100: pháo chống tăng 170 mm uy lực nhất game, một phát xuyên mọi giáp, giáp trước 268 mm gần như bất khả xâm phạm — đổi lại pháo cố định, xoay thân để ngắm."},
  // ---- 34 XE PREMIUM VIP: sơn vàng kim, chỉ số siêu mạnh, mỗi xe một cơ chế đặc biệt ----
- {id:"rongvang",n:"T-90S Rồng Vàng",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,sp:"vamp",spName:"HÚT MÁU CHIẾN THẦN",spDesc:"Mỗi phát xuyên giáp hồi lại 22% sát thương gây ra thành máu cho xe. Càng bắn trúng càng lì!",hp:1950,sp:14.6,kmh:68,dmg:348,rl:4.3,tur:1.22,pen:352,armor:252,col:0x5a2e1e,col2:0xd8a428,bar:1.4,cal:1.26,w:1.05,h:0.92,l:1.14,tw:1.1,th:0.86,tl:1.16,view:152,pref:62,gun:"Pháo 125 mm 2A46M mạ vàng",desc:"Bản premium của T-90S Việt Nam sơn đỏ-vàng Rồng Vàng: pháo 125 mm siêu mạnh, giáp phản ứng nổ phủ kín, kíp lái nói tiếng Việt."},
- {id:"t54bht",n:"T-54B Huyền Thoại",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,sp:"regen",spName:"TỰ SỬA NANO",spDesc:"Thân xe tự hồi 7 máu/giây liên tục trong trận và nạp đạn nhanh hơn 8%. Đánh lâu càng lợi.",hp:1780,sp:14.2,kmh:60,dmg:318,rl:4.1,tur:1.15,pen:322,armor:218,col:0x44582c,col2:0xc9a227,bar:1.26,cal:1.18,w:1.02,h:0.92,l:1.1,tw:1.08,th:0.86,tl:1.12,view:148,pref:60,gun:"Pháo 100 mm D-10T2S nâng cấp",desc:"T-54B huyền thoại 30/4 bản premium: giáp phụ, kính ngắm đêm, động cơ mới — nhanh và lì hơn hẳn bản thường."},
- {id:"xcb01",n:"XCB-01 Sấm Việt",nat:"Việt Nam",code:"VN",cls:"light",prem:1,sp:"burst",spName:"BÃO ĐẠN 30 MM",spDesc:"Băng 6 viên giãn cách chỉ 0,32s/viên, nạp lại cả băng 9s. Lao vào xả hết rồi rút!",hp:1050,sp:18.6,kmh:78,dmg:128,rl:0.32,tur:1.5,pen:268,armor:96,col:0x3c5230,col2:0xd8a428,bar:1.05,cal:0.92,w:0.94,h:0.94,l:1.02,tw:0.96,th:0.9,tl:1.0,mag:6,magType:"clip",intra:0.32,clipRl:9,view:156,pref:50,gun:"Pháo 30 mm + tên lửa chống tăng",desc:"Xe chiến đấu bộ binh Việt Nam bản premium: chạy như gió, băng 6 viên pháo 30 mm xả xé sườn địch."},
- {id:"gradvn",n:"BM-21 Grad Việt Nam",nat:"Việt Nam",code:"VN",cls:"spg",prem:1,sp:"guided",spName:"ROCKET DẪN ĐƯỜNG",spDesc:"20 quả rocket tự xả hết loạt và tự sửa quỹ đạo bám theo địch gần nhất. Mưa lửa không trượt!",hp:880,sp:14.8,kmh:75,dmg:82,rl:0.22,tur:0.8,pen:95,armor:62,col:0x46582c,col2:0xc9a227,bar:0.22,cal:0.5,w:1.02,h:0.98,l:1.18,tw:1,th:1,tl:1,clsName:"Pháo phản lực",clsShort:"GRAD",mag:20,magType:"clip",intra:0.22,clipRl:20,trav:0.55,view:126,splash:8.2,shellSp:84,rocket:1,gun:"40 ống phóng rocket 122 mm Grad",desc:"Dàn Grad của Việt Nam bản premium: bấm BẮN một lần xả 20 quả rocket 122 mm có dẫn đường nhẹ bám mục tiêu."},
- {id:"leo2ax",n:"Leopard 2AX Hoàng Kim",nat:"Đức",code:"DE",cls:"heavy",prem:1,sp:"rail",spName:"PHÁO ĐIỆN TỪ XUYÊN TÁO",spDesc:"Đạn bay 340 m/s gần như không rơi, xuyên qua xe địch đầu tiên rồi trúng tiếp xe sau, phá cây/tường/nhà không giảm sát thương.",hp:2050,sp:15.0,kmh:72,dmg:372,rl:4.6,tur:1.3,pen:398,armor:272,col:0x33302a,col2:0xd8a428,bar:1.5,cal:1.24,w:1.08,h:0.98,l:1.18,tw:1.12,th:0.96,tl:1.22,view:158,pref:70,shellSp:340,gun:"Pháo điện từ 120 mm Rh-120 EM",desc:"Leopard 2 bản premium tối thượng của Đức: pháo điện từ bắn đạn siêu tốc xuyên táo qua cả xe địch lẫn nhà cửa."},
- {id:"maushg",n:"Maus Hoàng Đế",nat:"Đức",code:"DE",cls:"heavy",prem:1,sp:"fortress",spName:"PHÁO ĐÀI DI ĐỘNG",spDesc:"Giáp hiệu dụng +22%, máu 2850. Tông cây đổ cây, tông nhà nhà nứt — không gì cản nổi.",hp:2850,sp:8.2,kmh:22,dmg:398,rl:7.6,tur:0.5,pen:348,armor:312,col:0x4a4234,col2:0xd8a428,bar:1.24,cal:1.42,w:1.2,h:1.18,l:1.26,tw:1.26,th:1.16,tl:1.16,view:134,pref:74,gun:"Pháo 128 mm KwK 44 mạ vàng",desc:"Chuột Maus bản Hoàng Đế: 188 tấn giáp vàng, máu dày nhất game, pháo 128 mm. Đứng đâu pháo đài ở đó, tông sập cả nhà!"},
- {id:"e100hk",n:"E 100 Hắc Kim",nat:"Đức",code:"DE",cls:"td",prem:1,sp:"cluster",spName:"ĐẠN CHÙM 170 MM",spDesc:"Mỗi phát bắn nổ diện rộng bán kính 7 m và đốt cháy xe trúng đạn. Giáp trước 298 mm gần như bất khả xâm phạm.",hp:2350,sp:8.6,kmh:42,dmg:540,rl:9.8,tur:0.55,pen:392,armor:298,col:0x2c2c30,col2:0xc9a227,bar:1.46,cal:1.7,w:1.22,h:1.12,l:1.28,tw:1.32,th:0.64,tl:1.38,trav:0.32,view:142,pref:96,splash:7,gun:"Pháo 170 mm PaK 44 đạn chùm",desc:"Jagdpanzer E 100 sơn đen-vàng Hắc Kim: pháo 170 mm bắn đạn chùm nổ diện rộng, một phát cả cụm địch bốc hơi."},
- {id:"wte100",n:"Waffenträger E 100",nat:"Đức",code:"DE",cls:"td",prem:1,sp:"burst",spName:"BĂNG 5 VIÊN 128 MM",spDesc:"Xả 5 viên 315 sát thương liên tiếp cách nhau 0,85s. Địch chưa kịp quay tháp đã bốc hơi.",hp:1650,sp:11.4,kmh:45,dmg:315,rl:0.85,tur:0.95,pen:368,armor:128,col:0x3e3a30,col2:0xc9a227,bar:1.34,cal:1.3,w:1.12,h:1.02,l:1.2,tw:1.18,th:0.9,tl:1.24,mag:5,magType:"clip",intra:0.85,clipRl:17,trav:3.2,view:150,pref:82,gun:"Pháo 128 mm băng 5 viên",desc:"Sát thủ băng đạn huyền thoại của Đức: tháp xoay trọn, băng 5 viên 128 mm xả 5 phát trong 4 giây."},
- {id:"kpz70",n:"KPz-70 Vàng",nat:"Đức",code:"DE",cls:"medium",prem:1,sp:"auto",spName:"NẠP TỰ ĐỘNG SIÊU TỐC",spDesc:"Băng 3 viên tái nạp từng viên chỉ 4–7,5s/viên: bắn lẻ liên tục không bao giờ hết đạn.",hp:1720,sp:15.4,kmh:69,dmg:302,rl:2.1,tur:1.25,pen:342,armor:196,col:0x3a4034,col2:0xd8a428,bar:1.3,cal:1.18,w:1.04,h:0.9,l:1.14,tw:1.06,th:0.82,tl:1.14,mag:3,magType:"auto",intra:2.1,shellRl:[4,5.5,7.5],view:154,pref:64,gun:"Pháo 152 mm XM150 nạp tự động",desc:"Tăng Đức-Mỹ KPz-70 bản premium: treo thủy khí, nạp tự động băng 3 viên tái nạp từng viên siêu nhanh."},
- {id:"obj279",n:"Object 279",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,sp:"shield",spName:"KHIÊN NĂNG LƯỢNG",spDesc:"Khiên hấp thụ 38% mọi sát thương nhận vào. Bắn mãi không chết là có thật!",hp:2250,sp:11.8,kmh:55,dmg:358,rl:6.4,tur:0.72,pen:362,armor:288,col:0x39452e,col2:0xc9a227,bar:1.3,cal:1.34,w:1.16,h:0.9,l:1.18,tw:1.14,th:0.8,tl:1.14,view:140,pref:66,gun:"Pháo 130 mm M-65",desc:"Tăng đĩa bay Object 279 chống sóng xung kích hạt nhân: giáp elip dày khủng khiếp, pháo 130 mm."},
- {id:"is7ct",n:"IS-7 Chiến Thần",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,sp:"fire",spName:"ĐẠN CHÁY ĐỊA NGỤC",spDesc:"Mọi phát xuyên giáp đều đốt cháy xe địch 4,5 giây, cháy rút máu liên tục.",hp:2300,sp:11.6,kmh:60,dmg:368,rl:6.8,tur:0.7,pen:356,armor:282,col:0x33402a,col2:0xd8a428,bar:1.3,cal:1.4,w:1.14,h:1.0,l:1.2,tw:1.16,th:0.92,tl:1.12,view:142,pref:68,gun:"Pháo 130 mm S-70 đạn cháy",desc:"IS-7 bản Chiến Thần: giáp mũi giáo dày nhất dòng IS, đạn cháy đốt xe địch mỗi phát trúng."},
- {id:"t22sr",n:"T-22SR Bóng Ma",nat:"Nga",code:"RU",cls:"light",prem:1,sp:"stealth",spName:"TÀNG HÌNH QUANG HỌC",spDesc:"Ẩn giấu mạnh hơn 48%: địch phải áp sát mới thấy. Lướt sau lưng địch như bóng ma.",hp:1120,sp:19.2,kmh:82,dmg:178,rl:3.0,tur:1.55,pen:298,armor:104,col:0x2e3438,col2:0x9ad8e8,bar:1.12,cal:0.96,w:0.96,h:0.9,l:1.06,tw:0.98,th:0.84,tl:1.04,view:164,pref:56,gun:"Pháo 57 mm AU-220M",desc:"Xe trinh sát Nga sơn tàng hình Bóng Ma: nhanh nhất game, địch gần như không phát hiện được."},
- {id:"t14hk",n:"T-14 Armata Hắc Kim",nat:"Nga",code:"RU",cls:"heavy",prem:1,sp:"shield",spName:"KHIÊN AFGANIT",spDesc:"Khiên phòng vệ chủ động hấp thụ 38% sát thương. Xe mạnh nhất phe Nga bản VIP.",hp:2150,sp:15.2,kmh:80,dmg:368,rl:4.2,tur:1.32,pen:386,armor:286,col:0x2c2e2a,col2:0xd8a428,bar:1.46,cal:1.28,w:1.08,h:0.96,l:1.2,tw:1.04,th:0.78,tl:1.18,view:162,pref:68,gun:"Pháo 125 mm 2A82-1M",desc:"T-14 Armata sơn đen-vàng Hắc Kim: tháp không người, phòng vệ chủ động Afganit chặn đạn, pháo 125 mm siêu xuyên."},
- {id:"bmpt2",n:"BMPT Terminator-2",nat:"Nga",code:"RU",cls:"medium",prem:1,sp:"burst",spName:"BÃO LỬA 30 MM",spDesc:"Băng 8 viên giãn cách 0,22s, nạp lại chỉ 6,5s. Xả liên tục không ngừng nghỉ.",hp:1850,sp:14.8,kmh:65,dmg:152,rl:0.22,tur:1.4,pen:292,armor:238,col:0x38402e,col2:0xc9a227,bar:0.94,cal:0.82,w:1.06,h:0.96,l:1.16,tw:1.12,th:0.74,tl:1.08,mag:8,magType:"clip",intra:0.22,clipRl:6.5,view:158,pref:54,gun:"2 × pháo 30 mm + tên lửa Ataka",desc:"Terminator thế hệ 2: 2 pháo 30 mm băng 8 viên xé giáp, giáp dày như tăng chủ lực."},
- {id:"tos2",n:"TOS-2 Tosochka",nat:"Nga",code:"RU",cls:"spg",prem:1,sp:"thermo",spName:"ĐẠN NHIỆT ÁP",spDesc:"Bấm BẮN xả hết 18 quả, nổ diện rộng 11,5 m, xe trúng đạn bốc cháy. Biển lửa đúng nghĩa!",hp:1350,sp:13.6,kmh:65,dmg:118,rl:0.28,tur:0.72,pen:98,armor:178,col:0x3c4432,col2:0xd8a428,bar:0.22,cal:0.52,w:1.06,h:1.0,l:1.18,tw:1.06,th:1,tl:1,clsName:"Pháo phản lực nhiệt áp",clsShort:"TOS-2",mag:18,magType:"clip",intra:0.28,clipRl:23,trav:0.55,view:128,splash:11.5,shellSp:78,rocket:1,gun:"18 ống phóng đạn nhiệt áp 220 mm",desc:"TOS-2 thế hệ mới: 18 quả đạn nhiệt áp thiêu rụi cả khu vực, nổ diện rộng 11,5 m và đốt cháy mọi xe trúng đạn."},
- {id:"derivatsiya",n:"2S38 Derivatsiya",nat:"Nga",code:"RU",cls:"light",prem:1,sp:"auto",spName:"BĂNG 57 MM NẠP TỪNG VIÊN",spDesc:"5 viên trong băng, mỗi viên tự hồi 2,5–5s. Hỏa lực liên tục không khoảng lặng.",hp:1180,sp:17.8,kmh:70,dmg:118,rl:0.4,tur:1.5,pen:282,armor:98,col:0x36402e,col2:0x9ad8e8,bar:1.08,cal:0.9,w:0.98,h:0.98,l:1.08,tw:1.02,th:0.96,tl:1.06,mag:5,magType:"auto",intra:0.4,shellRl:[2.5,3.2,4,4.6,5.2],view:160,pref:58,gun:"Pháo 57 mm BM-57 nạp tự động",desc:"Pháo phòng không tự hành 2S38: băng 5 viên 57 mm tái nạp từng viên, bắn tăng nhẹ/trung như bắn bia."},
- {id:"abramshk",n:"M1A2 SEPv3 Hoàng Kim",nat:"Mỹ",code:"US",cls:"heavy",prem:1,sp:"fortress",spName:"GIÁP URANIUM NGHÈO",spDesc:"Giáp hiệu dụng +22% (292 mm gốc), máu 2200 mà vẫn chạy 68 km/h. Vừa lì vừa nhanh!",hp:2200,sp:14.4,kmh:68,dmg:358,rl:4.5,tur:1.2,pen:378,armor:292,col:0x6a5c3a,col2:0xd8a428,bar:1.38,cal:1.26,w:1.1,h:1.02,l:1.18,tw:1.16,th:0.97,tl:1.2,view:156,pref:66,gun:"Pháo 120 mm M256A1",desc:"Abrams SEPv3 sơn vàng sa mạc Hoàng Kim: giáp uranium nghèo, phòng vệ chủ động Trophy, động cơ turbine 1500 mã lực."},
- {id:"t95doom",n:"T95 Doom Turtle",nat:"Mỹ",code:"US",cls:"td",prem:1,sp:"fortress",spName:"GIÁP BẤT KHẢ XÂM PHẠM",spDesc:"Giáp hiệu dụng +22% trên nền 318 mm. Đứng giữa đường thách cả đội địch bắn.",hp:2650,sp:8.4,kmh:21,dmg:438,rl:8.6,tur:0.6,pen:378,armor:318,col:0x3e4632,col2:0xc9a227,bar:1.36,cal:1.5,w:1.24,h:1.04,l:1.24,tw:1.34,th:0.66,tl:1.4,trav:0.3,view:138,pref:88,gun:"Pháo 105 mm T5E1",desc:"Rùa tận thế T95: giáp trước 318 mm dày nhất game, 4 dải xích, pháo 105 mm. Không gì xuyên nổi mặt trước!"},
- {id:"sheridan",n:"M551 Sheridan VIP",nat:"Mỹ",code:"US",cls:"light",prem:1,sp:"cluster",spName:"ĐẠN CHÙM 152 MM",spDesc:"Mỗi phát nổ diện rộng 6,5 m + đốt cháy địch, trên một chiếc xe chạy 70 km/h. Giáp giấy nhưng đấm cực đau!",hp:980,sp:18.2,kmh:70,dmg:352,rl:5.8,tur:1.35,pen:288,armor:72,col:0x4a5238,col2:0xd8a428,bar:0.72,cal:1.5,w:0.96,h:0.98,l:1.04,tw:1.0,th:0.92,tl:1.02,view:154,pref:56,splash:6.5,gun:"Pháo 152 mm XM81 đạn chùm",desc:"Sheridan mang pháo 152 mm quá khổ trên thân tăng nhẹ: đạn chùm nổ diện rộng, chạy nhanh như tăng trinh sát."},
- {id:"thumper",n:"M1 Thumper 2 Nòng",nat:"Mỹ",code:"US",cls:"heavy",prem:1,sp:"twin",spName:"2 NÒNG 140 MM + SALVO",spDesc:"Luân phiên 0,5s/phát, mỗi nòng nạp 9,2s. Cả 2 nòng sẵn sàng bấm SALVO (V) bắn chùm 616 sát thương!",hp:2050,sp:13.8,kmh:65,dmg:308,rl:9.2,tur:1.05,pen:372,armor:258,col:0x565e3c,col2:0xd8a428,bar:1.34,cal:1.3,w:1.1,h:1.02,l:1.18,tw:1.2,th:0.98,tl:1.18,mag:2,magType:"twin",intra:0.5,twin:1,view:150,pref:64,gun:"2 × pháo 140 mm XM291",desc:"Nguyên mẫu Abrams pháo 140 mm bản 2 nòng premium: bắn luân phiên hoặc SALVO cả hai nòng 140 mm cùng lúc."},
- {id:"himarsvip",n:"M142 HIMARS VIP",nat:"Mỹ",code:"US",cls:"spg",prem:1,sp:"guided",spName:"GMLRS DẪN ĐƯỜNG",spDesc:"8 rocket tự xả và tự lái bám địch gần nhất. Bắn là trúng, trúng là bốc hơi.",hp:920,sp:16.8,kmh:90,dmg:192,rl:0.45,tur:0.85,pen:102,armor:58,col:0x4c5638,col2:0xd8a428,bar:0.22,cal:0.5,w:1.02,h:0.98,l:1.2,tw:1,th:1,tl:1,clsName:"Pháo phản lực",clsShort:"HIMARS VIP",mag:8,magType:"clip",intra:0.45,clipRl:18,trav:0.6,view:134,splash:10.5,shellSp:96,rocket:1,gun:"8 ống phóng rocket GMLRS dẫn đường",desc:"HIMARS bản VIP 8 ống phóng: rocket GMLRS dẫn đường tự bám mục tiêu, nổ diện rộng 10,5 m, bắn xong chạy 90 km/h."},
- {id:"chieft95",n:"Chieftain/T95",nat:"Anh",code:"GB",cls:"heavy",prem:1,sp:"shield",spName:"GIÁP CHOBHAM + KHIÊN",spDesc:"Khiên hấp thụ 38% sát thương trên nền giáp 296 mm. Lì lợm kiểu Anh quốc.",hp:2180,sp:12.2,kmh:52,dmg:352,rl:5.2,tur:0.95,pen:366,armor:296,col:0x3c4a34,col2:0xc9a227,bar:1.4,cal:1.26,w:1.1,h:1.06,l:1.18,tw:1.14,th:1.0,tl:1.2,view:148,pref:68,gun:"Pháo 120 mm L11A5",desc:"Chieftain ghép tháp T95 giáp Chobham: mặt trước gần như không thể xuyên, pháo 120 mm rãnh xoắn bắn xa cực chuẩn."},
- {id:"fv4005",n:"FV4005 Stage II",nat:"Anh",code:"GB",cls:"td",prem:1,sp:"rail",spName:"PHÁO ĐIỆN TỪ 183 MM",spDesc:"Đạn siêu tốc xuyên táo qua xe địch, phá nhà/cây không giảm sát thương. Một phát bay màu!",hp:1580,sp:11.8,kmh:50,dmg:565,rl:10.8,tur:0.85,pen:402,armor:118,col:0x46543a,col2:0xd8a428,bar:1.52,cal:1.78,w:1.06,h:1.08,l:1.2,tw:1.22,th:1.18,tl:1.34,trav:3.2,view:152,pref:92,shellSp:320,gun:"Pháo điện từ 183 mm L4",desc:"Quái vật pháo 183 mm của Anh bản điện từ: một phát 565 sát thương xuyên táo mọi giáp, tháp xoay trọn."},
- {id:"centax",n:"Centurion AX",nat:"Anh",code:"GB",cls:"medium",prem:1,sp:"sniper",spName:"MẮT THẦN BẮN TỈA",spDesc:"Tầm nhìn +18%, xuyên giáp 368 mm. Thấy địch trước, bắn trước, thắng trước.",hp:1820,sp:13.6,kmh:52,dmg:328,rl:4.4,tur:1.1,pen:368,armor:232,col:0x404e36,col2:0xd8a428,bar:1.42,cal:1.22,w:1.04,h:1.0,l:1.16,tw:1.08,th:0.98,tl:1.2,view:168,pref:78,shellSp:196,gun:"Pháo 105 mm L7A1 bắn tỉa",desc:"Centurion AX bản premium: kính ngắm laser, tầm nhìn xa nhất dòng tăng trung, pháo L7 xuyên 368 mm."},
- {id:"brennus",n:"AMX 30 B2 Brennus",nat:"Pháp",code:"FR",cls:"medium",prem:1,sp:"stealth",spName:"TÀNG HÌNH NHIỆT",spDesc:"Ẩn giấu mạnh hơn 48%, chạy 68 km/h. Địch chưa thấy đã ăn đạn.",hp:1700,sp:15.6,kmh:68,dmg:322,rl:4.0,tur:1.28,pen:352,armor:188,col:0x3a4a34,col2:0x9ad8e8,bar:1.36,cal:1.22,w:1.02,h:0.96,l:1.16,tw:1.06,th:0.9,tl:1.16,view:158,pref:66,gun:"Pháo 105 mm CN-105-F1",desc:"AMX 30 Brennus giáp phản ứng nổ + sơn tàng hình nhiệt: nhanh, ẩn giấu cực tốt, pháo 105 mm mạnh."},
- {id:"charfutur",n:"Char Futur 4",nat:"Pháp",code:"FR",cls:"medium",prem:1,sp:"auto",spName:"BĂNG 4 VIÊN NẠP TỪNG VIÊN",spDesc:"4 viên 248 sát thương, viên đầu hồi chỉ 5s. Linh hoạt nhất dòng băng đạn.",hp:1680,sp:16.2,kmh:70,dmg:248,rl:2.2,tur:1.3,pen:348,armor:172,col:0x36443a,col2:0xd8a428,bar:1.34,cal:1.18,w:1.0,h:0.94,l:1.14,tw:1.04,th:0.88,tl:1.14,mag:4,magType:"auto",intra:2.2,shellRl:[5,7,9.5,12.5],view:156,pref:64,gun:"Pháo 105 mm băng nạp từng viên",desc:"Char Futur 4 tương lai của Pháp: băng 4 viên tái nạp từng viên, cơ động như tăng nhẹ."},
- {id:"progetto65",n:"Progetto 65",nat:"Ý",code:"IT",cls:"medium",prem:1,sp:"auto",spName:"BĂNG 4 VIÊN KIỂU Ý",spDesc:"Xả lẻ viên đầu hồi 5,5s, xả cả băng 1048 sát thương. Giữ viên cuối cho lúc quyết định!",hp:1760,sp:15.2,kmh:65,dmg:262,rl:2.3,tur:1.22,pen:356,armor:198,col:0x424a30,col2:0xd8a428,bar:1.38,cal:1.22,w:1.03,h:0.97,l:1.16,tw:1.06,th:0.92,tl:1.16,mag:4,magType:"auto",intra:2.3,shellRl:[5.5,7.5,10,13],view:158,pref:66,gun:"Pháo 105 mm băng 4 viên",desc:"Progetto 65 đỉnh cao dòng Ý: băng 4 viên tái nạp từng viên, giáp nghiêng, tốc độ cao."},
- {id:"minotauro",n:"Minotauro",nat:"Ý",code:"IT",cls:"td",prem:1,sp:"auto",spName:"BĂNG 3 VIÊN 127 MM",spDesc:"3 viên 348 sát thương nạp từng viên 7–13s, giáp trước 286 mm. Pháo đài mai phục.",hp:2280,sp:10.8,kmh:45,dmg:348,rl:2.6,tur:0.72,pen:374,armor:286,col:0x3e4630,col2:0xc9a227,bar:1.32,cal:1.32,w:1.14,h:1.02,l:1.2,tw:1.26,th:0.62,tl:1.32,mag:3,magType:"auto",intra:2.6,shellRl:[7,9.5,13],trav:0.32,view:148,pref:90,gun:"Pháo 127 mm băng 3 viên",desc:"Nhân ngưu Minotauro: pháo chống tăng giáp dày băng 3 viên 127 mm tái nạp từng viên, giữ hành lang không ai qua nổi."},
- {id:"stb1",n:"STB-1 Nano",nat:"Nhật Bản",code:"JP",cls:"medium",prem:1,sp:"regen",spName:"SƠN NANO TỰ SỬA",spDesc:"Tự hồi 7 máu/giây + nạp nhanh hơn 8%. Nấp sau đồi bắn tỉa cả trận không chết.",hp:1740,sp:15.8,kmh:68,dmg:332,rl:3.9,tur:1.34,pen:358,armor:202,col:0x46503a,col2:0xd8a428,bar:1.36,cal:1.22,w:1.02,h:0.94,l:1.14,tw:1.06,th:0.9,tl:1.16,view:160,pref:70,gun:"Pháo 105 mm L7 nạp tự động",desc:"STB-1 treo thủy khí quỳ gối bắn sau đồi, lớp sơn nano tự sửa chữa, nạp tự động 3,9s/viên."},
- {id:"wz122",n:"WZ-122 EMP",nat:"Trung Quốc",code:"CN",cls:"medium",prem:1,sp:"emp",spName:"ĐẠN EMP LIỆT XE",spDesc:"Mọi phát trúng làm địch liệt xích 3,2s và chậm nạp đạn. Khóa cứng mục tiêu rồi kết liễu!",hp:1720,sp:15.4,kmh:66,dmg:326,rl:4.2,tur:1.2,pen:354,armor:206,col:0x3a4c2c,col2:0x9ad8e8,bar:1.34,cal:1.24,w:1.03,h:0.93,l:1.15,tw:1.08,th:0.88,tl:1.15,view:154,pref:64,gun:"Pháo 120 mm đạn EMP",desc:"WZ-122 gắn pháo đạn xung điện từ EMP: trúng là địch liệt xích, kẹt nạp đạn, đứng im cho fen bắn tiếp."},
- {id:"type99hk",n:"Type 99A Hoàng Kim",nat:"Trung Quốc",code:"CN",cls:"heavy",prem:1,sp:"emp",spName:"ĐẠN EMP + GIÁP MÔ-ĐUN",spDesc:"Trúng đạn là địch liệt xích 3,2s + chậm nạp. Giáp 278 mm, chạy 72 km/h.",hp:2080,sp:15.0,kmh:72,dmg:362,rl:4.4,tur:1.22,pen:380,armor:278,col:0x4c3626,col2:0xd8a428,bar:1.42,cal:1.3,w:1.07,h:0.95,l:1.18,tw:1.12,th:0.92,tl:1.18,view:158,pref:66,gun:"Pháo 125 mm ZPT-98 đạn EMP",desc:"Type 99A sơn đỏ-vàng Hoàng Kim: giáp mô-đun, động cơ 1500 mã lực, đạn EMP liệt xe địch."},
- {id:"k2vip",n:"K2 Black Panther VIP",nat:"Hàn Quốc",code:"KR",cls:"medium",prem:1,sp:"overdrive",spName:"TĂNG TỐC VĨNH VIỄN",spDesc:"Tốc độ +16%, xoay tháp +15% mọi lúc. Nhanh nhất dòng tăng trung premium.",hp:1920,sp:16.4,kmh:74,dmg:352,rl:3.9,tur:1.36,pen:376,armor:244,col:0x2e3236,col2:0xd8a428,bar:1.46,cal:1.26,w:1.06,h:0.95,l:1.16,tw:1.08,th:0.92,tl:1.16,view:162,pref:68,gun:"Pháo 120 mm CN08 L/55",desc:"Báo Đen K2 bản VIP sơn đen-vàng: nạp tự động, treo thủy khí, chế độ tăng tốc vĩnh viễn."},
- {id:"merkavahk",n:"Merkava Mk.4 Hoàng Kim",nat:"Israel",code:"IL",cls:"heavy",prem:1,sp:"regen",spName:"TỰ SỬA + GIÁP MÔ-ĐUN",spDesc:"Tự hồi 7 máu/giây trên nền giáp 292 mm và máu 2280. Lì nhất nhì game.",hp:2280,sp:13.6,kmh:66,dmg:356,rl:4.6,tur:1.14,pen:372,armor:292,col:0x5c5238,col2:0xd8a428,bar:1.4,cal:1.26,w:1.1,h:1.03,l:1.19,tw:1.16,th:0.96,tl:1.18,view:156,pref:64,gun:"Pháo 120 mm MG251-LR",desc:"Merkava Mk.4 Hoàng Kim: động cơ phía trước làm lá chắn, giáp mô-đun dày nhất thế giới, hệ thống tự sửa chữa."},
- {id:"strvk",n:"Strv K Bắc Âu",nat:"Thụy Điển",code:"SE",cls:"heavy",prem:1,sp:"sniper",spName:"MẮT THẦN BẮC ÂU",spDesc:"Tầm nhìn +18%, xuyên 384 mm, đạn bay siêu nhanh. Bắn tỉa từ ngoài tầm địch.",hp:2120,sp:13.2,kmh:58,dmg:358,rl:4.8,tur:1.0,pen:384,armor:284,col:0x36463e,col2:0xd8a428,bar:1.46,cal:1.26,w:1.1,h:1.0,l:1.19,tw:1.14,th:0.98,tl:1.2,view:166,pref:80,shellSp:198,gun:"Pháo 120 mm L/55 bắn tỉa",desc:"Strv K của Thụy Điển: pháo L/55 xuyên 384 mm, kính ngắm nhiệt tầm xa, giáp tháp pháo nghiêng cực dày."}
+ {id:"rongvang",n:"T-90S Rồng Vàng",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,spec:"vamp",spName:"HÚT MÁU CHIẾN THẦN",spDesc:"Mỗi phát xuyên giáp hồi lại 22% sát thương gây ra thành máu cho xe. Càng bắn trúng càng lì!",hp:1950,sp:14.6,kmh:68,dmg:348,rl:4.3,tur:1.22,pen:352,armor:252,col:0x5a2e1e,col2:0xd8a428,bar:1.4,cal:1.26,w:1.05,h:0.92,l:1.14,tw:1.1,th:0.86,tl:1.16,view:152,pref:62,gun:"Pháo 125 mm 2A46M mạ vàng",desc:"Bản premium của T-90S Việt Nam sơn đỏ-vàng Rồng Vàng: pháo 125 mm siêu mạnh, giáp phản ứng nổ phủ kín, kíp lái nói tiếng Việt."},
+ {id:"t54bht",n:"T-54B Huyền Thoại",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,spec:"regen",spName:"TỰ SỬA NANO",spDesc:"Thân xe tự hồi 7 máu/giây liên tục trong trận và nạp đạn nhanh hơn 8%. Đánh lâu càng lợi.",hp:1780,sp:14.2,kmh:60,dmg:318,rl:4.1,tur:1.15,pen:322,armor:218,col:0x44582c,col2:0xc9a227,bar:1.26,cal:1.18,w:1.02,h:0.92,l:1.1,tw:1.08,th:0.86,tl:1.12,view:148,pref:60,gun:"Pháo 100 mm D-10T2S nâng cấp",desc:"T-54B huyền thoại 30/4 bản premium: giáp phụ, kính ngắm đêm, động cơ mới — nhanh và lì hơn hẳn bản thường."},
+ {id:"xcb01",n:"XCB-01 Sấm Việt",nat:"Việt Nam",code:"VN",cls:"light",prem:1,spec:"burst",spName:"BÃO ĐẠN 30 MM",spDesc:"Băng 6 viên giãn cách chỉ 0,32s/viên, nạp lại cả băng 9s. Lao vào xả hết rồi rút!",hp:1050,sp:18.6,kmh:78,dmg:128,rl:0.32,tur:1.5,pen:268,armor:96,col:0x3c5230,col2:0xd8a428,bar:1.05,cal:0.92,w:0.94,h:0.94,l:1.02,tw:0.96,th:0.9,tl:1.0,mag:6,magType:"clip",intra:0.32,clipRl:9,view:156,pref:50,gun:"Pháo 30 mm + tên lửa chống tăng",desc:"Xe chiến đấu bộ binh Việt Nam bản premium: chạy như gió, băng 6 viên pháo 30 mm xả xé sườn địch."},
+ {id:"gradvn",n:"BM-21 Grad Việt Nam",nat:"Việt Nam",code:"VN",cls:"spg",prem:1,spec:"guided",spName:"ROCKET DẪN ĐƯỜNG",spDesc:"20 quả rocket tự xả hết loạt và tự sửa quỹ đạo bám theo địch gần nhất. Mưa lửa không trượt!",hp:880,sp:14.8,kmh:75,dmg:82,rl:0.22,tur:0.8,pen:95,armor:62,col:0x46582c,col2:0xc9a227,bar:0.22,cal:0.5,w:1.02,h:0.98,l:1.18,tw:1,th:1,tl:1,clsName:"Pháo phản lực",clsShort:"GRAD",mag:20,magType:"clip",intra:0.22,clipRl:20,trav:0.55,view:126,splash:8.2,shellSp:84,rocket:1,gun:"40 ống phóng rocket 122 mm Grad",desc:"Dàn Grad của Việt Nam bản premium: bấm BẮN một lần xả 20 quả rocket 122 mm có dẫn đường nhẹ bám mục tiêu."},
+ {id:"leo2ax",n:"Leopard 2AX Hoàng Kim",nat:"Đức",code:"DE",cls:"heavy",prem:1,spec:"rail",spName:"PHÁO ĐIỆN TỪ XUYÊN TÁO",spDesc:"Đạn bay 340 m/s gần như không rơi, xuyên qua xe địch đầu tiên rồi trúng tiếp xe sau, phá cây/tường/nhà không giảm sát thương.",hp:2050,sp:15.0,kmh:72,dmg:372,rl:4.6,tur:1.3,pen:398,armor:272,col:0x33302a,col2:0xd8a428,bar:1.5,cal:1.24,w:1.08,h:0.98,l:1.18,tw:1.12,th:0.96,tl:1.22,view:158,pref:70,shellSp:340,gun:"Pháo điện từ 120 mm Rh-120 EM",desc:"Leopard 2 bản premium tối thượng của Đức: pháo điện từ bắn đạn siêu tốc xuyên táo qua cả xe địch lẫn nhà cửa."},
+ {id:"maushg",n:"Maus Hoàng Đế",nat:"Đức",code:"DE",cls:"heavy",prem:1,spec:"fortress",spName:"PHÁO ĐÀI DI ĐỘNG",spDesc:"Giáp hiệu dụng +22%, máu 2850. Tông cây đổ cây, tông nhà nhà nứt — không gì cản nổi.",hp:2850,sp:8.2,kmh:22,dmg:398,rl:7.6,tur:0.5,pen:348,armor:312,col:0x4a4234,col2:0xd8a428,bar:1.24,cal:1.42,w:1.2,h:1.18,l:1.26,tw:1.26,th:1.16,tl:1.16,view:134,pref:74,gun:"Pháo 128 mm KwK 44 mạ vàng",desc:"Chuột Maus bản Hoàng Đế: 188 tấn giáp vàng, máu dày nhất game, pháo 128 mm. Đứng đâu pháo đài ở đó, tông sập cả nhà!"},
+ {id:"e100hk",n:"E 100 Hắc Kim",nat:"Đức",code:"DE",cls:"td",prem:1,spec:"cluster",spName:"ĐẠN CHÙM 170 MM",spDesc:"Mỗi phát bắn nổ diện rộng bán kính 7 m và đốt cháy xe trúng đạn. Giáp trước 298 mm gần như bất khả xâm phạm.",hp:2350,sp:8.6,kmh:42,dmg:540,rl:9.8,tur:0.55,pen:392,armor:298,col:0x2c2c30,col2:0xc9a227,bar:1.46,cal:1.7,w:1.22,h:1.12,l:1.28,tw:1.32,th:0.64,tl:1.38,trav:0.32,view:142,pref:96,splash:7,gun:"Pháo 170 mm PaK 44 đạn chùm",desc:"Jagdpanzer E 100 sơn đen-vàng Hắc Kim: pháo 170 mm bắn đạn chùm nổ diện rộng, một phát cả cụm địch bốc hơi."},
+ {id:"wte100",n:"Waffenträger E 100",nat:"Đức",code:"DE",cls:"td",prem:1,spec:"burst",spName:"BĂNG 5 VIÊN 128 MM",spDesc:"Xả 5 viên 315 sát thương liên tiếp cách nhau 0,85s. Địch chưa kịp quay tháp đã bốc hơi.",hp:1650,sp:11.4,kmh:45,dmg:315,rl:0.85,tur:0.95,pen:368,armor:128,col:0x3e3a30,col2:0xc9a227,bar:1.34,cal:1.3,w:1.12,h:1.02,l:1.2,tw:1.18,th:0.9,tl:1.24,mag:5,magType:"clip",intra:0.85,clipRl:17,trav:3.2,view:150,pref:82,gun:"Pháo 128 mm băng 5 viên",desc:"Sát thủ băng đạn huyền thoại của Đức: tháp xoay trọn, băng 5 viên 128 mm xả 5 phát trong 4 giây."},
+ {id:"kpz70",n:"KPz-70 Vàng",nat:"Đức",code:"DE",cls:"medium",prem:1,spec:"auto",spName:"NẠP TỰ ĐỘNG SIÊU TỐC",spDesc:"Băng 3 viên tái nạp từng viên chỉ 4–7,5s/viên: bắn lẻ liên tục không bao giờ hết đạn.",hp:1720,sp:15.4,kmh:69,dmg:302,rl:2.1,tur:1.25,pen:342,armor:196,col:0x3a4034,col2:0xd8a428,bar:1.3,cal:1.18,w:1.04,h:0.9,l:1.14,tw:1.06,th:0.82,tl:1.14,mag:3,magType:"auto",intra:2.1,shellRl:[4,5.5,7.5],view:154,pref:64,gun:"Pháo 152 mm XM150 nạp tự động",desc:"Tăng Đức-Mỹ KPz-70 bản premium: treo thủy khí, nạp tự động băng 3 viên tái nạp từng viên siêu nhanh."},
+ {id:"obj279",n:"Object 279",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,spec:"shield",spName:"KHIÊN NĂNG LƯỢNG",spDesc:"Khiên hấp thụ 38% mọi sát thương nhận vào. Bắn mãi không chết là có thật!",hp:2250,sp:11.8,kmh:55,dmg:358,rl:6.4,tur:0.72,pen:362,armor:288,col:0x39452e,col2:0xc9a227,bar:1.3,cal:1.34,w:1.16,h:0.9,l:1.18,tw:1.14,th:0.8,tl:1.14,view:140,pref:66,gun:"Pháo 130 mm M-65",desc:"Tăng đĩa bay Object 279 chống sóng xung kích hạt nhân: giáp elip dày khủng khiếp, pháo 130 mm."},
+ {id:"is7ct",n:"IS-7 Chiến Thần",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,spec:"fire",spName:"ĐẠN CHÁY ĐỊA NGỤC",spDesc:"Mọi phát xuyên giáp đều đốt cháy xe địch 4,5 giây, cháy rút máu liên tục.",hp:2300,sp:11.6,kmh:60,dmg:368,rl:6.8,tur:0.7,pen:356,armor:282,col:0x33402a,col2:0xd8a428,bar:1.3,cal:1.4,w:1.14,h:1.0,l:1.2,tw:1.16,th:0.92,tl:1.12,view:142,pref:68,gun:"Pháo 130 mm S-70 đạn cháy",desc:"IS-7 bản Chiến Thần: giáp mũi giáo dày nhất dòng IS, đạn cháy đốt xe địch mỗi phát trúng."},
+ {id:"t22sr",n:"T-22SR Bóng Ma",nat:"Nga",code:"RU",cls:"light",prem:1,spec:"stealth",spName:"TÀNG HÌNH QUANG HỌC",spDesc:"Ẩn giấu mạnh hơn 48%: địch phải áp sát mới thấy. Lướt sau lưng địch như bóng ma.",hp:1120,sp:19.2,kmh:82,dmg:178,rl:3.0,tur:1.55,pen:298,armor:104,col:0x2e3438,col2:0x9ad8e8,bar:1.12,cal:0.96,w:0.96,h:0.9,l:1.06,tw:0.98,th:0.84,tl:1.04,view:164,pref:56,gun:"Pháo 57 mm AU-220M",desc:"Xe trinh sát Nga sơn tàng hình Bóng Ma: nhanh nhất game, địch gần như không phát hiện được."},
+ {id:"t14hk",n:"T-14 Armata Hắc Kim",nat:"Nga",code:"RU",cls:"heavy",prem:1,spec:"shield",spName:"KHIÊN AFGANIT",spDesc:"Khiên phòng vệ chủ động hấp thụ 38% sát thương. Xe mạnh nhất phe Nga bản VIP.",hp:2150,sp:15.2,kmh:80,dmg:368,rl:4.2,tur:1.32,pen:386,armor:286,col:0x2c2e2a,col2:0xd8a428,bar:1.46,cal:1.28,w:1.08,h:0.96,l:1.2,tw:1.04,th:0.78,tl:1.18,view:162,pref:68,gun:"Pháo 125 mm 2A82-1M",desc:"T-14 Armata sơn đen-vàng Hắc Kim: tháp không người, phòng vệ chủ động Afganit chặn đạn, pháo 125 mm siêu xuyên."},
+ {id:"bmpt2",n:"BMPT Terminator-2",nat:"Nga",code:"RU",cls:"medium",prem:1,spec:"burst",spName:"BÃO LỬA 30 MM",spDesc:"Băng 8 viên giãn cách 0,22s, nạp lại chỉ 6,5s. Xả liên tục không ngừng nghỉ.",hp:1850,sp:14.8,kmh:65,dmg:152,rl:0.22,tur:1.4,pen:292,armor:238,col:0x38402e,col2:0xc9a227,bar:0.94,cal:0.82,w:1.06,h:0.96,l:1.16,tw:1.12,th:0.74,tl:1.08,mag:8,magType:"clip",intra:0.22,clipRl:6.5,view:158,pref:54,gun:"2 × pháo 30 mm + tên lửa Ataka",desc:"Terminator thế hệ 2: 2 pháo 30 mm băng 8 viên xé giáp, giáp dày như tăng chủ lực."},
+ {id:"tos2",n:"TOS-2 Tosochka",nat:"Nga",code:"RU",cls:"spg",prem:1,spec:"thermo",spName:"ĐẠN NHIỆT ÁP",spDesc:"Bấm BẮN xả hết 18 quả, nổ diện rộng 11,5 m, xe trúng đạn bốc cháy. Biển lửa đúng nghĩa!",hp:1350,sp:13.6,kmh:65,dmg:118,rl:0.28,tur:0.72,pen:98,armor:178,col:0x3c4432,col2:0xd8a428,bar:0.22,cal:0.52,w:1.06,h:1.0,l:1.18,tw:1.06,th:1,tl:1,clsName:"Pháo phản lực nhiệt áp",clsShort:"TOS-2",mag:18,magType:"clip",intra:0.28,clipRl:23,trav:0.55,view:128,splash:11.5,shellSp:78,rocket:1,gun:"18 ống phóng đạn nhiệt áp 220 mm",desc:"TOS-2 thế hệ mới: 18 quả đạn nhiệt áp thiêu rụi cả khu vực, nổ diện rộng 11,5 m và đốt cháy mọi xe trúng đạn."},
+ {id:"derivatsiya",n:"2S38 Derivatsiya",nat:"Nga",code:"RU",cls:"light",prem:1,spec:"auto",spName:"BĂNG 57 MM NẠP TỪNG VIÊN",spDesc:"5 viên trong băng, mỗi viên tự hồi 2,5–5s. Hỏa lực liên tục không khoảng lặng.",hp:1180,sp:17.8,kmh:70,dmg:118,rl:0.4,tur:1.5,pen:282,armor:98,col:0x36402e,col2:0x9ad8e8,bar:1.08,cal:0.9,w:0.98,h:0.98,l:1.08,tw:1.02,th:0.96,tl:1.06,mag:5,magType:"auto",intra:0.4,shellRl:[2.5,3.2,4,4.6,5.2],view:160,pref:58,gun:"Pháo 57 mm BM-57 nạp tự động",desc:"Pháo phòng không tự hành 2S38: băng 5 viên 57 mm tái nạp từng viên, bắn tăng nhẹ/trung như bắn bia."},
+ {id:"abramshk",n:"M1A2 SEPv3 Hoàng Kim",nat:"Mỹ",code:"US",cls:"heavy",prem:1,spec:"fortress",spName:"GIÁP URANIUM NGHÈO",spDesc:"Giáp hiệu dụng +22% (292 mm gốc), máu 2200 mà vẫn chạy 68 km/h. Vừa lì vừa nhanh!",hp:2200,sp:14.4,kmh:68,dmg:358,rl:4.5,tur:1.2,pen:378,armor:292,col:0x6a5c3a,col2:0xd8a428,bar:1.38,cal:1.26,w:1.1,h:1.02,l:1.18,tw:1.16,th:0.97,tl:1.2,view:156,pref:66,gun:"Pháo 120 mm M256A1",desc:"Abrams SEPv3 sơn vàng sa mạc Hoàng Kim: giáp uranium nghèo, phòng vệ chủ động Trophy, động cơ turbine 1500 mã lực."},
+ {id:"t95doom",n:"T95 Doom Turtle",nat:"Mỹ",code:"US",cls:"td",prem:1,spec:"fortress",spName:"GIÁP BẤT KHẢ XÂM PHẠM",spDesc:"Giáp hiệu dụng +22% trên nền 318 mm. Đứng giữa đường thách cả đội địch bắn.",hp:2650,sp:8.4,kmh:21,dmg:438,rl:8.6,tur:0.6,pen:378,armor:318,col:0x3e4632,col2:0xc9a227,bar:1.36,cal:1.5,w:1.24,h:1.04,l:1.24,tw:1.34,th:0.66,tl:1.4,trav:0.3,view:138,pref:88,gun:"Pháo 105 mm T5E1",desc:"Rùa tận thế T95: giáp trước 318 mm dày nhất game, 4 dải xích, pháo 105 mm. Không gì xuyên nổi mặt trước!"},
+ {id:"sheridan",n:"M551 Sheridan VIP",nat:"Mỹ",code:"US",cls:"light",prem:1,spec:"cluster",spName:"ĐẠN CHÙM 152 MM",spDesc:"Mỗi phát nổ diện rộng 6,5 m + đốt cháy địch, trên một chiếc xe chạy 70 km/h. Giáp giấy nhưng đấm cực đau!",hp:980,sp:18.2,kmh:70,dmg:352,rl:5.8,tur:1.35,pen:288,armor:72,col:0x4a5238,col2:0xd8a428,bar:0.72,cal:1.5,w:0.96,h:0.98,l:1.04,tw:1.0,th:0.92,tl:1.02,view:154,pref:56,splash:6.5,gun:"Pháo 152 mm XM81 đạn chùm",desc:"Sheridan mang pháo 152 mm quá khổ trên thân tăng nhẹ: đạn chùm nổ diện rộng, chạy nhanh như tăng trinh sát."},
+ {id:"thumper",n:"M1 Thumper 2 Nòng",nat:"Mỹ",code:"US",cls:"heavy",prem:1,spec:"twin",spName:"2 NÒNG 140 MM + SALVO",spDesc:"Luân phiên 0,5s/phát, mỗi nòng nạp 9,2s. Cả 2 nòng sẵn sàng bấm SALVO (V) bắn chùm 616 sát thương!",hp:2050,sp:13.8,kmh:65,dmg:308,rl:9.2,tur:1.05,pen:372,armor:258,col:0x565e3c,col2:0xd8a428,bar:1.34,cal:1.3,w:1.1,h:1.02,l:1.18,tw:1.2,th:0.98,tl:1.18,mag:2,magType:"twin",intra:0.5,twin:1,view:150,pref:64,gun:"2 × pháo 140 mm XM291",desc:"Nguyên mẫu Abrams pháo 140 mm bản 2 nòng premium: bắn luân phiên hoặc SALVO cả hai nòng 140 mm cùng lúc."},
+ {id:"himarsvip",n:"M142 HIMARS VIP",nat:"Mỹ",code:"US",cls:"spg",prem:1,spec:"guided",spName:"GMLRS DẪN ĐƯỜNG",spDesc:"8 rocket tự xả và tự lái bám địch gần nhất. Bắn là trúng, trúng là bốc hơi.",hp:920,sp:16.8,kmh:90,dmg:192,rl:0.45,tur:0.85,pen:102,armor:58,col:0x4c5638,col2:0xd8a428,bar:0.22,cal:0.5,w:1.02,h:0.98,l:1.2,tw:1,th:1,tl:1,clsName:"Pháo phản lực",clsShort:"HIMARS VIP",mag:8,magType:"clip",intra:0.45,clipRl:18,trav:0.6,view:134,splash:10.5,shellSp:96,rocket:1,gun:"8 ống phóng rocket GMLRS dẫn đường",desc:"HIMARS bản VIP 8 ống phóng: rocket GMLRS dẫn đường tự bám mục tiêu, nổ diện rộng 10,5 m, bắn xong chạy 90 km/h."},
+ {id:"chieft95",n:"Chieftain/T95",nat:"Anh",code:"GB",cls:"heavy",prem:1,spec:"shield",spName:"GIÁP CHOBHAM + KHIÊN",spDesc:"Khiên hấp thụ 38% sát thương trên nền giáp 296 mm. Lì lợm kiểu Anh quốc.",hp:2180,sp:12.2,kmh:52,dmg:352,rl:5.2,tur:0.95,pen:366,armor:296,col:0x3c4a34,col2:0xc9a227,bar:1.4,cal:1.26,w:1.1,h:1.06,l:1.18,tw:1.14,th:1.0,tl:1.2,view:148,pref:68,gun:"Pháo 120 mm L11A5",desc:"Chieftain ghép tháp T95 giáp Chobham: mặt trước gần như không thể xuyên, pháo 120 mm rãnh xoắn bắn xa cực chuẩn."},
+ {id:"fv4005",n:"FV4005 Stage II",nat:"Anh",code:"GB",cls:"td",prem:1,spec:"rail",spName:"PHÁO ĐIỆN TỪ 183 MM",spDesc:"Đạn siêu tốc xuyên táo qua xe địch, phá nhà/cây không giảm sát thương. Một phát bay màu!",hp:1580,sp:11.8,kmh:50,dmg:565,rl:10.8,tur:0.85,pen:402,armor:118,col:0x46543a,col2:0xd8a428,bar:1.52,cal:1.78,w:1.06,h:1.08,l:1.2,tw:1.22,th:1.18,tl:1.34,trav:3.2,view:152,pref:92,shellSp:320,gun:"Pháo điện từ 183 mm L4",desc:"Quái vật pháo 183 mm của Anh bản điện từ: một phát 565 sát thương xuyên táo mọi giáp, tháp xoay trọn."},
+ {id:"centax",n:"Centurion AX",nat:"Anh",code:"GB",cls:"medium",prem:1,spec:"sniper",spName:"MẮT THẦN BẮN TỈA",spDesc:"Tầm nhìn +18%, xuyên giáp 368 mm. Thấy địch trước, bắn trước, thắng trước.",hp:1820,sp:13.6,kmh:52,dmg:328,rl:4.4,tur:1.1,pen:368,armor:232,col:0x404e36,col2:0xd8a428,bar:1.42,cal:1.22,w:1.04,h:1.0,l:1.16,tw:1.08,th:0.98,tl:1.2,view:168,pref:78,shellSp:196,gun:"Pháo 105 mm L7A1 bắn tỉa",desc:"Centurion AX bản premium: kính ngắm laser, tầm nhìn xa nhất dòng tăng trung, pháo L7 xuyên 368 mm."},
+ {id:"brennus",n:"AMX 30 B2 Brennus",nat:"Pháp",code:"FR",cls:"medium",prem:1,spec:"stealth",spName:"TÀNG HÌNH NHIỆT",spDesc:"Ẩn giấu mạnh hơn 48%, chạy 68 km/h. Địch chưa thấy đã ăn đạn.",hp:1700,sp:15.6,kmh:68,dmg:322,rl:4.0,tur:1.28,pen:352,armor:188,col:0x3a4a34,col2:0x9ad8e8,bar:1.36,cal:1.22,w:1.02,h:0.96,l:1.16,tw:1.06,th:0.9,tl:1.16,view:158,pref:66,gun:"Pháo 105 mm CN-105-F1",desc:"AMX 30 Brennus giáp phản ứng nổ + sơn tàng hình nhiệt: nhanh, ẩn giấu cực tốt, pháo 105 mm mạnh."},
+ {id:"charfutur",n:"Char Futur 4",nat:"Pháp",code:"FR",cls:"medium",prem:1,spec:"auto",spName:"BĂNG 4 VIÊN NẠP TỪNG VIÊN",spDesc:"4 viên 248 sát thương, viên đầu hồi chỉ 5s. Linh hoạt nhất dòng băng đạn.",hp:1680,sp:16.2,kmh:70,dmg:248,rl:2.2,tur:1.3,pen:348,armor:172,col:0x36443a,col2:0xd8a428,bar:1.34,cal:1.18,w:1.0,h:0.94,l:1.14,tw:1.04,th:0.88,tl:1.14,mag:4,magType:"auto",intra:2.2,shellRl:[5,7,9.5,12.5],view:156,pref:64,gun:"Pháo 105 mm băng nạp từng viên",desc:"Char Futur 4 tương lai của Pháp: băng 4 viên tái nạp từng viên, cơ động như tăng nhẹ."},
+ {id:"progetto65",n:"Progetto 65",nat:"Ý",code:"IT",cls:"medium",prem:1,spec:"auto",spName:"BĂNG 4 VIÊN KIỂU Ý",spDesc:"Xả lẻ viên đầu hồi 5,5s, xả cả băng 1048 sát thương. Giữ viên cuối cho lúc quyết định!",hp:1760,sp:15.2,kmh:65,dmg:262,rl:2.3,tur:1.22,pen:356,armor:198,col:0x424a30,col2:0xd8a428,bar:1.38,cal:1.22,w:1.03,h:0.97,l:1.16,tw:1.06,th:0.92,tl:1.16,mag:4,magType:"auto",intra:2.3,shellRl:[5.5,7.5,10,13],view:158,pref:66,gun:"Pháo 105 mm băng 4 viên",desc:"Progetto 65 đỉnh cao dòng Ý: băng 4 viên tái nạp từng viên, giáp nghiêng, tốc độ cao."},
+ {id:"minotauro",n:"Minotauro",nat:"Ý",code:"IT",cls:"td",prem:1,spec:"auto",spName:"BĂNG 3 VIÊN 127 MM",spDesc:"3 viên 348 sát thương nạp từng viên 7–13s, giáp trước 286 mm. Pháo đài mai phục.",hp:2280,sp:10.8,kmh:45,dmg:348,rl:2.6,tur:0.72,pen:374,armor:286,col:0x3e4630,col2:0xc9a227,bar:1.32,cal:1.32,w:1.14,h:1.02,l:1.2,tw:1.26,th:0.62,tl:1.32,mag:3,magType:"auto",intra:2.6,shellRl:[7,9.5,13],trav:0.32,view:148,pref:90,gun:"Pháo 127 mm băng 3 viên",desc:"Nhân ngưu Minotauro: pháo chống tăng giáp dày băng 3 viên 127 mm tái nạp từng viên, giữ hành lang không ai qua nổi."},
+ {id:"stb1",n:"STB-1 Nano",nat:"Nhật Bản",code:"JP",cls:"medium",prem:1,spec:"regen",spName:"SƠN NANO TỰ SỬA",spDesc:"Tự hồi 7 máu/giây + nạp nhanh hơn 8%. Nấp sau đồi bắn tỉa cả trận không chết.",hp:1740,sp:15.8,kmh:68,dmg:332,rl:3.9,tur:1.34,pen:358,armor:202,col:0x46503a,col2:0xd8a428,bar:1.36,cal:1.22,w:1.02,h:0.94,l:1.14,tw:1.06,th:0.9,tl:1.16,view:160,pref:70,gun:"Pháo 105 mm L7 nạp tự động",desc:"STB-1 treo thủy khí quỳ gối bắn sau đồi, lớp sơn nano tự sửa chữa, nạp tự động 3,9s/viên."},
+ {id:"wz122",n:"WZ-122 EMP",nat:"Trung Quốc",code:"CN",cls:"medium",prem:1,spec:"emp",spName:"ĐẠN EMP LIỆT XE",spDesc:"Mọi phát trúng làm địch liệt xích 3,2s và chậm nạp đạn. Khóa cứng mục tiêu rồi kết liễu!",hp:1720,sp:15.4,kmh:66,dmg:326,rl:4.2,tur:1.2,pen:354,armor:206,col:0x3a4c2c,col2:0x9ad8e8,bar:1.34,cal:1.24,w:1.03,h:0.93,l:1.15,tw:1.08,th:0.88,tl:1.15,view:154,pref:64,gun:"Pháo 120 mm đạn EMP",desc:"WZ-122 gắn pháo đạn xung điện từ EMP: trúng là địch liệt xích, kẹt nạp đạn, đứng im cho fen bắn tiếp."},
+ {id:"type99hk",n:"Type 99A Hoàng Kim",nat:"Trung Quốc",code:"CN",cls:"heavy",prem:1,spec:"emp",spName:"ĐẠN EMP + GIÁP MÔ-ĐUN",spDesc:"Trúng đạn là địch liệt xích 3,2s + chậm nạp. Giáp 278 mm, chạy 72 km/h.",hp:2080,sp:15.0,kmh:72,dmg:362,rl:4.4,tur:1.22,pen:380,armor:278,col:0x4c3626,col2:0xd8a428,bar:1.42,cal:1.3,w:1.07,h:0.95,l:1.18,tw:1.12,th:0.92,tl:1.18,view:158,pref:66,gun:"Pháo 125 mm ZPT-98 đạn EMP",desc:"Type 99A sơn đỏ-vàng Hoàng Kim: giáp mô-đun, động cơ 1500 mã lực, đạn EMP liệt xe địch."},
+ {id:"k2vip",n:"K2 Black Panther VIP",nat:"Hàn Quốc",code:"KR",cls:"medium",prem:1,spec:"overdrive",spName:"TĂNG TỐC VĨNH VIỄN",spDesc:"Tốc độ +16%, xoay tháp +15% mọi lúc. Nhanh nhất dòng tăng trung premium.",hp:1920,sp:16.4,kmh:74,dmg:352,rl:3.9,tur:1.36,pen:376,armor:244,col:0x2e3236,col2:0xd8a428,bar:1.46,cal:1.26,w:1.06,h:0.95,l:1.16,tw:1.08,th:0.92,tl:1.16,view:162,pref:68,gun:"Pháo 120 mm CN08 L/55",desc:"Báo Đen K2 bản VIP sơn đen-vàng: nạp tự động, treo thủy khí, chế độ tăng tốc vĩnh viễn."},
+ {id:"merkavahk",n:"Merkava Mk.4 Hoàng Kim",nat:"Israel",code:"IL",cls:"heavy",prem:1,spec:"regen",spName:"TỰ SỬA + GIÁP MÔ-ĐUN",spDesc:"Tự hồi 7 máu/giây trên nền giáp 292 mm và máu 2280. Lì nhất nhì game.",hp:2280,sp:13.6,kmh:66,dmg:356,rl:4.6,tur:1.14,pen:372,armor:292,col:0x5c5238,col2:0xd8a428,bar:1.4,cal:1.26,w:1.1,h:1.03,l:1.19,tw:1.16,th:0.96,tl:1.18,view:156,pref:64,gun:"Pháo 120 mm MG251-LR",desc:"Merkava Mk.4 Hoàng Kim: động cơ phía trước làm lá chắn, giáp mô-đun dày nhất thế giới, hệ thống tự sửa chữa."},
+ {id:"strvk",n:"Strv K Bắc Âu",nat:"Thụy Điển",code:"SE",cls:"heavy",prem:1,spec:"sniper",spName:"MẮT THẦN BẮC ÂU",spDesc:"Tầm nhìn +18%, xuyên 384 mm, đạn bay siêu nhanh. Bắn tỉa từ ngoài tầm địch.",hp:2120,sp:13.2,kmh:58,dmg:358,rl:4.8,tur:1.0,pen:384,armor:284,col:0x36463e,col2:0xd8a428,bar:1.46,cal:1.26,w:1.1,h:1.0,l:1.19,tw:1.14,th:0.98,tl:1.2,view:166,pref:80,shellSp:198,gun:"Pháo 120 mm L/55 bắn tỉa",desc:"Strv K của Thụy Điển: pháo L/55 xuyên 384 mm, kính ngắm nhiệt tầm xa, giáp tháp pháo nghiêng cực dày."}
 ];
 function makeTankDef(r){
   const base=CLASSES[r.cls];
   return Object.assign({},base,{
     id:r.id,key:r.id,baseKey:r.cls,name:r.n,desc:r.desc,nation:r.nat,code:r.code,
-    clsName:r.clsName||base.clsName,hp:r.hp,speed:r.sp,kmh:r.kmh,dmg:r.dmg,reload:r.rl,rocket:r.rocket||0,
+    clsName:r.clsName||base.clsName,hp:r.prem?Math.round(r.hp*1.12):r.hp,speed:r.sp*(r.prem?1.04:1),kmh:r.kmh,dmg:r.prem?Math.round(r.dmg*1.1):r.dmg,reload:r.prem?+(r.rl*0.92).toFixed(2):r.rl,rocket:r.rocket||0,
     turret:r.tur||base.turret,view:(r.view||base.view)*1.22,prefRange:r.pref||base.prefRange,
     clsType:r.cls,clsShort:r.clsShort||base.clsShort||base.clsName,
     traverse:r.trav!==undefined?r.trav:(r.cls==="td"?0.34:Math.PI),
@@ -1202,13 +1352,13 @@ function makeTankDef(r){
     rev:base.rev*(r.sp/base.speed),turn:base.turn,
     mag:r.mag||1,magType:r.magType||"single",intra:r.intra||r.rl,twin:r.twin||0,
     clipReload:r.clipRl||0,shellReloads:r.shellRl||null,
-    pen:r.pen||Math.round(130+r.dmg*0.5+(r.cls==="heavy"?14:r.cls==="td"?34:r.cls==="medium"?6:r.cls==="spg"?-55:0)),
-    armor:r.armor||Math.round((r.cls==="heavy"?138:r.cls==="td"?112:r.cls==="medium"?82:r.cls==="spg"?30:46)+
-      r.hp/(r.cls==="heavy"||r.cls==="td"?24:r.cls==="medium"?30:42)),
+    pen:(r.pen||Math.round(130+r.dmg*0.5+(r.cls==="heavy"?14:r.cls==="td"?34:r.cls==="medium"?6:r.cls==="spg"?-55:0)))+(r.prem?20:0),
+    armor:(r.armor||Math.round((r.cls==="heavy"?138:r.cls==="td"?112:r.cls==="medium"?82:r.cls==="spg"?30:46)+
+      r.hp/(r.cls==="heavy"||r.cls==="td"?24:r.cls==="medium"?30:42)))+(r.prem?18:0),
     len:base.len*(r.l||1),radius:base.radius*(r.w||1),
     col:r.col,col2:r.col2,barrel:r.bar||1,caliber:r.cal||1,
     w:r.w||1,h:r.h||1,l:r.l||1,tw:r.tw||1,th:r.th||1,tl:r.tl||1,gun:r.gun,
-    prem:!!r.prem,sp:r.sp||null,spName:r.spName||"",spDesc:r.spDesc||"",
+    prem:!!r.prem,sp:r.spec||null,spName:r.spName||"",spDesc:r.spDesc||"",
     tier:r.prem?11:clamp(Math.round(3+r.hp/380+r.dmg/115),5,10)
   });
 }
@@ -1357,8 +1507,8 @@ const HIST_BATTLES=[
 const battleById=id=>HIST_BATTLES.find(b=>b.id===id)||HIST_BATTLES[0];
 
 
-const PROP_FILES={house:"assets/house.glb",wall:"assets/wall.glb",crate:"assets/crate.glb",
-  barrel:"assets/barrel.glb",rock:"assets/rock.glb",tree:"assets/tree.glb"};
+const PROP_FILES={house:"assets/blender-9578f1b8e4b8.glb",wall:"assets/blender-c2d684369518.glb",crate:"assets/blender-ff51e0d56360.glb",
+  barrel:"assets/blender-c36ca7466451.glb",rock:"assets/blender-d95bc8286ebe.glb",tree:"assets/blender-4641d8c04e1a.glb"};
 const MAP_R=200, SPAWN_Z=176, CAP_R=16, CAP_MAX=100, BATTLE_TIME=480;
 const ALLY_NAMES=["Minh Tuấn","Gia Bảo","Hữu Đạt","Quốc Đạt","Khánh Ngọc","Mỹ Anh",
   "Bảo Hân","Nhựt Linh","Thùy Linh","Đức Anh","Phương Anh"];
@@ -1382,7 +1532,7 @@ try{
   const rname=ext0?String(gl0.getParameter(ext0.UNMASKED_RENDERER_WEBGL)):"";
   SOFTWARE_GL=/swiftshader|llvmpipe|software/i.test(rname);
 }catch(e){}
-const PR_CAP=SOFTWARE_GL?0.8:Math.min(window.devicePixelRatio||1,IS_MOBILE?1.65:2.25); // nét hơn, vẫn tự hạ khi fps thấp
+let PR_CAP=SOFTWARE_GL?0.8:Math.min(window.devicePixelRatio||1,IS_MOBILE?1.65:2.25); // nét hơn, vẫn tự hạ khi fps thấp
 let dynPR=PR_CAP;
 renderer.setPixelRatio(dynPR);
 renderer.setSize(innerWidth,innerHeight);
@@ -1868,7 +2018,22 @@ const TEX_DRAW={
   }
 };
 const texCache=new Map();
+const BLENDER_TEX=new Set(["grassGround","forestGround","sandGround","snowGround",
+  "asphaltGround","portGround","dirtRoad","sandRoad","snowRoad","asphaltRoad",
+  "plaza","water","hay","rock"]);
 function procTexture(kind,rx,ry){
+  if(BLENDER_TEX.has(kind)){
+    const key=kind+"|"+(rx||1)+"|"+(ry||1);
+    if(!texCache.has(key)){
+      const t=new THREE.TextureLoader().load("assets/tex-"+kind+".jpg");
+      t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;
+      t.repeat.set(rx||1,ry||1);
+      t.colorSpace=THREE.SRGBColorSpace;
+      t.anisotropy=MAX_ANISO;
+      texCache.set(key,t);
+    }
+    return texCache.get(key);
+  }
   if(!texCache.has(kind)){
     const big=/Ground|Road|plaza|brick|building/.test(kind);
     const s=SOFTWARE_GL?(big?512:256):(big?768:384); // texture nét hơn khi nhìn gần
@@ -2092,7 +2257,12 @@ const propTemplates={};
 let mountainScene=null; // Blender-sculpted mountain ring (assets/mountains.glb)
 function templateFor(def){
   if((def.id==="sarmat"||def.id==="katyusha")&&templates[def.id])return templates[def.id];
-  return templates[def.baseKey];
+  /* FULL BLENDER: mỗi dòng xe một khung GLB riêng dựng trong Blender —
+     premium 6 khung VIP, thường có TD/SPG/2 nòng/MLRS/tên lửa riêng,
+     không còn mượn khung hay vẽ thêm bằng primitive/canvas trong JS. */
+  const key=def.prem?(def.twin?"prem-twin":def.rocket?"prem-spg":"prem-"+def.baseKey)
+    :def.twin?"twin":def.rocket===1?"mlrs":def.rocket===2?"ballistic":def.baseKey;
+  return templates[key]||templates[def.baseKey];
 }
 const wreckMat=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:0.95,metalness:0.2});
 
@@ -2167,9 +2337,11 @@ function buildTankTemplate(gltfScene,cls){
   const s=cls.len/Math.max(size.z,0.001);
   const gunBox=new THREE.Box3();
   gun.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();gunBox.union(o.geometry.boundingBox);}});
-  if(cls.key==="sarmat"||cls.key==="katyusha")
-    hull.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.85;});
-  else hull.traverse(o=>{if(o.isMesh)enhanceMaterial(o.material);});
+  /* Vật liệu PBR gốc từ Blender, KHÔNG phủ texture canvas lên xe nữa. */
+  hull.traverse(o=>{if(o.isMesh){
+    const n=(o.material.name||"").toLowerCase();
+    o.material.envMapIntensity=/optics|headlight/.test(n)?1.7:/accent|steel/.test(n)?1.25:0.95;
+  }});
   // enemy-tinted material variants
   const enemyMats=new Map();
   hull.traverse(o=>{
@@ -2193,13 +2365,43 @@ function buildPropTemplate(gltfScene,targetSize){
   const s=targetSize/Math.max(size.x,size.z,0.001);
   group.scale.setScalar(s);
   group.position.y=-box.min.y*s;
-  group.traverse(o=>{if(o.isMesh)enhanceMaterial(o.material);});
+  group.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.8;});
   const wrap=new THREE.Group();wrap.add(group);
   return {group:wrap,height:size.y*s,footR:Math.max(size.x,size.z)*s/2,
     sizeX:size.x*s,sizeZ:size.z*s,
     cx:(box.min.x+box.max.x)/2*s,cz:(box.min.z+box.max.z)/2*s};
 }
 
+const decorTemplates={}; // decor Blender GLB, authored at game scale
+let garageModel=null;
+function buildDecorTemplate(gltfScene){
+  gltfScene.updateMatrixWorld(true);
+  const root=gltfScene.children[0]||gltfScene;
+  const group=mergePart(root,new Set());
+  const box=new THREE.Box3().setFromObject(group);
+  group.position.y=-box.min.y;
+  group.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.8;});
+  const wrap=new THREE.Group();wrap.add(group);
+  return {group:wrap,height:box.max.y-box.min.y};
+}
+function decorGeometry(type){
+  const tpl=decorTemplates[type];if(!tpl)return null;
+  if(tpl._geo)return tpl._geo;
+  const geos=[];
+  tpl.group.traverse(o=>{
+    if(o.isMesh){
+      const g=o.geometry.clone();
+      const n=g.attributes.position.count;
+      const col=new Float32Array(n*3);
+      const c=o.material.color||new THREE.Color(0xffffff);
+      for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+      g.setAttribute("color",new THREE.BufferAttribute(col,3));
+      geos.push(g);
+    }
+  });
+  tpl._geo=mergeGeos(geos);
+  return tpl._geo;
+}
 const gltfLoader=new THREE.GLTFLoader();
 function setLoadProgress(done,total){
   const p=total?Math.round(done/total*100):100;
@@ -2300,12 +2502,7 @@ const AudioSys={
 };
 const ICON_SOUND_ON='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON_SOUND_OFF='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-function refreshSoundBtn(){$("btnSoundGarage").innerHTML=(AudioSys.muted?ICON_SOUND_OFF:ICON_SOUND_ON)+"<span>ÂM THANH</span>";}
-$("btnSoundGarage").addEventListener("click",()=>{
-  AudioSys.init();AudioSys.muted=!AudioSys.muted;refreshSoundBtn();
-  if(AudioSys.muted){AudioSys.setEngine(0,false);stopCrewVoice();}
-});
-refreshSoundBtn();
+
 
 /* ---------------- map building ---------------- */
 const colliders=[]; // {x,z,r,h} + obb {hw,hd,rot,cos,sin} for house/wall/crate; h blocks shells/LOS
@@ -2380,16 +2577,16 @@ const decorMats={
   orangePaint:new THREE.MeshStandardMaterial({color:0xe06a28,roughness:0.65,metalness:0.05,envMapIntensity:0.5}),
   redPaint:new THREE.MeshStandardMaterial({color:0xb8322a,roughness:0.6,metalness:0.1,envMapIntensity:0.6})
 };
-decorMats.wood.map=procTexture("wood",1,1);
-decorMats.woodDark.map=procTexture("wood",1,1);
-decorMats.stone.map=procTexture("concrete",2,2);
-decorMats.sandbag.map=procTexture("sandbag",2,1);
-decorMats.hay.map=procTexture("hay",2,1);
-decorMats.leaf.map=procTexture("pine",2,2);
-decorMats.leafDark.map=procTexture("pine",2,2);
-decorMats.trunk.map=procTexture("bark",2,1);
-decorMats.rock.map=procTexture("rock",2,2);if(!SOFTWARE_GL){decorMats.rock.bumpMap=decorMats.rock.map;decorMats.rock.bumpScale=0.5;}
-decorMats.brick.map=procTexture("brick",2,1);
+
+
+
+
+
+
+
+
+
+
 decorMats.lampGlow.userData.noCast=true;
 const UGeo={
   box:new THREE.BoxGeometry(1,1,1),
@@ -2464,7 +2661,7 @@ function buildMap(mapDef){
   sunLight.color.set(M.sun);sunLight.intensity=M.sunI;
   if(M.sunOff)sunLight.position.set(M.sunOff[0],M.sunOff[1],M.sunOff[2]);
   if(sceneHemi){sceneHemi.color.set(M.hemiSky);sceneHemi.groundColor.set(M.hemiGnd);sceneHemi.intensity=0.8;}
-  renderer.toneMappingExposure=M.exposure||1.12;
+  renderer.toneMappingExposure=(M.exposure||1.12)*(typeof SETTINGS!=="undefined"?SETTINGS.brightness:1);
   setSky(skyDome,M.zen||M.sky,M.hor||M.fog,M.sun);
   if(M.sunOff)skyDome.material.uniforms.uSunDir.value
     .set(M.sunOff[0],M.sunOff[1],M.sunOff[2]).normalize();
@@ -2759,116 +2956,77 @@ function buildMap(mapDef){
     add(grp);
     return grp;
   }
-  /* decor makers (local space, origin at ground centre) */
+  /* decor makers — FULL BLENDER GLB (assets/*.glb), JS chỉ đặt vị trí + collider */
+  const placeDecor=(type,x,z,rot,scale,tint)=>{
+    const tpl=decorTemplates[type];
+    const grp=new THREE.Group();
+    grp.position.set(x,groundHeightAt(x,z)-0.06,z);
+    grp.rotation.y=rot||0;
+    if(Array.isArray(scale))grp.scale.set(scale[0],scale[1],scale[2]);
+    else if(scale)grp.scale.setScalar(scale);
+    if(tpl){
+      const obj=tpl.group.clone(true);
+      obj.traverse(o=>{
+        if(o.isMesh){
+          o.castShadow=true;o.receiveShadow=true;
+          if(tint!==undefined&&/container_body|concrete/.test(o.material.name||"")){
+            o.material=o.material.clone();o.material.color.setHex(tint);
+          }
+        }
+      });
+      grp.add(obj);
+    }
+    add(grp);
+    return grp;
+  };
   const fence=(x,z,rot,len)=>{
-    len=len||9;const pairs=[];
-    const n=Math.max(2,Math.round(len/2.25));
-    for(let i=0;i<=n;i++)
-      pairs.push([decorMats.woodDark,geoAt(UGeo.box,-len/2+len*i/n,0.58,0,0.16,1.16,0.16,0,0,(i%2?0.03:-0.03))]);
-    for(const y of [0.42,0.88])
-      pairs.push([decorMats.wood,geoAt(UGeo.box,0,y,0.06,len,0.15,0.07,0,0,0)]);
-    const grp=mergedGroup(pairs,x,z,rot);
+    len=len||9;
+    const grp=placeDecor("fence",x,z,rot,[len/9,1,1]);
     addCollider(x,z,0,1.2,"wall",grp,1,[len/2,0.3,rot]);
   };
   const sandbags=(x,z,rot,len)=>{
-    len=len||7;const pairs=[];
-    for(let row=0;row<3;row++){
-      const n=Math.round(len/1.15);
-      for(let i=0;i<n;i++)
-        pairs.push([decorMats.sandbag,geoAt(UGeo.box,
-          -len/2+0.6+i*1.15+(row%2)*0.4,0.26+row*0.42,(row%2?0.16:-0.16),
-          1.22,0.46,0.78,0,(i%3-1)*0.06,0)]);
-    }
-    const grp=mergedGroup(pairs,x,z,rot);
+    len=len||7;
+    const grp=placeDecor("sandbag",x,z,rot,[len/7,1,1]);
     addCollider(x,z,0,1.35,"wall",grp,2,[len/2,0.72,rot]);
   };
   const barricade=(x,z,rot)=>{
-    const pairs=[];
-    for(const bx of [-2.4,0,2.4])
-      pairs.push([decorMats.stone,geoAt(UGeo.box,bx,0.5,0,2.1,1.0,0.85,0,0,0)]);
-    for(let i=0;i<6;i++)
-      pairs.push([i%2?decorMats.whitePaint:decorMats.orangePaint,
-        geoAt(UGeo.box,-3.1+i*1.24,1.32,0,1.24,0.42,0.12,0,0,0)]);
-    for(const bx of [-3.2,3.2])
-      pairs.push([decorMats.metalDark,geoAt(UGeo.box,bx,0.75,0,0.18,1.5,0.18,0,0,0)]);
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("barricade",x,z,rot,1);
     addCollider(x,z,0,1.55,"wall",grp,2,[3.6,0.62,rot]);
   };
   const lamp=(x,z,rot)=>{
-    const pairs=[
-      [decorMats.metalDark,geoAt(UGeo.cyl,0,3.1,0,0.17,6.2,0.17,0,0,0)],
-      [decorMats.metalDark,geoAt(UGeo.box,0,6.25,-0.85,0.14,0.14,1.8,0,0,0)],
-      [decorMats.metalDark,geoAt(UGeo.box,0,6.18,-1.7,0.52,0.16,0.8,0,0,0)],
-      [decorMats.lampGlow,geoAt(UGeo.box,0,6.05,-1.7,0.42,0.1,0.66,0,0,0)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("lamp",x,z,rot,1);
     addCollider(x,z,0.34,6.4,"pole",grp,2);
   };
   const log=(x,z,rot,len)=>{
     len=len||8.5;
-    const pairs=[
-      [decorMats.trunk,geoAt(UGeo.cyl,0,0.55,0,1.1,len,1.1,0,0,Math.PI/2)],
-      [decorMats.wood,geoAt(UGeo.cyl,-len/2-0.03,0.55,0,1.02,0.08,1.02,0,0,Math.PI/2)],
-      [decorMats.wood,geoAt(UGeo.cyl,len/2+0.03,0.55,0,1.02,0.08,1.02,0,0,Math.PI/2)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("log",x,z,rot,[len/8.5,1,1]);
     addCollider(x,z,0,1.15,"wall",grp,2,[len/2,0.58,rot]);
   };
   const hayBale=(x,z,rot)=>{
-    const pairs=[
-      [decorMats.hay,geoAt(UGeo.cyl,0,1.05,0,2.1,1.7,2.1,0,0,Math.PI/2)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("haybale",x,z,rot,1);
     addCollider(x,z,1.15,2.1,"crate",grp,1);
   };
   const cactus=(x,z,rot,s)=>{
-    s=s||1;const green=new THREE.MeshStandardMaterial({color:0x4a7a3e,roughness:0.85,envMapIntensity:0.4});
-    track(green);
-    const pairs=[
-      [green,geoAt(UGeo.cyl,0,1.6*s,0,0.62*s,3.2*s,0.62*s,0,0,0)],
-      [green,geoAt(UGeo.sph,0,3.2*s,0,0.62*s,0.5*s,0.62*s,0,0,0)],
-      [green,geoAt(UGeo.cyl,0.62*s,2.0*s,0,0.4*s,1.3*s,0.4*s,0,0,0)],
-      [green,geoAt(UGeo.cyl,0.38*s,1.45*s,0,0.72*s,0.38*s,0.38*s,0,0,Math.PI/2)],
-      [green,geoAt(UGeo.cyl,-0.58*s,1.6*s,0,0.36*s,1.0*s,0.36*s,0,0,0)],
-      [green,geoAt(UGeo.cyl,-0.34*s,1.2*s,0,0.64*s,0.34*s,0.34*s,0,0,Math.PI/2)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
+    s=s||1;
+    const grp=placeDecor("cactus",x,z,rot,s);
     addCollider(x,z,0.55*s,3.4*s,"tree",grp,1);
   };
   const palm=(x,z,rot,s)=>{
-    s=s||1;const pairs=[];
-    let px=0,py=0;
-    for(let i=0;i<5;i++){
-      pairs.push([decorMats.trunk,geoAt(UGeo.cyl,px,py+0.85*s,0,0.42*s,1.8*s,0.42*s,0,0,-0.16)]);
-      px+=0.27*s;py+=1.66*s;
-    }
-    for(let i=0;i<8;i++){
-      const a=i/8*TAU;
-      pairs.push([decorMats.leaf,geoAt(UGeo.cone,
-        px+Math.cos(a)*1.7*s,py+0.55*s,Math.sin(a)*1.7*s,
-        0.85*s,4.4*s,0.16*s,Math.sin(a)*1.95,0,-Math.cos(a)*1.95+Math.PI)]);
-    }
-    pairs.push([decorMats.rust,geoAt(UGeo.sph,px,py+0.1*s,0,0.55*s,0.5*s,0.55*s,0,0,0)]);
-    const grp=mergedGroup(pairs,x,z,rot);
+    s=s||1;
+    const grp=placeDecor("palm",x,z,rot,s);
     addCollider(x,z,0.5*s,8.6*s,"tree",grp,1);
   };
   const stone=(x,z,rot,s)=>{
     s=s||1;
-    const pairs=[[decorMats.rock,geoAt(UGeo.ico,0,1.15*s,0,1.7*s,2.9*s,1.35*s,0.08,rot,0.1)]];
-    const grp=mergedGroup(pairs,x,z,0);
-    addCollider(x,z,1.05*s,2.7*s,"rock",grp,999);
+    place("rock",x,z,rot,s*0.5,1.05*s,2.7*s);
   };
   const rubble=(x,z,rot,s)=>{
-    s=s||1;const pairs=[];
-    for(let i=0;i<9;i++){
-      const a=rng()*TAU,d=rng()*2.1*s;
-      pairs.push([i%3?decorMats.stone:decorMats.brick,
-        geoAt(i%2?UGeo.ico:UGeo.box,Math.cos(a)*d,0.32*s+rng()*0.4*s,Math.sin(a)*d,
-          (0.7+rng()*1.3)*s,(0.55+rng()*0.8)*s,(0.7+rng()*1.2)*s,
-          rng()*0.7,rng()*TAU,rng()*0.7)]);
-    }
-    pairs.push([decorMats.trunk,geoAt(UGeo.cyl,0.4*s,0.75*s,0.2*s,0.22*s,4.6*s,0.22*s,0.5,rot,1.1)]);
-    const grp=mergedGroup(pairs,x,z,rot);
+    s=s||1;
+    place("rock",x,z,rot,s*0.42,0,0);
+    place("rock",x+1.8*s,z+0.7*s,rot+1.2,s*0.3,0,0);
+    place("rock",x-1.6*s,z-0.8*s,rot+2.4,s*0.26,0,0);
+    place("crate",x+0.5*s,z-1.4*s,rot+0.6,s*0.55,0,0);
+    const grp=new THREE.Group();grp.position.set(x,groundHeightAt(x,z),z);add(grp);
     addCollider(x,z,2.3*s,1.5*s,"rock",grp,999);
   };
   const crater=(x,z,r)=>{
@@ -2890,83 +3048,37 @@ function buildMap(mapDef){
     return mesh;
   };
   const container=(x,z,rot,color,stack)=>{
-    const mat=new THREE.MeshStandardMaterial({color,roughness:0.55,metalness:0.55,envMapIntensity:0.8});
-    mat.map=procTexture("container",3,1);if(!SOFTWARE_GL){mat.bumpMap=mat.map;mat.bumpScale=0.3;}
-    track(mat);
-    const pairs=[[mat,geoAt(UGeo.box,0,1.32,0,12,2.64,2.64,0,0,0)]];
-    if(stack)pairs.push([mat,geoAt(UGeo.box,0.7,3.96,0.15,12,2.64,2.64,0,0.03,0)]);
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("container",x,z,rot,1,color);
+    if(stack){
+      const top=placeDecor("container",x,z,rot+0.03,1,color);
+      top.position.y+=2.74;top.position.x+=Math.cos(rot)*0.7;top.position.z-=Math.sin(rot)*0.7;
+    }
     addCollider(x,z,0,stack?5.3:2.7,"crate",grp,2,[6.05,1.38,rot]);
   };
   const windmill=(x,z,rot)=>{
-    const pairs=[
-      [decorMats.stone,geoAt(UGeo.cyl,0,4.6,0,4.6,9.2,4.6,0,0,0)],
-      [decorMats.rust,geoAt(UGeo.cone,0,10.6,0,5.2,3.2,5.2,0,0,0)],
-      [decorMats.woodDark,geoAt(UGeo.box,0,1.5,-2.15,1.3,3,0.24,0,0,0)],
-      [decorMats.lampGlow,geoAt(UGeo.box,0,6.4,-2.05,0.8,1.1,0.16,0,0,0)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("windmill",x,z,rot,1);
     const blades=new THREE.Group();
-    const bladePairs=[];
-    for(let i=0;i<4;i++){
-      const a=i*Math.PI/2;
-      bladePairs.push([decorMats.wood,geoAt(UGeo.box,
-        Math.cos(a)*2.9,Math.sin(a)*2.9,0,1.15,5.6,0.12,0,0,a+Math.PI/2)]);
+    const bt=decorTemplates["windmill-blades"];
+    if(bt){
+      const b=bt.group.clone(true);
+      b.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+      blades.add(b);
     }
-    bladePairs.push([decorMats.metalDark,geoAt(UGeo.sph,0,0,0,0.8,0.8,0.8,0,0,0)]);
-    const byMat=new Map();
-    for(const [mat,geo] of bladePairs){
-      if(!byMat.has(mat))byMat.set(mat,[]);
-      byMat.get(mat).push(geo);
-    }
-    for(const [mat,geos] of byMat){
-      const merged=mergeGeos(geos);
-      track(merged);
-      const mesh=new THREE.Mesh(merged,mat);mesh.castShadow=true;blades.add(mesh);
-    }
-    blades.position.set(0,9.4,-2.7);
+    blades.position.set(0,9.4,-2.75);
     grp.add(blades);
     mapFx.spinners.push(blades);
     addCollider(x,z,2.7,11,"rock",grp,999);
   };
   const crane=(x,z,rot)=>{
-    const pairs=[];
-    for(const sx of [-3.4,3.4])for(const sz of [-3.4,3.4])
-      pairs.push([decorMats.metalOrange,geoAt(UGeo.box,sx,7,sz,0.65,14,0.65,0,0,0)]);
-    pairs.push([decorMats.metalOrange,geoAt(UGeo.box,0,14.4,0,8.6,1.1,8.6,0,0,0)]);
-    pairs.push([decorMats.metalDark,geoAt(UGeo.box,0,16.4,0,1.1,4.2,1.1,0,0,0)]);
-    pairs.push([decorMats.metalOrange,geoAt(UGeo.box,7.5,17.6,0,19,0.85,0.85,0,0,0.1)]);
-    pairs.push([decorMats.metalDark,geoAt(UGeo.box,-4.6,17.2,0,4.6,1.7,2.2,0,0,0)]);
-    pairs.push([decorMats.metalDark,geoAt(UGeo.cyl,14.5,11.5,0,0.09,11,0.09,0,0,0)]);
-    pairs.push([decorMats.metalDark,geoAt(UGeo.box,14.5,5.8,0,3.4,0.5,1.6,0,0,0)]);
-    pairs.push([decorMats.lampGlow,geoAt(UGeo.box,2.6,15.6,2.6,1.7,1.5,1.7,0,0,0)]);
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("crane",x,z,rot,1);
     addCollider(x,z,4.6,15,"rock",grp,999);
   };
   const billboard=(x,z,rot)=>{
-    const pairs=[
-      [decorMats.metalDark,geoAt(UGeo.cyl,-4.4,3.4,0,0.34,6.8,0.34,0,0,0)],
-      [decorMats.metalDark,geoAt(UGeo.cyl,4.4,3.4,0,0.34,6.8,0.34,0,0,0)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
-    const panelMat=new THREE.MeshStandardMaterial({map:makeBillboardTex(),roughness:0.6,envMapIntensity:0.6});
-    const panelGeo=new THREE.BoxGeometry(13,6.5,0.35);track(panelMat,panelGeo);
-    const panel=new THREE.Mesh(panelGeo,panelMat);
-    panel.position.set(0,9.6,0);panel.castShadow=true;grp.add(panel);
+    const grp=placeDecor("billboard",x,z,rot,1);
     addCollider(x,z,0,7,"pole",grp,3,[4.8,0.5,rot]);
   };
   const snowman=(x,z,rot)=>{
-    const pairs=[
-      [decorMats.snow,geoAt(UGeo.sph,0,0.75,0,1.7,1.5,1.7,0,0,0)],
-      [decorMats.snow,geoAt(UGeo.sph,0,1.95,0,1.15,1.1,1.15,0,0,0)],
-      [decorMats.snow,geoAt(UGeo.sph,0,2.85,0,0.78,0.75,0.78,0,0,0)],
-      [decorMats.orangePaint,geoAt(UGeo.cone,0,2.85,-0.55,0.2,0.75,0.2,-Math.PI/2,0,0)],
-      [decorMats.metalDark,geoAt(UGeo.cyl,0,3.42,0,0.72,0.55,0.72,0,0,0.08)],
-      [decorMats.metalDark,geoAt(UGeo.cyl,0,3.18,0,1.05,0.09,1.05,0,0,0.08)],
-      [decorMats.trunk,geoAt(UGeo.cyl,0.95,2.25,0,0.11,1.5,0.11,0,0,1.05)],
-      [decorMats.trunk,geoAt(UGeo.cyl,-0.95,2.25,0,0.11,1.5,0.11,0,0,-1.05)]
-    ];
-    const grp=mergedGroup(pairs,x,z,rot);
+    const grp=placeDecor("snowman",x,z,rot,1);
     addCollider(x,z,0.85,3.2,"crate",grp,1);
   };
 
@@ -2980,11 +3092,7 @@ function buildMap(mapDef){
     // church with spire (mirrored pair)
     MD((x,z,rot)=>{
       place("house",x,z,rot,[1.05,1.5,1.05],8,10.5,0xe8e0cc,0.4);
-      const cx=x+Math.sin(rot)*0,cz=z;
-      bCyl(decorMats.stone,x,z,0,3.4,13,3.4,6.5);
-      bPush(decorMats.rust,geoAt(UGeo.cone,x,groundHeightAt(x,z)+15.2,z,4.4,5.4,4.4,0,rot,0));
-      bBox(decorMats.lampGlow,x,z-Math.cos(rot)*1.75,rot,0.9,1.7,0.18,8.6);
-      void cx;void cz;
+      placeDecor("church",x,z,rot,0.88); // tháp chuông Blender, đồng hồ + thánh giá vàng
     },-60,-62,0.7);
     MD(windmill,82,-76,-0.6);
     MP("wall",-22,-48,0.5,1.1,4.8,2.7);
@@ -3098,9 +3206,11 @@ function buildMap(mapDef){
     ];
     blocks.forEach(([x,z,sc,tint],i)=>{
       const ruined=i===1||i===6;
-      MP("house",x,z,(i%2?Math.PI/2:0)+(rng()*0.1-0.05),
-        [sc,sc*(ruined?0.95:1.55),sc],8.4,ruined?8:12,
-        ruined?0x4c443a:tint,ruined?0.55:0.42);
+      MD((bx,bz,rot)=>{
+        const grp=placeDecor("building",bx,bz,rot,
+          [sc*0.62,sc*(ruined?0.34:0.58),sc*0.62],ruined?0x4c443a:tint);
+        addCollider(bx,bz,0,ruined?10:17,"house",grp,4,[5.2*sc,5.2*sc,rot]);
+      },x,z,(i%2?Math.PI/2:0)+(rng()*0.1-0.05));
     });
     MP("wall",-14,-46,0.4,1.15,4.9,2.7,0x8a7a68,0.4);
     MP("wall",44,-12,-0.9,1.15,4.9,2.7,0x8a7a68,0.4);
@@ -3361,13 +3471,9 @@ function buildMap(mapDef){
   /* --- instanced grass tufts + bushes --- */
   const grassCount=Math.round((M.grass!==undefined?M.grass:700)*(IS_MOBILE?0.5:1));
   if(grassCount>0){
-    const tuftGeo=(()=>{ // two crossed alpha planes
-      const p1=new THREE.PlaneGeometry(1.5,1.05);p1.translate(0,0.5,0);
-      const p2=p1.clone();p2.rotateY(Math.PI/2);
-      return mergeGeos([p1,p2]);
-    })();
-    const tuftMat=new THREE.MeshStandardMaterial({map:procTexture("tuft",1,1),
-      alphaTest:0.42,side:THREE.DoubleSide,roughness:0.95,metalness:0,envMapIntensity:0.3});
+    const tuftGeo=decorGeometry("grass")||new THREE.ConeGeometry(0.6,1.1,7);
+    const tuftMat=new THREE.MeshStandardMaterial({vertexColors:true,
+      roughness:0.95,metalness:0,envMapIntensity:0.3,flatShading:true});
     track(tuftGeo,tuftMat);
     const inst=new THREE.InstancedMesh(tuftGeo,tuftMat,grassCount);
     const dummy=new THREE.Object3D(),col=new THREE.Color();
@@ -3391,9 +3497,9 @@ function buildMap(mapDef){
       dummy.scale.set(sc,sc*(0.8+rng()*0.7),sc);
       dummy.updateMatrix();
       inst.setMatrixAt(placedG,dummy.matrix);
-      col.setHSL(0.24+rng()*0.05,0.35+rng()*0.2,0.55+rng()*0.3);
-      if(M.id==="desert")col.setHSL(0.11,0.5,0.62+rng()*0.2);
-      if(M.id==="snow")col.setHSL(0.55,0.1,0.92+rng()*0.08);
+      col.setHSL(0.24+rng()*0.05,0.18,0.82+rng()*0.3);
+      if(M.id==="desert")col.setHSL(0.11,0.55,0.72+rng()*0.2);
+      if(M.id==="snow")col.setHSL(0.55,0.08,1.0);
       inst.setColorAt(placedG,col);
       placedG++;
     }
@@ -3403,8 +3509,8 @@ function buildMap(mapDef){
   }
   const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*(IS_MOBILE?0.65:1))*1.4|0;
   if(bushCount>0){
-    const bushGeo=new THREE.IcosahedronGeometry(0.85,1);
-    const bushMat=new THREE.MeshStandardMaterial({map:procTexture("pine",2,2),
+    const bushGeo=decorGeometry("bush")||new THREE.IcosahedronGeometry(0.85,1);
+    const bushMat=new THREE.MeshStandardMaterial({vertexColors:true,
       roughness:0.95,metalness:0,envMapIntensity:0.35,flatShading:true});
     track(bushGeo,bushMat);
     // cụm bụi cỏ mai phục đối xứng hai phe: điểm ẩn nấp thật trên các làn đánh
@@ -3418,14 +3524,14 @@ function buildMap(mapDef){
     const dummy=new THREE.Object3D(),col=new THREE.Color();
     let placedB=0,guard=0;
     const putBush=(x,z,sc)=>{
-      dummy.position.set(x,groundHeightAt(x,z)+0.42*sc,z);
-      dummy.rotation.set(rng()*0.4,rng()*TAU,rng()*0.4);
-      dummy.scale.set(sc,sc*0.95,sc);
+      dummy.position.set(x,groundHeightAt(x,z)-0.06,z);
+      dummy.rotation.set(0,rng()*TAU,0);
+      dummy.scale.set(sc*0.62,sc*0.62,sc*0.62);
       dummy.updateMatrix();
       inst.setMatrixAt(placedB,dummy.matrix);
-      col.setHSL(0.26+rng()*0.05,0.32+rng()*0.18,0.52+rng()*0.26);
-      if(M.id==="snow")col.setHSL(0.55,0.12,0.9+rng()*0.1);
-      if(M.id==="desert")col.setHSL(0.13,0.42,0.55+rng()*0.18);
+      col.setHSL(0.26+rng()*0.05,0.16,0.85+rng()*0.3);
+      if(M.id==="snow")col.setHSL(0.55,0.08,1.0);
+      if(M.id==="desert")col.setHSL(0.13,0.45,0.75+rng()*0.18);
       inst.setColorAt(placedB,col);
       placedB++;
     };
@@ -3505,18 +3611,22 @@ function buildMap(mapDef){
 
   /* --- distant scenery --- */
   if(M.cityBlocks){
-    const bMat=new THREE.MeshStandardMaterial({map:procTexture("building",1,1),
-      roughness:0.92,metalness:0.05,envMapIntensity:0.4});
-    track(bMat);
-    const geos=[];
-    for(let i=0;i<46;i++){
-      const a=i/46*TAU+rng()*0.09,d=305+rng()*130,h=42+rng()*92;
-      geos.push(geoAt(UGeo.box,Math.cos(a)*d,h/2-3,Math.sin(a)*d,
-        24+rng()*26,h,24+rng()*26,0,rng()*TAU,0));
+    const bGeo=decorGeometry("building");
+    if(bGeo){
+      const bMat=new THREE.MeshStandardMaterial({vertexColors:true,
+        roughness:0.92,metalness:0.05,envMapIntensity:0.4});
+      track(bMat);
+      const inst=new THREE.InstancedMesh(bGeo,bMat,46);
+      const dummy=new THREE.Object3D();
+      for(let i=0;i<46;i++){
+        const a=i/46*TAU+rng()*0.09,d=305+rng()*130,h=42+rng()*92;
+        dummy.position.set(Math.cos(a)*d,-3,Math.sin(a)*d);
+        dummy.rotation.set(0,rng()*TAU,0);
+        dummy.scale.set((24+rng()*26)/16,h/30,(24+rng()*26)/16);
+        dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
+      }
+      add(inst);
     }
-    const merged=mergeGeos(geos);
-    track(merged);
-    add(new THREE.Mesh(merged,bMat));
   }else if(M.port){
     // sea with animated texture + detailed ship + harbour silhouettes
     const seaTex=procTexture("water",10,16);
@@ -3526,31 +3636,18 @@ function buildMap(mapDef){
     const seaGeo=new THREE.PlaneGeometry(480,820);track(seaMat,seaGeo);
     const sea=new THREE.Mesh(seaGeo,seaMat);
     sea.rotation.x=-Math.PI/2;sea.position.set(MAP_R+248,0.32,0);add(sea);
-    const shipPairs=[
-      [new THREE.MeshStandardMaterial({color:0x37424a,roughness:0.7,metalness:0.4,envMapIntensity:0.7}),
-        geoAt(UGeo.box,0,3.2,0,17,7.5,86,0,0,0)],
-      [decorMats.rust,geoAt(UGeo.box,0,0.6,0,17.4,2.2,86.4,0,0,0)],
-      [decorMats.whitePaint,geoAt(UGeo.box,0,11.5,-32,13,10,15,0,0,0)],
-      [decorMats.metalDark,geoAt(UGeo.box,0,15.4,-32,13.4,1.8,15.4,0,0,0)],
-      [decorMats.metalDark,geoAt(UGeo.cyl,0,19,-36,1.6,7,1.6,0,0,0)]
-    ];
-    track(shipPairs[0][0]);
-    const contCols=[0xb8432e,0x2e6ab8,0x2e8a5a,0xc9862e];
-    for(let i=0;i<4;i++){
-      const cm=new THREE.MeshStandardMaterial({color:contCols[i],roughness:0.6,metalness:0.4});
-      cm.map=procTexture("container",3,1);track(cm);
-      shipPairs.push([cm,geoAt(UGeo.box,(i%2?3.4:-3.4),8.6+(i>1?3.1:0),-8+i*13,6.4,3,12,0,0,0)]);
-    }
-    const ship=mergedGroup(shipPairs,MAP_R+78,-52,0.04);
+    const ship=placeDecor("ship",MAP_R+78,-52,0.04,1.35);
     ship.position.y=0.2;
     mapFx.spinners.push({userData:{ship:true},position:ship.position,rotation:ship.rotation});
     // far shore hills across the water
-    const farMat=new THREE.MeshStandardMaterial({color:0x5d7a86,roughness:1,flatShading:true});
-    track(farMat);
     for(let i=0;i<7;i++){
-      const geo=new THREE.ConeGeometry(90+rng()*70,42+rng()*36,7);track(geo);
-      const m=new THREE.Mesh(geo,farMat);
-      m.position.set(MAP_R+390+rng()*80,16,-360+i*118+rng()*36);
+      const rt=propTemplates.rock;
+      if(!rt)break;
+      const m=rt.group.clone(true);
+      m.traverse(o=>{if(o.isMesh)o.material=propMaterial(o.material,M,0x5d7a86,0.55);});
+      m.position.set(MAP_R+390+rng()*80,-6,-360+i*118+rng()*36);
+      m.rotation.y=rng()*TAU;
+      m.scale.set(16+rng()*10,11+rng()*7,16+rng()*10);
       add(m);
     }
   }
@@ -3892,136 +3989,14 @@ function flagDataURL(code){
 
 function buildGarage(){
   setEnvironment(garageScene,"garage",0x33402a,0x59663e,0xffe6b0,0x2c3519);
-  const floorMat=new THREE.MeshStandardMaterial({map:procTexture("portGround",9,9),
-    color:0xa8aca0,roughness:0.34,metalness:0.28,envMapIntensity:1.05}); // polished concrete sheen
-  if(!SOFTWARE_GL){floorMat.bumpMap=floorMat.map;floorMat.bumpScale=0.18;}
-  const floor=new THREE.Mesh(new THREE.CircleGeometry(34,52),floorMat);
-  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;garageScene.add(floor);
-  const padMat=new THREE.MeshStandardMaterial({map:procTexture("plaza",1,1),
-    color:0xc4c0b0,roughness:0.28,metalness:0.38,envMapIntensity:1.25});
-  const pad=new THREE.Mesh(new THREE.CircleGeometry(8.6,52),padMat);
-  pad.rotation.x=-Math.PI/2;pad.position.y=0.03;pad.receiveShadow=true;garageScene.add(pad);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(8.15,8.6,72),
-    new THREE.MeshBasicMaterial({color:0xffb02e,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;ring.position.y=0.05;garageScene.add(ring);
-  const ring2=new THREE.Mesh(new THREE.RingGeometry(11.8,12.05,72),
-    new THREE.MeshBasicMaterial({color:0x8fe04a,transparent:true,opacity:0.5,side:THREE.DoubleSide}));
-  ring2.rotation.x=-Math.PI/2;ring2.position.y=0.04;garageScene.add(ring2);
-
-  // hangar shell: panelled back wall, side walls, roof beams, light strips
-  const wallMat=new THREE.MeshStandardMaterial({map:procTexture("container",7,2),
-    color:0x77806a,roughness:0.82,metalness:0.35,envMapIntensity:0.5});
-  if(!SOFTWARE_GL){wallMat.bumpMap=wallMat.map;wallMat.bumpScale=0.35;}
-  const backWall=new THREE.Mesh(new THREE.PlaneGeometry(96,36),wallMat);
-  backWall.position.set(0,15,-27);backWall.receiveShadow=true;garageScene.add(backWall);
-  for(const sx of [-1,1]){
-    const side=new THREE.Mesh(new THREE.PlaneGeometry(62,36),wallMat);
-    side.position.set(sx*34,15,-2);side.rotation.y=-sx*Math.PI/2.6;
-    side.receiveShadow=true;garageScene.add(side);
+  /* FULL BLENDER hangar (assets/blender-01ffa1b5b26d.glb): sàn, sân trưng bày viền vàng,
+     tường panel, xà thép, banner chữ nổi, cửa cuốn, đèn treo, thùng đạn,
+     tủ đồ nghề — dựng trong Blender, JS chỉ đặt đèn. */
+  if(garageModel){
+    const hangar=garageModel.clone(true);
+    garageScene.add(hangar);
   }
-  const beamMat=new THREE.MeshStandardMaterial({color:0x2e332a,roughness:0.6,metalness:0.6,envMapIntensity:0.6});
-  for(let i=0;i<5;i++){
-    const beam=new THREE.Mesh(new THREE.BoxGeometry(72,0.9,0.9),beamMat);
-    beam.position.set(0,17.5-i*0.4,-22+i*10);garageScene.add(beam);
-  }
-  const stripMat=new THREE.MeshBasicMaterial({color:0xffe2a8});
-  for(const sx of [-19,-6.5,6.5,19]){
-    const strip=new THREE.Mesh(new THREE.BoxGeometry(8.5,0.32,0.32),stripMat);
-    strip.position.set(sx,16.6,-24.5);garageScene.add(strip);
-    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:0xffd98c,
-      transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(13,3.4,1);glow.position.set(sx,16.6,-24.2);garageScene.add(glow);
-  }
-  for(const sx of [-1,1]){
-    const pillar=new THREE.Mesh(new THREE.BoxGeometry(1.5,19,1.5),beamMat);
-    pillar.position.set(sx*21,9.5,-19);pillar.castShadow=true;garageScene.add(pillar);
-    const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.56,2.6,1.56),
-      new THREE.MeshStandardMaterial({color:0xffb02e,roughness:0.6,envMapIntensity:0.6}));
-    stripe.position.set(sx*21,1.6,-19);garageScene.add(stripe);
-  }
-  // banner on the back wall
-  const banner=new THREE.Mesh(new THREE.PlaneGeometry(21,10.5),
-    new THREE.MeshStandardMaterial({map:makeBillboardTex(),roughness:0.75,envMapIntensity:0.4}));
-  banner.position.set(0,12.6,-26.7);garageScene.add(banner);
-
-  // workshop props around the pad
-  const dropProp=(type,x,z,rot,scale,tint,amt)=>{
-    const tpl=propTemplates[type];if(!tpl)return;
-    const obj=tpl.group.clone();
-    obj.traverse(o=>{
-      if(o.isMesh){
-        o.material=propMaterial(o.material,MAPS[0],tint,amt);
-        o.castShadow=true;o.receiveShadow=true;
-      }
-    });
-    obj.position.set(x,0,z);obj.rotation.y=rot;obj.scale.setScalar(scale);
-    garageScene.add(obj);
-  };
-  dropProp("crate",-14.5,-7,0.4,2.3);dropProp("crate",-13.2,-4.6,1.1,1.8);
-  dropProp("crate",14.8,-8,-0.5,2.3);dropProp("crate",15.6,-5,0.2,1.7);
-  dropProp("barrel",-16.5,-3.4,0,2);dropProp("barrel",-15.4,-1.6,0,2);
-  dropProp("barrel",16.8,-2.4,0,2);dropProp("barrel",17.6,-4.4,0,1.85);
-  dropProp("crate",-12.5,4.5,0.9,1.6);dropProp("crate",13,5.5,-0.8,1.6);
-  // spare road wheels + tool cabinet + ammo shells rack
-  const wheelMat=new THREE.MeshStandardMaterial({color:0x3a3d34,roughness:0.8,metalness:0.4,envMapIntensity:0.6});
-  wheelMat.map=procTexture("rubber",2,1);
-  for(let i=0;i<4;i++){
-    const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.34,10,22),wheelMat);
-    wheel.position.set(-12.8,0.9+i*0.02,-10.5+i*0.55);
-    wheel.rotation.y=0.35;wheel.castShadow=true;garageScene.add(wheel);
-  }
-  const cabinet=new THREE.Mesh(new THREE.BoxGeometry(3.4,4.6,1.5),
-    new THREE.MeshStandardMaterial({color:0xa83226,roughness:0.45,metalness:0.5,envMapIntensity:0.8}));
-  cabinet.position.set(13.4,2.3,-11.5);cabinet.rotation.y=-0.3;
-  cabinet.castShadow=true;garageScene.add(cabinet);
-  const shellMatG=new THREE.MeshStandardMaterial({color:0xc9a84e,roughness:0.32,metalness:0.9,envMapIntensity:1.1});
-  for(let i=0;i<5;i++){
-    const shell=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.24,1.5,12),shellMatG);
-    shell.position.set(11.2+i*0.62,0.75,-9.6);
-    shell.castShadow=true;garageScene.add(shell);
-    const tip=new THREE.Mesh(new THREE.ConeGeometry(0.21,0.55,12),
-      new THREE.MeshStandardMaterial({color:0x4a4c48,roughness:0.4,metalness:0.85,envMapIntensity:1}));
-    tip.position.set(11.2+i*0.62,1.78,-9.6);garageScene.add(tip);
-  }
-  // roller shutter door on the right of the back wall
-  const doorMat=new THREE.MeshStandardMaterial({map:procTexture("container",1,7),
-    color:0x8a9484,roughness:0.5,metalness:0.65,envMapIntensity:0.85});
-  if(!SOFTWARE_GL){doorMat.bumpMap=doorMat.map;doorMat.bumpScale=0.4;}
-  const door=new THREE.Mesh(new THREE.PlaneGeometry(17,13.5),doorMat);
-  door.position.set(25.5,6.75,-26.6);door.receiveShadow=true;garageScene.add(door);
-  const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(18.2,0.9,0.7),beamMat);
-  doorFrame.position.set(25.5,13.9,-26.5);garageScene.add(doorFrame);
-  for(const sx of [-1,1]){
-    const rail=new THREE.Mesh(new THREE.BoxGeometry(0.7,13.8,0.7),beamMat);
-    rail.position.set(25.5+sx*8.8,6.9,-26.5);garageScene.add(rail);
-  }
-  const doorStripe=new THREE.Mesh(new THREE.BoxGeometry(17,1.1,0.15),
-    new THREE.MeshStandardMaterial({color:0xffb02e,roughness:0.6,envMapIntensity:0.6}));
-  doorStripe.position.set(25.5,0.85,-26.45);garageScene.add(doorStripe);
-  // nation flag banner on the left of the back wall (follows the selected tank)
-  const flagMatG=new THREE.MeshStandardMaterial({map:flagTexture(selectedTank().code),
-    roughness:0.85,metalness:0,envMapIntensity:0.4});
-  const flagBanner=new THREE.Mesh(new THREE.PlaneGeometry(11,7.3),flagMatG);
-  flagBanner.position.set(-25.5,12.4,-26.6);garageScene.add(flagBanner);
-  const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,12.4,8),beamMat);
-  flagPole.rotation.z=Math.PI/2;flagPole.position.set(-25.5,16.3,-26.5);garageScene.add(flagPole);
-  window.__garageFlagMat=flagMatG;
-  // hanging ceiling lamps
-  for(const lx of [-13,0,13]){
-    const cord=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,4.6,6),beamMat);
-    cord.position.set(lx,15.4,-9);garageScene.add(cord);
-    const shade=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.25,18,1,true),
-      new THREE.MeshStandardMaterial({color:0x2e4a34,roughness:0.45,metalness:0.6,
-        envMapIntensity:0.8,side:THREE.DoubleSide}));
-    shade.position.set(lx,12.9,-9);garageScene.add(shade);
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),
-      new THREE.MeshBasicMaterial({color:0xffe2a8}));
-    bulb.position.set(lx,12.45,-9);garageScene.add(bulb);
-    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:0xffd98c,
-      transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(6.5,6.5,1);glow.position.set(lx,12.4,-9);garageScene.add(glow);
-  }
-  // floating dust in the light
+  // floating dust in the light (hiệu ứng hạt, không phải model)
   const N=220,pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){
     pos[i*3]=rand(-22,22);pos[i*3+1]=rand(0.4,15);pos[i*3+2]=rand(-20,12);
@@ -4032,17 +4007,18 @@ function buildGarage(){
     map:TEX_SOFT,transparent:true,opacity:0.5,depthWrite:false}));
   dust.frustumCulled=false;garageScene.add(dust);
   window.__garageDust=dust;
-
-  const spot=new THREE.SpotLight(0xffe6b0,1400,90,0.58,0.45,1.7);
+  const spot=new THREE.SpotLight(0xffe6b0,1500,95,0.58,0.45,1.7);
   spot.position.set(11,21,9);spot.castShadow=!SOFTWARE_GL;
   spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-0.0004;
   garageScene.add(spot);garageScene.add(spot.target);
-  const rimWarm=new THREE.PointLight(0xff9a3e,260,60,1.8);
+  const rimWarm=new THREE.PointLight(0xff9a3e,280,62,1.8);
   rimWarm.position.set(-17,7,-13);garageScene.add(rimWarm);
-  const rimCool=new THREE.PointLight(0x6ab8ff,200,60,1.8);
+  const rimCool=new THREE.PointLight(0x6ab8ff,220,62,1.8);
   rimCool.position.set(17,6,-12);garageScene.add(rimCool);
-  const fill=new THREE.PointLight(0xfff2d8,120,55,1.8);
+  const fill=new THREE.PointLight(0xfff2d8,150,58,1.8);
   fill.position.set(0,5,17);garageScene.add(fill);
+  const key=new THREE.DirectionalLight(0xfff0d0,1.15);
+  key.position.set(14,20,16);garageScene.add(key);
 }
 
 /* ---------------- game state ---------------- */
@@ -4050,7 +4026,7 @@ const G={
   state:"loading", // garage | countdown | battle | paused | ended
   tanks:[],shells:[],particles:[],debris:[],falling:[],player:null,
   cap:[0,0],timer:BATTLE_TIME,elapsed:0,
-  selectedTankId:"t3485",selectedMapId:"village",resolvedMapId:"village",filterNation:"all",filterType:"all",garageTank:null,garageYaw:0.7,garagePitch:0,garageZoom:1,
+  selectedTankId:"leo2ax",selectedMapId:"village",resolvedMapId:"village",filterNation:"all",filterType:"all",garageTank:null,garageYaw:0.7,garagePitch:0,garageZoom:1,
   stats:{dmg:0,kills:0,shots:0,hits:0},
   aimYaw:0,aimPitch:0.02,sniper:false,shake:0,artyMode:false,artyX:0,artyZ:-60,allowPortrait:false,
   spectateTarget:null,announceCd:0,capWarnCd:0,slowT:0,smoke:[],lockTarget:null,ammoIdx:0,
@@ -4116,11 +4092,11 @@ function variantMaterial(mat,def,team){
       else if(/camo/.test(name))m.color.setHex(def.col).multiplyScalar(0.68);
       else m.color.setHex(def.col);
       if(team===1)m.color.lerp(new THREE.Color(0xa8321e),0.36);
-      if(def.prem){ // sơn PREMIUM: kim loại bóng, điểm nhấn vàng phát sáng nhẹ
-        m.metalness=0.58;m.roughness=0.33;m.envMapIntensity=1.45;
-        if(/accent/.test(name)&&m.emissive){
-          m.emissive.setHex(0x8a5c08);m.emissiveIntensity=0.42;
-        }
+      if(def.prem){ // sơn PREMIUM VIP trên khung Blender: thân satin, điểm nhấn vàng kim thật
+        if(/accent/.test(name)){
+          m.metalness=0.95;m.roughness=0.22;m.envMapIntensity=1.7;
+          if(m.emissive){m.emissive.setHex(0x6a4706);m.emissiveIntensity=0.35;}
+        }else{m.metalness=0.38;m.roughness=0.4;m.envMapIntensity=1.2;}
       }
     }else if(team===1){
       m.color.setRGB(clamp(m.color.r*2.1+0.05,0,1),clamp(m.color.g*0.5,0,1),clamp(m.color.b*0.42,0,1));
@@ -4136,7 +4112,10 @@ function applyVariant(hull,tpl,def,team){
   for(const c of turret.children)if(c.isGroup)gun=c;
   hull.scale.set(tpl.scale*def.w,tpl.scale*def.h,tpl.scale*def.l);
   hull.position.y=tpl.groundY*def.h;
-  turret.scale.set(turret.scale.x*def.tw,turret.scale.y*def.th,turret.scale.z*def.tl);
+  /* khung Blender chi tiết sẵn: kẹp tỉ lệ bóp tháp để RWS/APS/dàn rocket
+     không bị dẹp lép như thời mượn khung cũ (th 0.28 của Scud...) */
+  turret.scale.set(turret.scale.x*clamp(def.tw,0.82,1.34),
+    turret.scale.y*clamp(def.th,0.64,1.24),turret.scale.z*clamp(def.tl,0.85,1.4));
   gun.scale.set(gun.scale.x*def.caliber,gun.scale.y*def.caliber,gun.scale.z*def.barrel);
   return{turret,gun};
 }
@@ -4262,9 +4241,9 @@ const detailMats={
   rust:new THREE.MeshStandardMaterial({color:0x6d4a2c,roughness:0.85,metalness:0.35,envMapIntensity:0.5}),
   canvas:new THREE.MeshStandardMaterial({color:0x5d6248,roughness:0.95,metalness:0,envMapIntensity:0.35})
 };
-detailMats.darkMetal.map=procTexture("steel",1,1);
-detailMats.rust.map=procTexture("barrel",1,1);
-detailMats.canvas.map=procTexture("sandbag",1,1);
+
+
+
 const paintMatCache=new Map();
 function detailPaintMat(def,team){
   const key=def.id+"|"+team;
@@ -4272,7 +4251,7 @@ function detailPaintMat(def,team){
   const col=new THREE.Color(def.col2);
   if(team===1)col.lerp(new THREE.Color(0xa8321e),0.36);
   const m=new THREE.MeshStandardMaterial({color:col,roughness:0.52,metalness:0.3,envMapIntensity:0.9});
-  m.map=procTexture("paint",1,1);if(!SOFTWARE_GL){m.bumpMap=m.map;m.bumpScale=0.1;}
+  
   paintMatCache.set(key,m);
   return m;
 }
@@ -4357,8 +4336,13 @@ function tankDecalTexture(def,team){
   return t;
 }
 function decorateTank(hull,turret,gun,def,team,tpl){
-  if((def.id==="sarmat"||def.id==="katyusha")&&templates[def.id]===tpl){
-    gun.visible=false;return; // model Blender GLB thật, đủ chi tiết sẵn
+  if(tpl&&tpl.blenderModel){
+    /* FULL BLENDER: chi tiết (ERA, RWS, APS, giỏ đạn, ăng-ten, viền vàng VIP,
+       2 nòng, dàn rocket...) đã dựng sẵn trong Blender — JS không vẽ thêm
+       hộp/trụ canvas nào lên xe nữa. */
+    if(def.twin)gun.userData.twinOff=0.42;
+    if(def.rocket)gun.visible=false;
+    return;
   }
   const hb=tpl.hullBox,tb=tpl.turretBox,gb=tpl.gunBox;
   const hw=hb.max.x-hb.min.x,hh=hb.max.y-hb.min.y,hl=hb.max.z-hb.min.z;
@@ -4631,7 +4615,7 @@ function decorateTank(hull,turret,gun,def,team,tpl){
 
 
 /* ---------------- particles & effects ---------------- */
-const FX_Q=SOFTWARE_GL?0.5:(IS_MOBILE?0.74:1.18); // hiệu ứng dày hơn, vẫn theo lớp máy
+let FX_Q=SOFTWARE_GL?0.5:(IS_MOBILE?0.74:1.18); // hiệu ứng dày hơn, vẫn theo lớp máy
 function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opts){
   if(G.particles.length>(SOFTWARE_GL?320:(IS_MOBILE?540:820)))return;
   opts=opts||{};
@@ -5414,18 +5398,13 @@ function makeRocketMesh(kind){
   const g=new THREE.Group();
   const big=kind>=2,L=kind===3?9.2:kind===4?2.3:big?5.6:2.5,
         R=kind===3?0.72:kind===4?0.3:big?0.42:0.17;
-  const body=new THREE.Mesh(rocketGeos.body,rocketMats.body);
-  body.scale.set(R*2,L*0.78,R*2);body.rotation.x=Math.PI/2;g.add(body);
-  /* Object3D.lookAt hướng +Z về phía mục tiêu: đầu đạn ở +Z, đuôi lửa ở -Z
-     (trước đây ngược: tên lửa bay đuôi đi trước, đầu đỏ chỉ xuống đất). */
-  const tip=new THREE.Mesh(rocketGeos.tip,rocketMats.tip);
-  tip.scale.set(R*2,L*0.3,R*2);tip.rotation.x=Math.PI/2;tip.position.z=L*0.53;g.add(tip);
-  for(let i=0;i<4;i++){
-    const fin=new THREE.Mesh(rocketGeos.fin,rocketMats.fin);
-    const a=i*Math.PI/2+0.4;
-    fin.position.set(Math.cos(a)*R*1.25,Math.sin(a)*R*1.25,-L*0.36);
-    fin.rotation.z=a;fin.scale.setScalar(big?2.1:1);
-    g.add(fin);
+  const tpl=decorTemplates.rocket;
+  if(tpl){
+    const inner=tpl.group.clone(true);
+    inner.rotation.y=Math.PI; // mũi tên lửa Blender -> +Z hướng bay
+    inner.scale.set(R*2,R*2,L/3.72);
+    inner.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+    g.add(inner);
   }
   const flame=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:0xffa63e,
     transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -5473,7 +5452,7 @@ function startSarmatCam(shell){
   syncSarmatAutoBtn();
   announce(shell.lockTank?
     "SARMAT TỰ KHÓA: "+shell.lockTank.def.name+" ("+shell.lockTank.name+") — camera đang theo quỹ đạo!":
-    "SARMAT ĐÃ PHÓNG — camera đang theo quỹ đạo, lái điểm rơi bằng joystick!");
+    "SARMAT ĐÃ PHÓNG — camera đang theo quỹ đạo, lái điểm rơi bằng mũi tên lái!");
 }
 function syncSarmatAutoBtn(){
   const b=$("btnSarmatAuto");if(!b||!G.sarmatCam)return;
@@ -5655,7 +5634,7 @@ function fireShell(tank,dirOverride,opts){
     splash:opts.splash!==undefined?opts.splash:(def.splash||0),
     rocket:def.rocket||0,burn:def.rocket===3?3.6:def.rocket===2?2.6:(def.rocket?1.5:0),
     icbmTarget,phaseT:0,launchPos:V1.clone(),marker:null,
-    dmgMult:opts.dmgMult||1,penMult:opts.penMult||1,
+    dmgMult:(opts.dmgMult||1)*(tank.isPlayer&&G.shop?1+0.03*G.shop.dmg:1),penMult:opts.penMult||1,
     ammoId:opts.ammoId||"AP",norm:opts.norm||0,
     ricoCos:opts.ricoCos!==undefined?opts.ricoCos:0.3,
     penLossK:opts.penLossK!==undefined?opts.penLossK:0.00085,
@@ -6432,12 +6411,12 @@ function updateSuspension(tank,dt){
     applyTurret(tank);
   }
 }
-function moveTank(tank,throttle,turnInput,dt){
+function moveTank(tank,throttle,turnInput,dt,responsive){
   const cls=tank.cls;
   throttle=clamp(throttle,-1,1);turnInput=clamp(turnInput,-1,1);
   tank.hitCd=Math.max(0,tank.hitCd-dt);
   // smoothed steering: no instant snap when the thumb flicks
-  tank.turnCur+=(turnInput-tank.turnCur)*(1-Math.exp(-dt*9));
+  tank.turnCur+=(turnInput-tank.turnCur)*(1-Math.exp(-dt*(responsive?15:9)));
   if(Math.abs(tank.turnCur)<0.001)tank.turnCur=0;
   tank.boostT=Math.max(0,(tank.boostT||0)-dt);
   let targetSpeed=throttle>=0?throttle*cls.speed*(tank.speedMult||1)*(tank.boostT>0?1.48:1)
@@ -6445,8 +6424,9 @@ function moveTank(tank,throttle,turnInput,dt){
   if(tank.trackT>0)targetSpeed*=0.45; // xích bị HE/HESH phá: chạy ì ạch
   // hard turns scrub a little speed, like real tracks
   targetSpeed*=1-0.16*Math.abs(tank.turnCur)*Math.min(1,Math.abs(tank.speedCur)/7);
-  tank.throttleCur+=(throttle-tank.throttleCur)*(1-Math.exp(-dt*7));
-  const rate=throttle===0?2.4:(targetSpeed*tank.speedCur<0?3.4:2.1);
+  tank.throttleCur+=(throttle-tank.throttleCur)*(1-Math.exp(-dt*(responsive?13:7)));
+  const rate=responsive?(throttle===0?3.8:(targetSpeed*tank.speedCur<0?4.8:3.2))
+    :(throttle===0?2.4:(targetSpeed*tank.speedCur<0?3.4:2.1));
   tank.speedCur+=(targetSpeed-tank.speedCur)*(1-Math.exp(-dt*rate));
   // gravity on slopes: climbs bleed speed, descents run away a little,
   // and a stopped hull creeps downhill until the brakes (throttle) hold it
@@ -6457,7 +6437,7 @@ function moveTank(tank,throttle,turnInput,dt){
   const highSpeed=1/(1+Math.max(0,Math.abs(tank.speedCur)-6)*0.028);
   // yaw inertia: 40 tonnes of hull does not start or stop turning instantly
   const wantTurn=tank.turnCur*cls.turn*pivot*highSpeed*(tank.speedCur<-0.4?-1:1);
-  tank.turnVel+=(wantTurn-tank.turnVel)*(1-Math.exp(-dt*5.5));
+  tank.turnVel+=(wantTurn-tank.turnVel)*(1-Math.exp(-dt*(responsive?9:5.5)));
   if(Math.abs(tank.turnVel)<0.0005)tank.turnVel=0;
   tank.heading+=tank.turnVel*dt;
   tank.odo+=Math.abs(tank.speedCur*dt);
@@ -7055,7 +7035,7 @@ function crewSpeakTTS(c,text,force){
     if(speechSynthesis.speaking&&!force)return; // đang đọc câu khác thì chỉ hiện phụ đề
     if(force)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang=c.lang;u.pitch=c.pitch;u.rate=c.rate;u.volume=0.95;
+    u.lang=c.lang;u.pitch=c.pitch;u.rate=c.rate;u.volume=SETTINGS.crewVol;
     const voices=speechSynthesis.getVoices();
     const v=voices.find(x=>x.lang&&x.lang.toLowerCase().startsWith(c.lang.slice(0,2)));
     if(v)u.voice=v;
@@ -7092,7 +7072,7 @@ function crewSay(ev,force){
   if((playing||ttsSpeaking)&&!force)return; // đang nói câu khác thì chỉ hiện phụ đề
   if(ttsSpeaking)speechSynthesis.cancel();
   const a=new Audio(crewPackUrl(dir,packEv,idx+1));
-  a.preload="auto";a.volume=0.95;
+  a.preload="auto";a.volume=SETTINGS.crewVol;
   const old=crewAudio;crewAudio=a;
   if(old){try{old.pause();}catch(e){}}
   const p=a.play();
@@ -7463,7 +7443,8 @@ function updateHud(dt){
    Mỗi vai trò theo dõi pointerId riêng; thả ngón nào chỉ tắt vai trò đó. */
 const input={joyX:0,joyY:0,driveX:0,driveY:0,joyId:null,aimId:null,aimLastX:0,aimLastY:0,aimMoving:0,
   aimStartX:0,aimStartY:0,aimStartT:0,aimMoved:0,
-  fireIds:new Set(),fireHeld:false,bloom:0,keys:{},garageDragId:null,garageLastX:0,garageLastY:0};
+  fireIds:new Set(),fireHeld:false,bloom:0,keys:{},garageDragId:null,garageLastX:0,garageLastY:0,
+  pad:{fwd:0,back:0,left:0,right:0},padPointers:new Map()};
 let joyCX=76,joyCY=0;
 function joyRestPos(){
   const zone=$("joyZone"),base=$("joyBase"),knob=$("joyKnob");
@@ -7484,10 +7465,41 @@ function setFireHeld(){
 function resetInputs(){
   input.joyId=null;input.aimId=null;input.garageDragId=null;
   input.joyX=0;input.joyY=0;input.driveX=0;input.driveY=0;
+  input.padPointers.clear();syncPad();
   input.fireIds.clear();setFireHeld();
   joyRestPos();
 }
+function syncPad(){
+  input.pad={fwd:0,back:0,left:0,right:0};
+  for(const dir of input.padPointers.values())input.pad[dir]=1;
+  document.querySelectorAll("[data-drive]").forEach(b=>
+    b.classList.toggle("on",!!input.pad[b.dataset.drive]));
+}
 function setupInput(){
+  /* mũi tên lái kiểu WoT Blitz: giữ để chạy, trượt ngón giữa các mũi tên
+     vẫn đổi hướng, ngón khác ngắm/bắn cùng lúc không bị cướp */
+  const pad=$("drivePad");
+  if(pad){
+    pad.addEventListener("pointerdown",e=>{
+      const btn=e.target.closest?e.target.closest("[data-drive]"):null;
+      if(!btn)return;
+      e.preventDefault();e.stopPropagation();
+      input.padPointers.set(e.pointerId,btn.dataset.drive);syncPad();
+    },{passive:false});
+    pad.addEventListener("pointermove",e=>{
+      if(!input.padPointers.has(e.pointerId))return;
+      const el=document.elementFromPoint(e.clientX,e.clientY);
+      const btn=el&&el.closest?el.closest("[data-drive]"):null;
+      if(btn&&input.padPointers.get(e.pointerId)!==btn.dataset.drive){
+        input.padPointers.set(e.pointerId,btn.dataset.drive);syncPad();
+      }
+    });
+    const padEnd=e=>{
+      if(input.padPointers.delete(e.pointerId))syncPad();
+    };
+    pad.addEventListener("pointerup",padEnd);
+    pad.addEventListener("pointercancel",padEnd);
+  }
   const joyZone=$("joyZone"),joyBase=$("joyBase"),knob=$("joyKnob"),bf=$("btnFire");
   joyRestPos();
   function joyMove(e){
@@ -7604,6 +7616,7 @@ function setupInput(){
       input.aimId=null;
     }
     if(input.fireIds.delete(e.pointerId))setFireHeld();
+    if(input.padPointers.delete(e.pointerId))syncPad();
     if(e.pointerId===input.garageDragId)input.garageDragId=null;
   };
   addEventListener("pointerup",endPointer);
@@ -7994,7 +8007,7 @@ function useAbility(kind){
   const ab=G.ab;
   if(kind==="smoke"){
     if(ab.smokeCd>0){showToast("Khói đang nạp lại "+Math.ceil(ab.smokeCd)+"s");return;}
-    ab.smokeCd=24;deploySmoke(p);
+    ab.smokeCd=24*Math.pow(0.8,G.shop?G.shop.smoke:0);deploySmoke(p);
     announce("Khói ngụy trang! Địch mất dấu fen rồi");
   }else if(kind==="repair"){
     if(ab.repairCd>0){showToast("Bộ sửa chữa đang hồi "+Math.ceil(ab.repairCd)+"s");return;}
@@ -8350,6 +8363,7 @@ function startBattle(){
   G.smoke=[];G.lockTarget=null;lockRing.visible=false;G.ammoIdx=0;
   G.ab={smokeCd:0,repairCd:0,repairT:0,boostCd:0};
   applyEquipment(G.player,equipLoadout(selectedTank()));
+  applyShopBuffs(G.player);
   for(const t of G.tanks){
     if(t.isPlayer)continue;
     const pool=["rammer","vent","spall","turbo","camonet"];
@@ -8372,6 +8386,7 @@ function startBattle(){
   $("spectate").classList.add("hidden");
   $("hud").classList.remove("hidden");
   $("joyZone").classList.remove("hidden");
+  $("drivePad").classList.remove("hidden");
   $("btnFire").classList.remove("hidden");
   $("btnSniper").classList.remove("hidden");
   joyRestPos();
@@ -8392,7 +8407,7 @@ function startBattle(){
   announce(G.grand?
     "TRẬN CHIẾN LỚN 12v12 trên "+currentMap.name+"! "+
     (selectedTank().rocket===3?
-      "Fen lái RS-28 Sarmat: bấm PHÁO BINH chọn điểm rơi, phóng là camera bay theo ra vũ trụ, đầu đạn tự khóa mục tiêu — lái điểm rơi bằng joystick!":
+      "Fen lái RS-28 Sarmat: bấm PHÁO BINH chọn điểm rơi, phóng là camera bay theo ra vũ trụ, đầu đạn tự khóa mục tiêu — lái điểm rơi bằng mũi tên lái!":
       "Đồng đội có Sarmat, Katyusha, Smerch, TOS-1A yểm trợ hỏa lực — diệt sạch 12 xe địch hoặc chiếm cứ điểm giữa!"):
     G.realistic?battle.announce:
     "Bản đồ "+currentMap.name+" — diệt sạch địch hoặc chiếm cứ điểm giữa!"+
@@ -8403,7 +8418,7 @@ function startBattle(){
      selectedTank().twin?" Xe 2 nòng: giữ BẮN bắn luân phiên, cả 2 nòng sẵn sàng thì bấm SALVO bắn chùm cả hai!":
      selectedTank().clsType==="td"?" Pháo cố định: xoay thân xe để ngắm!":
      selectedTank().mag>1?" Xe của fen: "+magExplain(selectedTank()):
-     " Giữ joystick lái + vuốt ngắm + chạm BẮN cùng lúc, vừa chạy vừa bắn!"));
+     " Giữ mũi tên lái + vuốt ngắm + chạm BẮN cùng lúc, vừa chạy vừa bắn!"));
   updateRotateBlock();
   if(isPortrait()){
     // Khóa ngang thường bị app chặn: chờ 1,4s cho fen xoay máy, không xoay
@@ -8443,6 +8458,7 @@ function onPlayerDeath(){
   $("btnArty").classList.add("hidden");
   resetInputs();
   $("joyZone").classList.add("hidden");
+  $("drivePad").classList.add("hidden");
   $("btnFire").classList.add("hidden");
   $("btnSniper").classList.add("hidden");
   $("spectate").classList.remove("hidden");
@@ -8617,7 +8633,8 @@ function updateSelTankInfo(){
     statRow("Giáp",d.armor,320,d.armor+"")+
     statRow("Xuyên giáp",d.pen,400,d.pen+"")+
     '<div class="gunLine">'+d.gun+'</div>'+
-    (d.prem?'<div class="premline">★ <b>'+d.spName+'</b> — '+d.spDesc+'</div>':"")+
+    (d.prem?'<div class="premline">★ <b>'+d.spName+'</b> — '+d.spDesc+
+      '<br><b>BUFF VIP:</b> +12% máu · +10% sát thương · +20 xuyên giáp · +18 giáp · nạp nhanh hơn 8%</div>':"")+
     (d.mag>1?'<div class="magline'+(d.magType==="auto"?" auto":d.magType==="twin"?" twin":"")+'">'+magExplain(d)+'</div>'+magBadge(d):"");
   renderTabPanel();
   updateSelSummary();
@@ -8787,18 +8804,8 @@ function buildGarageUI(){
     if(sel&&sel.scrollIntoView)sel.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
   });
   updateResources();
-  $("btnCrew").addEventListener("click",()=>{
-    if(G.crewVoice===undefined)G.crewVoice=true;
-    G.crewVoice=!G.crewVoice;
-    $("btnCrew").classList.toggle("active",G.crewVoice);
-    AudioSys.init();AudioSys.resume();
-    if(G.crewVoice){crewSay("ready",true);
-      showToast("Kíp lái "+selectedTank().nation+" đã bật");}
-    else{
-      stopCrewVoice();
-      $("crewSub").classList.add("hidden");
-      showToast("Đã tắt giọng kíp lái");
-    }
+  $("btnSettings").addEventListener("click",()=>{
+    AudioSys.init();AudioSys.resume();AudioSys.click();openSettings("shop");
   });
   $("menuHelp").addEventListener("click",()=>{
     AudioSys.init();AudioSys.click();
@@ -8844,7 +8851,7 @@ function buildGarageUI(){
       if(cam.center)cam.center.lockTank=cam.lock;
       announce(cam.lock?"Đã khóa lại mục tiêu: "+cam.lock.def.name+" ("+cam.lock.name+")":
         "Tự động khóa đang quét mục tiêu…");
-    }else announce("Đã tắt tự khóa — lái điểm rơi bằng joystick/WASD.");
+    }else announce("Đã tắt tự khóa — lái điểm rơi bằng mũi tên lái/WASD.");
     syncSarmatAutoBtn();
     AudioSys.init();AudioSys.click();
   });
@@ -8895,10 +8902,14 @@ function updatePlayer(dt){
   if(k.KeyS||k.ArrowDown)ty=1;
   if(k.KeyA||k.ArrowLeft)tx=-1;
   if(k.KeyD||k.ArrowRight)tx=1;
+  if(input.pad.fwd)ty=-1;
+  if(input.pad.back)ty=1;
+  if(input.pad.left)tx=-1;
+  if(input.pad.right)tx=1;
   const m=Math.hypot(tx,ty);
   if(m>1){tx/=m;ty/=m;}
   // smoothed drive vector: thumb jitter never reaches the tracks
-  const rate=(tx===0&&ty===0)?16:13;
+  const rate=(tx===0&&ty===0)?30:26; // phản hồi lái tức thì, bớt cảm giác lag
   const blend=1-Math.exp(-dt*rate);
   input.driveX+=(tx-input.driveX)*blend;
   input.driveY+=(ty-input.driveY)*blend;
@@ -8909,7 +8920,7 @@ function updatePlayer(dt){
   if(Math.abs(throttle)>0.15)turn*=0.92; // full pivot only when nearly stopped
   if(G.sarmatCam){
     // đang lái điểm rơi đầu đạn: xe đứng yên, joystick dành cho quỹ đạo
-    moveTank(p,0,0,dt);
+    moveTank(p,0,0,dt,true);
     AudioSys.setEngine(0.12,true);
     return;
   }
@@ -8931,7 +8942,7 @@ function updatePlayer(dt){
     }
     aimTurret(p,G.aimYaw,G.aimPitch,dt);
   }
-  moveTank(p,throttle,turn,dt);
+  moveTank(p,throttle,turn,dt,true);
   if(input.fireHeld||input.keys.Space)tryPlayerFire(); // giữ BẮN/Space: nạp xong là bắn tiếp, xe vẫn chạy
   AudioSys.setEngine(Math.abs(p.speedCur)/p.cls.speed,true);
 }
@@ -9178,19 +9189,15 @@ function clearInfantry(){
 function spawnInfantry(battle){
   clearInfantry();
   const perSide=IS_MOBILE?16:24,total=perSide*2;
-  const bodyGeo=mergeGeos([
-    geoAt(detailGeos.box,0,1.06,0,0.44,0.74,0.27,0,0,0),
-    geoAt(detailGeos.box,0,1.34,0.02,0.5,0.2,0.34,0,0,0),
-    geoAt(detailGeos.sphere,0,1.62,0,0.32,0.36,0.32,0,0,0),
-    geoAt(detailGeos.cyl,0,1.74,0,0.44,0.16,0.44,0,0,0)
-  ]);
-  // hai chân tách riêng để vung ngược pha nhau như người chạy thật
-  const legGeoL=geoAt(detailGeos.box,-0.12,-0.36,0,0.17,0.72,0.22,0,0,0);
-  const legGeoR=geoAt(detailGeos.box,0.12,-0.36,0,0.17,0.72,0.22,0,0,0);
-  const rifleGeo=geoAt(detailGeos.box,0.24,1.24,-0.42,0.07,0.09,0.95,0.12,0,0);
+  /* lính Blender: thân/mũ/ba lô, hai chân riêng vung ngược pha, súng riêng */
+  const bodyGeo=decorGeometry("soldier-body");
+  const legGeoL=decorGeometry("soldier-leg-l");
+  const legGeoR=decorGeometry("soldier-leg-r");
+  const rifleGeo=decorGeometry("soldier-rifle");
+  if(!bodyGeo||!legGeoL||!legGeoR||!rifleGeo)return;
   const mk=(geo)=>{
     const m=new THREE.InstancedMesh(geo,
-      new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.92,metalness:0}),total);
+      new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:0.92,metalness:0}),total);
     m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;
     scene.add(m);return m;
   };
@@ -9342,7 +9349,7 @@ function updateInfantry(dt){
     rifles.setMatrixAt(i,_infDummy.matrix);
     // hai chân vung ngược pha; khom người thì gập gối về trước
     const swing=Math.sin(s.phase)*0.68*runF;
-    _infDummy.position.set(s.x,gy+0.72+bob-crouchY,s.z);
+    _infDummy.position.set(s.x,gy+0.85+bob-crouchY,s.z);
     _infDummy.rotation.set(swing+s.crouch*0.55,s.heading,0);
     _infDummy.updateMatrix();
     legsL.setMatrixAt(i,_infDummy.matrix);
@@ -9379,8 +9386,8 @@ function updateBattle(dt){
     }
     if(t.trackT>0)t.trackT-=dt*(t.equip&&t.equip.toolbox?2:1);
     /* TỰ SỬA NANO premium: hồi 7 máu/giây liên tục */
-    if(t.alive&&t.cls.sp==="regen"&&t.hp<t.maxHp){
-      t.hp=Math.min(t.maxHp,t.hp+7*dt);
+    if(t.alive&&t.hp<t.maxHp&&(t.cls.sp==="regen"||(t.isPlayer&&G.shop&&G.shop.nano>0))){
+      t.hp=Math.min(t.maxHp,t.hp+(t.cls.sp==="regen"?7:0)*dt+(t.isPlayer&&G.shop?2*G.shop.nano*dt:0));
       if(t.plate&&Math.random()<dt*1.5)drawPlate(t);
       if(t.isPlayer&&Math.random()<dt*3){
         V1.copy(t.group.position);V1.x+=rand(-1.6,1.6);V1.z+=rand(-1.6,1.6);V1.y+=rand(0.8,2.2);
@@ -9550,10 +9557,10 @@ function animateFrame(){
       garageCam.fov=targetFov;garageCam.updateProjectionMatrix();
     }
     const tall=G.garageTank&&G.garageTank.def&&G.garageTank.def.rocket===3;
-    const baseDist=(portrait?23:short?20:21)*(tall?1.8:1)*G.garageZoom;
-    const baseH=(portrait?8.4:short?5.2:6.2)+(tall?4.4:0)+G.garagePitch*7;
+    const baseDist=(portrait?19.5:short?16.5:16)*(tall?1.9:1)*G.garageZoom;
+    const baseH=(portrait?7.6:short?4.8:5.4)+(tall?4.4:0)+G.garagePitch*7;
     garageCam.position.set(0,baseH,baseDist);
-    garageCam.lookAt(0,(portrait?-0.9:short?-1.6:-3.9)+(tall?4.8:0)+G.garagePitch*2.2,0);
+    garageCam.lookAt(0,(portrait?-0.4:short?-1.1:-2.6)+(tall?4.8:0)+G.garagePitch*2.2,0);
     renderer.render(garageScene,garageCam);
     return;
   }
@@ -9593,6 +9600,211 @@ function animateFrame(){
   renderer.render(scene,camera);
 }
 
+/* ================= CÀI ĐẶT MỘT NÚT: CỬA HÀNG + ÂM THANH + ĐỒ HỌA ================= */
+const SETTINGS={volume:0.9,crewVol:0.95,muted:false,crew:true,
+  quality:"high",shadows:true,brightness:1,compactHud:true};
+G.settings=SETTINGS;
+G.shop={armor:0,dmg:0,speed:0,reload:0,nano:0,smoke:0};
+const SHOP_ITEMS=[
+  {id:"armor",tag:"PHÒNG THỦ",name:"Giáp phụ VIP",desc:"+3% giáp hiệu dụng cho xe của fen, cộng dồn tối đa 5 cấp (+15%).",
+   cur:"silver",price:600,max:5},
+  {id:"dmg",tag:"HỎA LỰC",name:"Đạn lõi xuyên VIP",desc:"+3% sát thương mọi phát bắn của fen, cộng dồn tối đa 5 cấp (+15%).",
+   cur:"gold",price:18,max:5},
+  {id:"speed",tag:"CƠ ĐỘNG",name:"Động cơ tăng áp VIP",desc:"+3% tốc độ tiến/lùi, cộng dồn tối đa 5 cấp (+15%).",
+   cur:"silver",price:500,max:5},
+  {id:"reload",tag:"HỎA LỰC",name:"Cơ cấu nạp VIP",desc:"Nạp đạn nhanh hơn 3% mỗi cấp, tối đa 5 cấp (−15% thời gian nạp).",
+   cur:"gold",price:18,max:5},
+  {id:"nano",tag:"HỒI PHỤC",name:"Sơn nano tự sửa",desc:"Tự hồi +2 máu/giây trong trận mỗi cấp, tối đa 3 cấp (+6 máu/giây).",
+   cur:"gold",price:25,max:3},
+  {id:"smoke",tag:"KỸ NĂNG",name:"Khói ngụy trang xịn",desc:"Kỹ năng KHÓI hồi chiêu nhanh hơn 20% mỗi cấp, tối đa 3 cấp.",
+   cur:"silver",price:450,max:3}
+];
+const CUR_NAME={gold:"VÀNG",silver:"BẠC",star:"SAO"};
+function applyShopBuffs(tank){
+  if(!tank||!G.shop)return;
+  tank.armorMult*=(1+0.03*G.shop.armor);
+  tank.speedMult*=(1+0.03*G.shop.speed);
+  tank.rlMult*=Math.pow(0.97,G.shop.reload);
+}
+function applySettings(raisePR){
+  AudioSys.muted=SETTINGS.muted;
+  G.crewVoice=SETTINGS.crew;
+  if(AudioSys.master)AudioSys.master.gain.value=0.9*SETTINGS.volume;
+  if(SETTINGS.muted){AudioSys.setEngine(0,false);if(typeof stopCrewVoice==="function")stopCrewVoice();}
+  const presets={
+    low:{pr:0.75,fx:0.45},medium:{pr:1.15,fx:0.78},
+    high:{pr:IS_MOBILE?1.65:2.25,fx:1.18},ultra:{pr:2.5,fx:1.45}};
+  const q=presets[SETTINGS.quality]||presets.high;
+  PR_CAP=SOFTWARE_GL?0.8:Math.min(q.pr,(window.devicePixelRatio||1)*1.6);
+  dynPR=Math.min(dynPR,PR_CAP);
+  if(raisePR)dynPR=PR_CAP;
+  renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
+  FX_Q=SOFTWARE_GL?Math.min(0.5,q.fx):q.fx;
+  const wantShadow=SETTINGS.shadows&&!SOFTWARE_GL;
+  if(renderer.shadowMap.enabled!==wantShadow){
+    renderer.shadowMap.enabled=wantShadow;
+    for(const sc of [scene,garageScene])sc.traverse(o=>{
+      if(o.isMesh&&o.material)o.material.needsUpdate=true;});
+  }
+  renderer.toneMappingExposure=1.12*SETTINGS.brightness;
+  document.body.classList.toggle("compactHud",SETTINGS.compactHud);
+}
+let settingsTab="shop";
+function renderSettings(){
+  const w=wallet();
+  $("setGold").textContent=w.gold;$("setSilver").textContent=w.silver;$("setStar").textContent=w.star;
+  document.querySelectorAll("[data-set-tab]").forEach(b=>
+    b.classList.toggle("on",b.dataset.setTab===settingsTab));
+  const body=$("settingsBody");
+  if(settingsTab==="shop"){
+    const premShow=["leo2ax","rongvang","t14hk","maushg","e100hk","himarsvip"]
+      .map(id=>tankById(id)).filter(Boolean);
+    body.innerHTML=
+      '<div class="setSectionTitle">NÂNG CẤP VĨNH VIỄN — MUA BẰNG VÀNG/BẠC KIẾM TRONG TRẬN</div>'+
+      '<div class="shopGrid">'+SHOP_ITEMS.map(it=>{
+        const lv=G.shop[it.id],maxed=lv>=it.max,afford=w[it.cur]>=it.price;
+        return '<div class="shopCard"><div class="sTag">'+it.tag+'</div>'+
+          '<div class="sName">'+it.name+'</div><div class="sDesc">'+it.desc+'</div>'+
+          '<div class="sLv">'+Array.from({length:it.max},(_,i)=>
+            '<i class="'+(i<lv?"on":"")+'"></i>').join("")+'</div>'+
+          '<button class="buyBtn" data-buy="'+it.id+'" '+((maxed||!afford)?"disabled":"")+'>'+
+          (maxed?"ĐÃ TỐI ĐA":afford?"MUA · "+it.price+" "+CUR_NAME[it.cur]:
+            "CẦN "+it.price+" "+CUR_NAME[it.cur])+'</button></div>';
+      }).join("")+'</div>'+
+      '<div class="setSectionTitle" style="margin-top:18px">ĐỔI TIỀN</div>'+
+      '<div class="segRow">'+
+        '<button class="segBtn" data-exchange="star-gold">1 SAO → 10 VÀNG</button>'+
+        '<button class="segBtn" data-exchange="gold-silver">5 VÀNG → 600 BẠC</button>'+
+        '<button class="segBtn" data-exchange="silver-gold">900 BẠC → 5 VÀNG</button>'+
+      '</div>'+
+      '<div class="setSectionTitle" style="margin-top:18px">XE PREMIUM VIP NỔI BẬT — ĐÃ MỞ KHÓA, BẤM LÀ LÁI</div>'+
+      '<div class="shopGrid">'+premShow.map(d=>
+        '<div class="shopCard premShopCard"><div class="sTag">★ PREMIUM VIP · CẤP XI · '+d.nation+'</div>'+
+        '<div class="sName">'+d.name+'</div>'+
+        '<div class="sDesc">Máu <b>'+d.hp+'</b> · Đạn <b>'+d.dmg+'</b> · Giáp <b>'+d.armor+'</b> · Xuyên <b>'+d.pen+'</b><br>★ '+d.spName+'</div>'+
+        '<button class="buyBtn ghost" data-shop-tank="'+d.id+'">'+
+        (d.id===G.selectedTankId?"ĐANG CHỌN XE NÀY":"CHỌN XE NÀY")+'</button></div>').join("")+'</div>';
+    body.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
+      const it=SHOP_ITEMS.find(x=>x.id===b.dataset.buy),ww=wallet();
+      if(!it||G.shop[it.id]>=it.max||ww[it.cur]<it.price)return;
+      ww[it.cur]-=it.price;G.shop[it.id]++;
+      updateResources();AudioSys.init();AudioSys.click();
+      showToast("Đã mua "+it.name+" cấp "+G.shop[it.id]);
+      renderSettings();
+    }));
+    body.querySelectorAll("[data-exchange]").forEach(b=>b.addEventListener("click",()=>{
+      const ww=wallet(),k=b.dataset.exchange;
+      if(k==="star-gold"&&ww.star>=1){ww.star--;ww.gold+=10;}
+      else if(k==="gold-silver"&&ww.gold>=5){ww.gold-=5;ww.silver+=600;}
+      else if(k==="silver-gold"&&ww.silver>=900){ww.silver-=900;ww.gold+=5;}
+      else{showToast("Chưa đủ tiền đổi rồi fen, vào trận kiếm thêm nha");return;}
+      updateResources();AudioSys.init();AudioSys.click();renderSettings();
+    }));
+    body.querySelectorAll("[data-shop-tank]").forEach(b=>b.addEventListener("click",()=>{
+      closeSettings();selectTank(b.dataset.shopTank);
+      showToast("Đã chọn "+tankById(b.dataset.shopTank).name+" ★ PREMIUM VIP");
+    }));
+  }else if(settingsTab==="sound"){
+    body.innerHTML=
+      '<div class="setSectionTitle">ÂM THANH</div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Âm lượng tổng</div>'+
+        '<div class="rDesc">Pháo, động cơ, va chạm, hiệu ứng trong trận</div></div>'+
+        '<input type="range" id="setVolume" min="0" max="100" value="'+Math.round(SETTINGS.volume*100)+'">'+
+        '<div class="setVal" id="setVolumeVal">'+Math.round(SETTINGS.volume*100)+'%</div></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Giọng kíp lái</div>'+
+        '<div class="rDesc">Kíp lái đọc theo quốc gia của xe, kèm phụ đề tiếng Việt</div></div>'+
+        '<input type="range" id="setCrewVol" min="0" max="100" value="'+Math.round(SETTINGS.crewVol*100)+'">'+
+        '<div class="setVal" id="setCrewVolVal">'+Math.round(SETTINGS.crewVol*100)+'%</div></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Bật giọng kíp lái</div>'+
+        '<div class="rDesc">Tắt thì chỉ còn phụ đề, không đọc thành tiếng</div></div>'+
+        '<button class="toggleBtn'+(SETTINGS.crew?" on":"")+'" id="setCrewToggle">'+
+        (SETTINGS.crew?"ĐANG BẬT":"ĐANG TẮT")+'</button></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Tắt toàn bộ tiếng</div>'+
+        '<div class="rDesc">Im lặng hoàn toàn, kể cả kíp lái</div></div>'+
+        '<button class="toggleBtn'+(SETTINGS.muted?" on":"")+'" id="setMuteToggle">'+
+        (SETTINGS.muted?"ĐANG TẮT TIẾNG":"ĐANG CÓ TIẾNG")+'</button></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Nghe thử kíp lái</div>'+
+        '<div class="rDesc">Đọc thử một câu theo quốc gia xe đang chọn</div></div>'+
+        '<button class="toggleBtn" id="setCrewTest">NGHE THỬ</button></div>';
+    $("setVolume").addEventListener("input",e=>{
+      SETTINGS.volume=e.target.value/100;
+      $("setVolumeVal").textContent=e.target.value+"%";
+      AudioSys.init();AudioSys.resume();applySettings();
+    });
+    $("setVolume").addEventListener("change",()=>AudioSys.click());
+    $("setCrewVol").addEventListener("input",e=>{
+      SETTINGS.crewVol=e.target.value/100;
+      $("setCrewVolVal").textContent=e.target.value+"%";
+    });
+    $("setCrewToggle").addEventListener("click",()=>{
+      SETTINGS.crew=!SETTINGS.crew;applySettings();
+      if(!SETTINGS.crew){stopCrewVoice();$("crewSub").classList.add("hidden");}
+      renderSettings();
+    });
+    $("setMuteToggle").addEventListener("click",()=>{
+      SETTINGS.muted=!SETTINGS.muted;AudioSys.init();applySettings();renderSettings();
+    });
+    $("setCrewTest").addEventListener("click",()=>{
+      AudioSys.init();AudioSys.resume();
+      if(SETTINGS.muted||!SETTINGS.crew){showToast("Đang tắt tiếng/kíp lái, bật lên rồi nghe thử nha");return;}
+      crewSay("ready",true);
+    });
+  }else{
+    const qBtn=(id,label)=>'<button class="segBtn'+(SETTINGS.quality===id?" on":"")+
+      '" data-quality="'+id+'">'+label+'</button>';
+    body.innerHTML=
+      '<div class="setSectionTitle">ĐỒ HỌA — MODEL BLENDER, ÁP DỤNG NGAY</div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Chất lượng hình ảnh</div>'+
+        '<div class="rDesc">Thấp cho máy yếu, Siêu nét cho máy mạnh. Tự hạ độ phân giải nếu tụt FPS.</div></div>'+
+        '<div class="segRow">'+qBtn("low","THẤP")+qBtn("medium","TRUNG")+
+        qBtn("high","CAO")+qBtn("ultra","SIÊU NÉT")+'</div></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Bóng đổ</div>'+
+        '<div class="rDesc">Bóng xe, nhà, cây dưới nắng. Tắt để máy yếu chạy mượt hơn.</div></div>'+
+        '<button class="toggleBtn'+(SETTINGS.shadows?" on":"")+'" id="setShadowToggle">'+
+        (SETTINGS.shadows?"ĐANG BẬT":"ĐANG TẮT")+'</button></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">Độ sáng</div>'+
+        '<div class="rDesc">Tăng/giảm sáng toàn cảnh gara và chiến trường</div></div>'+
+        '<input type="range" id="setBright" min="70" max="135" value="'+Math.round(SETTINGS.brightness*100)+'">'+
+        '<div class="setVal" id="setBrightVal">'+Math.round(SETTINGS.brightness*100)+'%</div></div>'+
+      '<div class="setRow"><div class="rTxt"><div class="rName">HUD gọn kiểu WoT</div>'+
+        '<div class="rDesc">Bảng đội, minimap, thanh máu và nút kỹ năng gọn lại, thoáng tầm nhìn khi chơi</div></div>'+
+        '<button class="toggleBtn'+(SETTINGS.compactHud?" on":"")+'" id="setHudToggle">'+
+        (SETTINGS.compactHud?"ĐANG GỌN":"ĐANG TO")+'</button></div>';
+    body.querySelectorAll("[data-quality]").forEach(b=>b.addEventListener("click",()=>{
+      SETTINGS.quality=b.dataset.quality;
+      if(SETTINGS.quality==="low")SETTINGS.shadows=false;
+      if(SETTINGS.quality==="ultra"||SETTINGS.quality==="high")SETTINGS.shadows=true;
+      applySettings(true);AudioSys.init();AudioSys.click();renderSettings();
+      showToast("Đồ họa: "+b.textContent);
+    }));
+    $("setShadowToggle").addEventListener("click",()=>{
+      SETTINGS.shadows=!SETTINGS.shadows;applySettings();renderSettings();
+    });
+    $("setBright").addEventListener("input",e=>{
+      SETTINGS.brightness=e.target.value/100;
+      $("setBrightVal").textContent=e.target.value+"%";
+      applySettings();
+    });
+    $("setHudToggle").addEventListener("click",()=>{
+      SETTINGS.compactHud=!SETTINGS.compactHud;applySettings();renderSettings();
+    });
+  }
+}
+function openSettings(tab){
+  if(tab)settingsTab=tab;
+  renderSettings();
+  $("settingsOverlay").classList.remove("hidden");
+}
+function closeSettings(){$("settingsOverlay").classList.add("hidden");}
+document.querySelectorAll("[data-set-tab]").forEach(b=>b.addEventListener("click",()=>{
+  settingsTab=b.dataset.setTab;AudioSys.init();AudioSys.click();renderSettings();
+}));
+$("btnCloseSettings").addEventListener("click",()=>{AudioSys.click();closeSettings();});
+$("settingsOverlay").addEventListener("pointerdown",e=>{
+  if(e.target===$("settingsOverlay"))closeSettings();
+});
+applySettings();
+
 /* ---------------- boot ---------------- */
 let bootRunning=false,inputReady=false,garageBuilt=false;
 async function boot(){
@@ -9602,20 +9814,41 @@ async function boot(){
     if(!inputReady){setupInput();inputReady=true;}
     $("loadRetry").classList.add("hidden");
     const jobs=[];
-    for(const key of ["light","medium","heavy"]){
+    /* FULL BLENDER: 14 khung xe (6 VIP + 8 thường) + Katyusha/Sarmat,
+       nhà/cây/đá, decor chiến trường, gara, lính, tên lửa — tất cả GLB
+       dựng trong Blender. Khung VIP tải trước để vào gara thấy ngay. */
+    const TANK_JOBS=[
+      ["prem-heavy","assets/blender-187dce517b27.glb",CLASSES.heavy],
+      ["prem-medium","assets/blender-69e73eaa07dd.glb",CLASSES.medium],
+      ["prem-light","assets/blender-686e720aa20a.glb",CLASSES.light],
+      ["prem-td","assets/blender-1ba738d1fe70.glb",Object.assign({},CLASSES.td,{len:8.6})],
+      ["prem-spg","assets/blender-918c81888027.glb",Object.assign({},CLASSES.spg,{len:6.4})],
+      ["prem-twin","assets/blender-3fa2a5120f0b.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
+      ["light","assets/blender-d046d27dd477.glb",CLASSES.light],
+      ["medium","assets/blender-4e5092d290d7.glb",CLASSES.medium],
+      ["heavy","assets/blender-5fabaa5f7377.glb",CLASSES.heavy],
+      ["td","assets/blender-5eee25566630.glb",Object.assign({},CLASSES.td,{len:8.6})],
+      ["spg","assets/blender-7ac930826944.glb",Object.assign({},CLASSES.spg,{len:8.2})],
+      ["twin","assets/blender-52edfa665be6.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
+      ["mlrs","assets/blender-6aa14133aabc.glb",Object.assign({},CLASSES.spg,{len:6.4})],
+      ["ballistic","assets/blender-f375e3c808a3.glb",Object.assign({},CLASSES.spg,{len:7.6})],
+      ["sarmat","assets/sarmat.glb",Object.assign({},CLASSES.spg,{key:"sarmat"})],
+      ["katyusha","assets/katyusha.glb",Object.assign({},CLASSES.spg,{key:"katyusha"})]
+    ];
+    for(const [key,file,cls] of TANK_JOBS){
       if(templates[key]&&templates[key].own)continue;
       jobs.push(async()=>{
-        templates[key]=buildTankTemplate(await loadGLB(CLASSES[key].file),CLASSES[key]);
-        templates[key].own=true;
+        templates[key]=buildTankTemplate(await loadGLB(file),Object.assign({},cls,{key}));
+        templates[key].own=true;templates[key].blenderModel=true;
       });
     }
-    for(const key of ["sarmat","katyusha"]){
-      if(templates[key])continue;
-      jobs.push(async()=>{
-        templates[key]=buildTankTemplate(await loadGLB("assets/"+key+".glb"),
-          Object.assign({},CLASSES.spg,{key}));
-      });
-    }
+    if(!garageModel)jobs.push(async()=>{
+      const sc=await loadGLB("assets/blender-01ffa1b5b26d.glb");
+      sc.updateMatrixWorld(true);
+      garageModel=mergePart(sc.children[0]||sc,new Set());
+      garageModel.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false;
+        o.material.envMapIntensity=0.85;}});
+    });
     if(!mountainScene)jobs.push(async()=>{
       mountainScene=await loadGLB("assets/mountains.glb");
     });
@@ -9624,6 +9857,16 @@ async function boot(){
       if(propTemplates[key])continue;
       jobs.push(async()=>{
         propTemplates[key]=buildPropTemplate(await loadGLB(PROP_FILES[key]),propSizes[key]);
+      });
+    }
+    const DECOR_FILES=["fence","sandbag","barricade","lamp","log","haybale","cactus","palm",
+      "container","windmill","windmill-blades","crane","billboard","snowman","bush","grass",
+      "church","ship","building","soldier-body","soldier-leg-l","soldier-leg-r",
+      "soldier-rifle","rocket"];
+    for(const key of DECOR_FILES){
+      if(decorTemplates[key])continue;
+      jobs.push(async()=>{
+        decorTemplates[key]=buildDecorTemplate(await loadGLB("assets/"+key+".glb"));
       });
     }
     /* At most 3 models in flight: nine parallel fetches on a phone
@@ -9640,17 +9883,18 @@ async function boot(){
         done++;setLoadProgress(done,jobs.length);
       }
     }
-    await Promise.all([worker(),worker(),worker()]);
+    await Promise.all([worker(),worker(),worker(),worker(),worker()]);
     /* A missing hull class borrows a loaded one so the garage and the
        battle always open; only a total failure asks for a retry. */
-    const anyTank=templates.medium||templates.light||templates.heavy;
+    const anyTank=templates["prem-heavy"]||templates.medium||templates.light||templates.heavy;
     if(!anyTank){
       $("loadtxt").textContent="Mạng đang chập chờn, chưa tải được xe tăng. Fen bấm tải lại nha.";
       $("loadRetry").classList.remove("hidden");
       return;
     }
-    for(const key of ["light","medium","heavy"])if(!templates[key])templates[key]=anyTank;
-    templates.td=templates.medium;templates.spg=templates.light;
+    for(const key of ["light","medium","heavy","td","spg","twin","mlrs","ballistic",
+        "prem-light","prem-medium","prem-heavy","prem-td","prem-spg","prem-twin"])
+      if(!templates[key])templates[key]=anyTank;
     if(!garageBuilt){buildGarage();buildGarageUI();garageBuilt=true;}
     showGarageTank(selectedTank());
     $("loading").classList.add("hidden");
@@ -9667,7 +9911,7 @@ async function boot(){
 }
 $("loadRetry").addEventListener("click",()=>boot());
 /* handle for automated play-testing in the browser */
-window.NTB={G,input,colliders,templates,propTemplates,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,renderer,scene,camera,
+window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,renderer,scene,camera,
   tryPlayerFire,canFire,selectTank,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
