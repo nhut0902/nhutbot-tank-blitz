@@ -990,6 +990,65 @@
     #mapGrid{grid-template-columns:repeat(2,1fr);max-height:24dvh}
   }
 
+  /* ---- Icon nút Giáng Sinh: PNG nền trong suốt CC0 từ mint.gg/free-3d-models/png/category/christmas ---- */
+  .btnIcon{pointer-events:none;flex:none;object-fit:contain;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+  .btnLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menuBtn{gap:1px}
+  .menuBtn .btnIcon{width:30px;height:30px}
+  .menuBtn.active .btnIcon{transform:scale(1.08)}
+  #btnBattleMain{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+  #btnBattleMain .btnIcon{width:36px;height:36px;margin:-7px 0}
+  #btnToMap,#btnMode{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  #btnToMap .btnIcon,#btnMode .btnIcon{width:20px;height:20px;margin:-3px 0}
+  .res .btnIcon{width:23px;height:23px;margin:-3px 0 -3px -2px}
+  .playerPlate .avatar .btnIcon{width:36px;height:36px}
+  .setTab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+  .setTab .btnIcon{width:27px;height:27px;margin:-5px 0}
+  #btnSheetToggle{display:inline-flex;align-items:center;gap:6px}
+  #btnSheetToggle .btnIcon{width:19px;height:19px;margin:-3px 0}
+  .bigbtn,.ghostbtn{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+  .bigbtn .btnIcon,.ghostbtn .btnIcon{width:29px;height:29px;margin:-5px 0}
+  #loadRetry{display:inline-flex;align-items:center;gap:9px}
+  #loadRetry .btnIcon{width:28px;height:28px;margin:-5px 0}
+  #sarmatHud button{display:inline-flex;align-items:center;gap:7px}
+  #sarmatHud button .btnIcon{width:22px;height:22px;margin:-4px 0}
+  /* kỹ năng trong trận: icon trên, chữ dưới, đếm ngược là huy hiệu góc */
+  .abtn{position:relative;gap:0}
+  .abtn .btnIcon{width:25px;height:25px}
+  .abtn .cd{position:absolute;top:1px;right:5px;font-size:11.5px;
+    text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
+  /* nút bắn / kính ngắm / pháo binh */
+  #btnFire{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+  #btnFire .btnIcon{width:47px;height:47px}
+  #btnSniper .btnIcon{position:absolute;width:57px;height:57px}
+  #btnSniper svg{position:relative;z-index:1;width:25px;height:25px;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+  #btnArty{flex-direction:column;gap:0;line-height:1.05}
+  #btnArty .btnIcon{width:31px;height:31px}
+  /* tạm dừng / toàn màn: icon Noel + ký hiệu chức năng nhỏ ở góc */
+  .iconbtn{position:relative}
+  .iconbtn .btnIcon{width:31px;height:31px}
+  .iconbtn svg{position:absolute;right:2px;bottom:2px;width:16px;height:16px;padding:2px;
+    background:rgba(10,13,5,.88);border:1px solid rgba(255,215,106,.65);border-radius:50%}
+  @media (orientation:landscape) and (max-height:560px){
+    .menuBtn .btnIcon{width:24px;height:24px}
+    .abtn .btnIcon{width:20px;height:20px}
+    #btnBattleMain .btnIcon{width:29px;height:29px}
+  }
+  @media (orientation:portrait){
+    .menuBtn .btnIcon{width:24px;height:24px}
+    .abtn .btnIcon{width:21px;height:21px}
+    /* hàng nút trên cùng màn dọc: thu icon + chữ để nhãn hiện trọn, không bị cắt … */
+    #btnBattleMain{gap:6px;padding:9px 2px;font-size:15px;letter-spacing:.02em}
+    #btnBattleMain .btnIcon{width:23px;height:23px}
+    .battleSub #btnToMap,.battleSub #btnMode{gap:4px;padding:7px 2px;font-size:8.5px}
+    #btnToMap .btnIcon,#btnMode .btnIcon{width:15px;height:15px}
+    .setTab{gap:4px;padding:10px 3px;font-size:11px;letter-spacing:0}
+    .setTab .btnIcon{width:20px;height:20px}
+    #btnFire .btnIcon{width:42px;height:42px}
+  }
+
 </style>
 </head>
 <body>
@@ -1016,50 +1075,50 @@
   </div>
   <div id="loadbar"><div id="loadfill"></div></div>
   <div id="loadtxt">0%</div>
-  <button id="loadRetry" class="hidden" type="button">TẢI LẠI MODEL</button>
+  <button id="loadRetry" class="hidden" type="button"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TẢI LẠI MODEL</span></button>
 </div>
 
 <div id="garage" class="hidden">
   <div class="gTop">
     <div class="playerPlate">
-      <div class="avatar">N</div>
+      <div class="avatar"><img class="btnIcon" src="assets/icon-d22fb7311bb3.png" alt="" aria-hidden="true" draggable="false"></div>
       <div>
         <div class="pName">NHUTCODER</div>
         <div class="pSub">NhutCoder Team</div>
       </div>
     </div>
     <div class="battleCol">
-      <button id="btnBattleMain">VÀO TRẬN</button>
+      <button id="btnBattleMain"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
       <div class="battleSub">
-        <button id="btnToMap">BẢN ĐỒ: LÀNG QUÊ</button>
-        <button id="btnMode" aria-label="Chuyển chế độ thường / thực tế">CHẾ ĐỘ: THƯỜNG</button>
+        <button id="btnToMap"><img class="btnIcon" src="assets/icon-dd0c511e220c.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
+        <button id="btnMode" aria-label="Chuyển chế độ thường / thực tế"><img class="btnIcon" src="assets/icon-1fb7b843a9fe.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
     </div>
     <div class="resPills" aria-label="Tài nguyên kiếm được trong trận: vàng từ tiêu diệt, bạc từ sát thương, sao từ chiến thắng">
-      <div class="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffb02e" stroke="#a96f0d" stroke-width="2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="#a96f0d" stroke-width="1.8"/></svg><span id="resGold">0</span> <small>VÀNG</small></div>
-      <div class="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#cfd8dc" stroke="#7d8b91" stroke-width="2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="#7d8b91" stroke-width="1.8"/></svg><span id="resSilver">0</span> <small>BẠC</small></div>
-      <div class="res"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="#ffd76a" stroke="#a96f0d" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="resStar">0</span> <small>SAO</small></div>
+      <div class="res"><img class="btnIcon" src="assets/icon-644f3b525aca.png" alt="" aria-hidden="true" draggable="false"><span id="resGold">0</span> <small>VÀNG</small></div>
+      <div class="res"><img class="btnIcon" src="assets/icon-4e6d6885e3ce.png" alt="" aria-hidden="true" draggable="false"><span id="resSilver">0</span> <small>BẠC</small></div>
+      <div class="res"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span id="resStar">0</span> <small>SAO</small></div>
     </div>
   </div>
 
   <nav id="sideMenu" aria-label="Menu gara">
     <button class="menuBtn active" id="menuGarage">
-      <svg viewBox="0 0 24 24"><path d="M3 21V10l9-6 9 6v11"/><path d="M7 21v-7h10v7M7 17.5h10"/></svg>GARA
+      <img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false">GARA
     </button>
     <button class="menuBtn" id="menuMap">
-      <svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>BẢN ĐỒ
+      <img class="btnIcon" src="assets/icon-dd0c511e220c.png" alt="" aria-hidden="true" draggable="false">BẢN ĐỒ
     </button>
     <button class="menuBtn" id="menuTanks">
-      <svg viewBox="0 0 24 24"><path d="M13 10h8"/><path d="M8.5 10V7.5h5V10"/><path d="M3 15l2-5h11l3.5 5"/><rect x="2.5" y="15" width="18" height="4.6" rx="2.3"/><circle cx="7" cy="17.3" r="1.1"/><circle cx="11.5" cy="17.3" r="1.1"/><circle cx="16" cy="17.3" r="1.1"/></svg>XE TĂNG
+      <img class="btnIcon" src="assets/icon-a1cbb848cd8c.png" alt="" aria-hidden="true" draggable="false">XE TĂNG
     </button>
     <button class="menuBtn" id="menuHelp">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1112 12.6V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>HƯỚNG DẪN
+      <img class="btnIcon" src="assets/icon-bd3941d46f20.png" alt="" aria-hidden="true" draggable="false">HƯỚNG DẪN
     </button>
     <button class="menuBtn" id="btnSettings" aria-label="Cài đặt: cửa hàng, âm thanh, đồ họa">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>CÀI ĐẶT
+      <img class="btnIcon" src="assets/icon-8cb078ed7879.png" alt="" aria-hidden="true" draggable="false">CÀI ĐẶT
     </button>
     <button class="menuBtn" id="btnRotateGarage" aria-label="Xoay ngang / toàn màn hình">
-      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>TOÀN MÀN
+      <img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false">TOÀN MÀN
     </button>
   </nav>
 
@@ -1111,7 +1170,7 @@
   </div>
 
   <div class="bottom" id="garageBottom">
-    <button id="btnSheetToggle" type="button" aria-label="Ẩn hoặc hiện panel chọn xe">ẨN PANEL ▾</button>
+    <button id="btnSheetToggle" type="button" aria-label="Ẩn hoặc hiện panel chọn xe"><img class="btnIcon" src="assets/icon-1fb7b843a9fe.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ẨN PANEL ▾</span></button>
     <div class="sheet">
       <div id="stepTank">
         <div id="tankTabs">
@@ -1138,7 +1197,7 @@
         </div>
         <div id="mapGrid"></div>
         <div class="actionRow">
-          <button class="ghostbtn" id="btnBackTank">← Về gara chọn xe</button>
+          <button class="ghostbtn" id="btnBackTank"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">← Về gara chọn xe</span></button>
         </div>
       </div>
     </div>
@@ -1150,16 +1209,16 @@
     <div class="setHead">
       <h2>CÀI ĐẶT <span>&amp; CỬA HÀNG</span></h2>
       <div class="setWallet">
-        <div class="res"><span id="setGold">0</span> <small>VÀNG</small></div>
-        <div class="res"><span id="setSilver">0</span> <small>BẠC</small></div>
-        <div class="res"><span id="setStar">0</span> <small>SAO</small></div>
+        <div class="res"><img class="btnIcon" src="assets/icon-644f3b525aca.png" alt="" aria-hidden="true" draggable="false"><span id="setGold">0</span> <small>VÀNG</small></div>
+        <div class="res"><img class="btnIcon" src="assets/icon-4e6d6885e3ce.png" alt="" aria-hidden="true" draggable="false"><span id="setSilver">0</span> <small>BẠC</small></div>
+        <div class="res"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span id="setStar">0</span> <small>SAO</small></div>
       </div>
       <button id="btnCloseSettings" aria-label="Đóng cài đặt">✕</button>
     </div>
     <div class="setTabs">
-      <button class="setTab on" data-set-tab="shop">CỬA HÀNG</button>
-      <button class="setTab" data-set-tab="sound">ÂM THANH</button>
-      <button class="setTab" data-set-tab="graphics">ĐỒ HỌA</button>
+      <button class="setTab on" data-set-tab="shop"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CỬA HÀNG</span></button>
+      <button class="setTab" data-set-tab="sound"><img class="btnIcon" src="assets/icon-f35c21f5d926.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ÂM THANH</span></button>
+      <button class="setTab" data-set-tab="graphics"><img class="btnIcon" src="assets/icon-2cc33d4d1928.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐỒ HỌA</span></button>
     </div>
     <div id="settingsBody"></div>
   </div>
@@ -1211,8 +1270,8 @@
     <div class="sInfo" id="sarmatInfo">Đang phóng…</div>
     <div class="sHint">Mũi tên lái / WASD lái điểm rơi đầu đạn · tự động khóa mục tiêu đang bật</div>
     <div class="sBtns">
-      <button id="btnSarmatAuto" class="on" type="button">TỰ ĐỘNG KHÓA: BẬT</button>
-      <button id="btnSarmatCam" type="button">VỀ XE</button>
+      <button id="btnSarmatAuto" class="on" type="button"><img class="btnIcon" src="assets/icon-3d2bb37a0bf2.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TỰ ĐỘNG KHÓA: BẬT</span></button>
+      <button id="btnSarmatCam" type="button"><img class="btnIcon" src="assets/icon-6b7504295467.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VỀ XE</span></button>
     </div>
   </div>
   <div id="hitmark"></div>
@@ -1221,7 +1280,7 @@
   <div id="spectate" class="hidden">
     <div class="big">XE CỦA BẠN ĐÃ BỊ PHÁ HỦY</div>
     <p>Đang xem đồng đội chiến đấu tiếp…</p>
-    <button class="ghostbtn" id="btnLeaveBattle">Về garage</button>
+    <button class="ghostbtn" id="btnLeaveBattle"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
   </div>
 
   <div id="playerBar">
@@ -1242,23 +1301,23 @@
     <button class="padBtn" id="padRight" data-drive="right" aria-label="Quẹo phải"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button>
     <button class="padBtn" id="padBack" data-drive="back" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button>
   </div>
-  <button id="btnSniper" aria-label="Kính ngắm bắn tỉa">
+  <button id="btnSniper" aria-label="Kính ngắm bắn tỉa"><img class="btnIcon" src="assets/icon-43410213d353.png" alt="" aria-hidden="true" draggable="false">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>
   </button>
-  <button id="btnArty" class="hidden" aria-label="Ngắm pháo binh từ trên cao">PHÁO<br>BINH</button>
+  <button id="btnArty" class="hidden" aria-label="Ngắm pháo binh từ trên cao"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO BINH</span></button>
   <div id="abilityBar" aria-label="Kỹ năng chiến đấu">
-    <button class="abtn" id="abSmoke">KHÓI<small>Q · NGỤY TRANG</small><span class="cd"></span></button>
-    <button class="abtn" id="abRepair">SỬA<small>R · HỒI MÁU</small><span class="cd"></span></button>
-    <button class="abtn" id="abBoost">TỐC<small>E · TĂNG TỐC</small><span class="cd"></span></button>
-    <button class="abtn" id="abLock">KHÓA<small>T · MỤC TIÊU</small><span class="cd"></span></button>
-    <button class="abtn" id="abAmmo">ĐẠN <span id="ammoType">AP</span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
-    <button class="abtn hidden" id="abSalvo">SALVO<small>V · BẮN CẢ 2 NÒNG</small><span class="cd"></span></button>
+    <button class="abtn" id="abSmoke"><img class="btnIcon" src="assets/icon-a13387e617a7.png" alt="" aria-hidden="true" draggable="false"><span>KHÓI</span><small>Q · NGỤY TRANG</small><span class="cd"></span></button>
+    <button class="abtn" id="abRepair"><img class="btnIcon" src="assets/icon-84815fb535e4.png" alt="" aria-hidden="true" draggable="false"><span>SỬA</span><small>R · HỒI MÁU</small><span class="cd"></span></button>
+    <button class="abtn" id="abBoost"><img class="btnIcon" src="assets/icon-6b7504295467.png" alt="" aria-hidden="true" draggable="false"><span>TỐC</span><small>E · TĂNG TỐC</small><span class="cd"></span></button>
+    <button class="abtn" id="abLock"><img class="btnIcon" src="assets/icon-43410213d353.png" alt="" aria-hidden="true" draggable="false"><span>KHÓA</span><small>T · MỤC TIÊU</small><span class="cd"></span></button>
+    <button class="abtn" id="abAmmo"><img class="btnIcon" src="assets/icon-6d71c9088363.png" alt="" aria-hidden="true" draggable="false"><span>ĐẠN <span id="ammoType">AP</span></span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
+    <button class="abtn hidden" id="abSalvo"><img class="btnIcon" src="assets/icon-5ad30af1a2f4.png" alt="" aria-hidden="true" draggable="false"><span>SALVO</span><small>V · BẮN CẢ 2 NÒNG</small><span class="cd"></span></button>
   </div>
-  <button id="btnFire">BẮN</button>
-  <button class="iconbtn" id="btnPause" aria-label="Tạm dừng">
+  <button id="btnFire"><img class="btnIcon" src="assets/icon-d83618222c72.png" alt="" aria-hidden="true" draggable="false"><span>BẮN</span></button>
+  <button class="iconbtn" id="btnPause" aria-label="Tạm dừng"><img class="btnIcon" src="assets/icon-03b12fe11779.png" alt="" aria-hidden="true" draggable="false">
     <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>
   </button>
-  <button class="iconbtn" id="btnRotateHud" aria-label="Xoay ngang / toàn màn hình">
+  <button class="iconbtn" id="btnRotateHud" aria-label="Xoay ngang / toàn màn hình"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false">
     <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </div>
@@ -1269,8 +1328,8 @@
   <div class="phone" aria-hidden="true"></div>
   <h2>XOAY NGANG MÁY <span>ĐỂ CHƠI</span></h2>
   <p>Xoay ngang điện thoại để chơi như WoT Blitz. Máy không khóa ngang được thì bấm VÀO TRẬN LUÔN, chơi dọc vẫn được, xoay ngang lúc nào cũng được.</p>
-  <button class="bigbtn" id="btnRotateBlock">BẬT MÀN NGANG</button>
-  <button class="ghostbtn" id="btnPlayPortrait">VÀO TRẬN LUÔN</button>
+  <button class="bigbtn" id="btnRotateBlock"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẬT MÀN NGANG</span></button>
+  <button class="ghostbtn" id="btnPlayPortrait"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN LUÔN</span></button>
 </div>
 
 <div id="countdown" class="hidden">3</div>
@@ -1281,8 +1340,8 @@
     <h2 style="font-size:36px">TẠM DỪNG</h2>
     <p class="why">Trận đấu đang chờ fen đó.</p>
     <div class="row">
-      <button class="bigbtn" id="btnResume">Chiến tiếp</button>
-      <button class="ghostbtn" id="btnQuitBattle">Về garage</button>
+      <button class="bigbtn" id="btnResume"><img class="btnIcon" src="assets/icon-84815fb535e4.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Chiến tiếp</span></button>
+      <button class="ghostbtn" id="btnQuitBattle"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
     </div>
   </div>
 </div>
@@ -1298,8 +1357,8 @@
       <div><b id="stTime">0:00</b><span>THỜI GIAN</span></div>
     </div>
     <div class="row">
-      <button class="bigbtn" id="btnRematch">Đánh trận nữa</button>
-      <button class="ghostbtn" id="btnEndGarage">Về garage</button>
+      <button class="bigbtn" id="btnRematch"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Đánh trận nữa</span></button>
+      <button class="ghostbtn" id="btnEndGarage"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
     </div>
   </div>
 </div>
@@ -6061,7 +6120,7 @@ function startSarmatCam(shell){
 }
 function syncSarmatAutoBtn(){
   const b=$("btnSarmatAuto");if(!b||!G.sarmatCam)return;
-  b.textContent="TỰ ĐỘNG KHÓA: "+(G.sarmatCam.auto?"BẬT":"TẮT");
+  b.querySelector(".btnLabel").textContent="TỰ ĐỘNG KHÓA: "+(G.sarmatCam.auto?"BẬT":"TẮT");
   b.classList.toggle("on",G.sarmatCam.auto);
 }
 function endSarmatCam(silent){
@@ -8881,7 +8940,7 @@ async function tryStartBattle(){
       try{
         G.selectedMapId="village";G.realistic=false;G.grand=false;
         const mb=$("btnMode");
-        if(mb){mb.textContent="CHẾ ĐỘ: THƯỜNG";mb.classList.remove("on","grand");}
+        if(mb){mb.querySelector(".btnLabel").textContent="CHẾ ĐỘ: THƯỜNG";mb.classList.remove("on","grand");}
         if(typeof updateSelSummary==="function")updateSelSummary();
         startBattle();
         resizeRenderer();updateCamera(0.016);
@@ -9302,7 +9361,7 @@ function updateSelSummary(){
       :'Map: <b>'+(m?m.name:"Ngẫu nhiên")+'</b>')+
     (selectedTank().rocket?"":" · Đạn: <b>"+lo.types.map(id=>id+" ×"+lo.qty[id]).join(" · ")+"</b>");
   const bm=$("btnToMap");
-  if(bm)bm.textContent=G.realistic?"TRẬN: "+battle.short:
+  if(bm)bm.querySelector(".btnLabel").textContent=G.realistic?"TRẬN: "+battle.short:
     "BẢN ĐỒ: "+(m?m.name.toUpperCase():"NGẪU NHIÊN");
 }
 function renderChips(){
@@ -9399,7 +9458,7 @@ function renderMapGrid(){
         document.querySelectorAll("#mapGrid .mapcard").forEach(el=>
           el.classList.toggle("sel",el.dataset.battleId===b.id));
         selectTank(b.playerTank); // lái xe chủ lực đúng thời kỳ của trận
-        $("btnMode").textContent="THỰC TẾ · "+b.short.replace(/ \d.*$/,"");
+        $("btnMode").querySelector(".btnLabel").textContent="THỰC TẾ · "+b.short.replace(/ \d.*$/,"");
         updateSelSummary();
         showToast("Trận "+b.name+" "+b.date+": fen lái "+tankById(b.playerTank).name+
           " ("+b.allyName+") đấu "+b.enemyName);
@@ -9451,12 +9510,12 @@ function buildGarageUI(){
   const sheetToggle=$("btnSheetToggle");
   if(sheetToggle)sheetToggle.addEventListener("click",()=>{
     const bottom=$("garageBottom"),off=bottom.classList.toggle("collapsed");
-    sheetToggle.textContent=off?"HIỆN PANEL ▴":"ẨN PANEL ▾";
+    sheetToggle.querySelector(".btnLabel").textContent=off?"HIỆN PANEL ▴":"ẨN PANEL ▾";
     AudioSys.init();AudioSys.click();
   });
   const showSheet=()=>{const b=$("garageBottom");
     if(b&&b.classList.contains("collapsed")){b.classList.remove("collapsed");
-      if(sheetToggle)sheetToggle.textContent="ẨN PANEL ▾";}};
+      if(sheetToggle)sheetToggle.querySelector(".btnLabel").textContent="ẨN PANEL ▾";}};
   $("menuGarage").addEventListener("click",()=>{AudioSys.init();AudioSys.click();showSheet();showGarageStep("tank");});
   $("menuMap").addEventListener("click",()=>{AudioSys.init();AudioSys.click();showSheet();showGarageStep("map");});
   $("menuTanks").addEventListener("click",()=>{
@@ -9487,7 +9546,7 @@ function buildGarageUI(){
     G.grand=G.mode==="grand";
     const battle=battleById(G.battleId);
     const btn=$("btnMode");
-    btn.textContent=G.grand?"TRẬN CHIẾN LỚN · 12v12 HIỆN ĐẠI":
+    btn.querySelector(".btnLabel").textContent=G.grand?"TRẬN CHIẾN LỚN · 12v12 HIỆN ĐẠI":
       G.realistic?"THỰC TẾ · "+battle.short.replace(/ \d.*$/,""):"CHẾ ĐỘ: THƯỜNG";
     btn.classList.toggle("on",G.realistic);
     btn.classList.toggle("grand",G.grand);
