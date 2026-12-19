@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <title>SteelStorm Tank Blitz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#101408;color:#eef2e2;
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0c0f0a;color:#e8ead9;
     font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     user-select:none;-webkit-user-select:none;touch-action:none}
   #gl{position:fixed;inset:0}
@@ -26,15 +26,15 @@
   .hidden{display:none!important}
 
   /* ---------- Loading ---------- */
-  #loading{position:fixed;inset:0;background:#141a0c;z-index:90;display:flex;flex-direction:column;
+  #loading{position:fixed;inset:0;background:#0e120b;z-index:90;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
   #loading .logo{font-size:clamp(28px,7vw,52px);font-weight:900;letter-spacing:.04em;line-height:1.05}
-  #loading .logo span{color:#ffb02e}
+  #loading .logo span{color:#c98a34}
   #loading .sub{color:#b9c39a;font-weight:600;letter-spacing:.22em;font-size:12px;text-transform:uppercase}
   #loadbar{width:min(420px,80vw);height:12px;background:#232b15;border:1px solid #46532c;border-radius:7px;overflow:hidden}
-  #loadfill{height:100%;width:0%;background:#ffb02e;transition:width .25s}
+  #loadfill{height:100%;width:0%;background:#c98a34;transition:width .25s}
   #loadtxt{color:#cfd8b4;font-size:14px;font-weight:600}
-  #loadRetry{background:#ffb02e;color:#1c2408;border:0;border-radius:12px;
+  #loadRetry{background:#c98a34;color:#1c2408;border:0;border-radius:12px;
     padding:14px 28px;min-height:52px;font-size:16px;font-weight:900;letter-spacing:.04em}
 
 
@@ -51,19 +51,19 @@
     background:rgba(13,17,7,.82);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;
     padding:6px 14px 6px 6px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
   .playerPlate .avatar{width:42px;height:42px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
-    font-size:22px;font-weight:900;color:#241a02;background:linear-gradient(145deg,#ffd76a,#f06a12);
+    font-size:22px;font-weight:900;color:#241a02;background:linear-gradient(145deg,#dfc07c,#9c4a14);
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
   .playerPlate .pName{font-size:16px;font-weight:900;letter-spacing:.03em;line-height:1.1}
   .playerPlate .pSub{font-size:11px;font-weight:700;color:#c9d4a8;line-height:1.25}
   .battleCol{justify-self:center;text-align:center}
   #btnBattleMain{pointer-events:auto;border:0;border-radius:16px;width:clamp(230px,32vw,340px);
     padding:15px 30px;font-size:clamp(21px,3.4vw,28px);font-weight:900;letter-spacing:.07em;color:#fff;
-    background:linear-gradient(180deg,#ffa02e,#f06a12);box-shadow:0 6px 0 #a83e06,0 16px 34px rgba(240,106,18,.45);
+    background:linear-gradient(180deg,#c46a24,#9c4a14);box-shadow:0 6px 0 #a83e06,0 16px 34px rgba(156,74,20,.45);
     text-shadow:0 1px 3px rgba(0,0,0,.35)}
   #btnBattleMain:active{transform:translateY(4px);box-shadow:0 2px 0 #a83e06}
-  #btnToMap{display:block;margin:7px auto 0;pointer-events:auto;border:1.5px solid rgba(255,176,46,.65);
+  #btnToMap{display:block;margin:7px auto 0;pointer-events:auto;border:1.5px solid rgba(201,138,52,.65);
     border-radius:999px;padding:6px 18px;font-size:12.5px;font-weight:900;letter-spacing:.05em;
-    color:#ffd76a;background:rgba(13,17,7,.85)}
+    color:#dfc07c;background:rgba(13,17,7,.85)}
   .resPills{justify-self:end;display:flex;gap:7px;pointer-events:auto}
   .res{display:flex;align-items:center;gap:6px;background:rgba(13,17,7,.82);
     border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 13px 6px 8px;
@@ -80,13 +80,13 @@
     font-size:10.5px;font-weight:900;letter-spacing:.06em;box-shadow:0 10px 24px rgba(0,0,0,.45)}
   .menuBtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;
     stroke-linecap:round;stroke-linejoin:round}
-  .menuBtn.active{border-color:#ffb02e;color:#ffd76a;background:rgba(66,44,8,.92)}
+  .menuBtn.active{border-color:#c98a34;color:#dfc07c;background:rgba(66,44,8,.92)}
   /* tank name plate */
   #tankHead{position:absolute;left:96px;top:calc(env(safe-area-inset-top,0px) + 98px);max-width:min(430px,46vw);z-index:4}
   #tankHead .flagRow{display:flex;align-items:center;gap:9px}
   #tankHead img.flag{width:50px;height:34px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);
     box-shadow:0 4px 14px rgba(0,0,0,.55);object-fit:cover}
-  #tankHead .tierBadge{background:#ffb02e;color:#241a02;font-weight:900;font-size:14px;
+  #tankHead .tierBadge{background:#c98a34;color:#241a02;font-weight:900;font-size:14px;
     border-radius:8px;padding:4px 10px;letter-spacing:.04em;box-shadow:0 4px 14px rgba(0,0,0,.5)}
   #tankHead .clsBadge{background:rgba(16,20,8,.68);border:1px solid rgba(255,255,255,.3);color:#eef2e2;
     font-weight:800;font-size:12px;border-radius:8px;padding:5px 10px}
@@ -97,124 +97,124 @@
     text-shadow:0 1px 8px rgba(0,0,0,.9);max-width:370px}
   /* stat panel, right side */
   #statPanel{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 98px);width:232px;z-index:4;
-    pointer-events:auto;background:rgba(13,17,7,.82);border:1.5px solid rgba(255,176,46,.42);
+    pointer-events:auto;background:rgba(13,17,7,.82);border:1.5px solid rgba(201,138,52,.42);
     border-radius:16px;padding:12px 14px 10px;box-shadow:0 16px 44px rgba(0,0,0,.55)}
-  #statPanel h3{margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.18em;color:#ffb02e}
+  #statPanel h3{margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:.18em;color:#c98a34}
   .stat{display:grid;grid-template-columns:72px 1fr 50px;align-items:center;gap:8px;
     font-size:12px;font-weight:700;color:#c9d4a8;margin-bottom:6px}
   .stat .bar{height:8px;background:#2a3319;border-radius:4px;overflow:hidden}
-  .stat .bar i{display:block;height:100%;background:linear-gradient(90deg,#7fb83e,#a8d95e);border-radius:4px}
+  .stat .bar i{display:block;height:100%;background:linear-gradient(90deg,#688a44,#8cab5f);border-radius:4px}
   .stat b{color:#fff;text-align:right;font-size:12px}
-  #statPanel .gunLine{font-size:12px;font-weight:800;color:#ffd76a;line-height:1.45;margin-top:7px}
+  #statPanel .gunLine{font-size:12px;font-weight:800;color:#dfc07c;line-height:1.45;margin-top:7px}
   #statPanel .magline{font-size:11.5px;font-weight:700;color:#cfd8b4;line-height:1.5;margin-top:4px}
   #statPanel .magline.auto{color:#9fe0ff}
   .magbadge{display:inline-block;margin-top:6px;font-size:10px;font-weight:900;letter-spacing:.08em;
-    padding:3px 8px;border-radius:999px;color:#241a02;background:#ffb02e}
+    padding:3px 8px;border-radius:999px;color:#241a02;background:#c98a34}
   .magbadge.auto{background:#7fd4ff}
   .magbadge.twin{background:#ff9a2e;color:#2a1602}
   /* ---- PREMIUM VIP: vàng kim, viền sáng, nhìn là biết xe xịn ---- */
   .prembadge{display:inline-block;margin-top:6px;font-size:10px;font-weight:900;letter-spacing:.1em;
     padding:3px 9px;border-radius:999px;color:#2a1c02;
-    background:linear-gradient(180deg,#ffe9a8,#ffb02e 55%,#e08a10);
-    box-shadow:0 2px 10px rgba(255,176,46,.55),inset 0 1px 0 rgba(255,255,255,.75)}
-  #tankHead .premBadge{background:linear-gradient(180deg,#ffe9a8,#ffb02e 55%,#e08a10);color:#2a1c02;
+    background:linear-gradient(180deg,#e8d5a0,#c98a34 55%,#8a6224);
+    box-shadow:0 2px 10px rgba(201,138,52,.55),inset 0 1px 0 rgba(255,255,255,.75)}
+  #tankHead .premBadge{background:linear-gradient(180deg,#e8d5a0,#c98a34 55%,#8a6224);color:#2a1c02;
     font-weight:900;font-size:13px;border-radius:8px;padding:4px 11px;letter-spacing:.06em;
-    box-shadow:0 4px 16px rgba(255,176,46,.6),inset 0 1px 0 rgba(255,255,255,.8)}
-  #tankHead .tankName.premName{color:#ffe9a8;text-shadow:0 3px 22px rgba(255,176,46,.45),0 3px 18px rgba(0,0,0,.85)}
-  #statPanel.premPanel{border-color:rgba(255,215,106,.85);
-    box-shadow:0 16px 44px rgba(0,0,0,.55),0 0 26px rgba(255,176,46,.28)}
-  #statPanel .premline{font-size:11.5px;font-weight:800;color:#ffd76a;line-height:1.55;margin-top:6px;
-    background:rgba(255,176,46,.12);border:1px solid rgba(255,215,106,.4);border-radius:10px;padding:7px 9px}
-  #statPanel .premline b{color:#ffe9a8}
-  .chip.premChip{border-color:rgba(255,215,106,.8);color:#ffd76a;background:rgba(66,48,8,.92)}
-  .chip.premChip.sel{background:linear-gradient(180deg,#ffe9a8,#ffb02e);color:#2a1c02;border-color:#ffd76a}
-  .tcard.prem{border-color:rgba(255,215,106,.75);
+    box-shadow:0 4px 16px rgba(201,138,52,.6),inset 0 1px 0 rgba(255,255,255,.8)}
+  #tankHead .tankName.premName{color:#e8d5a0;text-shadow:0 3px 22px rgba(201,138,52,.45),0 3px 18px rgba(0,0,0,.85)}
+  #statPanel.premPanel{border-color:rgba(223,192,124,.85);
+    box-shadow:0 16px 44px rgba(0,0,0,.55),0 0 26px rgba(201,138,52,.28)}
+  #statPanel .premline{font-size:11.5px;font-weight:800;color:#dfc07c;line-height:1.55;margin-top:6px;
+    background:rgba(201,138,52,.12);border:1px solid rgba(223,192,124,.4);border-radius:10px;padding:7px 9px}
+  #statPanel .premline b{color:#e8d5a0}
+  .chip.premChip{border-color:rgba(223,192,124,.8);color:#dfc07c;background:rgba(66,48,8,.92)}
+  .chip.premChip.sel{background:linear-gradient(180deg,#e8d5a0,#c98a34);color:#2a1c02;border-color:#dfc07c}
+  .tcard.prem{border-color:rgba(223,192,124,.75);
     background:linear-gradient(180deg,rgba(74,56,12,.97),rgba(30,26,10,.97));
-    box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 14px rgba(255,176,46,.22)}
-  .tcard.prem .nm{color:#ffe9a8}
+    box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 14px rgba(201,138,52,.22)}
+  .tcard.prem .nm{color:#e8d5a0}
   .tcard.prem .nat{color:#e8cf8e}
-  .tcard.prem.sel{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.65),0 10px 28px rgba(0,0,0,.55),0 0 24px rgba(255,176,46,.45)}
-  .tcard .premTag{position:absolute;left:6px;top:3px;background:linear-gradient(180deg,#ffe9a8,#ffb02e);
+  .tcard.prem.sel{border-color:#dfc07c;box-shadow:0 0 0 2px rgba(223,192,124,.65),0 10px 28px rgba(0,0,0,.55),0 0 24px rgba(201,138,52,.45)}
+  .tcard .premTag{position:absolute;left:6px;top:3px;background:linear-gradient(180deg,#e8d5a0,#c98a34);
     color:#2a1c02;font-size:10px;font-weight:900;letter-spacing:.08em;border-radius:6px;padding:1px 7px;
     box-shadow:0 2px 8px rgba(0,0,0,.45)}
   #statPanel .magline.twin{color:#ffc46a}
-  #abSalvo{background:rgba(120,52,8,.85);border-color:#ffb02e;color:#ffd76a}
+  #abSalvo{background:rgba(120,52,8,.85);border-color:#c98a34;color:#dfc07c}
   #abSalvo.cooling{opacity:.45}
   /* help card */
   #helpCard{position:absolute;left:96px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:7;
     width:min(372px,calc(100vw - 116px));pointer-events:auto;background:rgba(13,17,7,.94);
-    border:1.5px solid rgba(255,176,46,.55);border-radius:16px;padding:14px 16px;
+    border:1.5px solid rgba(201,138,52,.55);border-radius:16px;padding:14px 16px;
     box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:13px;line-height:1.65;font-weight:600;color:#dde5c4}
-  #helpCard h3{margin:0 0 6px;font-size:15px;font-weight:900;color:#ffd76a;letter-spacing:.04em}
-  #helpCard b{color:#ffb02e}
+  #helpCard h3{margin:0 0 6px;font-size:15px;font-weight:900;color:#dfc07c;letter-spacing:.04em}
+  #helpCard b{color:#c98a34}
   /* bottom: tabs dưới xe + lọc + carousel */
   #garage .bottom{position:absolute;left:0;right:0;bottom:0;z-index:5;
     padding:0 10px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px) 96px}
   .sheet{pointer-events:auto;background:rgba(13,17,7,.9);
-    border:1.5px solid rgba(255,176,46,.42);border-radius:18px;padding:9px 12px 10px;
+    border:1.5px solid rgba(201,138,52,.42);border-radius:18px;padding:9px 12px 10px;
     box-shadow:0 18px 50px rgba(0,0,0,.55)}
   #tankTabs{display:flex;align-items:center;gap:10px}
   .gtabRow{display:flex;gap:5px;flex:none;background:rgba(35,43,21,.85);border:1px solid rgba(255,255,255,.16);
     border-radius:12px;padding:4px}
   .gtab{border:0;border-radius:9px;padding:7px 15px;font-size:13px;font-weight:900;letter-spacing:.03em;
     background:transparent;color:#c9d4a8}
-  .gtab.active{background:linear-gradient(180deg,#ffa02e,#f06a12);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .gtab.active{background:linear-gradient(180deg,#c46a24,#9c4a14);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   #tabPanel{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:2px}
   #tabPanel::-webkit-scrollbar{display:none}
   .tabItem{flex:none;display:flex;align-items:center;gap:6px;background:rgba(35,43,21,.9);
     border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 11px;
     font-size:12px;font-weight:700;color:#c9d4a8;white-space:nowrap}
-  .tabItem b{color:#ffd76a;font-weight:900}
+  .tabItem b{color:#dfc07c;font-weight:900}
   .tabItem .swatch{width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,.5);display:inline-block}
   .tabItem img.flagSm{width:26px;height:17px;border-radius:3px;object-fit:cover;border:1px solid rgba(255,255,255,.45)}
   .filterRow{display:flex;align-items:center;gap:10px;margin-top:7px}
-  .filterLabel{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#ffb02e;text-transform:uppercase;flex:none}
+  .filterLabel{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#c98a34;text-transform:uppercase;flex:none}
   .chips{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;flex:1;min-width:0;touch-action:pan-x}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;border:1px solid rgba(255,255,255,.24);background:rgba(35,43,21,.9);color:#e6edcb;border-radius:999px;
     padding:5px 12px;font-size:12.5px;font-weight:800}
-  .chip.sel{background:#ffb02e;color:#241a02;border-color:#ffb02e}
+  .chip.sel{background:#c98a34;color:#241a02;border-color:#c98a34}
   .chip small{opacity:.75;font-weight:700}
   #tankCount{flex:none;font-size:11px;font-weight:800;color:#b9c39a}
   /* horizontal tank carousel */
   #tankGrid{display:flex;gap:9px;overflow-x:auto;margin-top:8px;padding:3px 2px 6px;
     scroll-snap-type:x proximity;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-x;
-    scrollbar-color:rgba(255,176,46,.6) transparent}
+    scrollbar-color:rgba(201,138,52,.6) transparent}
   .tcard{flex:0 0 154px;scroll-snap-align:center;background:rgba(28,36,16,.95);
     border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:0 0 8px;color:#eef2e2;
     text-align:left;overflow:hidden}
-  .tcard.sel{border-color:#ffb02e;background:rgba(56,44,13,.97);box-shadow:0 0 0 2px rgba(255,176,46,.35),0 10px 26px rgba(0,0,0,.5)}
+  .tcard.sel{border-color:#c98a34;background:rgba(56,44,13,.97);box-shadow:0 0 0 2px rgba(201,138,52,.35),0 10px 26px rgba(0,0,0,.5)}
   .tcard .flagStrip{height:24px;background-size:cover;background-position:center;position:relative}
-  .tcard .flagStrip .tier{position:absolute;right:6px;top:3px;background:rgba(10,13,5,.78);color:#ffd76a;
+  .tcard .flagStrip .tier{position:absolute;right:6px;top:3px;background:rgba(10,13,5,.78);color:#dfc07c;
     font-size:11px;font-weight:900;border-radius:6px;padding:1px 7px}
   .tcard .body{padding:6px 11px 0}
   .tcard .row1{display:flex;justify-content:space-between;align-items:center;gap:6px}
   .tcard .code{font-size:10px;font-weight:900;letter-spacing:.12em;color:#241a02;background:#c9d4a8;
     border-radius:5px;padding:2px 6px}
-  .tcard.sel .code{background:#ffb02e}
-  .tcard .cls{font-size:10px;font-weight:800;letter-spacing:.08em;color:#ffb02e;text-transform:uppercase}
+  .tcard.sel .code{background:#c98a34}
+  .tcard .cls{font-size:10px;font-weight:800;letter-spacing:.08em;color:#c98a34;text-transform:uppercase}
   .tcard .nm{font-size:15.5px;font-weight:900;margin:4px 0 2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tcard .nat{font-size:11px;color:#b9c39a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tcard .mini{font-size:11px;color:#dde5c4;font-weight:700;margin-top:4px;line-height:1.5}
   .tcard .mini b{color:#fff}
   .sheetHead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .sheetTitle{font-size:clamp(17px,3.4vw,23px);font-weight:900;letter-spacing:.02em}
-  .sheetTitle span{color:#ffb02e}
+  .sheetTitle span{color:#c98a34}
   .sheetSub{color:#b9c39a;font-size:12px;font-weight:700;margin-top:2px}
   #mapGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;
     overflow-y:auto;max-height:40dvh;padding:2px 3px 4px;overscroll-behavior:contain;touch-action:pan-y}
   .mapcard{border:2px solid rgba(255,255,255,.16);border-radius:16px;overflow:hidden;background:#1c2410;
     color:#eef2e2;text-align:left;padding:0}
-  .mapcard.sel{border-color:#ffb02e}
+  .mapcard.sel{border-color:#c98a34}
   .mapcard .sw{height:56px;position:relative}
-  .mapcard .sw i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2.5px solid #ffd76a;border-radius:50%}
-  .mapcard .sw b{position:absolute;left:8px;top:7px;background:rgba(10,13,5,.66);color:#ffd76a;font-size:10px;
+  .mapcard .sw i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2.5px solid #dfc07c;border-radius:50%}
+  .mapcard .sw b{position:absolute;left:8px;top:7px;background:rgba(10,13,5,.66);color:#dfc07c;font-size:10px;
     font-weight:900;letter-spacing:.1em;padding:2px 7px;border-radius:999px}
   .mapcard .mb{padding:8px 12px 10px}
   .mapcard .mn{font-weight:900;font-size:16px}
   .mapcard .md{color:#b9c39a;font-size:11.5px;font-weight:600;line-height:1.45;margin-top:2px}
   #selSummary{font-weight:800;color:#dde5c4;font-size:13.5px}
-  #selSummary b{color:#ffb02e}
+  #selSummary b{color:#c98a34}
   .actionRow{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
   /* màn ngang thấp (điện thoại xoay ngang): mọi thứ gọn lại, xe vẫn giữa nhà chứa */
   @media (orientation:landscape) and (max-height:560px){
@@ -317,33 +317,33 @@
     width:min(460px,62vw);text-align:center}
   #score{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:900;font-size:clamp(18px,4.4vw,27px);
     text-shadow:0 2px 10px rgba(0,0,0,.75)}
-  #score .g{color:#8fe04a}#score .r{color:#ff5a4a}
+  #score .g{color:#7d9c52}#score .r{color:#ff5a4a}
   #timer{font-size:clamp(13px,3vw,17px);font-weight:800;color:#fff;background:rgba(10,13,5,.55);
     padding:2px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
   #capwrap{margin-top:6px;background:rgba(10,13,5,.55);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 9px 7px}
   #caplabel{font-size:11px;font-weight:800;letter-spacing:.1em;color:#e8eed2}
   .capbar{height:8px;background:#222a13;border-radius:5px;overflow:hidden;margin-top:4px;position:relative}
   .capbar i{position:absolute;left:0;top:0;bottom:0;width:0%}
-  #capAlly i{background:#8fe04a}#capEnemy i{background:#ff5a4a}
+  #capAlly i{background:#7d9c52}#capEnemy i{background:#ff5a4a}
   .caprow{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:6px;font-size:11px;font-weight:800}
   #announce{position:absolute;top:21%;left:50%;transform:translateX(-50%);font-size:clamp(17px,4.6vw,30px);font-weight:900;
-    color:#ffd76a;text-shadow:0 2px 16px rgba(0,0,0,.85);opacity:0;transition:opacity .25s;text-align:center;width:92vw}
+    color:#dfc07c;text-shadow:0 2px 16px rgba(0,0,0,.85);opacity:0;transition:opacity .25s;text-align:center;width:92vw}
   #killfeed{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);left:50%;transform:translateX(-50%);
     text-align:center;font-size:12.5px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.9);line-height:1.7}
-  #killfeed .g{color:#8fe04a}#killfeed .r{color:#ff7a6a}
+  #killfeed .g{color:#7d9c52}#killfeed .r{color:#ff7a6a}
 
   .roster{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);width:148px}
   #rosterAlly{left:10px}#rosterEnemy{right:10px;text-align:right}
   .roster h3{margin:0 0 5px;font-size:11px;letter-spacing:.14em;color:#e8eed2;text-shadow:0 1px 6px #000}
   .rrow{background:rgba(10,13,5,.52);border-radius:7px;padding:2px 7px 4px;margin-bottom:3px;border:1px solid rgba(255,255,255,.1)}
   .rrow .rn{font-size:11px;line-height:1.35;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rrow .rn em{font-style:normal;color:#ffb02e;font-size:9.5px;font-weight:800;margin-right:4px}
+  .rrow .rn em{font-style:normal;color:#c98a34;font-size:9.5px;font-weight:800;margin-right:4px}
   #rosterEnemy .rrow .rn em{margin:0 0 0 4px}
   .rrow .rh{height:4px;background:#2a3319;border-radius:3px;margin-top:2px;overflow:hidden}
-  .rrow .rh i{display:block;height:100%;background:#8fe04a}
+  .rrow .rh i{display:block;height:100%;background:#7d9c52}
   #rosterEnemy .rrow .rh i{background:#ff5a4a;margin-left:auto}
   .rrow.dead{opacity:.38}.rrow.dead .rn{text-decoration:line-through}
-  .rrow.me{border-color:#ffb02e}
+  .rrow.me{border-color:#c98a34}
   @media (max-width:820px){ .roster{width:104px} .rrow .rn{font-size:10px} }
   @media (max-width:560px){
     .roster{display:none}
@@ -399,17 +399,17 @@
     width:min(340px,44vw);text-align:center}
   #playerHpTxt{font-weight:900;font-size:15px;text-shadow:0 1px 8px #000}
   #playerHpBar{height:13px;background:rgba(10,13,5,.65);border:1px solid rgba(255,255,255,.3);border-radius:7px;overflow:hidden;margin-top:3px}
-  #playerHpFill{height:100%;width:100%;background:#8fe04a;transition:width .18s}
-  #reloadTxt{white-space:nowrap;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#ffd76a;text-shadow:0 1px 6px #000;margin-top:4px}
+  #playerHpFill{height:100%;width:100%;background:#7d9c52;transition:width .18s}
+  #reloadTxt{white-space:nowrap;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#dfc07c;text-shadow:0 1px 6px #000;margin-top:4px}
   #ammoPips{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:5px;min-height:26px}
   .pip{position:relative;width:13px;height:26px;border:2px solid rgba(255,255,255,.75);border-radius:6px 6px 3px 3px;
     background:rgba(10,13,5,.55);overflow:hidden}
   .pip:before{content:"";position:absolute;left:50%;top:-2px;width:5px;height:7px;margin-left:-2.5px;
     background:rgba(255,255,255,.75);border-radius:3px 3px 0 0}
-  .pip i{position:absolute;left:0;right:0;bottom:0;height:100%;background:#ffd76a}
-  .pip.ready i{background:#8fe04a}
-  .pip.reloading{border-color:#ffd76a}
-  .pip.reloading i{background:#ffb02e}
+  .pip i{position:absolute;left:0;right:0;bottom:0;height:100%;background:#dfc07c}
+  .pip.ready i{background:#7d9c52}
+  .pip.reloading{border-color:#dfc07c}
+  .pip.reloading i{background:#c98a34}
   .pip.waiting{border-style:dashed;border-color:#7fd4ff;opacity:.75}
   .pip.empty{opacity:.42}
   .pip.empty i{height:0}
@@ -417,24 +417,24 @@
   #stealthTxt.detected{color:#ff6a4a}
   .ammoCard{flex:none;width:148px;text-align:left;background:rgba(35,43,21,.92);border:1.5px solid rgba(255,255,255,.18);
     border-radius:12px;padding:8px 10px;color:#eef2e2;cursor:pointer}
-  .ammoCard.sel{border-color:#ffb02e;background:rgba(90,58,14,.92)}
-  .ammoCard .an{font-weight:900;font-size:14px;color:#ffd76a}
+  .ammoCard.sel{border-color:#c98a34;background:rgba(90,58,14,.92)}
+  .ammoCard .an{font-weight:900;font-size:14px;color:#dfc07c}
   .ammoCard .as{font-size:10.5px;font-weight:700;color:#cfd8b4;line-height:1.45;margin-top:2px;min-height:44px}
   .ammoCard .aq{display:flex;align-items:center;gap:6px;margin-top:5px;font-weight:900}
   .ammoCard .aq button{width:26px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.35);
     background:rgba(16,20,8,.8);color:#fff;font-weight:900;cursor:pointer}
-  .ammoCard .aq b{color:#8fe04a;min-width:52px;text-align:center}
+  .ammoCard .aq b{color:#7d9c52;min-width:52px;text-align:center}
   .equipCard{flex:none;width:150px;text-align:left;background:rgba(35,43,21,.92);border:1.5px solid rgba(255,255,255,.18);
     border-radius:12px;padding:8px 10px;color:#eef2e2;cursor:pointer}
-  .equipCard.sel{border-color:#8fe04a;background:rgba(38,66,22,.94)}
+  .equipCard.sel{border-color:#7d9c52;background:rgba(38,66,22,.94)}
   .equipCard .en{font-weight:900;font-size:13px;color:#c8f0a8}
   .equipCard .es{font-size:10.5px;font-weight:700;color:#cfd8b4;line-height:1.45;margin-top:2px;min-height:46px}
-  .equipCard .et{font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffb02e;margin-top:3px}
+  .equipCard .et{font-size:10px;font-weight:900;letter-spacing:.08em;color:#c98a34;margin-top:3px}
   #ammoBar{display:flex;justify-content:center;gap:6px;margin-top:5px;pointer-events:auto}
   .ammoBtn{touch-action:none;pointer-events:auto;position:relative;min-width:64px;min-height:42px;padding:5px 8px;border-radius:9px;border:1.5px solid rgba(255,255,255,.35);
     background:rgba(16,20,8,.72);color:#eef2e2;font-weight:900;font-size:12px;cursor:pointer}
   .ammoBtn small{display:block;font-size:9px;color:#c9d4a8;letter-spacing:.06em}
-  .ammoBtn.on{border-color:#ffb02e;background:rgba(120,64,10,.88);color:#ffd76a}
+  .ammoBtn.on{border-color:#c98a34;background:rgba(120,64,10,.88);color:#dfc07c}
   .ammoBtn.empty{opacity:.38}
   .ammoBtn .shellIcon{width:30px;height:30px;object-fit:contain;display:block;margin:-3px auto 0;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
@@ -444,7 +444,7 @@
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
   #ammoLabel{white-space:nowrap;font-size:10px;font-weight:900;letter-spacing:.14em;color:#e8eed2;text-shadow:0 1px 6px #000;margin-top:2px}
   #toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
-    transform:translateX(-50%);z-index:80;background:rgba(10,13,5,.88);border:1px solid rgba(255,176,46,.6);
+    transform:translateX(-50%);z-index:80;background:rgba(10,13,5,.88);border:1px solid rgba(201,138,52,.6);
     color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:9px 18px;opacity:0;pointer-events:none;
     transition:opacity .25s;max-width:92vw;text-align:center}
   #btnRotateHud{position:absolute;left:10px;pointer-events:auto;width:44px;height:44px;
@@ -454,7 +454,7 @@
   #crewSub{position:fixed;left:50%;transform:translateX(-50%);z-index:60;
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);
     text-align:center;pointer-events:none;transition:opacity .25s;max-width:92vw}
-  #crewNative{font-size:clamp(17px,3.4vw,24px);font-weight:900;color:#ffd76a;
+  #crewNative{font-size:clamp(17px,3.4vw,24px);font-weight:900;color:#dfc07c;
     text-shadow:0 2px 12px rgba(0,0,0,.9);letter-spacing:.02em}
   #crewVn{font-size:13px;font-weight:800;color:#eef2e2;text-shadow:0 1px 8px rgba(0,0,0,.9)}
   /* bố cục trận đấu màn dọc riêng: HUD gọn ôm sát mép, giữa màn hình để
@@ -514,8 +514,8 @@
     font-weight:900;font-size:12px;letter-spacing:.03em;line-height:1.15;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
   .abtn small{font-size:9px;font-weight:800;color:#c9d4a8;letter-spacing:.08em}
-  .abtn .cd{font-size:12px;color:#ffd76a}
-  .abtn.on{background:#f06a12;border-color:#ffb02e;color:#fff}
+  .abtn .cd{font-size:12px;color:#dfc07c}
+  .abtn.on{background:#9c4a14;border-color:#c98a34;color:#fff}
   .abtn.on small{color:#ffe2b0}
   .abtn.cooling{opacity:.55}
   .abtn:active{transform:scale(.94)}
@@ -538,7 +538,7 @@
   #cross{position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%)}
   #cross svg{width:100%;height:100%;overflow:visible}
   #hitmark{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
-  #hitmark:before,#hitmark:after{content:"";position:absolute;background:#ffd76a;left:50%;top:0;width:3px;height:100%;margin-left:-1.5px}
+  #hitmark:before,#hitmark:after{content:"";position:absolute;background:#dfc07c;left:50%;top:0;width:3px;height:100%;margin-left:-1.5px}
   #hitmark:after{transform:rotate(90deg)}
   #scope{position:fixed;inset:0;z-index:29;pointer-events:none;
     background:radial-gradient(circle at 50% 50%, transparent 0 34vmin, rgba(0,0,0,.92) 37vmin)}
@@ -556,7 +556,7 @@
   #btnMode{display:block;margin:6px auto 0;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;border:1.5px solid rgba(143,224,74,.6);
     background:rgba(16,20,8,.78);color:#c8f0a8;border-radius:999px;padding:5px 14px;
     font-weight:900;font-size:12px;letter-spacing:.04em;cursor:pointer}
-  #btnMode.on{background:#5a3a10;border-color:#ffb02e;color:#ffd76a}
+  #btnMode.on{background:#5a3a10;border-color:#c98a34;color:#dfc07c}
   /* chế độ thực tế: bỏ HUD thừa, chỉ giữ máu/đạn/ẩn giấu tối thiểu */
   body.realistic #minimapWrap,body.realistic .roster,body.realistic #killfeed,
   body.realistic #capwrap,body.realistic #hitmark,body.realistic .dmgnum,
@@ -579,7 +579,7 @@
     font-size:12.5px;font-weight:900;letter-spacing:.05em;white-space:nowrap;pointer-events:none;
     text-shadow:0 1px 5px #000,0 0 12px rgba(0,0,0,.65);opacity:0;transition:opacity .12s}
   #penTxt.on{opacity:1}
-  #penTxt.good{color:#5dff7a}#penTxt.mid{color:#ffd76a}#penTxt.bad{color:#ff5a4a}
+  #penTxt.good{color:#5dff7a}#penTxt.mid{color:#dfc07c}#penTxt.bad{color:#ff5a4a}
   /* HUD camera theo dõi Sarmat: pha bay, độ cao, mục tiêu, nút điều khiển */
   #sarmatHud{position:absolute;left:50%;z-index:7;top:calc(env(safe-area-inset-top,0px) + 128px);
     transform:translateX(-50%);text-align:center;pointer-events:none;width:min(560px,94vw)}
@@ -589,26 +589,26 @@
     #sarmatHud .sHint{display:none}
   }
   #sarmatHud .sTitle{font-size:clamp(15px,3.4vw,22px);font-weight:900;letter-spacing:.08em;
-    color:#ffd76a;text-shadow:0 2px 10px #000}
+    color:#dfc07c;text-shadow:0 2px 10px #000}
   #sarmatHud .sInfo{font-size:12.5px;font-weight:800;color:#eef2e2;text-shadow:0 1px 6px #000;margin-top:2px}
   #sarmatHud .sHint{font-size:11.5px;font-weight:700;color:#c8f0a8;text-shadow:0 1px 6px #000;margin-top:2px}
   #sarmatHud .sBtns{margin-top:7px;display:flex;gap:8px;justify-content:center;pointer-events:auto}
-  #sarmatHud button{border:1.5px solid rgba(255,215,106,.7);background:rgba(16,20,8,.78);
-    color:#ffd76a;border-radius:999px;padding:7px 16px;font-weight:900;font-size:12px;cursor:pointer}
-  #sarmatHud button.on{background:#f06a12;color:#fff;border-color:#ffb02e}
+  #sarmatHud button{border:1.5px solid rgba(223,192,124,.7);background:rgba(16,20,8,.78);
+    color:#dfc07c;border-radius:999px;padding:7px 16px;font-weight:900;font-size:12px;cursor:pointer}
+  #sarmatHud button.on{background:#9c4a14;color:#fff;border-color:#c98a34}
 
   /* touch controls — joystick động nhỏ gọn kiểu WoT Blitz: chạm đâu bên trái, núm hiện ở đó */
   #joyZone{position:absolute;left:0;bottom:0;width:min(46vw,380px);height:72%;pointer-events:auto;touch-action:none}
   #joyBase{position:fixed;left:80px;top:calc(100% - 92px);width:104px;height:104px;border-radius:50%;
     transform:translate(-50%,-50%);pointer-events:none;opacity:.92;z-index:8;
-    border:2px solid rgba(255,215,106,.75);
+    border:2px solid rgba(223,192,124,.75);
     background:radial-gradient(circle,rgba(14,18,8,.10) 0 52%,rgba(14,18,8,.42) 78%,rgba(14,18,8,.18) 100%);
     box-shadow:inset 0 0 0 7px rgba(255,255,255,.06),0 4px 16px rgba(0,0,0,.45);
     transition:left .22s ease,top .22s ease,opacity .18s ease}
   #joyBase:before,#joyBase:after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,255,255,.4);border-radius:2px}
   #joyBase:before{width:34px;height:2px;transform:translate(-50%,-50%)}
   #joyBase:after{width:2px;height:34px;transform:translate(-50%,-50%)}
-  #joyBase.active{opacity:1;transition:none;border-color:rgba(255,215,106,.85)}
+  #joyBase.active{opacity:1;transition:none;border-color:rgba(223,192,124,.85)}
   #joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;z-index:1;
     transform:translate(-50%,-50%);transition:transform .2s ease;
     background:radial-gradient(circle at 36% 32%,#ffffff,#dfe6c8 58%,#aeb98e);
@@ -619,7 +619,7 @@
   .jArr{position:absolute;width:0;height:0;z-index:1;opacity:.65;
     border-left:7px solid transparent;border-right:7px solid transparent;
     border-bottom:10px solid rgba(255,233,168,.9);transition:opacity .1s}
-  .jArr.on{opacity:1;border-bottom-color:#ffb02e;filter:drop-shadow(0 0 5px rgba(255,176,46,.9))}
+  .jArr.on{opacity:1;border-bottom-color:#c98a34;filter:drop-shadow(0 0 5px rgba(201,138,52,.9))}
   .jArr.up{left:50%;top:5px;transform:translateX(-50%)}
   .jArr.down{left:50%;bottom:5px;transform:translateX(-50%) rotate(180deg)}
   .jArr.left{left:5px;top:50%;transform:translateY(-50%) rotate(-90deg)}
@@ -636,12 +636,12 @@
   #btnSniper{touch-action:none;position:absolute;right:136px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px);
     width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.4);pointer-events:auto;
     background:rgba(16,20,8,.62);color:#eef2e2;display:flex;align-items:center;justify-content:center}
-  #btnSniper.on{background:#ffb02e;color:#241a02}
+  #btnSniper.on{background:#c98a34;color:#241a02}
   #btnArty{touch-action:none;position:absolute;right:212px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px);
-    width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,215,106,.65);pointer-events:auto;
-    background:rgba(90,52,8,.78);color:#ffd76a;display:flex;align-items:center;justify-content:center;
+    width:62px;height:62px;border-radius:50%;border:2px solid rgba(223,192,124,.65);pointer-events:auto;
+    background:rgba(90,52,8,.78);color:#dfc07c;display:flex;align-items:center;justify-content:center;
     font-weight:900;font-size:11px;letter-spacing:.04em}
-  #btnArty.on{background:#f06a12;color:#fff;border-color:#ffb02e}
+  #btnArty.on{background:#9c4a14;color:#fff;border-color:#c98a34}
   #btnSniper svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2}
   #btnPause{position:absolute;left:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 216px);
     pointer-events:auto;width:44px;height:44px}
@@ -652,24 +652,24 @@
     background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(200,20,10,.55) 100%)}
   /* cinematic grade: soft vignette + warm top light, always on, GPU-cheap */
   #film{position:fixed;inset:0;z-index:27;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(8,10,4,.34) 100%),
-      linear-gradient(180deg,rgba(255,214,140,.07),transparent 22%,transparent 82%,rgba(6,8,3,.16))}
+    background:radial-gradient(ellipse at 50% 46%,transparent 50%,rgba(6,8,4,.46) 100%),
+      linear-gradient(180deg,rgba(255,214,140,.04),transparent 22%,transparent 80%,rgba(4,6,2,.22))}
   /* bóng đèn Giác Quan Thứ Sáu kiểu WoT: sáng lên khi bị địch phát hiện */
   #senseBulb{position:absolute;left:50%;top:calc(50% - 132px);transform:translateX(-50%) scale(.55);
     width:58px;text-align:center;pointer-events:none;opacity:0;
     transition:opacity .18s ease,transform .18s ease;z-index:8}
   #senseBulb svg{width:46px;height:56px;overflow:visible}
-  #senseBulb .glass{fill:rgba(255,214,90,.16);stroke:#ffd76a;stroke-width:2.4}
-  #senseBulb .fil{fill:none;stroke:#ffb02e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  #senseBulb .glass{fill:rgba(255,214,90,.16);stroke:#dfc07c;stroke-width:2.4}
+  #senseBulb .fil{fill:none;stroke:#c98a34;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   #senseBulb .base{fill:#cfd8b4}
-  #senseBulb .rays{stroke:#ffd76a;stroke-width:3;stroke-linecap:round;opacity:0}
+  #senseBulb .rays{stroke:#dfc07c;stroke-width:3;stroke-linecap:round;opacity:0}
   #senseBulb span{display:inline-block;margin-top:1px;padding:2px 9px;border-radius:999px;
-    background:rgba(30,20,2,.72);border:1px solid rgba(255,215,106,.65);
-    color:#ffd76a;font-size:10px;font-weight:900;letter-spacing:.14em;white-space:nowrap;
+    background:rgba(30,20,2,.72);border:1px solid rgba(223,192,124,.65);
+    color:#dfc07c;font-size:10px;font-weight:900;letter-spacing:.14em;white-space:nowrap;
     text-shadow:0 1px 4px #000}
   #senseBulb.on{opacity:1;transform:translateX(-50%) scale(1);
     animation:bulbPop .45s cubic-bezier(.18,1.7,.36,1) both}
-  #senseBulb.on .glass{fill:#ffd76a}
+  #senseBulb.on .glass{fill:#dfc07c}
   #senseBulb.on .fil{stroke:#8a4d02}
   #senseBulb.on svg{filter:drop-shadow(0 0 16px rgba(255,190,40,.95)) drop-shadow(0 0 42px rgba(255,160,20,.55));
     animation:bulbPulse .85s ease-in-out .45s infinite alternate}
@@ -696,9 +696,9 @@
   .tcard.sel{transform:translateY(-3px)}
   .tcard:active{transform:scale(.965)}
   #btnFire{transition:transform .09s ease,background .12s ease}
-  .dmgnum{position:absolute;font-weight:900;font-size:19px;color:#ffd76a;text-shadow:0 2px 6px #000;
+  .dmgnum{position:absolute;font-weight:900;font-size:19px;color:#dfc07c;text-shadow:0 2px 6px #000;
     transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;text-align:center;line-height:1.15}
-  .dmgnum.pen{color:#ffd76a;font-size:17px;letter-spacing:.04em}
+  .dmgnum.pen{color:#dfc07c;font-size:17px;letter-spacing:.04em}
   .dmgnum.pen b{display:block;font-size:23px;color:#fff}
   .dmgnum.bounce{color:#cfe3ff;font-size:18px;letter-spacing:.06em}
   .dmgnum.nopen{color:#ffb0a4;font-size:16px;letter-spacing:.04em}
@@ -708,7 +708,7 @@
   #spectate .big{font-size:clamp(20px,5vw,32px);font-weight:900;color:#ff7a6a;text-shadow:0 2px 14px #000}
   #spectate p{font-weight:700;text-shadow:0 1px 8px #000;margin:6px 0 12px}
   .bigbtn{pointer-events:auto;border:0;border-radius:14px;padding:14px 34px;font-size:17px;font-weight:900;
-    color:#241a02;background:#ffb02e;box-shadow:0 5px 0 #a96f0d}
+    color:#241a02;background:#c98a34;box-shadow:0 5px 0 #a96f0d}
   .ghostbtn{pointer-events:auto;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:13px 28px;
     font-size:16px;font-weight:800;color:#eef2e2;background:rgba(16,20,8,.7)}
 
@@ -717,7 +717,7 @@
   .panel{background:#1a2110;border:2px solid #46532c;border-radius:22px;padding:28px 30px;text-align:center;
     width:min(480px,94vw);max-height:92dvh;overflow:auto}
   .panel h2{margin:0;font-size:clamp(34px,8vw,54px);font-weight:900;letter-spacing:.03em}
-  .panel h2.win{color:#8fe04a}.panel h2.lose{color:#ff5a4a}.panel h2.draw{color:#ffd76a}
+  .panel h2.win{color:#7d9c52}.panel h2.lose{color:#ff5a4a}.panel h2.draw{color:#dfc07c}
   .panel .why{color:#cfd8b4;font-weight:700;margin:8px 0 18px}
   .endstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
   .endstats div{background:#232b15;border-radius:14px;padding:12px 4px}
@@ -725,36 +725,36 @@
   .endstats span{font-size:11px;font-weight:700;color:#b9c39a;letter-spacing:.06em}
   .panel .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   #countdown{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;pointer-events:none;
-    font-size:clamp(60px,18vw,140px);font-weight:900;color:#ffd76a;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+    font-size:clamp(60px,18vw,140px);font-weight:900;color:#dfc07c;text-shadow:0 4px 30px rgba(0,0,0,.8)}
   /* portrait in battle: game is landscape-only */
   #rotateBlock{position:fixed;inset:0;z-index:65;background:rgba(9,12,5,.55);display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center}
-  #rotateBlock .phone{width:52px;height:92px;border:3px solid #ffd76a;border-radius:12px;position:relative;
+  #rotateBlock .phone{width:52px;height:92px;border:3px solid #dfc07c;border-radius:12px;position:relative;
     animation:phoneTurn 1.9s ease-in-out infinite}
   #rotateBlock .phone:before{content:"";position:absolute;left:50%;bottom:7px;width:16px;height:4px;
-    margin-left:-8px;border-radius:2px;background:#ffd76a}
+    margin-left:-8px;border-radius:2px;background:#dfc07c}
   #rotateBlock .phone:after{content:"";position:absolute;inset:12px 7px 20px;border-radius:5px;
     background:linear-gradient(180deg,#31401c,#1c2610)}
   @keyframes phoneTurn{0%,18%{transform:rotate(0)}55%,82%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
   @media (prefers-reduced-motion:reduce){#rotateBlock .phone{animation:none;transform:rotate(90deg)}}
   #rotateBlock h2{margin:4px 0 0;font-size:clamp(23px,6.4vw,34px);font-weight:900;letter-spacing:.02em}
-  #rotateBlock h2 span{color:#ffb02e}
+  #rotateBlock h2 span{color:#c98a34}
   #rotateBlock p{margin:0;color:#cfd8b4;font-weight:700;font-size:14.5px;line-height:1.55;max-width:340px}
 
   /* ============ GIAO DIỆN MỚI: thép tối + vàng VIP, góc cắt kiểu WoT ============ */
   .menuBtn,.playerPlate,.res,#statPanel,.sheet,.tcard,.chip,.gtab{
     backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
   .menuBtn{border-radius:4px 12px 4px 12px;background:linear-gradient(160deg,rgba(24,30,16,.92),rgba(10,13,6,.9));
-    border-color:rgba(255,215,106,.28)}
-  .menuBtn.active{background:linear-gradient(160deg,rgba(122,78,14,.95),rgba(66,42,6,.95));color:#ffe9a8}
-  #btnSettings{border-color:rgba(255,215,106,.75);color:#ffd76a;
+    border-color:rgba(223,192,124,.28)}
+  .menuBtn.active{background:linear-gradient(160deg,rgba(122,78,14,.95),rgba(66,42,6,.95));color:#e8d5a0}
+  #btnSettings{border-color:rgba(223,192,124,.75);color:#dfc07c;
     background:linear-gradient(160deg,rgba(84,58,10,.95),rgba(38,28,6,.94))}
-  .playerPlate{border-radius:4px 14px 4px 14px;border-color:rgba(255,215,106,.4)}
-  .res{border-radius:4px 12px 4px 12px;border-color:rgba(255,215,106,.3)}
+  .playerPlate{border-radius:4px 14px 4px 14px;border-color:rgba(223,192,124,.4)}
+  .res{border-radius:4px 12px 4px 12px;border-color:rgba(223,192,124,.3)}
   #btnBattleMain{border-radius:6px 18px 6px 18px;letter-spacing:.1em}
   #btnToMap,#btnMode{border-radius:4px 10px 4px 10px}
   .sheet{border-radius:8px 18px 8px 18px;background:linear-gradient(180deg,rgba(17,22,10,.94),rgba(9,12,5,.95));
-    border-color:rgba(255,215,106,.38)}
+    border-color:rgba(223,192,124,.38)}
   #statPanel{border-radius:6px 16px 6px 16px;background:linear-gradient(165deg,rgba(20,26,13,.92),rgba(9,12,5,.92))}
   .tcard{border-radius:6px 14px 6px 14px}
   .chip{border-radius:4px 10px 4px 10px}
@@ -766,51 +766,51 @@
     padding:14px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
   #settingsOverlay.hidden{display:none!important}
   #settingsPanel{width:min(880px,96vw);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;
-    background:linear-gradient(165deg,#1c2412,#0d1207 70%);border:1.5px solid rgba(255,215,106,.55);
-    border-radius:10px 24px 10px 24px;box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 34px rgba(255,176,46,.14)}
-  .setHead{display:flex;align-items:center;gap:12px;padding:14px 18px 10px;border-bottom:1px solid rgba(255,215,106,.25)}
-  .setHead h2{margin:0;font-size:clamp(19px,3.4vw,26px);font-weight:900;letter-spacing:.06em;color:#ffe9a8;flex:1}
-  .setHead h2 span{color:#ffb02e}
-  #btnCloseSettings{width:44px;height:44px;flex:none;border-radius:6px 14px 6px 14px;border:1.5px solid rgba(255,215,106,.6);
-    background:rgba(66,44,8,.9);color:#ffe9a8;font-size:20px;font-weight:900}
+    background:linear-gradient(165deg,#1c2412,#0d1207 70%);border:1.5px solid rgba(223,192,124,.55);
+    border-radius:10px 24px 10px 24px;box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 34px rgba(201,138,52,.14)}
+  .setHead{display:flex;align-items:center;gap:12px;padding:14px 18px 10px;border-bottom:1px solid rgba(223,192,124,.25)}
+  .setHead h2{margin:0;font-size:clamp(19px,3.4vw,26px);font-weight:900;letter-spacing:.06em;color:#e8d5a0;flex:1}
+  .setHead h2 span{color:#c98a34}
+  #btnCloseSettings{width:44px;height:44px;flex:none;border-radius:6px 14px 6px 14px;border:1.5px solid rgba(223,192,124,.6);
+    background:rgba(66,44,8,.9);color:#e8d5a0;font-size:20px;font-weight:900}
   .setWallet{display:flex;gap:7px;flex-wrap:wrap}
   .setTabs{display:flex;gap:7px;padding:12px 18px 0}
   .setTab{flex:1;padding:12px 8px;border-radius:6px 14px 6px 14px;border:1.5px solid rgba(255,255,255,.2);
     background:rgba(35,43,21,.9);color:#c9d4a8;font-size:clamp(13px,2.6vw,16px);font-weight:900;letter-spacing:.05em}
-  .setTab.on{background:linear-gradient(180deg,#ffa02e,#f06a12);color:#fff;border-color:#ffd76a;
+  .setTab.on{background:linear-gradient(180deg,#c46a24,#9c4a14);color:#fff;border-color:#dfc07c;
     text-shadow:0 1px 3px rgba(0,0,0,.4)}
   #settingsBody{overflow-y:auto;padding:16px 18px 20px;touch-action:pan-y;overscroll-behavior:contain}
-  .setSectionTitle{font-size:13px;font-weight:900;letter-spacing:.16em;color:#ffb02e;margin:4px 0 10px}
+  .setSectionTitle{font-size:13px;font-weight:900;letter-spacing:.16em;color:#c98a34;margin:4px 0 10px}
   .shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
   .shopCard{background:linear-gradient(165deg,rgba(42,52,26,.95),rgba(18,23,11,.95));
-    border:1.5px solid rgba(255,215,106,.32);border-radius:8px 18px 8px 18px;padding:13px 14px;
+    border:1.5px solid rgba(223,192,124,.32);border-radius:8px 18px 8px 18px;padding:13px 14px;
     display:flex;flex-direction:column;gap:6px}
-  .shopCard .sTag{font-size:10px;font-weight:900;letter-spacing:.14em;color:#ffb02e}
+  .shopCard .sTag{font-size:10px;font-weight:900;letter-spacing:.14em;color:#c98a34}
   .shopCard .sName{font-size:16.5px;font-weight:900;color:#fff;line-height:1.2}
   .shopCard .sDesc{font-size:12.5px;font-weight:600;color:#cfd8b4;line-height:1.5;flex:1}
   .shopCard .sLv{display:flex;gap:4px}
   .shopCard .sLv i{width:26px;height:7px;border-radius:3px;background:#2a3319;display:block}
-  .shopCard .sLv i.on{background:linear-gradient(90deg,#ffb02e,#ffd76a)}
+  .shopCard .sLv i.on{background:linear-gradient(90deg,#c98a34,#dfc07c)}
   .buyBtn{margin-top:4px;padding:11px;border:0;border-radius:5px 13px 5px 13px;font-weight:900;font-size:14.5px;
-    background:linear-gradient(180deg,#ffe9a8,#ffb02e 60%,#e08a10);color:#2a1c02;
-    box-shadow:0 4px 14px rgba(255,176,46,.35)}
+    background:linear-gradient(180deg,#e8d5a0,#c98a34 60%,#8a6224);color:#2a1c02;
+    box-shadow:0 4px 14px rgba(201,138,52,.35)}
   .buyBtn:disabled{opacity:.42;box-shadow:none}
-  .buyBtn.ghost{background:rgba(35,43,21,.95);color:#ffd76a;border:1.5px solid rgba(255,215,106,.55);box-shadow:none}
+  .buyBtn.ghost{background:rgba(35,43,21,.95);color:#dfc07c;border:1.5px solid rgba(223,192,124,.55);box-shadow:none}
   .setRow{display:flex;align-items:center;gap:14px;padding:13px 14px;margin-bottom:9px;
     background:rgba(28,36,17,.9);border:1px solid rgba(255,255,255,.13);border-radius:7px 16px 7px 16px}
   .setRow .rTxt{flex:1;min-width:0}
   .setRow .rName{font-weight:900;font-size:15px;color:#fff}
   .setRow .rDesc{font-size:12px;font-weight:600;color:#b9c39a;line-height:1.45;margin-top:2px}
-  .setRow input[type=range]{width:min(230px,42vw);accent-color:#ffb02e;height:34px}
-  .setVal{font-weight:900;color:#ffd76a;min-width:52px;text-align:right;font-size:14px}
+  .setRow input[type=range]{width:min(230px,42vw);accent-color:#c98a34;height:34px}
+  .setVal{font-weight:900;color:#dfc07c;min-width:52px;text-align:right;font-size:14px}
   .toggleBtn{min-width:86px;padding:11px 14px;border-radius:5px 13px 5px 13px;border:1.5px solid rgba(255,255,255,.25);
     background:rgba(20,26,12,.95);color:#c9d4a8;font-weight:900;font-size:14px}
-  .toggleBtn.on{background:linear-gradient(180deg,#8fe04a,#5da32c);color:#12240a;border-color:#b6f07e}
+  .toggleBtn.on{background:linear-gradient(180deg,#7d9c52,#5da32c);color:#12240a;border-color:#a9c48a}
   .segRow{display:flex;gap:6px;flex-wrap:wrap}
   .segBtn{padding:11px 15px;border-radius:5px 13px 5px 13px;border:1.5px solid rgba(255,255,255,.22);
     background:rgba(20,26,12,.95);color:#c9d4a8;font-weight:900;font-size:13.5px}
-  .segBtn.on{background:linear-gradient(180deg,#ffa02e,#f06a12);color:#fff;border-color:#ffd76a}
-  .premShopCard{border-color:rgba(255,215,106,.75);
+  .segBtn.on{background:linear-gradient(180deg,#c46a24,#9c4a14);color:#fff;border-color:#dfc07c}
+  .premShopCard{border-color:rgba(223,192,124,.75);
     background:linear-gradient(165deg,rgba(84,62,14,.95),rgba(34,28,9,.96))}
   @media (orientation:portrait){
     .setHead{padding:11px 12px 8px}.setTabs{padding:10px 12px 0}
@@ -826,7 +826,7 @@
   body.compactHud #topbar{width:min(400px,54vw)}
   body.compactHud #score{font-size:clamp(16px,3.6vw,23px);gap:10px}
   body.compactHud #capwrap{background:rgba(8,11,4,.5);border-radius:4px 11px 4px 11px;padding:4px 8px 5px}
-  body.compactHud #minimap{width:116px;height:116px;border-radius:5px 14px 5px 14px;border-color:rgba(255,215,106,.45)}
+  body.compactHud #minimap{width:116px;height:116px;border-radius:5px 14px 5px 14px;border-color:rgba(223,192,124,.45)}
   body.compactHud #playerBar{width:min(340px,44vw)}
   body.compactHud #playerHpBar{height:11px;border-radius:4px 10px 4px 10px}
   body.compactHud .abtn{width:54px;height:49px;border-radius:6px 15px 6px 15px;background:rgba(10,14,6,.72)}
@@ -842,11 +842,11 @@
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 158px)}
   #drivePad.hidden{display:none!important}
   .padBtn{touch-action:none;pointer-events:auto;border-radius:8px 18px 8px 18px;
-    border:1.5px solid rgba(255,215,106,.5);background:rgba(12,16,7,.66);
+    border:1.5px solid rgba(223,192,124,.5);background:rgba(12,16,7,.66);
     display:flex;align-items:center;justify-content:center;padding:0}
-  .padBtn svg{width:30px;height:30px;fill:none;stroke:#ffe9a8;stroke-width:3.4;
+  .padBtn svg{width:30px;height:30px;fill:none;stroke:#e8d5a0;stroke-width:3.4;
     stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  .padBtn.on{background:rgba(240,106,18,.88);border-color:#ffd76a}
+  .padBtn.on{background:rgba(156,74,20,.88);border-color:#dfc07c}
   .padBtn.on svg{stroke:#fff}
   #padLeft{grid-column:1;grid-row:1}#padFwd{grid-column:2;grid-row:1}
   #padBack{grid-column:3;grid-row:1}#padRight{grid-column:4;grid-row:1}
@@ -900,8 +900,8 @@
     max-height:calc(100dvh - 250px);overflow-y:auto;touch-action:pan-y}
   #garage .bottom{padding:0 8px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 7px) 72px}
   #btnSheetToggle{pointer-events:auto;display:block;margin:0 2px 4px auto;
-    border:1.5px solid rgba(255,215,106,.55);border-radius:999px;padding:4px 13px;
-    font-size:10.5px;font-weight:900;letter-spacing:.06em;color:#ffd76a;
+    border:1.5px solid rgba(223,192,124,.55);border-radius:999px;padding:4px 13px;
+    font-size:10.5px;font-weight:900;letter-spacing:.06em;color:#dfc07c;
     background:rgba(13,17,7,.82);box-shadow:0 6px 18px rgba(0,0,0,.45)}
   #garageBottom.collapsed .sheet{display:none}
   .sheet{padding:6px 9px 7px;border-radius:14px;max-height:35dvh;overflow:hidden}
@@ -921,7 +921,7 @@
     touch-action:pan-x;padding:1px 1px 2px}
   .filterRow::-webkit-scrollbar{display:none}
   .filterLabel{display:block;font-size:9.5px}
-  .filterSep{flex:none;width:1px;height:18px;background:rgba(255,215,106,.4)}
+  .filterSep{flex:none;width:1px;height:18px;background:rgba(223,192,124,.4)}
   .chips{flex:none;overflow:visible;gap:5px;padding:0}
   .chip{padding:3px 9px;font-size:11.5px}
   #tankCount{font-size:10.5px;white-space:nowrap}
@@ -1043,7 +1043,7 @@
   .iconbtn{position:relative}
   .iconbtn .btnIcon{width:31px;height:31px}
   .iconbtn svg{position:absolute;right:2px;bottom:2px;width:16px;height:16px;padding:2px;
-    background:rgba(10,13,5,.88);border:1px solid rgba(255,215,106,.65);border-radius:50%}
+    background:rgba(10,13,5,.88);border:1px solid rgba(223,192,124,.65);border-radius:50%}
   @media (orientation:landscape) and (max-height:560px){
     .menuBtn .btnIcon{width:24px;height:24px}
     .abtn .btnIcon{width:20px;height:20px}
@@ -1096,7 +1096,7 @@
   .wbtn.cmd{border-color:rgba(143,224,74,.65);background:rgba(12,22,8,.78);color:#d8f5bc}
   .wbtn .btnIcon{width:21px;height:21px}
   .wbtn small{font-size:8px;font-weight:800;color:#b9c39a;letter-spacing:.06em}
-  .wbtn .cd{position:absolute;top:1px;right:5px;font-size:11.5px;color:#ffd76a;
+  .wbtn .cd{position:absolute;top:1px;right:5px;font-size:11.5px;color:#dfc07c;
     text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
   .wbtn.cooling{opacity:.5}
   .wbtn:active{transform:scale(.94)}
@@ -1120,40 +1120,40 @@
   }
   #wotLog{white-space:nowrap;font-size:10px;font-weight:900;letter-spacing:.05em;color:#cfe8ff;
     text-shadow:0 1px 6px #000;margin-top:3px;min-height:13px}
-  #wotLog b{color:#ffd76a}
+  #wotLog b{color:#dfc07c}
   #modPanel{display:none;justify-content:center;gap:4px;margin-top:3px;flex-wrap:wrap}
   #modPanel.on{display:flex}
   .modChip{font-size:9px;font-weight:900;letter-spacing:.05em;padding:2px 7px;border-radius:999px;
     background:rgba(120,20,10,.88);border:1px solid #ff8a6a;color:#ffe2d8}
-  .modChip.stun{background:rgba(90,60,0,.9);border-color:#ffd76a;color:#fff3cf}
-  .modChip.fire{background:rgba(140,50,0,.92);border-color:#ffb02e;color:#ffe9c4}
+  .modChip.stun{background:rgba(90,60,0,.9);border-color:#dfc07c;color:#fff3cf}
+  .modChip.fire{background:rgba(140,50,0,.92);border-color:#c98a34;color:#ffe9c4}
   #cmdMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:34;
     display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:8px 20px 8px 20px;
     background:rgba(10,14,6,.92);border:1.5px solid rgba(143,224,74,.6);
     box-shadow:0 24px 60px rgba(0,0,0,.7);width:min(300px,86vw)}
-  #cmdMenu h3{margin:0 0 2px;font-size:12px;font-weight:900;letter-spacing:.16em;color:#b6f07e;text-align:center}
+  #cmdMenu h3{margin:0 0 2px;font-size:12px;font-weight:900;letter-spacing:.16em;color:#a9c48a;text-align:center}
   #cmdMenu button{pointer-events:auto;padding:12px;border-radius:5px 13px 5px 13px;
     border:1.5px solid rgba(255,255,255,.25);background:rgba(28,36,17,.95);color:#eef2e2;
     font-weight:900;font-size:14px;text-align:left}
-  #cmdMenu button:active{background:#f06a12;color:#fff}
+  #cmdMenu button:active{background:#9c4a14;color:#fff}
   #minimap{pointer-events:auto;cursor:pointer}
   #endOverlay .panel{width:min(580px,96vw)}
   #endMedals{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
   .medalChip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
     background:linear-gradient(180deg,rgba(122,78,14,.95),rgba(66,42,6,.95));
-    border:1.5px solid #ffd76a;color:#ffe9a8;font-weight:900;font-size:12px}
-  .medalChip.mastery{background:linear-gradient(180deg,#ffe9a8,#ffb02e);color:#2a1c02}
-  #endBreakdown{text-align:left;background:rgba(16,20,8,.72);border:1px solid rgba(255,215,106,.35);
+    border:1.5px solid #dfc07c;color:#e8d5a0;font-weight:900;font-size:12px}
+  .medalChip.mastery{background:linear-gradient(180deg,#e8d5a0,#c98a34);color:#2a1c02}
+  #endBreakdown{text-align:left;background:rgba(16,20,8,.72);border:1px solid rgba(223,192,124,.35);
     border-radius:7px 16px 7px 16px;padding:11px 14px;margin-bottom:16px;font-size:12.5px;font-weight:700;color:#cfd8b4}
   #endBreakdown .brow{display:flex;justify-content:space-between;gap:12px;padding:2.5px 0}
   #endBreakdown .brow b{color:#fff;white-space:nowrap}
-  #endBreakdown .brow.total{border-top:1px solid rgba(255,215,106,.4);margin-top:5px;padding-top:7px;color:#ffe9a8}
-  #endBreakdown .brow.total b{color:#ffd76a}
+  #endBreakdown .brow.total{border-top:1px solid rgba(223,192,124,.4);margin-top:5px;padding-top:7px;color:#e8d5a0}
+  #endBreakdown .brow.total b{color:#dfc07c}
   #endBreakdown .neg{color:#ff9a7a!important}
   .wotProg{height:9px;background:#2a3319;border-radius:5px;overflow:hidden;margin-top:6px}
-  .wotProg i{display:block;height:100%;background:linear-gradient(90deg,#7fb83e,#ffd76a);border-radius:5px}
-  .moeBadge{background:linear-gradient(180deg,#3a2c08,#241a02);color:#ffd76a;font-weight:900;
-    font-size:12px;border-radius:8px;padding:5px 9px;border:1.5px solid rgba(255,215,106,.75)}
+  .wotProg i{display:block;height:100%;background:linear-gradient(90deg,#688a44,#dfc07c);border-radius:5px}
+  .moeBadge{background:linear-gradient(180deg,#3a2c08,#241a02);color:#dfc07c;font-weight:900;
+    font-size:12px;border-radius:8px;padding:5px 9px;border:1.5px solid rgba(223,192,124,.75)}
 
   /* ============ ICON TANK MỚI + HUD DỌC GỌN + CÀI APP OFFLINE (PWA) ============ */
   /* icon AI tách nền: kính ngắm/tạm dừng/toàn màn đã tự nói chức năng,
@@ -1164,7 +1164,7 @@
   .iconbtn .btnIcon{width:37px;height:37px}
   .playerPlate .avatar{background:linear-gradient(145deg,#3a4a20,#1c2610)}
   #btnInstallApp{border-color:rgba(143,224,74,.65);color:#c8f0a8}
-  #btnInstallApp.ready{border-color:#ffb02e;color:#ffd76a;
+  #btnInstallApp.ready{border-color:#c98a34;color:#dfc07c;
     background:linear-gradient(160deg,rgba(84,58,10,.95),rgba(38,28,6,.94))}
   /* chữ trong thanh máu không bao giờ tràn ngang chồng lên nhau nữa */
   #reloadTxt,#stealthTxt,#ammoLabel,#wotLog{white-space:normal;line-height:1.3}
@@ -1176,20 +1176,20 @@
     padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
   #installOverlay.hidden{display:none!important}
   #installPanel{width:min(460px,96vw);max-height:92dvh;overflow-y:auto;touch-action:pan-y;
-    background:linear-gradient(165deg,#1c2412,#0d1207 70%);border:1.5px solid rgba(255,215,106,.55);
+    background:linear-gradient(165deg,#1c2412,#0d1207 70%);border:1.5px solid rgba(223,192,124,.55);
     border-radius:10px 24px 10px 24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.75)}
   #installPanel .iHead{display:flex;align-items:center;gap:14px}
   #installPanel .iHead img{width:64px;height:64px;border-radius:15px;flex:none}
-  #installPanel h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.03em;color:#ffe9a8}
-  #installPanel h2 span{color:#ffb02e}
+  #installPanel h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.03em;color:#e8d5a0}
+  #installPanel h2 span{color:#c98a34}
   #installPanel .iSub{color:#c9d4a8;font-weight:700;font-size:12.5px;margin-top:3px;line-height:1.45}
-  #installStatus{margin:16px 0 6px;background:rgba(28,36,17,.9);border:1px solid rgba(255,215,106,.3);
+  #installStatus{margin:16px 0 6px;background:rgba(28,36,17,.9);border:1px solid rgba(223,192,124,.3);
     border-radius:7px 16px 7px 16px;padding:12px 14px;font-size:13px;font-weight:700;
     color:#e6edcb;line-height:1.6}
-  #installStatus b{color:#ffd76a}
+  #installStatus b{color:#dfc07c}
   #installBar{height:10px;background:#232b15;border:1px solid #46532c;border-radius:6px;
     overflow:hidden;margin:10px 0 4px}
-  #installFill{height:100%;width:0%;background:linear-gradient(90deg,#8fe04a,#ffd76a);transition:width .3s}
+  #installFill{height:100%;width:0%;background:linear-gradient(90deg,#7d9c52,#dfc07c);transition:width .3s}
   #installSteps{color:#cfd8b4;font-size:13px;font-weight:600;line-height:1.65;margin:12px 2px}
   #installSteps b{color:#fff}
   #installPanel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
@@ -1222,7 +1222,7 @@
     .wbtn .btnIcon,.abtn .btnIcon{width:19px;height:19px}
     #hud #playerBar{width:min(252px,66vw);
       bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 212px)!important;
-      background:rgba(10,13,5,.58);border:1px solid rgba(255,215,106,.28);
+      background:rgba(10,13,5,.58);border:1px solid rgba(223,192,124,.28);
       border-radius:6px 16px 6px 16px;padding:5px 8px 6px}
     #hud #ammoLabel{display:none} /* số đạn đã hiện trên từng nút đạn */
     #hud #reloadTxt{font-size:9.5px;letter-spacing:.04em}
@@ -1262,7 +1262,7 @@
     .wbtn small{display:none}
     #hud #playerBar{width:min(300px,34vw);
       bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px);
-      background:rgba(10,13,5,.58);border:1px solid rgba(255,215,106,.28);
+      background:rgba(10,13,5,.58);border:1px solid rgba(223,192,124,.28);
       border-radius:6px 16px 6px 16px;padding:4px 8px 5px}
     #hud #playerHpTxt{font-size:13px;line-height:1.2}
     #hud #playerHpBar{height:10px;margin-top:2px}
@@ -1288,6 +1288,23 @@
   @media (orientation:portrait){
     #toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 340px)}
   }
+
+  /* ---------- grade trưởng thành kiểu WoT: phẳng, sắc cạnh, không kẹo ---------- */
+  #btnBattleMain,#tankHead .tankName,#loading .logo,.sheet h2,.sheet h3{
+    font-family:"Oswald","Be Vietnam Pro",sans-serif}
+  #btnBattleMain{border-radius:6px;border:1px solid rgba(255,190,120,.45);
+    background:linear-gradient(180deg,#c05e20,#96420f);letter-spacing:.14em;
+    box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+  #btnBattleMain:active{transform:translateY(1px);
+    box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+  .playerPlate,.iconbtn,.tcard,#statPanel,.sheet{border-radius:6px}
+  .playerPlate .avatar{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  .chip,.gtab,.menuBtn,.setTab,.segBtn,.buyBtn,.toggleBtn{border-radius:4px}
+  .stat .bar,.stat .bar i{border-radius:2px}
+  #tankHead .premBadge,.tcard .premTag,.medalChip.mastery{box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .tcard.prem.sel{box-shadow:0 0 0 1px rgba(223,192,124,.7),0 10px 28px rgba(0,0,0,.55)}
+  .tcard{background:rgba(18,20,14,.96)}
+  .tcard.prem{background:linear-gradient(180deg,rgba(46,38,18,.97),rgba(24,20,12,.97))}
 </style>
 </head>
 <body>
@@ -1416,7 +1433,7 @@
     fen dùng <b>mũi tên lái/WASD lái điểm rơi</b> lúc bay, nút TỰ ĐỘNG KHÓA bật/tắt khóa, nút VỀ XE cắt camera về xe.</div>
     <div style="margin-top:6px"><b>Màu xuyên giáp ở tâm ngắm:</b> ngắm vào xe địch, vòng ngắm đổi màu theo khả năng xuyên
     đúng điểm đang ngắm (kể cả góc giáp và cự ly): <b style="color:#5dff7a">xanh = xuyên tốt</b>,
-    <b style="color:#ffd76a">vàng = hên xui, giáp vừa tầm đạn</b>, <b style="color:#ff5a4a">đỏ = không xuyên nổi</b> — đổi đạn APCR/HEAT hoặc vòng ra sườn/sau lưng địch.</div>
+    <b style="color:#dfc07c">vàng = hên xui, giáp vừa tầm đạn</b>, <b style="color:#ff5a4a">đỏ = không xuyên nổi</b> — đổi đạn APCR/HEAT hoặc vòng ra sườn/sau lưng địch.</div>
     <div style="margin-top:6px"><b>Gói WoT mới:</b> đạn xuyên có thể <b>hư module</b> (đứt xích đứng im, hỏng pháo nạp chậm + tản đạn,
     kẹt tháp, hỏng động cơ, nổ kho đạn, kíp lái bị thương) và pháo binh gây <b>choáng</b> — dùng <b>vật phẩm tiêu hao</b> SỬA MOD (phím 4),
     CỨU THƯƠNG (5), CHỮA CHÁY (6). <b>Dự trữ chiến đấu</b>: PHÁO KÍCH (7) / KHÔNG KÍCH (8) dội xuống điểm ngắm, TRINH SÁT (9) lộ mọi địch.
@@ -1517,7 +1534,7 @@
     <div id="score"><span class="g" id="scoreAlly">7</span><span id="timer">7:00</span><span class="r" id="scoreEnemy">7</span></div>
     <div id="capwrap">
       <div id="caplabel">CỨ ĐIỂM GIỮA BẢN ĐỒ</div>
-      <div class="caprow"><span style="color:#8fe04a">TA</span><div class="capbar" id="capAlly"><i></i></div><span id="capAllyPct">0</span></div>
+      <div class="caprow"><span style="color:#7d9c52">TA</span><div class="capbar" id="capAlly"><i></i></div><span id="capAllyPct">0</span></div>
       <div class="caprow"><span style="color:#ff5a4a">ĐỊCH</span><div class="capbar" id="capEnemy"><i></i></div><span id="capEnemyPct">0</span></div>
     </div>
   </div>
@@ -1529,14 +1546,14 @@
 
   <div id="cross">
     <svg viewBox="0 0 74 74">
-      <circle id="reloadArc" cx="37" cy="37" r="30" fill="none" stroke="#ffd76a" stroke-width="3.5"
+      <circle id="reloadArc" cx="37" cy="37" r="30" fill="none" stroke="#dfc07c" stroke-width="3.5"
         stroke-dasharray="188.5" stroke-dashoffset="0" transform="rotate(-90 37 37)" stroke-linecap="round"/>
       <circle id="dispCircle" cx="37" cy="37" r="16" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
       <g id="crossLines" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
         <line x1="37" y1="18" x2="37" y2="30"/><line x1="37" y1="44" x2="37" y2="56"/>
         <line x1="18" y1="37" x2="30" y2="37"/><line x1="44" y1="37" x2="56" y2="37"/>
       </g>
-      <circle id="crossDot" cx="37" cy="37" r="2" fill="#ffd76a"/>
+      <circle id="crossDot" cx="37" cy="37" r="2" fill="#dfc07c"/>
     </svg>
   </div>
   <div id="senseBulb" aria-hidden="true">
@@ -1899,63 +1916,63 @@ function randomTankOfClass(cls,excludeIds){
 /* ---- 7 bản đồ (Kursk là chiến trường thật 12/7/1943) ---- */
 const MAPS=[
  {id:"village",name:"Làng Quê",desc:"Làng quê ruộng ô bàn cờ, sông nhỏ bờ tây có cầu gỗ, nhà thờ + cối xay gió. Đánh vòng qua ruộng hay giữ ngã ba đều được.",
-  sky:0x9fc7e8,fog:0xa8cbe8,fogNear:150,fogFar:420,sun:0xfff2d8,sunI:2.6,hemiSky:0xcfe6ff,hemiGnd:0x5a6636,
-  ground:["#5d6e38","#556636","#66773e","#4e5f30","#6d7f45","#71663c"],road:0x6b5d45,accent:0xffb02e,
+  sky:0x7d97ac,fog:0xa9b6b2,fogNear:150,fogFar:420,sun:0xfff2d8,sunI:2.6,hemiSky:0xaebfcc,hemiGnd:0x5a6636,
+  ground:["#505a3c","#4a5439","#586142","#444d33","#5e6848","#5d563f"],road:0x6b5d45,accent:0xc98a34,
   propTint:null,propTintAmt:0,mtn:0x5d7263,snowCaps:true,cloud:0.5,minimap:"rgba(38,48,24,.92)",seed:11,
-  sw:"linear-gradient(180deg,#8fc3e8 0 42%,#5d6e38 42% 100%)"},
+  sw:"linear-gradient(180deg,#85afcc 0 42%,#505a3c 42% 100%)"},
  {id:"kursk",name:"Kursk – Prokhorovka 1943",tag:"MAP THẬT · 12/7/1943",
   desc:"Chiến trường thật 12/7/1943: thảo nguyên lúa mì, đường sắt Prokhorovka, sông Psel, hào chống tăng, xác xe cháy. Tiger đấu T-34 ở đây!",
-  sky:0xa8cbe8,fog:0xb8cfe0,fogNear:140,fogFar:430,sun:0xfff0d0,sunI:2.7,hemiSky:0xd4e8ff,hemiGnd:0x6a6a3c,
-  ground:["#6d7a3e","#647238","#77854a","#5c6a34","#7f8a4e","#8a7f42"],road:0x77684a,accent:0xffb02e,
+  sky:0xa9b6b2,fog:0xadb8b0,fogNear:140,fogFar:430,sun:0xfff0d0,sunI:2.7,hemiSky:0xb4c2cc,hemiGnd:0x6a6a3c,
+  ground:["#5c6442","#555d3c","#666e4d","#4e5638","#6c7250","#706a48"],road:0x77684a,accent:0xc98a34,
   propTint:null,propTintAmt:0,mtn:0x5d7263,snowCaps:false,cloud:0.42,minimap:"rgba(66,72,34,.94)",seed:1943,
   border:"tree",
-  sw:"linear-gradient(180deg,#9fc7e8 0 34%,#c9a84e 34% 62%,#5d6e38 62% 100%)"},
+  sw:"linear-gradient(180deg,#92b3ce 0 34%,#a79154 34% 62%,#505a3c 62% 100%)"},
  {id:"desert",name:"Sa Mạc Nắng Gắt",desc:"Cồn cát chạy chéo thành sống dune, hẻm đá, ốc đảo có hồ nước + chà là. Ít chỗ nấp, tầm nhìn xa — pháo dài lên ngôi.",
-  sky:0xd9e6ea,fog:0xe6d3a3,fogNear:110,fogFar:340,sun:0xffe9c4,sunI:3.0,hemiSky:0xfff3d6,hemiGnd:0xb08d55,
-  ground:["#c9a86a","#bfa05f","#d4b578","#b3924f","#cdb077","#a98a52"],road:0xa8895a,accent:0xff8a2e,
-  propTint:0xc9a86a,propTintAmt:0.45,mtn:0xb08a5e,snowCaps:false,cloud:0.22,minimap:"rgba(120,92,48,.94)",seed:23,
+  sky:0xaebfc2,fog:0xc9b48c,fogNear:110,fogFar:340,sun:0xffe9c4,sunI:3.0,hemiSky:0xe2d6ba,hemiGnd:0x8a7350,
+  ground:["#ac9468","#a28d5f","#b7a074","#917e58","#b19c72","#897859"],road:0xa8895a,accent:0xc46a28,
+  propTint:0xa8905e,propTintAmt:0.45,mtn:0xb08a5e,snowCaps:false,cloud:0.22,minimap:"rgba(120,92,48,.94)",seed:23,
   counts:{house:3,wall:5,rock:9,crate:3,barrel:3,tree:2},dunes:14,border:"rock",
-  sw:"linear-gradient(180deg,#cfe0e6 0 40%,#d4b578 40% 100%)"},
+  sw:"linear-gradient(180deg,#b9cad0 0 40%,#b7a074 40% 100%)"},
  {id:"snow",name:"Đồng Tuyết Trắng",desc:"Đồng tuyết, hồ băng lớn, rừng thông phủ tuyết, nhà gỗ. Sương lạnh làm tầm nhìn ngắn lại.",
-  sky:0xdcebf5,fog:0xe4eef5,fogNear:85,fogFar:300,sun:0xf2f6ff,sunI:2.3,hemiSky:0xeaf4ff,hemiGnd:0x9db4c4,
-  ground:["#dfe9f0","#d2e0ea","#eaf2f7","#c6d6e2","#e2ecf3","#b9cdd9"],road:0x9fb4c2,accent:0x3e9be0,
-  propTint:0xe8f0f5,propTintAmt:0.38,mtn:0x8fa8ba,snowCaps:true,cloud:0.65,minimap:"rgba(120,145,165,.94)",seed:37,
+  sky:0xb6c2ca,fog:0xc2ccd2,fogNear:85,fogFar:300,sun:0xf2f6ff,sunI:2.3,hemiSky:0xc4d2dc,hemiGnd:0x7d8f9c,
+  ground:["#c6d2db","#bbcad4","#cedbe3","#b2c1cc","#c8d5de","#a7b8c3"],road:0x9fb4c2,accent:0x5d84a6,
+  propTint:0xc8d2d8,propTintAmt:0.38,mtn:0x8fa8ba,snowCaps:true,cloud:0.65,minimap:"rgba(120,145,165,.94)",seed:37,
   counts:{house:4,wall:4,rock:6,crate:3,barrel:2,tree:11},border:"tree",
-  sw:"linear-gradient(180deg,#cfe2f2 0 42%,#eef4f9 42% 100%)"},
+  sw:"linear-gradient(180deg,#b7ccdd 0 42%,#d1dce6 42% 100%)"},
  {id:"city",name:"Thành Phố Đổ Nát",desc:"Lưới phố vuông vức, nhà cao tầng, đống đổ nát chắn đại lộ. Cận chiến góc phố, tăng nặng là vua.",
-  sky:0xc7a98c,fog:0xc9ab8d,fogNear:95,fogFar:330,sun:0xffd9a8,sunI:2.4,hemiSky:0xe8d6c0,hemiGnd:0x5c5248,
-  ground:["#6a655c","#5f5a52","#736d62","#57534b","#7a7468","#655e50"],road:0x3e3c38,accent:0xffb02e,
+  sky:0xa68a6e,fog:0xac9274,fogNear:95,fogFar:330,sun:0xffd9a8,sunI:2.4,hemiSky:0xcbb79c,hemiGnd:0x5c5248,
+  ground:["#5d5a55","#53504c","#65615b","#4c4a46","#6b6761","#57534c"],road:0x3e3c38,accent:0xc98a34,
   propTint:0x8a7a68,propTintAmt:0.35,mtn:0x6a6258,snowCaps:false,cloud:0.4,minimap:"rgba(70,66,58,.94)",seed:41,
   counts:{wall:7,rock:7,crate:5,barrel:5,tree:2},cityBlocks:true,extraRoads:true,border:"rock",
-  sw:"linear-gradient(180deg,#d8b28c 0 42%,#5f5a52 42% 100%)"},
+  sw:"linear-gradient(180deg,#bda083 0 42%,#53504c 42% 100%)"},
  {id:"forest",name:"Rừng Sâu Đồi Xanh",desc:"Đồi rừng dày đặc, suối cắt chéo, đường mòn ngoằn ngoèo, sương mù giăng. Tăng nhẹ luồn lách, phục kích khắp nơi.",
-  sky:0x8fb8c9,fog:0x9db8a4,fogNear:70,fogFar:270,sun:0xeaf2d0,sunI:2.2,hemiSky:0xc4e2d4,hemiGnd:0x3c5230,
-  ground:["#435c2c","#3b5226","#4c6634","#344a22","#546e3a","#4a5c30"],road:0x5c4c36,accent:0x8fe04a,
+  sky:0x6d8a96,fog:0x8ba294,fogNear:70,fogFar:270,sun:0xeaf2d0,sunI:2.2,hemiSky:0xa4bcb0,hemiGnd:0x3c5230,
+  ground:["#3d4b30","#35422a","#455337","#2f3c25","#4c5a3d","#414b33"],road:0x5c4c36,accent:0x7d9c52,
   propTint:0x3c5a2c,propTintAmt:0.3,mtn:0x4a6a52,snowCaps:false,cloud:0.55,minimap:"rgba(30,48,26,.94)",seed:53,
   counts:{house:2,wall:3,rock:8,crate:2,barrel:2,tree:26},border:"tree",
-  sw:"linear-gradient(180deg,#8fb8c9 0 40%,#3b5226 40% 100%)"},
+  sw:"linear-gradient(180deg,#85a4b1 0 40%,#35422a 40% 100%)"},
  {id:"port",name:"Cảng Biển",desc:"Cảng biển thật: biển + tàu lớn + hải đăng bờ đông, cầu cảng, container xếp chồng, cần cẩu. Đường thẳng dài, bắn tỉa cực đã.",
-  sky:0x9fd0e8,fog:0xb4d8e8,fogNear:130,fogFar:400,sun:0xfff2d8,sunI:2.6,hemiSky:0xd4ecff,hemiGnd:0x5c6658,
-  ground:["#7a7e78","#6e726c","#868a82","#64685f","#7e827a","#70746a"],road:0x4a4c48,accent:0x2ea8e0,
+  sky:0x7f9cb2,fog:0xa8bab8,fogNear:130,fogFar:400,sun:0xfff2d8,sunI:2.6,hemiSky:0xb2c4cc,hemiGnd:0x5c6658,
+  ground:["#6e706d","#636662","#797b76","#5a5c57","#71746f","#646761"],road:0x4a4c48,accent:0x4d7d99,
   propTint:0x9aa4a8,propTintAmt:0.25,mtn:0x5d7263,snowCaps:false,cloud:0.45,minimap:"rgba(62,74,78,.94)",seed:67,
   counts:{wall:4,rock:3,crate:10,barrel:8,tree:1},port:true,extraRoads:true,border:"crate",
-  sw:"linear-gradient(180deg,#9fd0e8 0 38%,#2e7ab8 38% 58%,#7a7e78 58% 100%)"},
+  sw:"linear-gradient(180deg,#92bace 0 38%,#416b8e 38% 58%,#6e706d 58% 100%)"},
 ];
 const MAP_FX={
- village:{zen:0x3a6fb4,hor:0xcfe4f2,exposure:1.14,dust:0x9a8a62,ambient:"pollen",
+ village:{zen:0x47678a,hor:0xb4bfba,exposure:1.0,dust:0x9a8a62,ambient:"pollen",
    groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:2.0,grass:1000,bushes:54},
- desert:{zen:0x4a86c4,hor:0xf0dcb0,exposure:1.16,dust:0xd8ba7e,ambient:"sand",
+ desert:{zen:0x5d7d9c,hor:0xd8c49c,exposure:1.02,dust:0xd8ba7e,ambient:"sand",
    groundKind:"sandGround",roadKind:"sandRoad",hillAmp:2.9,grass:170,bushes:26,sunOff:[60,122,30]},
- snow:{zen:0x6a94c4,hor:0xe8f0f6,exposure:1.05,dust:0xe8f0f5,ambient:"snow",
+ snow:{zen:0x5f7d9c,hor:0xc3ccd2,exposure:0.97,dust:0xe8f0f5,ambient:"snow",
    groundKind:"snowGround",roadKind:"snowRoad",hillAmp:1.7,grass:280,bushes:36,sunOff:[70,96,45]},
- city:{zen:0x5a6a9e,hor:0xe8b088,exposure:1.12,dust:0x9a8a74,ambient:"dust",
+ city:{zen:0x4d5a72,hor:0xc49a76,exposure:0.99,dust:0x9a8a74,ambient:"dust",
    groundKind:"asphaltGround",roadKind:"asphaltRoad",hillAmp:0.45,grass:100,bushes:16,
-   sunOff:[98,52,34],fog:0xdbb08c,sun:0xffc490,sunI:2.55},
- forest:{zen:0x3e6e8e,hor:0xb8d4c4,exposure:1.1,dust:0x6d7f4a,ambient:"leaves",
+   sunOff:[98,52,34],fog:0xb08d6c,sun:0xe8b183,sunI:2.55},
+ forest:{zen:0x3d5c6e,hor:0x9db3a4,exposure:0.98,dust:0x6d7f4a,ambient:"leaves",
    groundKind:"forestGround",roadKind:"dirtRoad",hillAmp:2.5,grass:1200,bushes:92,sunOff:[55,106,35]},
- port:{zen:0x3574b8,hor:0xc4e2f0,exposure:1.14,dust:0x9aa096,ambient:"spray",sea:"east",
+ port:{zen:0x40668a,hor:0xaebfc2,exposure:1.0,dust:0x9aa096,ambient:"spray",sea:"east",
    groundKind:"portGround",roadKind:"asphaltRoad",hillAmp:0.3,grass:60,bushes:10,sunOff:[76,112,40],layoutScale:1.78},
- kursk:{zen:0x3a6fb4,hor:0xd8e6ee,exposure:1.15,dust:0xa89468,ambient:"pollen",
+ kursk:{zen:0x47678a,hor:0xb8c0ba,exposure:1.0,dust:0xa89468,ambient:"pollen",
    groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:1.55,grass:850,bushes:30,sunOff:[66,118,36]}
 };
 for(const m of MAPS)Object.assign(m,MAP_FX[m.id]||{});
@@ -1971,7 +1988,7 @@ const HIST_BATTLES=[
   ally:["panther","panther","pz4","ferdinand","stug3","hummel"],
   enemy:["t3476","t3476","kv1","su152","t3476","bt7","katyusha"],
   inf:[0x5a6248,0x454e38,0x7d6c40,0x63552f],fog:[0.45,0.55],
-  sw:"linear-gradient(180deg,#9fc7e8 0 34%,#c9a84e 34% 62%,#5d6e38 62% 100%)",
+  sw:"linear-gradient(180deg,#92b3ce 0 34%,#a79154 34% 62%,#505a3c 62% 100%)",
   desc:"Fen lái Tiger I: Panther, Ferdinand đấu sóng T-34-76 và SU-152 trên thảo nguyên lúa mì Prokhorovka.",
   announce:"Prokhorovka, 12/7/1943. Bộ binh hai phía đang xung phong — dùng kính ngắm, ngắm cao hơn ở xa vì đạn rơi thật!"},
  {id:"stalingrad",name:"Stalingrad",short:"STALINGRAD 1942",date:"1942–1943",mapId:"city",
@@ -1981,7 +1998,7 @@ const HIST_BATTLES=[
   ally:["pz3","stug3","pz3","pz4","stug3","pz3"],
   enemy:["t3476","t3476","kv1","t3476","bt7","su26","katyusha"],
   inf:[0x5a6248,0x454e38,0x7d6c40,0x63552f],fog:[0.4,0.48],
-  sw:"linear-gradient(180deg,#c7a98c 0 40%,#6a655c 40% 72%,#3e3c38 72% 100%)",
+  sw:"linear-gradient(180deg,#ae9883 0 40%,#5d5a55 40% 72%,#373633 72% 100%)",
   desc:"Fen lái Panzer IV ở Stalingrad: sông Volga bờ đông, đồi Mamayev Kurgan, nhà máy + silo ngũ cốc đổ nát, giành từng góc phố với T-34-76, KV-1.",
   announce:"Stalingrad, mùa đông 1942. Đánh từng góc phố đổ nát — bộ binh hai phía giành giật từng mét đất!"},
  {id:"berlin",name:"Berlin 1945",short:"BERLIN 1945",date:"4–5/1945",mapId:"city",
@@ -1991,7 +2008,7 @@ const HIST_BATTLES=[
   ally:["t3485","t3485","su152","t3485","katyusha","is2"],
   enemy:["tiger2","panther","pz4","jagdpanther","stug3","panther","pz4"],
   inf:[0x7d6c40,0x63552f,0x5a6248,0x454e38],fog:[0.42,0.5],
-  sw:"linear-gradient(180deg,#d8b28c 0 36%,#7a7468 36% 70%,#45423c 70% 100%)",
+  sw:"linear-gradient(180deg,#bda083 0 36%,#6b6761 36% 70%,#3d3b38 70% 100%)",
   desc:"Fen lái IS-2 đánh vào Berlin: sông Spree + cầu, Reichstag, cổng Brandenburg, vườn Tiergarten, tháp phòng không — đối đầu Tiger II, Panther.",
   announce:"Berlin, tháng 4/1945. IS-2 phá công sự mở đường — Tiger II đang chờ ở cuối phố!"},
  {id:"ardennes",name:"Ardennes – Bastogne",short:"ARDENNES 1944",date:"12/1944",mapId:"snow",
@@ -2001,7 +2018,7 @@ const HIST_BATTLES=[
   ally:["sherman","hellcat","chaffee","m10","priest","sherman"],
   enemy:["tiger2","panther","panther","pz4","jagdpanther","stug3","hummel"],
   inf:[0x5c6248,0x474e38,0x6e6a52,0x55523e],fog:[0.36,0.44],
-  sw:"linear-gradient(180deg,#cfe2f2 0 40%,#eef4f9 40% 78%,#9db4c4 78% 100%)",
+  sw:"linear-gradient(180deg,#b7ccdd 0 40%,#d1dce6 40% 78%,#90a2ae 78% 100%)",
   desc:"Fen lái Sherman giữ ngã tư Bastogne: rừng thông tuyết dày hai bên đường, sông đóng băng, thị trấn nhỏ — chống Tiger II và Panther mở màn Ardennes.",
   announce:"Bastogne, tháng 12/1944. Tuyết mù mịt, Tiger II đang tiến qua rừng thông — giữ vững vị trí!"},
  {id:"elalamein",name:"El Alamein",short:"EL ALAMEIN 1942",date:"10–11/1942",mapId:"desert",
@@ -2011,7 +2028,7 @@ const HIST_BATTLES=[
   ally:["crusader","matilda","churchill","bishop","m3lee","sherman"],
   enemy:["pz3","pz4","pz3","pz4","pz3","stug3","pz4"],
   inf:[0xa89468,0x8a7648,0x9a8a62,0x7d6f47],fog:[0.5,0.6],
-  sw:"linear-gradient(180deg,#cfe0e6 0 38%,#e0c084 38% 72%,#b3924f 72% 100%)",
+  sw:"linear-gradient(180deg,#b9cad0 0 38%,#c3ab7d 38% 72%,#917e58 72% 100%)",
   desc:"Fen lái Crusader ở El Alamein: biển Địa Trung Hải + bãi biển bờ bắc, đường ven biển, bãi mìn, sống cát, vực Qattara phía nam — đấu Panzer III/IV Afrika Korps.",
   announce:"El Alamein, tháng 10/1942. Biển Địa Trung Hải sau lưng địch, bãi mìn phía trước — Crusader xung phong qua sa mạc!"},
  {id:"normandy",name:"Normandy – Bocage",short:"NORMANDY 1944",date:"6–8/1944",mapId:"village",
@@ -2021,7 +2038,7 @@ const HIST_BATTLES=[
   ally:["sherman","cromwell","churchill","hellcat","priest","sherman"],
   enemy:["panther","pz4","tiger1","stug3","panther","pz4","wespe"],
   inf:[0x5c6248,0x474e38,0x5a6248,0x454e38],fog:[0.44,0.54],
-  sw:"linear-gradient(180deg,#8fc3e8 0 36%,#6d7f45 36% 70%,#435c2c 70% 100%)",
+  sw:"linear-gradient(180deg,#85afcc 0 36%,#5e6848 36% 70%,#3d4b30 70% 100%)",
   desc:"Fen lái Sherman ở Normandy: biển Manche + bãi đổ bộ bờ tây, lô cốt trên vách đất, rồi luồn hàng rào bocage ô bàn cờ phục kích Panther, Tiger I.",
   announce:"Normandy, hè 1944. Bãi đổ bộ và biển Manche phía tây, hàng rào bocage che tầm nhìn — Panther có thể nấp sau bất kỳ bụi cây nào!"}
 ];
@@ -2071,18 +2088,18 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=SOFTWARE_GL?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.19;
+renderer.toneMappingExposure=1.02;
 if(THREE.SRGBColorSpace!==undefined)renderer.outputColorSpace=THREE.SRGBColorSpace;
 $("gl").appendChild(renderer.domElement);
 
 scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9fc7e8);
-scene.fog=new THREE.Fog(0xa8cbe8,150,420);
+scene.background=new THREE.Color(0x7d97ac);
+scene.fog=new THREE.Fog(0xa9b6b2,150,420);
 camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,900);
 
 garageScene=new THREE.Scene();
-garageScene.background=new THREE.Color(0x1c2412);
-garageScene.fog=new THREE.Fog(0x1c2412,40,130);
+garageScene.background=new THREE.Color(0x11150e);
+garageScene.fog=new THREE.Fog(0x11150e,40,130);
 garageCam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,300);
 
 /* ---------------- procedural PBR textures ----------------
@@ -2498,7 +2515,7 @@ const TEX_DRAW={
     cracks(g,s,s,10,"#262522");
     g.fillStyle="rgba(232,230,220,.8)"; // worn edge lines
     g.fillRect(s*0.045,0,s*0.022,s);g.fillRect(s*0.933,0,s*0.022,s);
-    g.fillStyle="rgba(255,196,64,.9)"; // centre dashes along V
+    g.fillStyle="rgba(210,170,80,.75)"; // centre dashes along V
     g.fillRect(s*0.487,s*0.06,s*0.026,s*0.34);
     g.fillRect(s*0.487,s*0.56,s*0.026,s*0.34);
     speckle(g,s,s,500,["#45443f","#383732"],1,4,0.3,0.7); // wear over paint
@@ -2542,7 +2559,7 @@ const TEX_DRAW={
     g.clearRect(0,0,s,s);
     for(let i=0;i<90;i++){
       const x=s*0.5+rand(-s*0.32,s*0.32),bend=rand(-s*0.22,s*0.22),h=rand(s*0.45,s*0.98);
-      g.strokeStyle=["#5d7f38","#6d8f42","#47602a","#7d9a4a","#8a9a4a"][(Math.random()*5)|0];
+      g.strokeStyle=["#4c6634","#5a7440","#3d5228","#667c46","#707c48"][(Math.random()*5)|0];
       g.lineWidth=rand(2,4.4);g.lineCap="round";
       g.beginPath();g.moveTo(x,s);
       g.quadraticCurveTo(x+bend*0.3,s-h*0.6,x+bend,s-h);g.stroke();
@@ -2605,11 +2622,11 @@ function matKindOf(name){
   return null;
 }
 const KIND_PBR={
-  paint:{rx:2,ry:2,rough:0.42,metal:0.38,env:1.12,bump:0.12},
-  camo:{rx:2,ry:2,rough:0.5,metal:0.3,env:1.0,bump:0.15},
+  paint:{rx:2,ry:2,rough:0.62,metal:0.18,env:0.55,bump:0.12},
+  camo:{rx:2,ry:2,rough:0.68,metal:0.15,env:0.5,bump:0.15},
   track:{rx:5,ry:2,rough:0.8,metal:0.55,env:0.7,bump:0.5},
   rubber:{rx:2,ry:2,rough:0.96,metal:0,env:0.35,bump:0.2},
-  steel:{rx:2,ry:2,rough:0.32,metal:0.9,env:1.32,bump:0.08},
+  steel:{rx:2,ry:2,rough:0.44,metal:0.85,env:0.8,bump:0.08},
   optics:{rough:0.1,metal:0.92,env:1.9,emissive:0x14506e,ei:1.05},
   headlight:{rough:0.22,metal:0.2,env:1.35,emissive:0xffc46a,ei:1.6},
   brick:{rx:3,ry:2,rough:0.95,metal:0,env:0.4,bump:0.55,white:true},
@@ -2628,7 +2645,7 @@ function enhanceMaterial(mat){
   if(!mat||mat.userData.enhanced)return mat;
   mat.userData.enhanced=true;
   const kind=matKindOf(mat.name);
-  if(!kind){mat.envMapIntensity=0.6;return mat;}
+  if(!kind){mat.envMapIntensity=0.35;return mat;}
   const p=KIND_PBR[kind];
   if(TEX_DRAW[kind]){
     const tex=procTexture(kind,p.rx,p.ry);
@@ -2636,9 +2653,13 @@ function enhanceMaterial(mat){
     if(p.bump&&!SOFTWARE_GL){mat.bumpMap=tex;mat.bumpScale=p.bump;}
   }
   if(p.white&&mat.color)mat.color.setHex(0xffffff);
+  else if(mat.color&&kind!=="optics"&&kind!=="headlight"){ // grade màu trầm kiểu WoT
+    const c=mat.color,l=c.r*0.299+c.g*0.587+c.b*0.114;
+    c.setRGB((l+(c.r-l)*0.7)*0.94,(l+(c.g-l)*0.7)*0.94,(l+(c.b-l)*0.7)*0.94);
+  }
   if(p.rough!==undefined)mat.roughness=p.rough;
   if(p.metal!==undefined)mat.metalness=p.metal;
-  mat.envMapIntensity=p.env!==undefined?p.env:0.6;
+  mat.envMapIntensity=p.env!==undefined?p.env:0.35;
   if(p.emissive&&mat.emissive){mat.emissive.setHex(p.emissive);mat.emissiveIntensity=p.ei||0.6;}
   mat.needsUpdate=true;
   return mat;
@@ -2660,11 +2681,11 @@ const skyFrag="varying vec3 vDir;uniform vec3 uZen;uniform vec3 uHor;uniform vec
   // wispy cirrus bands high in the sky, lit warm near the sun
   "if(d.y>0.04){vec2 cp=d.xz/(d.y+0.24);"+
   "float cir=fbm(cp*vec2(1.15,3.4)+vec2(2.7,0.6));"+
-  "cir=smoothstep(0.58,0.92,cir)*smoothstep(0.04,0.3,d.y)*0.34;"+
+  "cir=smoothstep(0.58,0.92,cir)*smoothstep(0.04,0.3,d.y)*0.26;"+
   "float sunAmt=pow(max(dot(d,uSunDir),0.0),3.0);"+
-  "col=mix(col,mix(vec3(1.02,1.03,1.05),uSunCol*1.12,sunAmt),cir);}"+
+  "col=mix(col,mix(vec3(0.8,0.84,0.88),uSunCol*1.05,sunAmt),cir);}"+
   "float s=max(dot(d,uSunDir),0.0);float s2=s*s;float s4=s2*s2;float s8=s4*s4;"+
-  "col+=uSunCol*(smoothstep(0.9992,0.99975,s)*1.7+s8*s8*s8*0.42+s4*0.15+pow(s,3.0)*0.055);"+
+  "col+=uSunCol*(smoothstep(0.9992,0.99975,s)*1.35+s8*s8*s8*0.3+s4*0.15+pow(s,3.0)*0.055);"+
   // ngoài khí quyển (camera theo Sarmat bay lên cao): trời đen dần, sao hiện,
   // chỉ còn viền khí quyển xanh mỏng ở chân trời
   "if(uSpace>0.003){vec3 space=mix(vec3(0.012,0.02,0.05),uHor*0.55,exp(-abs(d.y)*7.0));"+
@@ -2672,6 +2693,7 @@ const skyFrag="varying vec3 vDir;uniform vec3 uZen;uniform vec3 uHor;uniform vec
   "vec3 sd=floor(d*160.0);float sh=hash(sd.xy+sd.z*17.0);"+
   "space+=vec3(0.9,0.95,1.0)*step(0.9975,sh)*(0.35+0.65*hash(sd.yz+3.1))*smoothstep(0.02,0.22,d.y);"+
   "col=mix(col,space,uSpace);}"+
+  "float lum=dot(col,vec3(0.299,0.587,0.114));col=mix(vec3(lum),col,0.8);col=(col-0.5)*1.06+0.5;"+
   "float dith=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);"+
   "col+=(dith-0.5)/255.0;"+ // dither kills gradient banding on phone screens
   "gl_FragColor=vec4(col,1.0);}";
@@ -2692,9 +2714,9 @@ function setSky(mesh,zen,hor,sunCol){
   mesh.material.uniforms.uHor.value.set(hor);
   mesh.material.uniforms.uSunCol.value.set(sunCol);
 }
-const skyDome=makeSkyMesh(0x3f74b8,0xc4ddef,SUN_DIR,0xfff2d8);
+const skyDome=makeSkyMesh(0x47678a,0xb4bfba,SUN_DIR,0xfff2d8);
 scene.add(skyDome);
-const garageSky=makeSkyMesh(0x141a10,0x2c3519,new THREE.Vector3(0.4,0.8,0.4).normalize(),0xffe6b0,300);
+const garageSky=makeSkyMesh(0x141a12,0x2a3324,new THREE.Vector3(0.4,0.8,0.4).normalize(),0xffe6b0,300);
 garageScene.add(garageSky);
 let pmremGen=null;const envRTs={};
 function setEnvironment(target,key,zen,hor,sunCol,groundCol){
@@ -2734,7 +2756,7 @@ const TEX_CLOUD=cloudTexture();
 
 let sceneHemi=null;
 function addLights(sc,sunIntensity,isBattle){
-  const hemi=new THREE.HemisphereLight(0xcfe6ff,0x5a6636,0.8);sc.add(hemi);
+  const hemi=new THREE.HemisphereLight(0xaebfcc,0x4c5638,0.45);sc.add(hemi);
   if(isBattle)sceneHemi=hemi;
   const sun=new THREE.DirectionalLight(0xfff2d8,sunIntensity);
   sun.position.copy(SUN_DIR).multiplyScalar(135);sun.castShadow=!SOFTWARE_GL;
@@ -2749,7 +2771,7 @@ function addLights(sc,sunIntensity,isBattle){
   return sun;
 }
 sunLight=addLights(scene,2.6,true);
-addLights(garageScene,2.2);
+addLights(garageScene,1.0);
 
 /* Canvas size must track the REAL viewport at all times. In an in-app
    webview the fullscreen/orientation transition often fires resize with
@@ -2832,6 +2854,7 @@ function mergePart(partNode,exclude){
   collectMeshes(partNode,exclude||new Set(),inv,byMat);
   const group=new THREE.Group();
   for(const {mat,geos} of byMat.values()){
+    enhanceMaterial(mat); // texture sơn mòn/đinh tán/camo/xích/gạch gỗ lên mọi model Blender
     let merged=null;
     try{merged=mergeGeos(geos);}catch(e){merged=null;}
     if(merged){
@@ -2870,10 +2893,10 @@ function buildTankTemplate(gltfScene,cls){
   const s=cls.len/Math.max(size.z,0.001);
   const gunBox=new THREE.Box3();
   gun.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();gunBox.union(o.geometry.boundingBox);}});
-  /* Vật liệu PBR gốc từ Blender, KHÔNG phủ texture canvas lên xe nữa. */
+  /* Vật liệu Blender + texture bề mặt (sơn mòn, đinh tán, camo, mắt xích). */
   hull.traverse(o=>{if(o.isMesh){
     const n=(o.material.name||"").toLowerCase();
-    o.material.envMapIntensity=/optics|headlight/.test(n)?1.7:/accent|steel/.test(n)?1.25:0.95;
+    o.material.envMapIntensity=/optics|headlight/.test(n)?1.4:/accent|steel/.test(n)?0.8:0.5;
   }});
   // enemy-tinted material variants
   const enemyMats=new Map();
@@ -2881,7 +2904,7 @@ function buildTankTemplate(gltfScene,cls){
     if(o.isMesh&&!enemyMats.has(o.material)){
       const m=o.material.clone();
       if(m.color){m.color=new THREE.Color(
-        clamp(m.color.r*2.1+0.05,0,1),clamp(m.color.g*0.5,0,1),clamp(m.color.b*0.42,0,1));}
+        clamp(m.color.r*1.35+0.03,0,1),clamp(m.color.g*0.62,0,1),clamp(m.color.b*0.55,0,1));}
       enemyMats.set(o.material,m);
     }
   });
@@ -2898,7 +2921,7 @@ function buildPropTemplate(gltfScene,targetSize){
   const s=targetSize/Math.max(size.x,size.z,0.001);
   group.scale.setScalar(s);
   group.position.y=-box.min.y*s;
-  group.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.8;});
+  group.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.45;});
   const wrap=new THREE.Group();wrap.add(group);
   return {group:wrap,height:size.y*s,footR:Math.max(size.x,size.z)*s/2,
     sizeX:size.x*s,sizeZ:size.z*s,
@@ -2913,7 +2936,7 @@ function buildDecorTemplate(gltfScene){
   const group=mergePart(root,new Set());
   const box=new THREE.Box3().setFromObject(group);
   group.position.y=-box.min.y;
-  group.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.8;});
+  group.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=0.45;});
   const wrap=new THREE.Group();wrap.add(group);
   return {group:wrap,height:box.max.y-box.min.y};
 }
@@ -3397,16 +3420,16 @@ const decorMats={
   metalOrange:new THREE.MeshStandardMaterial({color:0xc46a28,roughness:0.55,metalness:0.5,envMapIntensity:0.7}),
   rust:new THREE.MeshStandardMaterial({color:0x8a5c38,roughness:0.85,metalness:0.35,envMapIntensity:0.45}),
   leaf:new THREE.MeshStandardMaterial({roughness:0.94,metalness:0,envMapIntensity:0.35}),
-  leafDark:new THREE.MeshStandardMaterial({color:0x8aa874,roughness:0.94,metalness:0,envMapIntensity:0.35}),
+  leafDark:new THREE.MeshStandardMaterial({color:0x5f7350,roughness:0.94,metalness:0,envMapIntensity:0.35}),
   trunk:new THREE.MeshStandardMaterial({roughness:0.97,metalness:0,envMapIntensity:0.3}),
   rock:new THREE.MeshStandardMaterial({roughness:0.96,metalness:0.02,envMapIntensity:0.45}),
   brick:new THREE.MeshStandardMaterial({roughness:0.95,metalness:0,envMapIntensity:0.4}),
   snow:new THREE.MeshStandardMaterial({color:0xf2f7fb,roughness:0.88,metalness:0,envMapIntensity:0.55}),
-  ice:new THREE.MeshStandardMaterial({color:0xaed4ea,roughness:0.1,metalness:0.15,envMapIntensity:1.5,transparent:true,opacity:0.94}),
+  ice:new THREE.MeshStandardMaterial({color:0x8fb2c4,roughness:0.1,metalness:0.15,envMapIntensity:1.5,transparent:true,opacity:0.94}),
   lampGlow:new THREE.MeshBasicMaterial({color:0xffd98c}),
   whitePaint:new THREE.MeshStandardMaterial({color:0xe8e6de,roughness:0.6,metalness:0.1,envMapIntensity:0.6}),
-  orangePaint:new THREE.MeshStandardMaterial({color:0xe06a28,roughness:0.65,metalness:0.05,envMapIntensity:0.5}),
-  redPaint:new THREE.MeshStandardMaterial({color:0xb8322a,roughness:0.6,metalness:0.1,envMapIntensity:0.6})
+  orangePaint:new THREE.MeshStandardMaterial({color:0xa85a2c,roughness:0.65,metalness:0.05,envMapIntensity:0.5}),
+  redPaint:new THREE.MeshStandardMaterial({color:0x8a332c,roughness:0.6,metalness:0.1,envMapIntensity:0.6})
 };
 
 
@@ -3442,7 +3465,7 @@ function makeCraterTex(){
 function makeFlagTex(){
   if(flagTex)return flagTex;
   const c=cnv(256,152),g=c.getContext("2d");
-  g.fillStyle="#ffb02e";g.fillRect(0,0,256,152);
+  g.fillStyle="#c98a34";g.fillRect(0,0,256,152);
   g.fillStyle="#241a02";g.fillRect(0,0,256,16);g.fillRect(0,136,256,16);
   g.beginPath();
   for(let i=0;i<10;i++){
@@ -3459,11 +3482,11 @@ function makeBillboardTex(){
   const gr=g.createLinearGradient(0,0,0,256);
   gr.addColorStop(0,"#2c3e1c");gr.addColorStop(1,"#141a0c");
   g.fillStyle=gr;g.fillRect(0,0,512,256);
-  g.strokeStyle="#ffb02e";g.lineWidth=10;g.strokeRect(10,10,492,236);
+  g.strokeStyle="#c98a34";g.lineWidth=10;g.strokeRect(10,10,492,236);
   g.textAlign="center";
   g.fillStyle="#eef2e2";g.font="900 54px 'Be Vietnam Pro',sans-serif";
   g.fillText("STEELSTORM",256,96);
-  g.fillStyle="#ffb02e";g.font="900 72px 'Be Vietnam Pro',sans-serif";
+  g.fillStyle="#c98a34";g.font="900 72px 'Be Vietnam Pro',sans-serif";
   g.fillText("TANK BLITZ",256,176);
   g.fillStyle="#cfd8b4";g.font="700 30px 'Be Vietnam Pro',sans-serif";
   g.fillText("ĐẤU TĂNG 7 v 7",256,224);
@@ -3513,11 +3536,11 @@ function buildMap(mapDef){
   const rng=seededRand(M.seed*7919+13);
 
   scene.background.set(M.hor||M.sky);
-  scene.fog.color.set(M.fog);scene.fog.near=M.fogNear*1.32;scene.fog.far=M.fogFar*1.45;
+  scene.fog.color.set(M.fog);scene.fog.near=M.fogNear*1.0;scene.fog.far=M.fogFar*1.12;
   sunLight.color.set(M.sun);sunLight.intensity=M.sunI;
   if(M.sunOff)sunLight.position.set(M.sunOff[0],M.sunOff[1],M.sunOff[2]);
-  if(sceneHemi){sceneHemi.color.set(M.hemiSky);sceneHemi.groundColor.set(M.hemiGnd);sceneHemi.intensity=0.8;}
-  renderer.toneMappingExposure=(M.exposure||1.12)*(typeof SETTINGS!=="undefined"?SETTINGS.brightness:1);
+  if(sceneHemi){sceneHemi.color.set(M.hemiSky);sceneHemi.groundColor.set(M.hemiGnd);sceneHemi.intensity=0.45;}
+  renderer.toneMappingExposure=(M.exposure||1.0)*(typeof SETTINGS!=="undefined"?SETTINGS.brightness:1);
   setSky(skyDome,M.zen||M.sky,M.hor||M.fog,M.sun);
   if(M.sunOff)skyDome.material.uniforms.uSunDir.value
     .set(M.sunOff[0],M.sunOff[1],M.sunOff[2]).normalize();
@@ -3934,11 +3957,11 @@ function buildMap(mapDef){
   const plazaGeo=new THREE.CircleGeometry(CAP_R+3,52);track(plazaMat,plazaGeo);
   const plaza=new THREE.Mesh(plazaGeo,plazaMat);
   plaza.rotation.x=-Math.PI/2;plaza.position.y=0.09;plaza.receiveShadow=true;plaza.renderOrder=2;add(plaza);
-  const capDiscMat=new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:0.13,depthWrite:false});
+  const capDiscMat=new THREE.MeshBasicMaterial({color:0xdfc07c,transparent:true,opacity:0.13,depthWrite:false});
   const capDiscGeo=new THREE.CircleGeometry(CAP_R,48);track(capDiscMat,capDiscGeo);
   const capDisc=new THREE.Mesh(capDiscGeo,capDiscMat);
   capDisc.rotation.x=-Math.PI/2;capDisc.position.y=0.13;add(capDisc);
-  const capRingMat=new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:0.9,depthWrite:false,side:THREE.DoubleSide});
+  const capRingMat=new THREE.MeshBasicMaterial({color:0xdfc07c,transparent:true,opacity:0.9,depthWrite:false,side:THREE.DoubleSide});
   const capRingGeo=new THREE.RingGeometry(CAP_R-0.55,CAP_R,72);track(capRingMat,capRingGeo);
   const capRing=new THREE.Mesh(capRingGeo,capRingMat);
   capRing.rotation.x=-Math.PI/2;capRing.position.y=0.16;add(capRing);
@@ -3974,7 +3997,7 @@ function buildMap(mapDef){
     colliders.push({x:px,z:pz,r:0.34,h:2.6,type:"pole",obj:post,hp:2,dead:false});
   }
   // căn cứ hai phe ở hai đầu map, cách nhau 352m: vào trận chưa chạm địch ngay
-  for(const [sz,col] of [[SPAWN_Z,0x8fe04a],[-SPAWN_Z,0xff5a4a]]){
+  for(const [sz,col] of [[SPAWN_Z,0x7d9c52],[-SPAWN_Z,0xff5a4a]]){
     const padMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.16,
       alphaMap:radialAlphaTex(),depthWrite:false});
     const padGeo=new THREE.CircleGeometry(20,40);track(padMat,padGeo);
@@ -4251,7 +4274,7 @@ function buildMap(mapDef){
     return mesh;
   };
   const makeWaterMat=(col,repX,repY)=>{
-    const m=new THREE.MeshStandardMaterial({color:col||0x2e7ab8,roughness:0.13,metalness:0.08,
+    const m=new THREE.MeshStandardMaterial({color:col||0x2f5a66,roughness:0.13,metalness:0.08,
       envMapIntensity:1.5,transparent:true,opacity:0.94,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     m.map=procTexture("water",repX||2,repY||8);track(m);m.userData.feather=1;
@@ -4271,7 +4294,7 @@ function buildMap(mapDef){
   };
   const buildSea=()=>{
     if(!SEA)return;
-    const sandMat=new THREE.MeshStandardMaterial({color:0xe0c28e,roughness:1,
+    const sandMat=new THREE.MeshStandardMaterial({color:0xc2a878,roughness:1,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     sandMat.map=procTexture("sandGround",8,8);track(sandMat);sandMat.userData.feather=1;
     const quayMat=new THREE.MeshStandardMaterial({color:0x8a8d86,roughness:0.95,
@@ -4343,10 +4366,10 @@ function buildMap(mapDef){
   const sign=(line1,line2,x,z,rot)=>{
     const c=cnv(512,160),g=c.getContext("2d");
     g.fillStyle="#1e2a18";g.fillRect(0,0,512,160);
-    g.strokeStyle="#ffb02e";g.lineWidth=8;g.strokeRect(8,8,496,144);
+    g.strokeStyle="#c98a34";g.lineWidth=8;g.strokeRect(8,8,496,144);
     g.textAlign="center";g.fillStyle="#eef2e2";
     g.font="900 50px 'Be Vietnam Pro',sans-serif";g.fillText(line1,256,68);
-    g.fillStyle="#ffb02e";g.font="800 38px 'Be Vietnam Pro',sans-serif";
+    g.fillStyle="#c98a34";g.font="800 38px 'Be Vietnam Pro',sans-serif";
     g.fillText(line2,256,124);
     const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;track(tex);
     const mat=new THREE.MeshStandardMaterial({map:tex,roughness:0.7,side:THREE.DoubleSide});
@@ -4523,7 +4546,7 @@ function buildMap(mapDef){
     MP("tree",72,-84,2,1.5,0.8,7.2,0x8a6a3e,0.65);
     // oasis pair
     MD((x,z,rot)=>{
-      const waterMat=new THREE.MeshStandardMaterial({color:0x3a9ec4,roughness:0.12,metalness:0.1,
+      const waterMat=new THREE.MeshStandardMaterial({color:0x2f5a66,roughness:0.12,metalness:0.1,
         envMapIntensity:1.5,transparent:true,opacity:0.92});
       track(waterMat);
       puddle(x,z,10.5,8,rot,waterMat);
@@ -4554,7 +4577,7 @@ function buildMap(mapDef){
       fence(x,-108,0,34);mineSign(x-12,-100,0.15);mineSign(x+12,-116,-0.1);
     }
     for(const x of[-128,-76,76,128]){fence(x,-84,0,30);mineSign(x,-76,0.2);}
-    const saltMat=new THREE.MeshStandardMaterial({color:0xe8e2d2,roughness:0.9,
+    const saltMat=new THREE.MeshStandardMaterial({color:0xccc4b2,roughness:0.9,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     track(saltMat);saltMat.userData.feather=1;
     patch(-96,96,110,52,saltMat,0.05);patch(104,104,96,44,saltMat,0.05); // đồng muối
@@ -4832,14 +4855,14 @@ function buildMap(mapDef){
       mesh.receiveShadow=true;mesh.renderOrder=1;add(mesh);
       return mesh;
     };
-    const wheatMat=new THREE.MeshStandardMaterial({color:0xc9a84e,roughness:1,
+    const wheatMat=new THREE.MeshStandardMaterial({color:0xa8904e,roughness:1,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     wheatMat.map=procTexture("hay",6,6);track(wheatMat);
     for(const [x,z,w,d] of [[-62,-84,74,44],[62,84,74,44],[64,-88,66,40],[-64,88,66,40],
         [-96,-6,52,58],[96,6,52,58]])
       patch(x,z,w,d,wheatMat,0.05);
     // River Psel down the east flank + plank bridge at the centre road
-    const riverMat=new THREE.MeshStandardMaterial({color:0x3a7ab8,roughness:0.14,metalness:0.1,
+    const riverMat=new THREE.MeshStandardMaterial({color:0x33586a,roughness:0.14,metalness:0.1,
       envMapIntensity:1.4,transparent:true,opacity:0.94,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     riverMat.map=procTexture("water",2,18);track(riverMat);
@@ -4911,11 +4934,11 @@ function buildMap(mapDef){
     // Prokhorovka station sign by the centre road
     const signC=cnv(512,160),sg=signC.getContext("2d");
     sg.fillStyle="#1e2a18";sg.fillRect(0,0,512,160);
-    sg.strokeStyle="#ffb02e";sg.lineWidth=8;sg.strokeRect(8,8,496,144);
+    sg.strokeStyle="#c98a34";sg.lineWidth=8;sg.strokeRect(8,8,496,144);
     sg.textAlign="center";sg.fillStyle="#eef2e2";
     sg.font="900 54px 'Be Vietnam Pro',sans-serif";
     sg.fillText("PROKHOROVKA",256,70);
-    sg.fillStyle="#ffb02e";sg.font="800 40px 'Be Vietnam Pro',sans-serif";
+    sg.fillStyle="#c98a34";sg.font="800 40px 'Be Vietnam Pro',sans-serif";
     sg.fillText("KURSK · 12/7/1943",256,126);
     const signTex=new THREE.CanvasTexture(signC);
     signTex.colorSpace=THREE.SRGBColorSpace;track(signTex);
@@ -5356,9 +5379,9 @@ function buildMap(mapDef){
     const cloudGeo=mergeGeos(puffGeos);
     track(cloudGeo);
     for(let i=0;i<(IS_MOBILE?7:11);i++){
-      const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,
-        transparent:true,opacity:0.55+M.cloud*0.5,depthWrite:false,fog:false,
-        emissive:0x9db4c8,emissiveIntensity:0.32});
+      const cm=new THREE.MeshStandardMaterial({color:0xd6dde2,roughness:1,metalness:0,
+        transparent:true,opacity:0.34+M.cloud*0.34,depthWrite:false,fog:false,
+        emissive:0x8a9aa8,emissiveIntensity:0.14});
       track(cm);
       const sp=new THREE.Mesh(cloudGeo,cm);
       sp.position.set((rng()*2-1)*380,128+rng()*58,(rng()*2-1)*380);
@@ -5583,7 +5606,7 @@ function drawFlag(g,code,w,h){
       g.closePath();g.stroke();
     }
   }else{
-    g.fillStyle="#5d6248";g.fillRect(0,0,w,h);star(w/2,h/2,h*0.28,"#ffb02e");
+    g.fillStyle="#5d6248";g.fillRect(0,0,w,h);star(w/2,h/2,h*0.28,"#c98a34");
   }
   // cloth shading
   const gr=g.createLinearGradient(0,0,w,0);
@@ -5607,12 +5630,32 @@ function flagDataURL(code){
 }
 
 function buildGarage(){
-  setEnvironment(garageScene,"garage",0x33402a,0x59663e,0xffe6b0,0x2c3519);
+  setEnvironment(garageScene,"garage",0x232a20,0x39422f,0xf2ddba,0x1d241a);
   /* FULL BLENDER hangar (assets/garage.glb): sàn, sân trưng bày viền vàng,
      tường panel, xà thép, banner chữ nổi, cửa cuốn, đèn treo, thùng đạn,
      tủ đồ nghề — dựng trong Blender, JS chỉ đặt đèn. */
   if(garageModel){
     const hangar=garageModel.clone(true);
+    // hangar tối kiểu WoT: sàn bê tông sẫm, vòng đồng thau xước thay vàng bóng
+    const GM={gold_trim:[0x2e2c28,0.72,0.5],garage_pad:[0x26281f,0.08,0.66],concrete:[0x33352f,0,0.95],steel:[0x3a3d3a,0.7,0.5],banner_bg:[0x1e261a,0.1,0.85],
+      garage_floor:[0x1f211c,0.06,0.7],ring_green:[0x2c3826,0.2,0.7],
+      metal_orange:[0x8a5226,0.4,0.6],cabinet_red:[0x6e2a24,0.4,0.55],
+      flag_red:[0x7d2a22,0,0.9],garage_wall:[0x39412f,0.2,0.85],
+      garage_wall2:[0x2f3729,0.2,0.85],concrete_dark:[0x3c3e3a,0,0.95],
+      barrel_metal:[0x35473c,0.5,0.6],lamp_shade:[0x22362a,0.5,0.55]};
+    hangar.traverse(o=>{
+      if(!o.isMesh||!o.material)return;
+      const g=GM[(o.material.name||"").toLowerCase()];
+      if(g){o.material=o.material.clone();o.material.color.setHex(g[0]);
+        o.material.metalness=g[1];o.material.roughness=g[2];o.material.envMapIntensity=0.5;
+        if(o.material.emissive)o.material.emissive.setHex(0x000000);} // tắt vòng xanh phát sáng
+      else{const m=o.material;
+        if(m.color&&(o.material.name||"").toLowerCase()!=="lamp_glow"){
+          const l=m.color.r*0.299+m.color.g*0.587+m.color.b*0.114;
+          if(l>0.12)m.color.multiplyScalar(0.07/l); // vạch sơn trắng -> xám bê tông sẫm
+        }
+        if(m.envMapIntensity!==undefined)m.envMapIntensity=0.4;}
+    });
     garageScene.add(hangar);
   }
   /* Biển hiệu gara: phủ tên mới STEELSTORM lên banner chữ nổi cũ trong GLB */
@@ -5620,15 +5663,15 @@ function buildGarage(){
     const c=document.createElement("canvas");c.width=1024;c.height=472;
     const g=c.getContext("2d");
     const grad=g.createLinearGradient(0,0,0,472);
-    grad.addColorStop(0,"#4c5c3e");grad.addColorStop(1,"#39462e");
+    grad.addColorStop(0,"#2c3326");grad.addColorStop(1,"#1d231a");
     g.fillStyle=grad;g.fillRect(0,0,1024,472);
-    g.strokeStyle="#d8a428";g.lineWidth=10;g.strokeRect(18,18,988,436);
+    g.strokeStyle="#9a7c3c";g.lineWidth=10;g.strokeRect(18,18,988,436);
     g.strokeStyle="rgba(216,164,40,.45)";g.lineWidth=3;g.strokeRect(38,38,948,396);
     g.textAlign="center";g.textBaseline="middle";
-    g.fillStyle="#f2c14e";
+    g.fillStyle="#c8a558";
     g.font="900 118px 'Be Vietnam Pro',Arial,sans-serif";
     g.fillText("STEELSTORM",512,168);
-    g.fillStyle="#e8e2d2";
+    g.fillStyle="#d8d2c2";
     g.font="900 104px 'Be Vietnam Pro',Arial,sans-serif";
     g.fillText("TANK BLITZ",512,322);
     const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
@@ -5646,20 +5689,20 @@ function buildGarage(){
   const dustGeo=new THREE.BufferGeometry();
   dustGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe6b8,size:0.14,
-    map:TEX_SOFT,transparent:true,opacity:0.5,depthWrite:false}));
+    map:TEX_SOFT,transparent:true,opacity:0.28,depthWrite:false}));
   dust.frustumCulled=false;garageScene.add(dust);
   window.__garageDust=dust;
-  const spot=new THREE.SpotLight(0xffe6b0,1500,95,0.58,0.45,1.7);
+  const spot=new THREE.SpotLight(0xf2ddba,1150,95,0.44,0.6,1.7);
   spot.position.set(11,21,9);spot.castShadow=!SOFTWARE_GL;
   spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-0.0004;
   garageScene.add(spot);garageScene.add(spot.target);
-  const rimWarm=new THREE.PointLight(0xff9a3e,280,62,1.8);
+  const rimWarm=new THREE.PointLight(0xd88a4a,150,62,1.8);
   rimWarm.position.set(-17,7,-13);garageScene.add(rimWarm);
-  const rimCool=new THREE.PointLight(0x6ab8ff,220,62,1.8);
+  const rimCool=new THREE.PointLight(0x7a94b8,120,62,1.8);
   rimCool.position.set(17,6,-12);garageScene.add(rimCool);
-  const fill=new THREE.PointLight(0xfff2d8,150,58,1.8);
+  const fill=new THREE.PointLight(0xf2e8d2,115,58,1.8);
   fill.position.set(0,5,17);garageScene.add(fill);
-  const key=new THREE.DirectionalLight(0xfff0d0,1.15);
+  const key=new THREE.DirectionalLight(0xf2e4c8,0.85);
   key.position.set(14,20,16);garageScene.add(key);
 }
 
@@ -5704,17 +5747,17 @@ function drawPlate(tank){
   g.textAlign="center";
   g.shadowColor="rgba(0,0,0,.9)";g.shadowBlur=5;
   g.font="800 25px 'Be Vietnam Pro',sans-serif";
-  g.fillStyle=tank.team===0?"#b6f07e":"#ffb0a4";
+  g.fillStyle=tank.team===0?"#a9c48a":"#ffb0a4";
   g.fillText(tank.name,128,26);
   g.font="800 19px 'Be Vietnam Pro',sans-serif";
-  g.fillStyle=tank.def.prem?"#ffe9a8":"#ffd76a";
+  g.fillStyle=tank.def.prem?"#e8d5a0":"#dfc07c";
   const traitTag=tank.team===1&&tank.ai&&tank.ai.traitTag?
     " · "+tank.ai.traitTag+(tank.ai.elite?" ★":""):"";
   g.fillText((tank.def.prem?"★ "+tank.def.name+" ★":tank.def.name)+traitTag,128,50);
   g.shadowBlur=0;
   g.fillStyle="rgba(0,0,0,.62)";g.fillRect(28,60,200,15);
   const f=clamp(tank.hp/tank.maxHp,0,1);
-  g.fillStyle=tank.team===0?"#8fe04a":"#ff5a4a";
+  g.fillStyle=tank.team===0?"#7d9c52":"#ff5a4a";
   g.fillRect(30,62,196*f,11);
   g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1.6;g.strokeRect(28,60,200,15);
   tank.plateTex.needsUpdate=true;
@@ -5732,18 +5775,18 @@ function variantMaterial(mat,def,team){
   const m=mat.clone();
   if(m.color){
     if(isBody){
-      if(/accent/.test(name))m.color.setHex(def.col2);
+      if(/accent/.test(name)){m.color.setHex(def.col2);const l=m.color.r*0.299+m.color.g*0.587+m.color.b*0.114;m.color.setRGB((l+(m.color.r-l)*0.62)*0.82,(l+(m.color.g-l)*0.62)*0.82,(l+(m.color.b-l)*0.62)*0.82);}
       else if(/camo/.test(name))m.color.setHex(def.col).multiplyScalar(0.68);
       else m.color.setHex(def.col);
-      if(team===1)m.color.lerp(new THREE.Color(0xa8321e),0.36);
+      if(team===1)m.color.lerp(new THREE.Color(0x7d3a26),0.32);
       if(def.prem){ // sơn PREMIUM VIP trên khung Blender: thân satin, điểm nhấn vàng kim thật
         if(/accent/.test(name)){
-          m.metalness=0.95;m.roughness=0.22;m.envMapIntensity=1.7;
-          if(m.emissive){m.emissive.setHex(0x6a4706);m.emissiveIntensity=0.35;}
-        }else{m.metalness=0.38;m.roughness=0.4;m.envMapIntensity=1.2;}
+          m.metalness=0.85;m.roughness=0.38;m.envMapIntensity=0.95;
+          if(m.emissive){m.emissive.setHex(0x6a4706);m.emissiveIntensity=0.12;}
+        }else{m.metalness=0.2;m.roughness=0.58;m.envMapIntensity=0.6;}
       }
     }else if(team===1){
-      m.color.setRGB(clamp(m.color.r*2.1+0.05,0,1),clamp(m.color.g*0.5,0,1),clamp(m.color.b*0.42,0,1));
+      m.color.setRGB(clamp(m.color.r*1.35+0.03,0,1),clamp(m.color.g*0.62,0,1),clamp(m.color.b*0.55,0,1));
     }
   }
   tankMatCache.set(key,m);
@@ -5801,7 +5844,7 @@ let premRingGeo=null;
 function addPremRing(group,def,team){
   /* VÒNG SÁNG VÀNG dưới xe PREMIUM: nhận diện VIP ngay trong trận */
   if(!premRingGeo)premRingGeo=new THREE.RingGeometry(0.86,1,48);
-  const mat=new THREE.MeshBasicMaterial({color:team===1?0xff8a3e:0xffd76a,
+  const mat=new THREE.MeshBasicMaterial({color:team===1?0xff8a3e:0xdfc07c,
     transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide});
   const ring=new THREE.Mesh(premRingGeo,mat);
   ring.rotation.x=-Math.PI/2;ring.position.y=0.1;ring.renderOrder=2;
@@ -6436,7 +6479,7 @@ function explosionFX(posIn,big){
   for(let i=0;i<n;i++){
     V1.set(rand(-1,1),rand(-0.15,1.25),rand(-1,1)).normalize().multiplyScalar(rand(3.5,big?19:11));
     spawnParticle(pos,V1,rand(0.35,big?1.15:0.7),rand(1.1,big?3.6:2.3),
-      [0xffd76a,0xff9a2e,0xff5a2e,0xfff0c0][(Math.random()*4)|0],0.95,true,2.4,-2,
+      [0xdfc07c,0xff9a2e,0xff5a2e,0xfff0c0][(Math.random()*4)|0],0.95,true,2.4,-2,
       {drag:2.4,col2:0x6e1e08});
   }
   sparkFX(pos,null,big?26:12);
@@ -6444,7 +6487,7 @@ function explosionFX(posIn,big){
   for(let i=0;i<Math.round((big?16:7)*FX_Q);i++){
     V1.set(rand(-1,1),rand(0.8,1.9),rand(-1,1)).normalize().multiplyScalar(rand(5,big?14:9));
     spawnParticle(pos,V1,rand(0.9,1.9),rand(0.22,0.45),
-      [0xffb35a,0xff7a2e,0xffd76a][(Math.random()*3)|0],1,true,-0.3,-11,{drag:0.7,col2:0x3a1406});
+      [0xffb35a,0xff7a2e,0xdfc07c][(Math.random()*3)|0],1,true,-0.3,-11,{drag:0.7,col2:0x3a1406});
   }
   for(let i=0;i<Math.round((big?26:11)*FX_Q);i++){ // rolling smoke
     V1.set(rand(-1,1),rand(0.7,2.4),rand(-1,1)).multiplyScalar(rand(1.6,4.8));
@@ -6758,14 +6801,14 @@ function muzzleFX(tank,barrel){
   V3.copy(V1).addScaledVector(V2,0.9);
   // elongated flash + core + side vents
   const flashPos=V3.clone();
-  spawnParticle(flashPos,V2.clone().multiplyScalar(9),0.13,3.4,0xffd76a,1,true,2.6,0,{col2:0xff6a1e});
+  spawnParticle(flashPos,V2.clone().multiplyScalar(9),0.13,3.4,0xdfc07c,1,true,2.6,0,{col2:0xff6a1e});
   spawnParticle(flashPos,V2.clone().multiplyScalar(6),0.1,6.8,0xffe2b0,0.95,true,0.5,0,
     {tex:"flare",rot:rand(-0.4,0.4),sx:1.5,sy:0.72});
   for(const sgn of [-1,1]){ // muzzle-brake side vents
     V1.set(-V2.z*sgn,0.25,V2.x*sgn).multiplyScalar(rand(6,8.5)).addScaledVector(V2,1.6);
     spawnParticle(flashPos,V1,rand(0.5,0.9),rand(0.8,1.3),0xb8b4a4,0.4,false,2.6,0.5,{drag:3});
   }
-  spawnParticle(flashPos,V2.clone().multiplyScalar(5),0.2,2.1,0xfff3d0,1,true,2,0,{col2:0xff8a2e});
+  spawnParticle(flashPos,V2.clone().multiplyScalar(5),0.2,2.1,0xfff3d0,1,true,2,0,{col2:0xc46a28});
   spawnParticle(flashPos,V2.clone().multiplyScalar(3),0.34,1.8,0xff9a2e,0.9,true,2.2,0,{col2:0x7a2408});
   sparkFX(flashPos,V2,7);
   for(let i=0;i<7;i++){ // propellant smoke rolling forward
@@ -7055,7 +7098,7 @@ const rocketGeos={
 };
 const rocketMats={
   body:new THREE.MeshStandardMaterial({color:0x5a663e,roughness:0.5,metalness:0.4}),
-  tip:new THREE.MeshStandardMaterial({color:0xb8322a,roughness:0.5,metalness:0.3}),
+  tip:new THREE.MeshStandardMaterial({color:0x8a332c,roughness:0.5,metalness:0.3}),
   fin:new THREE.MeshStandardMaterial({color:0x33362e,roughness:0.6,metalness:0.5})
 };
 function makeRocketMesh(kind){
@@ -7100,7 +7143,7 @@ function ensureTrajLine(){
   if(trajLine)return trajLine;
   const geo=new THREE.BufferGeometry();
   geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(40*3),3));
-  trajLine=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffb02e,
+  trajLine=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xc98a34,
     transparent:true,opacity:0.85,depthTest:false}));
   trajLine.renderOrder=30;trajLine.frustumCulled=false;trajLine.visible=false;
   scene.add(trajLine);
@@ -7800,7 +7843,7 @@ function updateShells(dt){
           // đạn AP xuyên qua cũng phá: cây 1 phát đổ, tường 2 phát sập, nhà 4 phát sập hẳn
           damageProp(c,s.rail?99:1,dirN,hitPos);
           // shell keeps flying: tracer streak through the prop
-          spawnParticle(hitPos,V1.set(0,0,0),0.4,0.9,0xffd76a,0.85,true,0.6,0);
+          spawnParticle(hitPos,V1.set(0,0,0),0.4,0.9,0xdfc07c,0.85,true,0.6,0);
         }
       }
       if(!dead&&s.pos.y<=groundHeightAt(s.pos.x,s.pos.z)+0.06){
@@ -9180,7 +9223,7 @@ function drawMinimap(){
       g.beginPath();g.ellipse(px(sp.x),pz(sp.z),sp.r*fr*scale,sp.r*fr*0.82*scale,0,0,TAU);g.stroke();
     }
     const mx=px(sp.x),my=pz(sp.z);
-    g.fillStyle="#ffe9a8";g.strokeStyle="rgba(60,44,8,.85)";g.lineWidth=1.2;
+    g.fillStyle="#e8d5a0";g.strokeStyle="rgba(60,44,8,.85)";g.lineWidth=1.2;
     g.beginPath();g.moveTo(mx,my-6);g.lineTo(mx+5.5,my+4.5);g.lineTo(mx-5.5,my+4.5);
     g.closePath();g.fill();g.stroke();
   }
@@ -9199,15 +9242,15 @@ function drawMinimap(){
     if(zn.r<6)continue;
     g.beginPath();g.arc(px(zn.x),pz(zn.z),Math.max(3,zn.r*scale),0,TAU);g.fill();
   }
-  for(const [bz,col] of [[SPAWN_Z,"#8fe04a"],[-SPAWN_Z,"#ff5a4a"]]){
+  for(const [bz,col] of [[SPAWN_Z,"#7d9c52"],[-SPAWN_Z,"#ff5a4a"]]){
     g.strokeStyle=col;g.lineWidth=2;
     g.beginPath();g.arc(px(0),pz(bz),11,0,TAU);g.stroke();
     g.fillStyle=col;g.beginPath();g.arc(px(0),pz(bz),3,0,TAU);g.fill();
   }
   // capture circle
   g.beginPath();g.arc(px(0),pz(0),CAP_R*scale,0,TAU);
-  g.fillStyle="rgba(255,215,106,.18)";g.fill();
-  g.strokeStyle="#ffd76a";g.lineWidth=2;g.stroke();
+  g.fillStyle="rgba(223,192,124,.18)";g.fill();
+  g.strokeStyle="#dfc07c";g.lineWidth=2;g.stroke();
   if(typeof wotDrawMinimap==="function")wotDrawMinimap(g,px,pz,scale);
   for(const t of G.tanks){
     if(!t.alive)continue;
@@ -9218,7 +9261,7 @@ function drawMinimap(){
       g.beginPath();g.moveTo(0,-9);g.lineTo(6,7);g.lineTo(-6,7);g.closePath();g.fill();
       g.restore();
     }else if(t.team===0){
-      g.fillStyle="#8fe04a";g.beginPath();g.arc(x,y,5,0,TAU);g.fill();
+      g.fillStyle="#7d9c52";g.beginPath();g.arc(x,y,5,0,TAU);g.fill();
     }else if(t.spotted){
       g.fillStyle="#ff5a4a";g.beginPath();g.arc(x,y,5.5,0,TAU);g.fill();
       g.strokeStyle="#fff";g.lineWidth=1.4;g.stroke();
@@ -9276,7 +9319,7 @@ function updatePenIndicator(dt){
   const txt=$("penTxt"),lines=$("crossLines"),dot=$("crossDot");
   const p=G.player;
   const hide=()=>{if(txt)txt.className="";if(lines)lines.setAttribute("stroke","#fff");
-    if(dot)dot.setAttribute("fill","#ffd76a");G.penInfo=null;};
+    if(dot)dot.setAttribute("fill","#dfc07c");G.penInfo=null;};
   if(!p||!p.alive||G.state!=="battle"||G.artyMode||G.sarmatCam||p.cls.rocket){hide();return;}
   const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
   const o=camera.position;
@@ -9327,7 +9370,7 @@ function updatePenIndicator(dt){
   let cls,col,label;
   if(rico){cls="bad";col="#ff5a4a";label="GÓC QUÁ XIÊN · NẢY GIÁP";}
   else if(ratio>=1.12){cls="good";col="#5dff7a";label="XUYÊN TỐT";}
-  else if(ratio>=0.86){cls="mid";col="#ffd76a";label="HÊN XUI · GIÁP VỪA TẦM ĐẠN";}
+  else if(ratio>=0.86){cls="mid";col="#dfc07c";label="HÊN XUI · GIÁP VỪA TẦM ĐẠN";}
   else{cls="bad";col="#ff5a4a";label=ammo.he?"KHÔNG XUYÊN · CHỈ NỔ VĂNG":"KHÔNG XUYÊN NỔI";}
   G.penInfo={tank:hitTank,armorEff:Math.round(armorEff),penEff:Math.round(penEff),
     ratio,cls,zone:zoneName,dist:Math.round(dist)};
@@ -9359,7 +9402,7 @@ function updateHud(dt){
     const f=clamp(p.hp/p.maxHp,0,1);
     const fill=$("playerHpFill");
     fill.style.width=(f*100)+"%";
-    fill.style.background=f>0.5?"#8fe04a":f>0.25?"#ffb02e":"#ff5a4a";
+    fill.style.background=f>0.5?"#7d9c52":f>0.25?"#c98a34":"#ff5a4a";
     const ready=canFire(p);
     let frac=1,rtxt="SẴN SÀNG BẮN";
     if(!p.alive)rtxt="XE ĐÃ BỊ PHÁ HỦY";
@@ -9394,9 +9437,9 @@ function updateHud(dt){
       rtxt=G.artyMode?"SẴN SÀNG BẮN CẦU VỒNG":"SẴN SÀNG · BẤM PHÁO BINH ĐỂ NGẮM TRÊN CAO";
     }
     $("reloadTxt").textContent=rtxt;
-    $("reloadTxt").style.color=ready?"#8fe04a":"#ffd76a";
+    $("reloadTxt").style.color=ready?"#7d9c52":"#dfc07c";
     $("reloadArc").style.strokeDashoffset=String(188.5*(1-clamp(frac,0,1)));
-    $("reloadArc").style.stroke=ready?"#8fe04a":"#ffd76a";
+    $("reloadArc").style.stroke=ready?"#7d9c52":"#dfc07c";
     $("btnFire").classList.toggle("cooling",!ready);
     renderAmmoPips(p);
     if(p.cls.twin)updateAbilityBar();
@@ -9407,8 +9450,8 @@ function updateHud(dt){
     input.bloom+=(bloomTarget-input.bloom)*(1-Math.exp(-dt*bloomRate));
     const dispCircle=$("dispCircle");
     dispCircle.setAttribute("r",String(clamp(9+input.bloom*21,9,30)));
-    dispCircle.setAttribute("stroke",input.bloom>0.55?"#ffb02e":
-      input.bloom>0.25?"#ffe9a8":"rgba(140,255,140,.85)");
+    dispCircle.setAttribute("stroke",input.bloom>0.55?"#c98a34":
+      input.bloom>0.25?"#e8d5a0":"rgba(140,255,140,.85)");
   }
 }
 
@@ -9805,7 +9848,7 @@ const artyMarker=new THREE.Group();
     new THREE.MeshBasicMaterial({color:0xff5a2e,transparent:true,opacity:0.13,depthWrite:false}));
   disc.rotation.x=-Math.PI/2;disc.position.y=-0.03;artyMarker.add(disc);
   const cross1=new THREE.Mesh(new THREE.PlaneGeometry(21,0.55),
-    new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:0.8,depthWrite:false,side:THREE.DoubleSide}));
+    new THREE.MeshBasicMaterial({color:0xdfc07c,transparent:true,opacity:0.8,depthWrite:false,side:THREE.DoubleSide}));
   cross1.rotation.x=-Math.PI/2;artyMarker.add(cross1);
   const cross2=cross1.clone();cross2.rotation.z=Math.PI/2;artyMarker.add(cross2);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.7,26,12,1,true),
@@ -10074,7 +10117,7 @@ function updateAbilities(dt){
       V1.copy(p.group.position);
       V1.x+=rand(-2,2);V1.z+=rand(-2,2);V1.y+=rand(0.6,2.2);
       spawnParticle(V1,V2.set(0,rand(1.2,2.4),0),rand(0.5,0.9),rand(0.7,1.3),
-        0x8fe04a,0.85,true,1.2,0.6);
+        0x7d9c52,0.85,true,1.2,0.6);
     }
     if(ab.repairT<=0)updateRosters();
   }
@@ -10812,7 +10855,7 @@ function renderMapGrid(){
   const cards=MAPS.map(m=>({id:m.id,name:m.name,desc:m.desc,sw:m.sw,tag:m.tag||"BẢN ĐỒ"}));
   cards.push({id:"random",name:"Ngẫu Nhiên",tag:"BẤT NGỜ",
     desc:"Hệ thống bốc thăm 1 trong "+MAPS.length+" bản đồ, vào trận mới biết đánh ở đâu.",
-    sw:"linear-gradient(135deg,#8fc3e8 0 33%,#d4b578 33% 55%,#eef4f9 55% 75%,#3b5226 75% 100%)"});
+    sw:"linear-gradient(135deg,#85afcc 0 33%,#b7a074 33% 55%,#d1dce6 55% 75%,#35422a 75% 100%)"});
   for(const m of cards){
     const card=document.createElement("button");
     card.className="mapcard"+(m.id===G.selectedMapId?" sel":"");
@@ -11351,7 +11394,7 @@ function updateInfantry(dt){
         V1.set(s.x,gy+1.35,s.z);
         V2.set(tgt.x-s.x,0.2,tgt.z-s.z).normalize();
         spawnParticle(V1.clone().addScaledVector(V2,0.8),V2.multiplyScalar(26),
-          0.32,0.34,s.team===0?0xffd76a:0xff9a6a,0.9,true,0,0);
+          0.32,0.34,s.team===0?0xdfc07c:0xff9a6a,0.9,true,0,0);
         if(Math.random()<clamp(0.62-s.targetD*0.007,0.12,0.55)){
           tgt.hp--;if(tgt.hp<=0)killSoldier(tgt);
         }
@@ -11469,7 +11512,7 @@ function updateBattle(dt){
       if(t.plate&&Math.random()<dt*1.5)drawPlate(t);
       if(t.isPlayer&&Math.random()<dt*3){
         V1.copy(t.group.position);V1.x+=rand(-1.6,1.6);V1.z+=rand(-1.6,1.6);V1.y+=rand(0.8,2.2);
-        spawnParticle(V1,V2.set(0,rand(1,2),0),rand(0.5,0.9),rand(0.6,1.1),0x8fe04a,0.8,true,1.2,0.6);
+        spawnParticle(V1,V2.set(0,rand(1,2),0),rand(0.5,0.9),rand(0.6,1.1),0x7d9c52,0.8,true,1.2,0.6);
       }
     }
     if(t.alive&&t.fireT>0){
@@ -11480,7 +11523,7 @@ function updateBattle(dt){
         V1.copy(t.group.position);V1.y+=1.7;
         V1.x+=rand(-1,1);V1.z+=rand(-1,1);
         spawnParticle(V1,V2.set(rand(-0.4,0.4),rand(1.6,3),rand(-0.4,0.4)),
-          rand(0.5,1),rand(0.9,1.7),Math.random()<0.5?0xff7a2e:0xffb02e,0.85,true,1.6,0.8,{col2:0x5e1a06,turb:0.8});
+          rand(0.5,1),rand(0.9,1.7),Math.random()<0.5?0xff7a2e:0xc98a34,0.85,true,1.6,0.8,{col2:0x5e1a06,turb:0.8});
       }
       if(t.isPlayer&&Math.random()<dt*2)showToast("XE ĐANG CHÁY! "+(t.equip.extinguisher?"Bình chữa cháy đang dập…":"Không có bình chữa cháy!"));
       if(t.hp<=0){t.fireT=0;killTank(t,t.lastHitBy);}
@@ -11535,7 +11578,7 @@ function updateBattle(dt){
       if(Math.random()<dt*16){
         V1.copy(t.group.position);V1.x+=rand(-1.2,1.2);V1.z+=rand(-1.2,1.2);V1.y+=1.8;
         spawnParticle(V1,V2.set(rand(-0.5,0.5),rand(2,4),rand(-0.5,0.5)),
-          rand(0.4,0.8),rand(1,1.9),[0xff9a2e,0xff5a2e,0xffd76a][(Math.random()*3)|0],0.9,true,1.4,1.5,{col2:0x5e1a06,turb:0.8});
+          rand(0.4,0.8),rand(1,1.9),[0xff9a2e,0xff5a2e,0xdfc07c][(Math.random()*3)|0],0.9,true,1.4,1.5,{col2:0x5e1a06,turb:0.8});
       }
       if(Math.random()<dt*7)flashLight(t.group.position,rand(60,150));
       if(Math.random()<dt*6){
@@ -11736,7 +11779,7 @@ function applySettings(raisePR){
     for(const sc of [scene,garageScene])sc.traverse(o=>{
       if(o.isMesh&&o.material)o.material.needsUpdate=true;});
   }
-  renderer.toneMappingExposure=1.12*SETTINGS.brightness;
+  renderer.toneMappingExposure=1.0*SETTINGS.brightness;
   document.body.classList.toggle("compactHud",SETTINGS.compactHud);
 }
 let settingsTab="shop";
@@ -12268,9 +12311,9 @@ function wotDrawMinimap(g,px,pz,scale){
     if(G.wot.ping&&G.elapsed<G.wot.ping.until){
       const pg=G.wot.ping,r=7+Math.sin(G.elapsed*9)*2.5;
       g.beginPath();g.arc(px(pg.x),pz(pg.z),r,0,TAU);
-      g.strokeStyle="#ffd76a";g.lineWidth=2.4;g.stroke();
+      g.strokeStyle="#dfc07c";g.lineWidth=2.4;g.stroke();
       g.beginPath();g.arc(px(pg.x),pz(pg.z),2.6,0,TAU);
-      g.fillStyle="#ffd76a";g.fill();
+      g.fillStyle="#dfc07c";g.fill();
     }
   }
 }
@@ -12438,7 +12481,7 @@ function wotUpdate(dt){
     if(b.t>0){
       if(Math.random()<dt*30){ // vệt đạn/bom lao xuống điểm rơi
         V1.set(b.x+rand(-1,1),groundHeightAt(b.x,b.z)+rand(14,26),b.z+rand(-1,1));
-        spawnParticle(V1,V2.set(0,-34,0),0.55,0.8,0xffd76a,0.9,true,1.1,0);
+        spawnParticle(V1,V2.set(0,-34,0),0.55,0.8,0xdfc07c,0.9,true,1.1,0);
       }
       continue;
     }
@@ -12614,7 +12657,7 @@ function renderWotSettings(tab,body){
   if(tab==="crew"){
     body.innerHTML=
       '<div class="setSectionTitle">KỸ NĂNG KÍP LÁI — LUYỆN BẰNG XP KÍP LÁI KIẾM SAU MỖI TRẬN</div>'+
-      '<div class="sDesc" style="margin:-4px 0 12px">XP kíp lái hiện có: <b style="color:#ffd76a">'+
+      '<div class="sDesc" style="margin:-4px 0 12px">XP kíp lái hiện có: <b style="color:#dfc07c">'+
       prof.crewXp.toLocaleString("vi-VN")+'</b> · XP tự do: <b style="color:#7fd4ff">'+
       prof.freeXp.toLocaleString("vi-VN")+'</b>. Mỗi kỹ năng tối đa 5 cấp, áp dụng cho mọi xe fen lái.</div>'+
       '<div class="shopGrid">'+WOT_CREW_SKILLS.map(sk=>{
