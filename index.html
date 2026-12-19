@@ -12,7 +12,7 @@
 <link rel="manifest" href="assets/manifest.webmanifest" />
 <link rel="icon" href="assets/icon-192.png" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<title>NhutBot Tank Blitz</title>
+<title>SteelStorm Tank Blitz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -1309,7 +1309,7 @@
 
 <div id="loading">
   <div>
-    <img class="logoImg" src="assets/logo.png" alt="NhutBot Tank Blitz" draggable="false" />
+    <img class="logoImg" src="assets/logo.png" alt="SteelStorm Tank Blitz" draggable="false" />
     <div class="sub" style="margin-top:10px">Đang nạp model Blender: xe VIP, gara, chiến trường…</div>
   </div>
   <div id="loadbar"><div id="loadfill"></div></div>
@@ -1498,7 +1498,7 @@
       <img src="assets/icon-192.png" alt="" draggable="false" />
       <div>
         <h2>CÀI APP <span>CHƠI OFFLINE</span></h2>
-        <div class="iSub">Cài NhutBot Tank Blitz về màn hình chính, tải sẵn toàn bộ xe tăng + bản đồ về máy — mất mạng vẫn vào trận được.</div>
+        <div class="iSub">Cài SteelStorm Tank Blitz về màn hình chính, tải sẵn toàn bộ xe tăng + bản đồ về máy — mất mạng vẫn vào trận được.</div>
       </div>
     </div>
     <div id="installStatus">Đang kiểm tra bản offline trên máy fen…</div>
@@ -1677,7 +1677,7 @@
 <script>
 "use strict";
 /* ============================================================
-   NhutBot Tank Blitz — đấu tăng 7v7 kiểu WoT Blitz
+   SteelStorm Tank Blitz — đấu tăng 7v7 kiểu WoT Blitz
    Model 3D dựng bằng Blender (GLB), chạy Three.js
    ============================================================ */
 const $=id=>document.getElementById(id);
@@ -2031,10 +2031,21 @@ const battleById=id=>HIST_BATTLES.find(b=>b.id===id)||HIST_BATTLES[0];
 const PROP_FILES={house:"assets/house.glb",wall:"assets/wall.glb",crate:"assets/crate.glb",
   barrel:"assets/barrel.glb",rock:"assets/rock.glb",tree:"assets/tree.glb"};
 const MAP_R=200, SPAWN_Z=176, CAP_R=16, CAP_MAX=100, BATTLE_TIME=480;
-const ALLY_NAMES=["Minh Tuấn","Gia Bảo","Hữu Đạt","Quốc Đạt","Khánh Ngọc","Mỹ Anh",
-  "Bảo Hân","Nhựt Linh","Thùy Linh","Đức Anh","Phương Anh"];
+/* Tên đồng đội/địch: callsign ngẫu nhiên xáo trộn mỗi trận, không gắn
+   tên người thật. Pool đủ lớn cho trận 12v12 không trùng tên. */
+const ALLY_NAMES=["Thép Xanh","Lửa Đỏ","Gió Bắc","Sấm Sét","Bão Cát","Mũi Giáo",
+  "Khiên Vàng","Đạn Bạc","Hổ Phách","Sói Bạc","Ưng Xanh","Rồng Vàng","Cọp Bạc",
+  "Phượng Lửa","Kỳ Lân","Thiên Lôi","Địa Chấn","Hải Âu","Sơn Ca","Trường Sơn",
+  "Hồng Hà","Cửu Long","Tây Nguyên","Đông Sơn"];
 const ENEMY_NAMES=["Sói Đêm","Hổ Mang","Báo Đen","Cọp Lửa","Rắn Hổ","Diều Hâu","Bò Cạp",
-  "Đại Bàng","Cá Mập","Sư Tử","Báo Gấm","Rồng Đen"];
+  "Đại Bàng","Cá Mập","Sư Tử","Báo Gấm","Rồng Đen","Quỷ Đỏ","Ma Xó","Bóng Ma",
+  "Tử Thần","Hắc Long","Xà Vương","Ưng Đen","Sói Hoang","Hổ Xám","Báo Lửa",
+  "Rắn Lục","Cáo Già"];
+function shuffledNames(pool){
+  const a=pool.slice();
+  for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
 
 /* ---------------- renderer / scenes ---------------- */
 let renderer,scene,camera,garageScene,garageCam,sunLight;
@@ -2269,7 +2280,7 @@ const TEX_DRAW={
     g.font="900 "+Math.round(s*0.13)+"px sans-serif";g.textAlign="center";
     g.fillText("ĐẠN 88",s/2,s*0.42);
     g.font="800 "+Math.round(s*0.075)+"px sans-serif";
-    g.fillText("NHUTBOT · 7v7",s/2,s*0.62);
+    g.fillText("STEELSTORM · 7v7",s/2,s*0.62);
   },
   bark(g,s){
     g.fillStyle="#4c3620";g.fillRect(0,0,s,s);
@@ -2956,72 +2967,216 @@ async function loadGLB(url){
   throw lastErr||new Error("loadGLB "+url);
 }
 
-/* ---------------- audio (synth, no files) ---------------- */
+/* ---------------- audio: TIẾNG THẬT CC0 (không synth "tích tích") ----------------
+   Mẫu ghi âm thật từ Freesound, giấy phép Creative Commons 0:
+   pháo tăng qubodup 239135/189344, pháo hải quân MK45 184728, nổ lớn
+   SamsterBirdies 591999, derplayer 587193/587180, ReadeOnly 186951/186947
+   + động cơ diesel 186935/186939, rocket qubodup 67542/162368/162380,
+   kim loại newagesoup 337838 + AardsReal 842171, nảy đạn aust_paul 30932 +
+   morganpurkis 392975, gỗ gãy EricsSoundschmiede 669457/669455 + 164472,
+   gạch vụn iwanPlays 567249 + Sheyvan 569498, sập nhà 132929, xì hơi
+   wubitog 234782 + Breviceps 457030, cơ khí WasabiWielder 323371/323374 +
+   Rudmer_Rotteveel 457454/457456. Cắt/chuẩn hoá sẵn trong assets/sfx/. */
 const AudioSys={
-  ctx:null,muted:false,engineOsc:null,engineGain:null,
+  ctx:null,muted:false,bufs:{},loading:false,engineSrc:null,engineGain:null,engineKind:null,_lastClick:0,
+  FILES:["cannon-a","cannon-b","cannon-c","cannon-d","cannon-e","cannon-f","cannon-g","cannon-h",
+    "naval","cannon-heavy","boom-big","boom-med","boom-small","boom-distant","expl-small1","expl-small2",
+    "rocket-mlrs","rocket-hellfire","rocket-big","engine-a","engine-b","clang-a","clang-b",
+    "ricochet-a","ricochet-b","wood-a","wood-b","branch","rubble","stone","collapse",
+    "hiss","spray","reload-a","reload-b","click-a","click-b"],
   init(){
-    if(this.ctx)return;
+    if(this.ctx){this.resume();return;}
     try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
-    this.master=this.ctx.createGain();this.master.gain.value=0.9;this.master.connect(this.ctx.destination);
-    // engine hum
-    this.engineOsc=this.ctx.createOscillator();this.engineOsc.type="sawtooth";this.engineOsc.frequency.value=42;
-    const lp=this.ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=220;
+    const comp=this.ctx.createDynamicsCompressor();
+    comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=5;
+    comp.attack.value=0.002;comp.release.value=0.18;comp.connect(this.ctx.destination);
+    this.master=this.ctx.createGain();this.master.gain.value=0.9;this.master.connect(comp);
     this.engineGain=this.ctx.createGain();this.engineGain.gain.value=0;
-    this.engineOsc.connect(lp);lp.connect(this.engineGain);this.engineGain.connect(this.master);
-    this.engineOsc.start();
+    const lp=this.ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;
+    this.engineGain.connect(lp);lp.connect(this.master);
+    this.loadAll();
+  },
+  loadAll(){
+    if(this.loading||!this.ctx)return;this.loading=true;
+    for(const name of this.FILES){
+      fetch("assets/sfx/"+name+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
+        .then(ab=>this.ctx.decodeAudioData(ab))
+        .then(buf=>{this.bufs[name]=buf;
+          if(name===this.engineKind&&this.engineWanted)this.startEngine();})
+        .catch(()=>{});
+    }
   },
   resume(){if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();},
-  setEngine(speedRatio,on){
-    if(!this.ctx)return;
-    const t=this.ctx.currentTime;
-    this.engineGain.gain.setTargetAtTime(on&&!this.muted?0.028+speedRatio*0.05:0,t,0.15);
-    this.engineOsc.frequency.setTargetAtTime(40+speedRatio*55,t,0.2);
-  },
-  noiseBuf(){
-    if(this._nb)return this._nb;
-    const len=this.ctx.sampleRate*1.2,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-    return this._nb=buf;
-  },
-  boom(vol,dist){
+  /* phát 1 mẫu thật: vol, tốc độ (cao độ), lọc trầm theo khoảng cách, trễ */
+  play(name,vol,rate,dist,delay){
     if(!this.ctx||this.muted)return;
-    const t=this.ctx.currentTime,v=vol*clamp(1-dist/260,0.04,1);
-    const src=this.ctx.createBufferSource();src.buffer=this.noiseBuf();
-    const lp=this.ctx.createBiquadFilter();lp.type="lowpass";
-    lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(60,t+0.55);
-    const g=this.ctx.createGain();g.gain.setValueAtTime(v,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.6);
-    src.connect(lp);lp.connect(g);g.connect(this.master);src.start(t);src.stop(t+0.65);
-    const osc=this.ctx.createOscillator();osc.type="sine";
-    osc.frequency.setValueAtTime(110,t);osc.frequency.exponentialRampToValueAtTime(34,t+0.4);
-    const og=this.ctx.createGain();og.gain.setValueAtTime(v*0.9,t);
-    og.gain.exponentialRampToValueAtTime(0.001,t+0.45);
-    osc.connect(og);og.connect(this.master);osc.start(t);osc.stop(t+0.5);
-  },
-  clang(vol){
-    if(!this.ctx||this.muted)return;
-    const t=this.ctx.currentTime;
-    [1240,1870,2630].forEach((f,i)=>{
-      const o=this.ctx.createOscillator();o.type="square";o.frequency.value=f*rand(0.94,1.06);
-      const g=this.ctx.createGain();g.gain.setValueAtTime(vol*(0.16-i*0.04),t);
-      g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
-      o.connect(g);g.connect(this.master);o.start(t);o.stop(t+0.25);
-    });
-  },
-  click(){this.tone(880,0.06,0.12,"square");},
-  tone(freq,dur,vol,type,delay){
-    if(!this.ctx||this.muted)return;
+    const buf=this.bufs[name];if(!buf)return;
     const t=this.ctx.currentTime+(delay||0);
-    const o=this.ctx.createOscillator();o.type=type||"sine";o.frequency.value=freq;
-    const g=this.ctx.createGain();g.gain.setValueAtTime(vol,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+0.02);
+    const src=this.ctx.createBufferSource();src.buffer=buf;
+    src.playbackRate.value=rate||1;
+    const g=this.ctx.createGain();
+    const d=dist||0,att=d>0?clamp(1.18-d/235,0.045,1):1;
+    g.gain.value=Math.max(0.0001,(vol||0.6)*att);
+    if(d>26){ // xa: tiếng trầm đục dần như thật
+      const lp=this.ctx.createBiquadFilter();lp.type="lowpass";
+      lp.frequency.value=clamp(16000-d*62,420,16000);
+      src.connect(lp);lp.connect(g);
+    }else src.connect(g);
+    g.connect(this.master);src.start(t);
   },
-  jingle(win){
-    if(win){[523,659,784,1047].forEach((f,i)=>this.tone(f,0.34,0.16,"triangle",i*0.16));}
-    else{[392,330,262,196].forEach((f,i)=>this.tone(f,0.4,0.15,"triangle",i*0.2));}
+  hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;},
+  caliberMm(def){
+    const m=/(\d+(?:[.,]\d+)?)\s*mm/i.exec(def.gun||"");
+    if(m)return parseFloat(m[1].replace(",","."));
+    return def.rocket>=2?600:def.clsType==="spg"?122:def.clsType==="heavy"?100:75;
+  },
+  /* PHÁO THEO CỠ NÒNG + MỖI XE MỘT GIỌNG: cỡ nòng quyết định độ trầm/độ lớn
+     (dB), hash mã xe quyết định mẫu gốc + cao độ riêng ±6% + âm lượng riêng,
+     nên 126 xe không xe nào kêu giống hệt xe nào. */
+  cannon(def,dist,isPlayer){
+    if(!this.ctx||this.muted)return;
+    const mm=this.caliberMm(def),h1=this.hash(def.id),h2=this.hash(def.id+"#2"),h3=this.hash(def.id+"#3");
+    const own=0.94+h2*0.12;               // cao độ riêng của từng xe
+    const ownVol=0.88+h3*0.24;            // độ lớn riêng của từng xe
+    const cannons=["cannon-a","cannon-b","cannon-c","cannon-d","cannon-e","cannon-f","cannon-g","cannon-h"];
+    const pick=cannons[Math.floor(h1*8)%8];
+    const base=isPlayer?1:0.82;
+    if(def.rocket===1){ // MLRS/Katyusha: tiếng rocket xé gió, ống càng to càng trầm
+      const big=mm>=200;
+      this.play(big?"rocket-hellfire":"rocket-mlrs",(big?0.95:0.7)*base*ownVol,(big?0.8:1.02)*own,dist);
+      if(big)this.play("boom-distant",0.35*base,0.8*own,dist,0.05);
+      return;
+    }
+    if(def.rocket===4){this.play("rocket-hellfire",0.75*base*ownVol,1.12*own,dist);return;}
+    if(def.rocket>=2){ // Scud/Iskander/Sarmat: phóng tên lửa đạn đạo
+      this.play("rocket-big",(def.rocket===3?1.15:1.0)*base*ownVol,(def.rocket===3?0.78:0.92)*own,dist);
+      this.play("boom-big",0.55*base,0.7*own,dist,0.18);
+      return;
+    }
+    if(mm>=200){ // STURMTIGER 380mm: pháo hải quân + nổ khổng lồ, trầm nhất game
+      this.play("naval",1.25*base*ownVol,0.6*own,dist);
+      this.play("boom-big",1.1*base,0.62*own,dist,0.04);
+      this.play("cannon-heavy",0.9*base,0.55*own,dist,0.02);
+      return;
+    }
+    if(mm>=150){ // 150mm+: lựu pháo/derp 152-183mm, sâu và nặng hơn hẳn
+      const r=(mm>=180?0.66:mm>=170?0.7:0.76)*own;
+      this.play("cannon-heavy",1.12*base*ownVol,r,dist);
+      this.play(pick,0.85*base,r*0.92,dist,0.015);
+      this.play("boom-med",0.5*base,0.66*own,dist,0.06);
+      return;
+    }
+    /* 30-149mm: nội suy liên tục theo cỡ nòng — nòng nhỏ kêu đanh, to kêu trầm */
+    const t=clamp((mm-30)/(149-30),0,1);
+    let rate=(1.42-t*0.62)*own;           // 30mm:1.42 -> 149mm:0.80
+    let vol=(0.55+t*0.55)*base*ownVol;    // 30mm nhỏ tiếng -> 149mm lớn tiếng
+    if(def.clsType==="spg"){rate*=0.9;vol*=1.06;}        // lựu pháo: trầm, vang
+    if(def.clsType==="td")rate*=1.04;                    // chống tăng: đanh, xuyên
+    if(def.clsType==="light")rate*=1.05;
+    if(def.prem)vol*=1.07;                               // premium kêu uy hơn chút
+    if(def.twin){this._flip=!this._flip;rate*=this._flip?1.025:0.978;} // 2 nòng khác nhau
+    this.play(pick,vol,rate,dist);
+    if(mm>=120)this.play("boom-distant",0.32*base,0.78*own,dist,0.05); // đuôi nổ trầm
+    if(def.sp==="rail")this.play("hiss",0.3*base,1.7*own,dist);        // pháo điện từ xì điện
+  },
+  /* nổ theo loại sự kiện: nhà sập/cây đổ/tường sập/thùng nổ/đạn chạm đất... */
+  boom(vol,dist,kind){
+    if(!this.ctx||this.muted)return;
+    const r=rand(0.94,1.06);
+    switch(kind){
+      case "collapse": // nhà sập: nổ + gạch vụn rơi
+        this.play("collapse",vol,r*0.92,dist);this.play("rubble",vol*0.7,r,dist,0.3);return;
+      case "househit":this.play("stone",vol*0.8,r,dist);this.play("rubble",vol*0.45,r,dist,0.08);return;
+      case "tree":this.play(Math.random()<0.5?"wood-a":"wood-b",vol*1.15,r*0.9,dist);
+        this.play("branch",vol*0.7,r,dist,0.05);return;
+      case "treeland":this.play("wood-b",vol,r*0.75,dist);this.play("branch",vol*0.8,r*0.9,dist,0.1);return;
+      case "wall":this.play("rubble",vol,r,dist);this.play("stone",vol*0.7,r*0.9,dist,0.06);return;
+      case "barrel":this.play("boom-med",vol,r,dist);this.play("clang-b",vol*0.35,r*0.8,dist,0.03);return;
+      case "kill":this.play("boom-med",vol,r*0.9,dist);this.play("expl-small1",vol*0.6,r*0.8,dist,0.05);
+        this.play("clang-a",vol*0.4,r*0.7,dist,0.12);return;
+      case "splash":this.play("boom-big",vol*0.95,r*0.85,dist);this.play("rubble",vol*0.4,r,dist,0.35);return;
+      case "ground":this.play("stone",vol*0.75,r*0.68,dist);this.play("expl-small1",vol*0.55,r*0.85,dist);return;
+      default:
+        if(vol>=1.05){this.play("boom-big",vol*0.95,r*0.9,dist);this.play("boom-med",vol*0.5,r,dist,0.04);}
+        else if(vol>=0.7)this.play("boom-med",vol,r,dist);
+        else if(vol>=0.45)this.play("boom-small",vol,r,dist);
+        else this.play(Math.random()<0.5?"expl-small1":"expl-small2",vol*1.2,r,dist);
+    }
+  },
+  /* kim loại thật: xuyên giáp/nảy giáp/húc xe/vỡ thùng/gỗ/stone */
+  clang(vol,kind){
+    if(!this.ctx||this.muted)return;
+    const r=rand(0.92,1.1);
+    switch(kind){
+      case "rico":this.play(Math.random()<0.5?"ricochet-a":"ricochet-b",vol*0.85,r,0);
+        this.play("clang-b",vol*0.4,r*1.1,0);return;
+      case "nopen":this.play("clang-a",vol*0.9,r*0.95,0);this.play("ricochet-b",vol*0.3,r,0,0.03);return;
+      case "ram":this.play("clang-a",vol,r*0.68,0);this.play("stone",vol*0.4,r*0.7,0,0.04);return;
+      case "bump":this.play("clang-b",vol*0.8,r*0.72,0);return;
+      case "crate":this.play("wood-b",vol,r*1.25,0);this.play("branch",vol*0.6,r*1.1,0,0.04);return;
+      case "wood":this.play("branch",vol,r,0);this.play("wood-a",vol*0.5,r*1.1,0,0.03);return;
+      case "stone":this.play("stone",vol*0.85,r,0);return;
+      default:this.play(Math.random()<0.55?"clang-a":"clang-b",vol*0.85,r,0);
+    }
+  },
+  rifle(dist){this.play("expl-small2",0.32,rand(2.0,2.4),dist);}, // súng bộ binh thật, xa nhỏ dần
+  /* nhấn nút/chuyển đạn/nạp đạn/kỹ năng: cơ khí thật, chống kêu đúp khi
+     cả listener toàn cục lẫn handler riêng cùng gọi trong 70ms */
+  click(kind){
+    if(!this.ctx||this.muted)return;
+    const now=performance.now();
+    if(now-this._lastClick<70&&!kind)return;
+    if(!kind)this._lastClick=now;
+    const r=rand(0.96,1.05);
+    switch(kind){
+      case "ammo":this.play("reload-b",0.55,r,0);this.play("click-b",0.5,r,0,0.14);return; // chuyển đạn
+      case "reload":this.play("reload-a",0.5,r,0);this.play("click-b",0.4,r,0,0.3);return; // nạp xong
+      case "repair":this.play("reload-b",0.5,r*0.85,0);this.play("reload-a",0.4,r*0.9,0,0.35);return;
+      case "smoke":this.play("hiss",0.65,0.85,0);this.play("spray",0.5,0.8,0,0.1);return;
+      case "boost":this.play("hiss",0.4,0.65,0);this.play("click-b",0.45,r,0);return;
+      case "lock":this.play("click-b",0.5,r*1.35,0);this.play("click-b",0.5,r*1.6,0,0.12);return;
+      case "sense":this.play("click-a",0.32,r*1.5,0);return;
+      case "count":this.play("click-b",0.6,r*0.8,0);return;
+      case "go":this.play("reload-a",0.65,r,0);this.play("boom-distant",0.4,0.9,0,0.05);return;
+      case "alarm":this.play("clang-b",0.55,r*0.55,0);return;
+      default:this.play(Math.random()<0.6?"click-a":"click-b",0.42,r,0);
+    }
+  },
+  jingle(win){ // thắng/thua bằng cơ khí + nổ xa thật, không nốt synth
+    if(win){[1,1.25,1.5,1.9].forEach((r,i)=>this.play("click-b",0.55,r,0,i*0.16));
+      this.play("boom-distant",0.45,0.95,0,0.1);}
+    else{this.play("clang-a",0.6,0.62,0);this.play("wood-b",0.5,0.7,0,0.25);
+      this.play("boom-distant",0.4,0.7,0,0.4);}
+  },
+  /* động cơ diesel thật: xe nặng/TD/SPG một máy, xe nhẹ/trung một máy khác,
+     vòng tua theo tốc độ chạy */
+  setEngine(speedRatio,on,clsType){
+    if(!this.ctx)return;
+    const kind=(clsType==="light"||clsType==="medium")?"engine-b":"engine-a";
+    this.engineWanted=!!on;
+    if(kind!==this.engineKind){this.engineKind=kind;this.stopEngine();if(on)this.startEngine();}
+    else if(on&&!this.engineSrc)this.startEngine();
+    const t=this.ctx.currentTime;
+    this.engineGain.gain.setTargetAtTime(on&&!this.muted?0.34+speedRatio*0.5:0,t,0.18);
+    if(this.engineSrc)this.engineSrc.playbackRate.setTargetAtTime(0.72+speedRatio*0.95,t,0.25);
+  },
+  startEngine(){
+    if(!this.ctx||this.engineSrc)return;
+    const buf=this.bufs[this.engineKind||"engine-a"];if(!buf)return;
+    const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;
+    src.playbackRate.value=0.78;src.connect(this.engineGain);src.start();
+    this.engineSrc=src;
+  },
+  stopEngine(){
+    if(this.engineSrc){try{this.engineSrc.stop();}catch(e){}this.engineSrc=null;}
   }
 };
+/* mọi nút bấm trong game đều có tiếng click cơ khí thật */
+document.addEventListener("pointerdown",e=>{
+  if(e.target&&e.target.closest&&e.target.closest("button")){
+    AudioSys.init();AudioSys.click();
+  }
+},true);
 const ICON_SOUND_ON='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON_SOUND_OFF='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -3202,8 +3357,8 @@ function makeBillboardTex(){
   g.fillStyle=gr;g.fillRect(0,0,512,256);
   g.strokeStyle="#ffb02e";g.lineWidth=10;g.strokeRect(10,10,492,236);
   g.textAlign="center";
-  g.fillStyle="#eef2e2";g.font="900 64px 'Be Vietnam Pro',sans-serif";
-  g.fillText("NHUTBOT",256,96);
+  g.fillStyle="#eef2e2";g.font="900 54px 'Be Vietnam Pro',sans-serif";
+  g.fillText("STEELSTORM",256,96);
   g.fillStyle="#ffb02e";g.font="900 72px 'Be Vietnam Pro',sans-serif";
   g.fillText("TANK BLITZ",256,176);
   g.fillStyle="#cfd8b4";g.font="700 30px 'Be Vietnam Pro',sans-serif";
@@ -3733,14 +3888,20 @@ function buildMap(mapDef){
     if(Array.isArray(scale))obj.scale.set(scale[0],scale[1],scale[2]);
     else obj.scale.setScalar(scale);
     add(obj);
-    if(cr>0){
-      const c={x,z,r:cr,h:ch,type,obj,dead:false,ruined:false,holes:0,
+    /* MỌI vật đặt xuống map đều có collider đúng footprint thật, kể cả
+       khi nơi gọi truyền cr=0 (đá rải sườn đồi, đá nhỏ trong đống đổ
+       nát...): trước đây những vật đó không có collider nên xe lái
+       xuyên qua đá/thùng như không có gì. */
+    {
+      const sx=Array.isArray(scale)?scale[0]:scale;
+      const sy=Array.isArray(scale)?scale[1]:scale;
+      const sz=Array.isArray(scale)?scale[2]:scale;
+      const hh=ch>0?ch:tpl.height*sy;
+      const c={x,z,r:cr>0?cr:tpl.footR*sx,h:hh,type,obj,dead:false,ruined:false,holes:0,
         hp:type==="wall"?2:type==="house"?4:type==="rock"?999:1};
-      c.maxHp=c.hp;c.baseH=ch;c.baseY=obj.position.y;c.baseScaleY=obj.scale.y;c.lean=0;
-      if(type==="house"||type==="wall"||type==="crate"){
-        const sx=Array.isArray(scale)?scale[0]:scale;
-        const sz=Array.isArray(scale)?scale[2]:scale;
-        const shrink=type==="house"?0.84:0.97;
+      c.maxHp=c.hp;c.baseH=hh;c.baseY=obj.position.y;c.baseScaleY=obj.scale.y;c.lean=0;
+      if(type==="house"||type==="wall"||type==="crate"||type==="rock"){
+        const shrink=type==="house"?0.94:type==="rock"?0.92:0.98;
         c.obb=true;
         c.hw=tpl.sizeX*sx/2*shrink;c.hd=tpl.sizeZ*sz/2*shrink;
         c.rot=rot;c.cos=Math.cos(rot);c.sin=Math.sin(rot);
@@ -3749,14 +3910,13 @@ function buildMap(mapDef){
         c.z=z-ox*c.sin+oz*c.cos;
         c.r=Math.hypot(c.hw,c.hd);
       }else if(type==="tree"){
-        c.r=0.62;
+        c.r=Math.max(0.55,0.5*sx); // thân cây to theo scale đặt
       }else if(type==="barrel"){
-        c.r=cr*0.9;
+        c.r=(cr>0?cr:tpl.footR*sx)*0.92;
       }
       colliders.push(c);
       return c;
     }
-    return null;
   };
   const LS=M.layoutScale||1.58; // layouts were authored for the old arena, spread them out
   const MP=(t,x,z,r,s,cr,ch,tint,amt)=>{
@@ -3840,16 +4000,16 @@ function buildMap(mapDef){
   const fence=(x,z,rot,len)=>{
     len=len||9;
     const grp=placeDecor("fence",x,z,rot,[len/9,1,1],undefined,len);
-    addCollider(x,z,0,1.2,"wall",grp,1,[len/2,0.3,rot]);
+    addCollider(x,z,0,1.2,"wall",grp,1,[len*0.52,0.3,rot]);
   };
   const sandbags=(x,z,rot,len)=>{
     len=len||7;
     const grp=placeDecor("sandbag",x,z,rot,[len/7,1,1],undefined,len);
-    addCollider(x,z,0,1.35,"wall",grp,2,[len/2,0.72,rot]);
+    addCollider(x,z,0,1.35,"wall",grp,2,[len*0.54,0.72,rot]);
   };
   const barricade=(x,z,rot)=>{
     const grp=placeDecor("barricade",x,z,rot,1,undefined,7.2);
-    addCollider(x,z,0,1.55,"wall",grp,2,[3.6,0.62,rot]);
+    addCollider(x,z,0,1.55,"wall",grp,2,[3.72,0.62,rot]);
   };
   const lamp=(x,z,rot)=>{
     const grp=placeDecor("lamp",x,z,rot,1);
@@ -3858,7 +4018,7 @@ function buildMap(mapDef){
   const log=(x,z,rot,len)=>{
     len=len||8.5;
     const grp=placeDecor("log",x,z,rot,[len/8.5,1,1],undefined,len);
-    addCollider(x,z,0,1.15,"wall",grp,2,[len/2,0.58,rot]);
+    addCollider(x,z,0,1.15,"wall",grp,2,[len*0.52,0.62,rot]);
   };
   const hayBale=(x,z,rot)=>{
     const grp=placeDecor("haybale",x,z,rot,1);
@@ -3867,12 +4027,12 @@ function buildMap(mapDef){
   const cactus=(x,z,rot,s)=>{
     s=s||1;
     const grp=placeDecor("cactus",x,z,rot,s);
-    addCollider(x,z,0.55*s,3.4*s,"tree",grp,1);
+    addCollider(x,z,0.85*s,3.4*s,"tree",grp,1);
   };
   const palm=(x,z,rot,s)=>{
     s=s||1;
     const grp=placeDecor("palm",x,z,rot,s);
-    addCollider(x,z,0.5*s,8.6*s,"tree",grp,1);
+    addCollider(x,z,0.65*s,8.6*s,"tree",grp,1);
   };
   const stone=(x,z,rot,s)=>{
     s=s||1;
@@ -3932,15 +4092,15 @@ function buildMap(mapDef){
   };
   const crane=(x,z,rot)=>{
     const grp=placeDecor("crane",x,z,rot,1);
-    addCollider(x,z,4.6,15,"rock",grp,999);
+    addCollider(x,z,0,15,"rock",grp,999,[5.4,4.4,rot]);
   };
   const billboard=(x,z,rot)=>{
     const grp=placeDecor("billboard",x,z,rot,1);
-    addCollider(x,z,0,7,"pole",grp,3,[4.8,0.5,rot]);
+    addCollider(x,z,0,7,"pole",grp,3,[6.4,0.5,rot]);
   };
   const snowman=(x,z,rot)=>{
     const grp=placeDecor("snowman",x,z,rot,1);
-    addCollider(x,z,0.85,3.2,"crate",grp,1);
+    addCollider(x,z,0,3.2,"crate",grp,1,[1.7,0.95,rot]);
   };
 
 
@@ -4079,6 +4239,8 @@ function buildMap(mapDef){
     const dx=Math.cos(rot||0)*3.6,dz=-Math.sin(rot||0)*3.6;
     bCyl(decorMats.metalDark,x-dx,z-dz,0,0.24,4.6,0.24,2.3);
     bCyl(decorMats.metalDark,x+dx,z+dz,0,0.24,4.6,0.24,2.3);
+    addCollider(x-dx,z-dz,0.3,4.6,"pole",null,2);
+    addCollider(x+dx,z+dz,0.3,4.6,"pole",null,2);
   };
   const hedge=(x,z,rot,len)=>{ // hàng rào bocage: bờ đất + bụi cây dày, xe tông dần mới qua
     /* Chia đoạn 5m ôm theo địa hình: hàng rào leo qua đồi không còn thanh
@@ -4090,7 +4252,7 @@ function buildMap(mapDef){
       bBox(decorMats.leafDark,hx,hz,rot,seg+0.5,2.7,2.1,1.25);
       bBox(decorMats.leaf,hx,hz,rot,seg+0.4,1.7,1.6,2.3);
     }
-    addCollider(x,z,0,2.9,"wall",null,3,[len/2,1.25,rot]);
+    addCollider(x,z,0,2.9,"rock",null,999,[len/2,1.3,rot]); // bờ đất bocage: chặn xe/đạn, không phá được
     bushZones.push({x,z,r:Math.min(11,len/2)});
   };
   const bunker=(x,z,rot)=>{
@@ -4099,15 +4261,16 @@ function buildMap(mapDef){
     const fx=Math.sin(rot),fz=Math.cos(rot);
     bBox(decorMats.metalDark,x-fx*3.6,z-fz*3.6,rot,6.5,0.7,0.3,2.2); // khe bắn
     sandbags(x-fx*5.4,z-fz*5.4,rot,9);
-    addCollider(x,z,0,4.1,"house",null,6,[5.6,3.6,rot]);
+    addCollider(x,z,0,4.1,"rock",null,999,[5.6,3.6,rot]); // lô cốt bê tông cốt thép
   };
   const hedgehog=(x,z,rot)=>{ // chướng ngại bãi đổ bộ
     for(const a of[0.7,-0.7])
       bBox(decorMats.metalDark,x,z,rot,4.6,0.42,0.42,1.15,a,0);
     bBox(decorMats.metalDark,x,z,rot+Math.PI/2,4.6,0.42,0.42,1.15,0,0.7);
-    addCollider(x,z,1.7,2.2,"wall",null,2);
+    addCollider(x,z,2.0,2.2,"rock",null,999); // chướng ngại thép bãi đổ bộ
   };
   const mineSign=(x,z,rot)=>{
+    addCollider(x,z,0.24,1.9,"pole",null,1);
     bCyl(decorMats.woodDark,x,z,0,0.14,1.7,0.14,0.85);
     bBox(decorMats.whitePaint,x,z,rot,1.6,1.05,0.08,1.9);
     bBox(decorMats.redPaint,x,z,rot,1.2,0.3,0.1,1.9);
@@ -4121,7 +4284,7 @@ function buildMap(mapDef){
     grp.position.set(x,groundHeightAt(x,z)+tpl.groundY-0.12,z);
     grp.rotation.y=rot;grp.rotation.z=0.04;
     add(grp);
-    addCollider(x,z,3.1,2.7,"rock",grp,999);
+    addCollider(x,z,0,2.7,"rock",grp,999,[1.6,3.05,rot]);
   };
   const tramLine=(x1,z1,x2,z2)=>{
     const len=Math.hypot(x2-x1,z2-z1),rot=Math.atan2(x2-x1,z2-z1);
@@ -4213,7 +4376,7 @@ function buildMap(mapDef){
     place("house",-58,-104,0.15,1.02,7.4,7.2,0xcfc0a4,0.4);
     place("house",18,92,0.15,[1.05,1.5,1.05],8,10.5,0xe8e0cc,0.4);
     placeDecor("church",18,92,0.15,0.92);
-    addCollider(18,92,6.4,13,"house",null,5);
+    addCollider(18,92,0,13,"rock",null,999,[2.6,2.7,0.15]);
     for(const [x,z,r] of[[58,-18,0.5],[-24,28,-0.6],[120,84,1.1],[-70,-88,0.2],[64,150,-0.4]])
       place("wall",x,z,r,1.1,4.8,2.7,0xb8a888,0.45);
     MD(hayBale,-60,20,0.6);MD(hayBale,76,-102,1.3);MD(fence,8,-34,0.4,11);
@@ -4340,7 +4503,7 @@ function buildMap(mapDef){
       place("house",x,z,r,sc,7.6,7.4,0xe8eef4,0.42);
     place("house",-30,-84,0.1,[1.02,1.45,1.02],8,10.5,0xe8e0cc,0.35);
     placeDecor("church",-30,-84,0.1,0.9);
-    addCollider(-30,-84,6.2,13,"house",null,5);
+    addCollider(-30,-84,0,13,"rock",null,999,[2.6,2.7,0.1]);
     // rừng thông dày hai bên, chừa hành lang đường + thị trấn
     const pineSpots=[];
     for(let z=-180;z<=180;z+=24){
@@ -4622,7 +4785,7 @@ function buildMap(mapDef){
       grp.position.set(x,groundHeightAt(x,z)+tpl.groundY-0.12,z);
       grp.rotation.y=rot;grp.rotation.z=rand(-0.05,0.05);
       add(grp);
-      addCollider(x,z,3.1,2.7,"rock",grp,999);
+      addCollider(x,z,0,2.7,"rock",grp,999,[1.6,3.05,rot]);
     };
     wreck("medium",-38,-28,0.7);wreck("heavy",42,30,-2.2);
     wreck("heavy",-64,44,2.6);wreck("medium",70,-48,-0.9);
@@ -4679,7 +4842,7 @@ function buildMap(mapDef){
     for(let i=0;i<3;i++){ // silo ngũ cốc
       bCyl(decorMats.stone,96+i*9,118,0,7.6,19,7.6,9.5);
       bPush(decorMats.rust,geoAt(UGeo.cone,96+i*9,groundHeightAt(96+i*9,118)+20.6,118,8.4,3.4,8.4,0,0,0));
-      addCollider(96+i*9,118,4.1,20,"house",null,6);
+      addCollider(96+i*9,118,4.1,20,"rock",null,999);
     }
     tramLine(0,-190,0,190);tramLine(-170,34,160,34);
     for(const [x,z,r] of[[-16,-46,0.4],[44,-12,-0.9],[-52,52,1.1],[58,72,0.3],[-96,-58,-0.4]])
@@ -5333,6 +5496,29 @@ function buildGarage(){
     const hangar=garageModel.clone(true);
     garageScene.add(hangar);
   }
+  /* Biển hiệu gara: phủ tên mới STEELSTORM lên banner chữ nổi cũ trong GLB */
+  {
+    const c=document.createElement("canvas");c.width=1024;c.height=472;
+    const g=c.getContext("2d");
+    const grad=g.createLinearGradient(0,0,0,472);
+    grad.addColorStop(0,"#4c5c3e");grad.addColorStop(1,"#39462e");
+    g.fillStyle=grad;g.fillRect(0,0,1024,472);
+    g.strokeStyle="#d8a428";g.lineWidth=10;g.strokeRect(18,18,988,436);
+    g.strokeStyle="rgba(216,164,40,.45)";g.lineWidth=3;g.strokeRect(38,38,948,396);
+    g.textAlign="center";g.textBaseline="middle";
+    g.fillStyle="#f2c14e";
+    g.font="900 118px 'Be Vietnam Pro',Arial,sans-serif";
+    g.fillText("STEELSTORM",512,168);
+    g.fillStyle="#e8e2d2";
+    g.font="900 104px 'Be Vietnam Pro',Arial,sans-serif";
+    g.fillText("TANK BLITZ",512,322);
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+    tex.anisotropy=4;
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(23.2,10.7),
+      new THREE.MeshStandardMaterial({map:tex,roughness:0.8,metalness:0.1}));
+    sign.position.set(0,12.6,-25.8);
+    garageScene.add(sign);
+  }
   // floating dust in the light (hiệu ứng hạt, không phải model)
   const N=220,pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){
@@ -5527,7 +5713,16 @@ function createTank(team,def,name,isPlayer,x,z,heading){
     heading,turretYaw:heading,pitch:0.02,
     hp:cls.hp,maxHp:cls.hp,alive:true,
     speedCur:0,turnCur:0,hitCd:0,groundY:groundHeightAt(x,z),pitchCur:0,rollCur:0,boostT:0,
-    hullR:cls.radius*0.8,segHalf:Math.max(0.9,cls.len/2-cls.radius*0.72),
+    /* Footprint va chạm lấy đúng hộp thân xe Blender (hullBox) nhân scale
+       biến thể: OBB nửa-rộng/nửa-dài + lệch tâm, không còn vòng tròn
+       phóng đại mũi xe thừa 1,5m mà góc thân vẫn hở. */
+    halfW:clamp(Math.max(Math.abs(tpl.hullBox.min.x),Math.abs(tpl.hullBox.max.x))*
+      tpl.scale*def.w+0.05,cls.radius*0.52,cls.radius*0.94),
+    halfL:clamp((tpl.hullBox.max.z-tpl.hullBox.min.z)/2*tpl.scale*def.l+0.04,
+      cls.len*0.3,cls.len*0.5),
+    hullOffZ:(tpl.hullBox.min.z+tpl.hullBox.max.z)/2*tpl.scale*def.l,
+    barrelReach:0,barrelY0:1.42*def.h+0.25,
+    hullR:0,segHalf:0,
     reloadT:0,lastFired:-99,lastHitBy:null,
     ammo:cls.mag,clipReloadT:0,reloadQueue:[],salvoLeft:0,salvoT:0,salvoShot:null,
     barrelT:[0,0],nextBarrel:0,lastBarrel:0,barrelRecoil:[0,0],barrelRecoilV:[0,0],
@@ -5543,6 +5738,9 @@ function createTank(team,def,name,isPlayer,x,z,heading){
     wreckYaw:undefined,wreckList:0,wreckRoll:0,
     ai:null,plate:null
   };
+  tank.hullR=tank.halfW+0.04;
+  tank.segHalf=Math.max(0.7,tank.halfL-tank.halfW*0.55);
+  tank.barrelReach=tank.halfL+2.55*(def.barrel||1);
   if(!isPlayer){
     makePlate(tank);
     tank.plate.position.y=tpl.height*def.h+1.9;
@@ -6274,7 +6472,7 @@ function damageProp(c,amount,dir,hitPos){
     spawnDebris(hitPos,0x8a6a4e,8,dir,6);
     propDustBurst(hitPos,14,0xb8a888,5);
     explosionFX(hitPos,false);
-    AudioSys.boom(0.5,G.player?hitPos.distanceTo(G.player.group.position):70);
+    AudioSys.boom(0.5,G.player?hitPos.distanceTo(G.player.group.position):70,"househit");
     if(G.player&&hitPos.distanceTo(G.player.group.position)<34)
       G.shake=Math.min(G.shake+0.12,0.45);
   }else if(c.type==="tree"&&c.obj){
@@ -6287,12 +6485,12 @@ function damageProp(c,amount,dir,hitPos){
       V1.set(rand(-1,1),rand(0.2,1.8),rand(-1,1)).multiplyScalar(rand(1.5,4));
       spawnParticle(hitPos,V1,rand(0.8,1.6),rand(0.8,1.6),0x5d7f38,0.85,false,1.4,-2.5);
     }
-    AudioSys.clang(0.4);
+    AudioSys.clang(0.4,"wood");
   }else if(c.type==="wall"&&c.obj){
     c.obj.rotation.z=stage*0.07*(c.leanSign||(c.leanSign=Math.random()<0.5?-1:1));
     spawnDebris(hitPos,colors.wall,12,dir,7);
     propDustBurst(hitPos,8,0xb8a888,4);
-    AudioSys.clang(0.45);
+    AudioSys.clang(0.45,"stone");
   }else{
     spawnDebris(hitPos,colors[c.type]||0x8a7a5a,8,dir,6);
   }
@@ -6316,10 +6514,10 @@ function destroyProp(c,dir,hitPos){
         spawnParticle(hitPos,V1,rand(0.9,1.9),rand(0.9,1.9),0x5d7f38,0.85,false,1.5,-2.5);
       }
       spawnDebris(hitPos,0x6d4a2c,10,dir,7); // mảnh thân gãy
-      AudioSys.boom(0.4,distP); // tiếng thân cây gãy rắc
+      AudioSys.boom(0.4,distP,"tree"); // tiếng thân cây gãy rắc thật
     }else{
       propDustBurst(hitPos,12,0xb8a888,5);
-      AudioSys.boom(0.55,distP);
+      AudioSys.boom(0.55,distP,"wall");
     }
   }else if(c.type==="house"){
     /* NHÀ SẬP HẲN: mái + tường đổ thành đống gạch vụn, bụi mù cả góc phố,
@@ -6340,7 +6538,7 @@ function destroyProp(c,dir,hitPos){
     explosionFX(hitPos,true);
     shockwaveFX(V1.clone(),true);
     spawnCraterFX(hitPos,rand(3,4.2));
-    AudioSys.boom(1.0,distP);
+    AudioSys.boom(1.0,distP,"collapse");
     if(G.player&&distP<42)G.shake=Math.min(G.shake+0.3*(1-distP/42),0.6);
     if(distP<90)announce("NHÀ ĐÃ SẬP THÀNH ĐỐNG ĐỔ NÁT!");
   }else if(c.type==="barrel"){
@@ -6348,7 +6546,7 @@ function destroyProp(c,dir,hitPos){
     if(c.obj)c.obj.visible=false;
     explosionFX(hitPos,true);
     spawnDebris(hitPos,0x7a4a2e,16,dir,9);
-    AudioSys.boom(0.85,distP);
+    AudioSys.boom(0.85,distP,"barrel");
     damageInfantryRadius(hitPos,7);
     for(const o of colliders){ // nổ dây chuyền sang thùng kề bên
       if(o===c||o.dead||o.type!=="barrel")continue;
@@ -6370,7 +6568,7 @@ function destroyProp(c,dir,hitPos){
     spawnDebris(hitPos,colors[c.type]||0x8a7a5a,18,dir,8);
     propDustBurst(hitPos,6,0xa89068,3.5);
     if(c.obj)c.obj.visible=false;
-    AudioSys.clang(0.5);
+    AudioSys.clang(0.5,"crate");
   }
 }
 function updateFalling(dt){
@@ -6410,7 +6608,7 @@ function updateFalling(dt){
       V1.set(f.x+fx2*3,groundHeightAt(f.x,f.z)+0.5,f.z+fz2*3);
       spawnDebris(V1,f.type==="tree"?0x5d7f38:0x9a8a74,12,
         new THREE.Vector3(fx2,0.4,fz2),6);
-      AudioSys.boom(0.35,G.player?Math.hypot(f.x-G.player.group.position.x,f.z-G.player.group.position.z):80);
+      AudioSys.boom(0.4,G.player?Math.hypot(f.x-G.player.group.position.x,f.z-G.player.group.position.z):80,f.type==="tree"?"treeland":"wall");
     }
   }
 }
@@ -6695,14 +6893,14 @@ function updateTankReload(tank,dt){
     tank.reloadT-=dt;
     if(tank.reloadT<=0&&tank.cls.magType==="single"){
       tank.ammo=1;
-      if(tank.isPlayer)crewSay("reload");
+      if(tank.isPlayer){AudioSys.click("reload");crewSay("reload");}
     }
   }
   if(tank.clipReloadT>0){ // clip: whole magazine comes back at once, only when empty
     tank.clipReloadT-=dt;
     if(tank.clipReloadT<=0){
       tank.ammo=tank.cls.mag;
-      if(tank.isPlayer){AudioSys.click();AudioSys.tone(1175,0.12,0.14,"square");crewSay("reload",true);}
+      if(tank.isPlayer){AudioSys.click("reload");crewSay("reload",true);}
     }
   }
   if(tank.cls.magType==="twin"){ // 2 nòng: mỗi nòng nạp độc lập, xong nòng nào bắn nòng đó
@@ -6712,7 +6910,7 @@ function updateTankReload(tank,dt){
         if(tank.barrelT[i]<=0){
           tank.barrelT[i]=0;
           tank.ammo=Math.min(2,tank.ammo+1);
-          if(tank.isPlayer){AudioSys.click();
+          if(tank.isPlayer){AudioSys.click("reload");
             if(tank.ammo>=2)crewSay("reload",true);}
         }
       }
@@ -6724,7 +6922,7 @@ function updateTankReload(tank,dt){
     while(head&&head.t<=0){
       tank.reloadQueue.shift();
       tank.ammo=Math.min(tank.cls.mag,tank.ammo+1);
-      if(tank.isPlayer){AudioSys.click();
+      if(tank.isPlayer){AudioSys.click("reload");
         if(tank.ammo>=tank.cls.mag)crewSay("reload",true);}
       head=tank.reloadQueue[0];
       if(head)head.t+=0; // next shell only starts after the previous one finished
@@ -7016,10 +7214,9 @@ function fireShell(tank,dirOverride,opts){
       spawnParticle(V1,V3,rand(0.25,0.55),rand(0.6,1.2),0x6ad8ff,0.95,true,1.6,0);
     }
     flashLight(V1,220);
-    AudioSys.tone(1900,0.22,0.12,"sawtooth");
   }
   const distP=G.player?tank.group.position.distanceTo(G.player.group.position):0;
-  AudioSys.boom(def.rocket===3?1.2:tank.isPlayer?0.85:0.6,tank.isPlayer?0:distP);
+  AudioSys.cannon(def,tank.isPlayer?0:distP,tank.isPlayer); // pháo theo cỡ nòng + giọng riêng từng xe
   if(tank.isPlayer){G.stats.shots++;G.shake=Math.min(G.shake+(def.rocket===3?0.4:0.14),0.55);
     G.scopeKick=Math.min(0.022,(G.scopeKick||0)+0.006+def.caliber*0.007);}
   if(def.rocket===3){
@@ -7104,7 +7301,7 @@ function damageTank(target,amount,attacker,hitPos,label){
     crewSay("pen");
     showHitmark();
     spawnDmgNumber(hitPos,(label||"XUYÊN GIÁP")+"<b>-"+Math.round(amount)+"</b>","pen");
-    AudioSys.clang(0.8);
+    AudioSys.clang(0.8,"hit");
   }else if(target.isPlayer){
     spawnDmgNumber(hitPos,"BỊ XUYÊN GIÁP<b>-"+Math.round(amount)+"</b>","hurt");
   }
@@ -7112,7 +7309,7 @@ function damageTank(target,amount,attacker,hitPos,label){
     crewSay("hurt");
     flashVignette();
     if(attacker)showDmgDir(attacker);
-    AudioSys.clang(1);G.shake=Math.min(G.shake+0.35,0.6);
+    AudioSys.clang(1,"hit");G.shake=Math.min(G.shake+0.35,0.6);
   }
   if(target.plate)drawPlate(target);
   updateRosters();
@@ -7133,7 +7330,7 @@ function killTank(target,attacker){
   V1.copy(target.group.position);V1.y+=1.6;
   explosionFX(V1,true);
   const distP=G.player?target.group.position.distanceTo(G.player.group.position):0;
-  AudioSys.boom(1.15,distP);
+  AudioSys.boom(1.15,distP,"kill");
   // wreck look
   target.hull.traverse(o=>{if(o.isMesh){if(o.material&&o.material.transparent)o.visible=false;else o.material=wreckMat;}});
   target.wreckYaw=target.turret.rotation.y+rand(-0.85,0.85);
@@ -7156,7 +7353,7 @@ function explodeSplash(pos,shell){
   damageInfantryRadius(pos,(shell.splash||10)*0.95);
   spawnCraterFX(pos,clamp((shell.splash||10)*rand(0.38,0.48),3.4,8));
   const distP=G.player?pos.distanceTo(G.player.group.position):90;
-  AudioSys.boom(1.05,distP);
+  AudioSys.boom(1.05,distP,"splash");
   if(G.player&&distP<26)G.shake=Math.min(G.shake+0.32*(1-distP/26),0.55);
   const R=shell.splash||10.5;
   /* NỔ DIỆN RỘNG PHÁ VẬT THỂ: nhà/cây/tường/thùng trong bán kính nổ
@@ -7379,7 +7576,7 @@ function updateShells(dt){
             if(t.isPlayer&&typeof wotAddBlocked==="function")wotAddBlocked(s.owner.cls.dmg*s.dmgMult);
             if(s.owner.isPlayer||t.isPlayer)spawnDmgNumber(hitPos,"NẢY GIÁP!","bounce");
             if(s.owner.isPlayer)crewSay("bounce");
-            AudioSys.tone(2100,0.16,0.13,"square");AudioSys.clang(0.7);
+            AudioSys.clang(0.7,"rico");
             break;
           }
           const facing=facing0; // <-0.5 frontal, >0.5 rear
@@ -7413,7 +7610,7 @@ function updateShells(dt){
             if(s.owner.isPlayer||t.isPlayer)spawnDmgNumber(hitPos,
               s.spacedWeak&&zone===0.62?"HEAT BỊ XÍCH CHẮN":"KHÔNG XUYÊN GIÁP","nopen");
             if(s.owner.isPlayer)crewSay("nopen");
-            AudioSys.clang(1);
+            AudioSys.clang(1,"nopen");
             dead=true;break;
           }
           let dmg=s.owner.cls.dmg*rand(0.78,1.22)*s.dmgMult;
@@ -7469,7 +7666,7 @@ function updateShells(dt){
             V1.set(rand(-1,1),rand(0.2,1.6),rand(-1,1)).multiplyScalar(rand(1.5,4));
             spawnParticle(hitPos,V1,rand(0.7,1.4),rand(0.8,1.5),0x5d7f38,0.85,false,1.3,-2.5);
           }
-          if(s.owner.isPlayer)AudioSys.clang(0.35);
+          if(s.owner.isPlayer)AudioSys.clang(0.35,c.type==="tree"?"wood":(c.type==="house"||c.type==="wall")?"stone":"hit");
           // đạn AP xuyên qua cũng phá: cây 1 phát đổ, tường 2 phát sập, nhà 4 phát sập hẳn
           damageProp(c,s.rail?99:1,dirN,hitPos);
           // shell keeps flying: tracer streak through the prop
@@ -7486,6 +7683,7 @@ function updateShells(dt){
           spawnParticle(V1,V2,rand(0.45,1),rand(0.9,1.9),dirt,0.8,false,1.7,-5.5);
         }
         spawnDebris(V1,dirt,7,null,6);
+        AudioSys.boom(0.45,G.player?s.pos.distanceTo(G.player.group.position):90,"ground");
         spawnCraterFX(s.pos,rand(1.7,2.6));
         shockwaveFX(V1,false);
         dead=true;
@@ -7529,12 +7727,89 @@ function updateShells(dt){
 }
 
 /* ---------------- movement & collision ----------------
-   Hull = 3 circles along the body (nose / centre / tail), so the full
-   length of the tank collides, not just a small circle in the middle.
-   Props are real boxes (house/wall/crate) or circles (rock/tree/barrel).
-   Contact pushes the hull out along the surface normal and removes only
-   the into-the-wall part of the velocity: head-on stops, grazing slides. */
+   Hull = OBB đúng footprint thân xe (nửa-rộng × nửa-dài từ hullBox
+   Blender), va chạm SAT với hộp vật thể (nhà/tường/đá/container) và
+   hộp xe khác, điểm-gần-nhất với vòng tròn (cây/thùng phuy/cột).
+   Góc thân xe không còn hở như 3 vòng tròn cũ nên không xuyên đá,
+   xuyên nhà, xuyên xe nữa. Đẩy ra theo pháp tuyến mặt tiếp xúc:
+   tông thẳng thì dừng, sượt qua thì trượt dọc mặt. */
 const SAMPLES=[-1,0,1];
+const OP={pen:0,nx:1,nz:0}; // kết quả SAT dùng chung, tránh cấp phát mỗi frame
+function tankCenter(tank,out){
+  // tâm OBB thân xe: lệch hullOffZ dọc trục +Z local (= ngược hướng tiến)
+  const p=tank.group.position;
+  out.x=p.x+Math.sin(tank.heading)*tank.hullOffZ;
+  out.z=p.z+Math.cos(tank.heading)*tank.hullOffZ;
+  return out;
+}
+const _tc={x:0,z:0},_oc={x:0,z:0};
+/* SAT hộp A (tâm ca, trục a1/a2, nửa cạnh ha1/ha2) với hộp B tương tự.
+   OP.pen>0 là độ chồng lấn, OP.n là hướng đẩy A ra khỏi B. */
+function obbSat(cax,caz,a1x,a1z,a2x,a2z,ha1,ha2,cbx,cbz,b1x,b1z,b2x,b2z,hb1,hb2){
+  const dx=cax-cbx,dz=caz-cbz;
+  let best=1e9,bnx=1,bnz=0;
+  for(let i=0;i<4;i++){
+    let ux,uz;
+    if(i===0){ux=a1x;uz=a1z;}else if(i===1){ux=a2x;uz=a2z;}
+    else if(i===2){ux=b1x;uz=b1z;}else{ux=b2x;uz=b2z;}
+    const ra=ha1*Math.abs(a1x*ux+a1z*uz)+ha2*Math.abs(a2x*ux+a2z*uz);
+    const rb=hb1*Math.abs(b1x*ux+b1z*uz)+hb2*Math.abs(b2x*ux+b2z*uz);
+    const dist=dx*ux+dz*uz,overlap=ra+rb-Math.abs(dist);
+    if(overlap<best){
+      best=overlap;
+      const s=dist>=0?1:-1;bnx=ux*s;bnz=uz*s;
+      if(overlap<=0)break; // trục tách: không chồng, pen âm = khe hở
+    }
+  }
+  OP.pen=best;OP.nx=bnx;OP.nz=bnz;
+  return OP;
+}
+/* Độ chồng lấn thân xe với một collider (hộp hoặc tròn). */
+function tankColliderPen(tank,c){
+  tankCenter(tank,_tc);
+  const ch=Math.cos(tank.heading),sh=Math.sin(tank.heading);
+  // trục thân xe: a1 = phải (cos,-sin), a2 = +Z local (sin,cos)
+  if(c.obb)
+    return obbSat(_tc.x,_tc.z,ch,-sh,sh,ch,tank.halfW,tank.halfL,
+      c.x,c.z,c.cos,-c.sin,c.sin,c.cos,c.hw,c.hd);
+  const dx=c.x-_tc.x,dz=c.z-_tc.z;
+  const lx=dx*ch-dz*sh,lz=dx*sh+dz*ch; // tâm tròn trong khung thân xe
+  const qx=clamp(lx,-tank.halfW,tank.halfW),qz=clamp(lz,-tank.halfL,tank.halfL);
+  if(qx===lx&&qz===lz){ // tâm tròn nằm trong thân xe: đẩy theo cạnh gần nhất
+    const ex=tank.halfW-Math.abs(lx),ez=tank.halfL-Math.abs(lz);
+    if(ex<ez){OP.pen=c.r+ex;OP.nx=-Math.sign(lx||1)*ch;OP.nz=Math.sign(lx||1)*sh;}
+    else{OP.pen=c.r+ez;OP.nx=-Math.sign(lz||1)*sh;OP.nz=-Math.sign(lz||1)*ch;}
+    return OP;
+  }
+  const ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez)||0.0001;
+  OP.pen=c.r-d;
+  OP.nx=-(ex/d*ch+ez/d*sh);OP.nz=-(-ex/d*sh+ez/d*ch);
+  return OP;
+}
+/* Độ chồng lấn thân xe a với thân xe b (OP.n đẩy a ra khỏi b). */
+function tankTankPen(a,b){
+  tankCenter(a,_tc);tankCenter(b,_oc);
+  const ca=Math.cos(a.heading),sa=Math.sin(a.heading);
+  const cb=Math.cos(b.heading),sb=Math.sin(b.heading);
+  return obbSat(_tc.x,_tc.z,ca,-sa,sa,ca,a.halfW,a.halfL,
+    _oc.x,_oc.z,cb,-sb,sb,cb,b.halfW,b.halfL);
+}
+/* Khoảng cách có dấu từ điểm tới OBB thân xe (âm = điểm trong thân),
+   pháp tuyến hướng ra ngoài — dùng cho nòng pháo chạm xe khác. */
+function pointTankDist(x,z,tank){
+  tankCenter(tank,_oc);
+  const ch=Math.cos(tank.heading),sh=Math.sin(tank.heading);
+  const dx=x-_oc.x,dz=z-_oc.z;
+  const lx=dx*ch-dz*sh,lz=dx*sh+dz*ch;
+  const qx=Math.abs(lx)-tank.halfW,qz=Math.abs(lz)-tank.halfL;
+  let lnx,lnz;
+  if(qx>0&&qz>0){OP.pen=-Math.hypot(qx,qz);
+    lnx=Math.sign(lx)*qx/-OP.pen;lnz=Math.sign(lz)*qz/-OP.pen;}
+  else if(qx>qz){OP.pen=-qx;lnx=lx>=0?1:-1;lnz=0;}
+  else{OP.pen=-qz;lnx=0;lnz=lz>=0?1:-1;}
+  OP.nx=lnx*ch+lnz*sh;OP.nz=-lnx*sh+lnz*ch;
+  return OP; // OP.pen = -khoảng cách (dương khi điểm nằm trong thân)
+}
 function contactSlow(tank,nx,nz){
   // remove velocity component pointing into the surface, keep the slide
   fwdOf(tank.heading,V1);
@@ -7545,7 +7820,7 @@ function contactSlow(tank,nx,nz){
     tank.speedCur=(vx-nx*into)*V1.x+(vz-nz*into)*V1.z;
     if(tank.isPlayer&&impact>6.5&&tank.hitCd<=0){
       G.shake=Math.min(G.shake+0.16,0.34);
-      AudioSys.clang(0.3);
+      AudioSys.clang(0.3,"bump");
       tank.hitCd=0.4;
     }
   }
@@ -7553,32 +7828,41 @@ function contactSlow(tank,nx,nz){
 function resolveTankProps(tank,dt){
   const p=tank.group.position;
   fwdOf(tank.heading,V2);
-  const fx=V2.x,fz=V2.z,seg=tank.segHalf,hullR=tank.hullR;
+  const fx=V2.x,fz=V2.z,hullR=tank.hullR;
   let contactNx=0,contactNz=0,contactPen=0;
-  // map bounds: whole hull stays inside, nose included
-  const limX=MAP_R-hullR-Math.abs(fx*seg),limZ=MAP_R-hullR-Math.abs(fz*seg);
-  if(p.x>limX){p.x=limX;contactPen=1;contactNx=-1;contactNz=0;}
-  else if(p.x<-limX){p.x=-limX;contactPen=1;contactNx=1;contactNz=0;}
-  if(p.z>limZ){p.z=limZ;contactPen=1;contactNx=0;contactNz=-1;}
-  else if(p.z<-limZ){p.z=-limZ;contactPen=1;contactNx=0;contactNz=1;}
+  // biên map: cả hộp thân xe (kể cả mũi/góc) ở trong sân đấu
+  {
+    const ch=Math.abs(Math.cos(tank.heading)),sh=Math.abs(Math.sin(tank.heading));
+    const extX=tank.halfW*ch+tank.halfL*sh,extZ=tank.halfW*sh+tank.halfL*ch;
+    tankCenter(tank,_tc);
+    if(_tc.x>MAP_R-extX){p.x-=_tc.x-(MAP_R-extX);contactPen=1;contactNx=-1;contactNz=0;}
+    else if(_tc.x<-(MAP_R-extX)){p.x-=_tc.x+(MAP_R-extX);contactPen=1;contactNx=1;contactNz=0;}
+    tankCenter(tank,_tc);
+    if(_tc.z>MAP_R-extZ){p.z-=_tc.z-(MAP_R-extZ);contactPen=1;contactNx=0;contactNz=-1;}
+    else if(_tc.z<-(MAP_R-extZ)){p.z-=_tc.z+(MAP_R-extZ);contactPen=1;contactNx=0;contactNz=1;}
+  }
+  const diag=Math.hypot(tank.halfW,tank.halfL);
   for(let pass=0;pass<3;pass++){
     let touched=false;
     for(const c of colliders){
       if(c.dead)continue;
-      const dx=p.x-c.x,dz=p.z-c.z,reach=c.r+seg+hullR+0.4;
+      const dx=p.x-c.x,dz=p.z-c.z,reach=c.r+diag+0.5;
       if(dx*dx+dz*dz>reach*reach)continue;
+      tankColliderPen(tank,c);
+      const pen=OP.pen,pnx=OP.nx,pnz=OP.nz;
+      if(pen<=-0.3)continue; // chưa chạm thật: không tông phá từ xa nữa
       /* TÔNG PHÁ VẬT LÝ: tông cây là cây ngã (xe nào cũng tông đổ được,
          xe nhẹ mất tốc nhiều hơn), tông thùng/hàng rào vỡ vụn, xe nặng
-         tốc độ cao tông sập cả tường cao và làm nứt nhà */
+         tốc độ cao tông sập cả tường cao và làm nứt nhà. Chỉ kích hoạt
+         khi thân xe đã chạm thật vào vật (pen > -0,3m). */
       if(tank.alive&&Math.abs(tank.speedCur)>3.2){
         const spd=Math.abs(tank.speedCur);
-        const smash=
+        const smash=c.hp<900&&(
           (c.type==="crate"&&c.h<3.2)||c.type==="barrel"||
           (c.type==="wall"&&(c.h<=1.25||(spd>6.2&&(tank.clsKey==="heavy"||tank.cls.prem))))||
           (c.type==="tree"&&spd>(tank.clsKey==="light"?4.6:3.6))||
-          (c.type==="pole"&&spd>4.2);
-        const reachC=c.r+hullR*0.8;
-        if(smash&&dx*dx+dz*dz<reachC*reachC){
+          (c.type==="pole"&&spd>4.2));
+        if(smash){
           fwdOf(tank.heading,V1);
           const sgn=Math.sign(tank.speedCur);
           const dirC=new THREE.Vector3(V1.x*sgn,0,V1.z*sgn);
@@ -7588,13 +7872,12 @@ function resolveTankProps(tank,dt){
               tank.clsKey==="light"?0.66:0.78):
             c.type==="wall"&&c.h>1.25?0.7:0.93;
           suspImpulse(tank,dirC.x,dirC.z,c.type==="tree"?0.8:0.5);
-          if(tank.isPlayer){AudioSys.clang(0.5);G.shake=Math.min(G.shake+0.14,0.45);
+          if(tank.isPlayer){AudioSys.clang(0.5,"ram");G.shake=Math.min(G.shake+0.14,0.45);
             if(c.type==="tree")showToast("TÔNG ĐỔ CÂY!");}
           continue;
         }
         // xe nặng/premium tông nhà tốc độ cao: nhà nứt dần rồi sập, xe bị chặn lại
         if(c.type==="house"&&spd>6.6&&(tank.clsKey==="heavy"||tank.cls.prem)&&
-           dx*dx+dz*dz<(c.r+hullR*0.55)*(c.r+hullR*0.55)&&
            G.elapsed-(c.lastRam||-9)>1.1){
           c.lastRam=G.elapsed;
           fwdOf(tank.heading,V1);
@@ -7608,15 +7891,10 @@ function resolveTankProps(tank,dt){
             showToast(c.dead?"TÔNG SẬP NHÀ!":"TÔNG NỨT NHÀ! Tông nữa là sập!");}
         }
       }
-      for(const s of SAMPLES){
-        const sx=p.x+fx*seg*s,sz=p.z+fz*seg*s;
-        colliderDist(sx,sz,c);
-        const pen=hullR-CD.d;
-        if(pen>0){
-          p.x+=CD.nx*pen;p.z+=CD.nz*pen;
-          if(pen>contactPen){contactPen=pen;contactNx=CD.nx;contactNz=CD.nz;}
-          touched=true;
-        }
+      if(pen>0){
+        p.x+=pnx*pen;p.z+=pnz*pen;
+        if(pen>contactPen){contactPen=pen;contactNx=pnx;contactNz=pnz;}
+        touched=true;
       }
     }
     if(!touched)break;
@@ -7645,9 +7923,77 @@ function resolveTankProps(tank,dt){
       }
       if(tank.isPlayer&&into>6.5&&tank.hitCd<=0){
         G.shake=Math.min(G.shake+0.16,0.34);
-        AudioSys.clang(0.3);
+        AudioSys.clang(0.3,"bump");
         tank.hitCd=0.4;
       }
+    }
+  }
+}
+/* ---------------- nòng pháo va chạm ----------------
+   Nòng dài hơn mũi thân ~2,5m: không xử lý là nòng xuyên nhà/đá/xe
+   khác khi quay tháp hoặc lái thẳng vào tường. Vật thấp phá được
+   (hàng rào, bao cát, thùng nhỏ, cây) cho nòng lướt qua; nhà/đá/
+   container/xe khác thì chặn quay tháp và đẩy xe lùi lại. */
+function barrelBlocksCollider(c){
+  return c.type==="house"||c.type==="rock"||
+    (c.type==="crate"&&(c.h>=3.2||(c.hw||0)>3));
+}
+function barrelBlocked(tank,yaw){
+  const p=tank.group.position;
+  fwdOf(yaw,V1);
+  const bx=p.x+V1.x*1.0,bz=p.z+V1.z*1.0;
+  const tx=p.x+V1.x*tank.barrelReach,tz=p.z+V1.z*tank.barrelReach;
+  const yB=p.y+tank.barrelY0;
+  const yT=yB+Math.sin(tank.pitch)*(tank.barrelReach-1);
+  // đầu nòng cắm xuống đất/dốc trước mặt
+  if(yT<groundHeightAt(tx,tz)+0.12)return true;
+  const mx=(bx+tx)/2,mz=(bz+tz)/2;
+  if((yB+yT)/2<groundHeightAt(mx,mz)+0.1)return true;
+  for(const c of colliders){
+    if(c.dead||!barrelBlocksCollider(c))continue;
+    const dx=mx-c.x,dz=mz-c.z,reach=c.r+tank.barrelReach*0.55+0.4;
+    if(dx*dx+dz*dz>reach*reach)continue;
+    const t=segmentColliderT(c,bx,bz,tx,tz,1);
+    if(t>=0&&colliderTop(c)>yB+(yT-yB)*t+0.08)return true;
+  }
+  for(const o of G.tanks){
+    if(o===tank)continue;
+    const op=o.group.position;
+    if(Math.abs(op.x-mx)>tank.barrelReach||Math.abs(op.z-mz)>tank.barrelReach)continue;
+    if(op.y+2.35*o.def.h<Math.min(yB,yT))continue; // nòng cao hơn nóc xe kia
+    for(const s of [0.55,0.72,0.88,1]){
+      pointTankDist(bx+(tx-bx)*s,bz+(tz-bz)*s,o);
+      if(OP.pen>-0.14)return true;
+    }
+  }
+  return false;
+}
+/* Lái xe: nòng chạm nhà/đá/xe thì đẩy cả xe ra, nòng không xuyên qua. */
+function resolveBarrel(tank){
+  if(!tank.alive)return;
+  const p=tank.group.position;
+  fwdOf(tank.turretYaw,V1);
+  const fx=V1.x,fz=V1.z;
+  const yB=p.y+tank.barrelY0;
+  const yT=yB+Math.sin(tank.pitch)*(tank.barrelReach-1);
+  for(const s of [0.52,0.68,0.84,1]){
+    const d=1+(tank.barrelReach-1)*s;
+    const x=p.x+fx*d,z=p.z+fz*d,y=yB+(yT-yB)*s;
+    for(const c of colliders){
+      if(c.dead||!barrelBlocksCollider(c))continue;
+      const dx=x-c.x,dz=z-c.z,reach=c.r+0.6;
+      if(dx*dx+dz*dz>reach*reach)continue;
+      if(colliderTop(c)<=y+0.08)continue;
+      colliderDist(x,z,c);
+      if(CD.d<0.16){p.x+=CD.nx*(0.16-CD.d);p.z+=CD.nz*(0.16-CD.d);}
+    }
+    for(const o of G.tanks){
+      if(o===tank)continue;
+      const op=o.group.position;
+      if(Math.abs(op.x-x)>4.5||Math.abs(op.z-z)>4.5)continue;
+      if(op.y+2.35*o.def.h<y)continue;
+      pointTankDist(x,z,o);
+      if(OP.pen>-0.16){p.x+=OP.nx*(OP.pen+0.16);p.z+=OP.nz*(OP.pen+0.16);}
     }
   }
 }
@@ -7656,37 +8002,39 @@ function alignTankGround(tank,dt){
   fwdOf(tank.heading,V1);
   const fx=V1.x,fz=V1.z;
   const rx=Math.cos(tank.heading),rz=-Math.sin(tank.heading); // right vector
-  const fl=tank.cls.len*0.37,side=tank.hullR*0.78;
-  // sample the ground under both tracks: front / middle / rear
+  const fl=tank.halfL*0.88,side=tank.halfW*0.92;
+  /* Mẫu đất phủ kín footprint thân: mũi/đuôi/góc xích đều có mẫu, nên
+     leo sườn đồi bắn tỉa (dốc tới ~33°) mũi xe không còn cắm xuyên
+     đất như khi chỉ mẫu 0,37 chiều dài + kẹp pitch 19°. */
   let hF=0,hM=0,hR=0,hL=0,hRt=0;
   const samples=[];
-  for(const lz of [-fl,0,fl])for(const lx of [-side,0,side]){
-    const h=groundHeightAt(p.x+fx*(-lz)+rx*lx,p.z+fz*(-lz)+rz*lx);
-    samples.push([lx,lz,h]);
-    if(lz<0)hF+=h/3;else if(lz>0)hR+=h/3;else hM+=h/3;
-    if(lx<0)hL+=h/3;else if(lx>0)hRt+=h/3;
-  }
-  const pitchT=clamp(Math.atan2(hF-hR,fl*2),-0.34,0.34);
-  const rollT=clamp(Math.atan2(hRt-hL,side*2),-0.3,0.3);
-  const kP=1-Math.exp(-dt*10);
+  for(const lz0 of [-tank.halfL,-tank.halfL/2,0,tank.halfL/2,tank.halfL])
+    for(const lx of [-side,0,side]){
+      const lz=lz0+tank.hullOffZ;
+      const h=groundHeightAt(p.x+fx*(-lz)+rx*lx,p.z+fz*(-lz)+rz*lx);
+      samples.push([lx,lz,h]);
+      if(lz0<0)hF+=h/6;else if(lz0>0)hR+=h/6;else hM+=h/3;
+      if(lx<0)hL+=h/5;else if(lx>0)hRt+=h/5;
+    }
+  const pitchT=clamp(Math.atan2(hF-hR,fl*2),-0.68,0.68);
+  const rollT=clamp(Math.atan2(hRt-hL,side*2),-0.58,0.58);
+  const kP=1-Math.exp(-dt*12);
   tank.pitchCur+=(pitchT-tank.pitchCur)*kP;
   tank.rollCur+=(rollT-tank.rollCur)*kP;
-  /* Required hull height so NO track sample clips the ground at the current
-     pitch/roll. The old average-of-4 + slow smoothing sank the hull through
-     crests and uphill faces. Rising ground is followed almost instantly,
-     falling ground eases down like real suspension — but never below the
-     contact plane. */
+  /* Cao độ thân tối thiểu để KHÔNG mẫu xích nào chìm dưới mặt đất ở
+     pitch/roll hiện tại. Đất dâng theo gần như tức thì, đất hạ thì
+     treo nhún xuống êm — nhưng không bao giờ dưới mặt tiếp xúc. */
   const sinP=Math.sin(tank.pitchCur),sinR=Math.sin(tank.rollCur);
-  let needY=0;
+  let needY=-1e9;
   for(const [lx,lz,h] of samples){
-    const req=h+lz*sinP-lx*sinR-0.045; // 4.5 cm of track compression
+    const req=h+lz*sinP-lx*sinR+0.015;
     if(req>needY)needY=req;
   }
-  const avgY=Math.max(0,(hF+hM+hR)/3);
-  const targetY=Math.max(needY,Math.min(avgY,needY+0.12));
-  if(targetY>=tank.groundY)tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*26));
-  else tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*7));
-  if(tank.groundY<needY-0.02)tank.groundY=needY-0.02; // hard floor: no xuyên đất
+  const avgY=(hF+hM+hR)/3;
+  const targetY=Math.max(needY,Math.min(avgY+0.03,needY+0.1));
+  if(targetY>=tank.groundY)tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*30));
+  else tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*8));
+  if(tank.groundY<needY)tank.groundY=needY; // sàn cứng: không xuyên đất
   p.y=tank.groundY;
   tank.group.rotation.x=tank.pitchCur;
   tank.group.rotation.z=tank.rollCur;
@@ -7718,7 +8066,7 @@ function updateSuspension(tank,dt){
   const sub=Math.max(1,Math.ceil(dt/0.0167)),sdt=dt/sub; // stable springs even at 20 fps
   for(let i=0;i<sub;i++){
     tank.suspVY+=((chatter-tank.suspY)*K-tank.suspVY*C)*sdt;
-    tank.suspY=clamp(tank.suspY+tank.suspVY*sdt,-0.09,0.3); // down-travel capped: hull never sinks into soil
+    tank.suspY=clamp(tank.suspY+tank.suspVY*sdt,-0.025,0.3); // nhún xuống tối đa 2,5cm: xích không chìm xuyên đất
     tank.suspVP+=((pitchT-tank.suspPitch)*K*0.8-tank.suspVP*C)*sdt;
     tank.suspPitch=clamp(tank.suspPitch+tank.suspVP*sdt,-0.16,0.16);
     tank.suspVR+=((rollT-tank.suspRoll)*K*0.8-tank.suspVR*C)*sdt;
@@ -7806,6 +8154,18 @@ function moveTank(tank,throttle,turnInput,dt,responsive){
   tank.turnVel+=(wantTurn-tank.turnVel)*(1-Math.exp(-dt*(responsive?9:5.5)));
   if(Math.abs(tank.turnVel)<0.0005)tank.turnVel=0;
   tank.heading+=tank.turnVel*dt;
+  /* Vách quá dốc (>~44°, đồi cảnh ngoài biên/vách đá): xích mất bám,
+     xe không leo nổi nữa thay vì cắm mũi xuyên sườn đất. Đồi bắn tỉa
+     vẫn leo được, chỉ chậm lại ở mặt dốc nhất. */
+  {
+    fwdOf(tank.heading,V1);
+    const pp=tank.group.position;
+    const grad=(groundHeightAt(pp.x+V1.x*3.2,pp.z+V1.z*3.2)-
+                groundHeightAt(pp.x-V1.x*3.2,pp.z-V1.z*3.2))/6.4;
+    const climb=grad*Math.sign(tank.speedCur||throttle);
+    if(climb>0.98)tank.speedCur*=Math.exp(-dt*7);
+    else if(climb>0.74)tank.speedCur*=Math.exp(-dt*2.2*(climb-0.74)/0.24);
+  }
   tank.odo+=Math.abs(tank.speedCur*dt);
   tank.ramCd=Math.max(0,tank.ramCd-dt);
   tank.bumpCd=Math.max(0,tank.bumpCd-dt);
@@ -7825,61 +8185,60 @@ function moveTank(tank,throttle,turnInput,dt,responsive){
   tank.vel.copy(V1).multiplyScalar(tank.speedCur);
 }
 function resolveCollisions(dt){
-  // tank vs tank (wrecks still block), heavier hull pushes lighter one more
-  for(let i=0;i<G.tanks.length;i++)for(let j=i+1;j<G.tanks.length;j++){
-    const a=G.tanks[i],b=G.tanks[j];
-    if(!a.alive&&!b.alive)continue;
-    const pa=a.group.position,pb=b.group.position;
-    const reach=a.segHalf+b.segHalf+a.hullR+b.hullR;
-    const cdx=pb.x-pa.x,cdz=pb.z-pa.z;
-    if(cdx*cdx+cdz*cdz>reach*reach)continue;
-    fwdOf(a.heading,V1);const afx=V1.x,afz=V1.z;
-    fwdOf(b.heading,V1);const bfx=V1.x,bfz=V1.z;
-    const ma=a.cls.hp,mb=b.cls.hp;
-    const wa=a.alive?(b.alive?mb/(ma+mb):1):0;
-    const wb=b.alive?(a.alive?ma/(ma+mb):1):0;
-    const rr=a.hullR+b.hullR;
-    for(const sa of SAMPLES)for(const sb of SAMPLES){
-      const ax=pa.x+afx*a.segHalf*sa,az=pa.z+afz*a.segHalf*sa;
-      const bx=pb.x+bfx*b.segHalf*sb,bz=pb.z+bfz*b.segHalf*sb;
-      let dx=bx-ax,dz=bz-az;
-      const d2=dx*dx+dz*dz;
-      if(d2>=rr*rr)continue;
-      let d=Math.sqrt(d2);
-      if(d<0.001){dx=cdx||1;dz=cdz;d=Math.hypot(dx,dz)||1;}
-      const nx=dx/d,nz=dz/d,pen=rr-d;
-      pa.x-=nx*pen*wa;pa.z-=nz*pen*wa;
-      pb.x+=nx*pen*wb;pb.z+=nz*pen*wb;
-      if(a.alive)contactSlow(a,-nx,-nz);
-      if(b.alive)contactSlow(b,nx,nz);
-      // off-centre contact torques both hulls around
-      const closing=(a.vel.x-b.vel.x)*nx+(a.vel.z-b.vel.z)*nz;
-      if(closing>1.6&&a.alive&&b.alive){
-        a.heading+=clamp(((az-pa.z)*(-nx)-(ax-pa.x)*(-nz))*0.008,-0.035,0.035);
-        b.heading+=clamp(((bz-pb.z)*nx-(bx-pb.x)*nz)*0.008,-0.035,0.035);
-        a.group.rotation.y=a.heading;b.group.rotation.y=b.heading;
-      }
-      // full-speed ram between enemies: heavier hull wins the exchange
-      if(closing>6.5&&a.alive&&b.alive&&a.team!==b.team&&
-         a.ramCd<=0&&b.ramCd<=0){
-        a.ramCd=b.ramCd=1.3;
-        const ma=a.cls.hp,mb=b.cls.hp;
-        const hitPos=new THREE.Vector3((ax+bx)/2,
-          Math.max(pa.y,pb.y)+1.3,(az+bz)/2);
-        sparkFX(hitPos,new THREE.Vector3(nx,0.4,nz),18);
-        spawnDebris(hitPos,0x6d5a3a,8,new THREE.Vector3(nx,0.3,nz),7);
-        suspImpulse(a,-nx,-nz,1.1);suspImpulse(b,nx,nz,1.1);
-        AudioSys.clang(1);
-        if(a.isPlayer||b.isPlayer)G.shake=Math.min(G.shake+0.3,0.6);
-        damageTank(b,clamp((closing-6)*4.8*ma/(ma+mb),4,46),a,hitPos,"HÚC XE");
-        if(a.alive)damageTank(a,clamp((closing-6)*4.8*mb/(ma+mb),4,46),b,hitPos,"HÚC XE");
+  /* Xe-xe OBB SAT + vật thể + nòng pháo, lặp 3 vòng: xe bị đẩy vào
+     xe/vật khác trong đám đông được gỡ tiếp ở vòng sau, không còn
+     chồng hình xuyên nhau khi tụ ở cứ điểm/cổng hẹp. */
+  for(let pass=0;pass<3;pass++){
+    for(let i=0;i<G.tanks.length;i++)for(let j=i+1;j<G.tanks.length;j++){
+      const a=G.tanks[i],b=G.tanks[j];
+      if(!a.alive&&!b.alive)continue;
+      const pa=a.group.position,pb=b.group.position;
+      const reach=Math.hypot(a.halfW,a.halfL)+Math.hypot(b.halfW,b.halfL)+0.3;
+      const cdx=pb.x-pa.x,cdz=pb.z-pa.z;
+      if(cdx*cdx+cdz*cdz>reach*reach)continue;
+      tankTankPen(a,b);
+      const pen=OP.pen,nx=OP.nx,nz=OP.nz; // n đẩy a ra khỏi b
+      if(pen<=0)continue;
+      const ma=a.cls.hp,mb=b.cls.hp;
+      const wa=a.alive?(b.alive?mb/(ma+mb):1):0;
+      const wb=b.alive?(a.alive?ma/(ma+mb):1):0;
+      pa.x+=nx*pen*wa;pa.z+=nz*pen*wa;
+      pb.x-=nx*pen*wb;pb.z-=nz*pen*wb;
+      if(pass===0){
+        if(a.alive)contactSlow(a,nx,nz);
+        if(b.alive)contactSlow(b,-nx,-nz);
+        // chạm lệch tâm làm cả hai thân xoay nhẹ
+        const closing=-((a.vel.x-b.vel.x)*nx+(a.vel.z-b.vel.z)*nz);
+        if(closing>1.6&&a.alive&&b.alive){
+          const tq=clamp((cdx*nz-cdz*nx)*0.006,-0.03,0.03);
+          a.heading+=tq;b.heading-=tq;
+          a.group.rotation.y=a.heading;b.group.rotation.y=b.heading;
+        }
+        // húc tốc độ cao giữa hai phe: xe nặng thắng thế trao đổi
+        if(closing>6.5&&a.alive&&b.alive&&a.team!==b.team&&
+           a.ramCd<=0&&b.ramCd<=0){
+          a.ramCd=b.ramCd=1.3;
+          const hitPos=new THREE.Vector3((pa.x+pb.x)/2,
+            Math.max(pa.y,pb.y)+1.3,(pa.z+pb.z)/2);
+          sparkFX(hitPos,new THREE.Vector3(-nx,0.4,-nz),18);
+          spawnDebris(hitPos,0x6d5a3a,8,new THREE.Vector3(-nx,0.3,-nz),7);
+          suspImpulse(a,nx,nz,1.1);suspImpulse(b,-nx,-nz,1.1);
+          AudioSys.clang(1,"ram");
+          if(a.isPlayer||b.isPlayer)G.shake=Math.min(G.shake+0.3,0.6);
+          damageTank(b,clamp((closing-6)*4.8*ma/(ma+mb),4,46),a,hitPos,"HÚC XE");
+          if(a.alive)damageTank(a,clamp((closing-6)*4.8*mb/(ma+mb),4,46),b,hitPos,"HÚC XE");
+        }
       }
     }
+    // bị xe khác/nòng pháo đẩy không được đẩy xuyên nhà đá
+    for(const t of G.tanks){
+      if(!t.alive)continue;
+      resolveBarrel(t);
+      resolveTankProps(t,0); // push-out only; speed bleed already applied in moveTank
+    }
   }
-  // being shoved by another tank must not shove anyone into a house
   for(const t of G.tanks){
     if(!t.alive)continue;
-    resolveTankProps(t,0); // push-out only; speed bleed already applied in moveTank
     alignTankGround(t,dt||0.016);
     fwdOf(t.heading,V1);
     t.vel.copy(V1).multiplyScalar(t.speedCur);
@@ -8124,6 +8483,13 @@ function aimTurret(tank,wantYaw,wantPitch,dt){
     clamp(wantV-(tank.turretVel||0),-maxV*7*dt,maxV*7*dt);
   let step=tank.turretVel*dt;
   if(Math.abs(step)>Math.abs(dy)&&Math.abs(dy)<0.02){step=dy;tank.turretVel=0;}
+  /* Nòng pháo không quét xuyên nhà/đá/xe khác/đất: tháp dừng ở mặt
+     vật cản như WoT, lái xe ra xa là tháp quay tiếp theo tâm ngắm. */
+  if(step!==0&&tank.alive&&barrelBlocked(tank,tank.turretYaw+step)&&
+     !barrelBlocked(tank,tank.turretYaw)){
+    if(barrelBlocked(tank,tank.turretYaw+step*0.5)){step=0;tank.turretVel=0;}
+    else step*=0.5;
+  }
   tank.turretYaw+=step;
   const dp=wantPitch-tank.pitch;
   const wantPV=clamp(dp*8,-0.55,0.55);
@@ -9442,7 +9808,7 @@ function selectAmmoSlot(i){
   if(G.ammoStock&&G.ammoStock[id]<=0){showToast("Hết đạn "+id+" rồi fen!");return;}
   G.ammoIdx=i;
   showToast("Đạn: "+ammoById(id).name+" · còn "+(G.ammoStock?G.ammoStock[id]:0)+" viên");
-  AudioSys.click();renderAmmoBar();updateAbilityBar();
+  AudioSys.click("ammo");renderAmmoBar();updateAbilityBar();
 }
 function cycleAmmo(){
   if(!G.ammoTypes)return;
@@ -9508,7 +9874,7 @@ function deploySmoke(tank){
     spawnParticle(V1,V2,rand(3.2,5.2),rand(3.4,6.2),
       [0xcac4b4,0xb4ae9c,0xdcd6c6][(Math.random()*3)|0],0.62,false,1.9,0.55,{drag:0.7});
   }
-  AudioSys.tone(320,0.35,0.12,"sine");
+  AudioSys.click("smoke");
 }
 function useAbility(kind){
   const p=G.player;
@@ -9523,12 +9889,12 @@ function useAbility(kind){
     if(p.hp>=p.maxHp){showToast("Xe còn nguyên máu, chưa cần sửa");return;}
     ab.repairCd=p.equip.toolbox?28:42;ab.repairT=5;
     announce("Đang sửa chữa — hồi máu trong 5 giây");
-    AudioSys.click();
+    AudioSys.click("repair");
   }else if(kind==="boost"){
     if(ab.boostCd>0){showToast("Tăng tốc đang hồi "+Math.ceil(ab.boostCd)+"s");return;}
     ab.boostCd=17;p.boostT=4;
     announce("TĂNG TỐC!");
-    AudioSys.tone(660,0.22,0.14,"square");
+    AudioSys.click("boost");
   }else if(kind==="lock"){
     toggleLock();
   }else if(kind==="salvo"){
@@ -9560,7 +9926,7 @@ function toggleLock(){
   if(!best){showToast("Không có địch trong tầm ngắm để khóa");return;}
   G.lockTarget=best;
   announce("KHÓA MỤC TIÊU: "+best.def.name+" ("+best.name+")");
-  AudioSys.tone(1320,0.16,0.14,"square");
+  AudioSys.click("lock");
 }
 function updateAbilities(dt){
   const ab=G.ab,p=G.player;
@@ -9853,6 +10219,7 @@ function startBattle(){
   else if(G.grand)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x5c6248,0x474e38]});
   else clearInfantry();
   const teamSize=allyDefs.length;
+  const allyNames=shuffledNames(ALLY_NAMES),enemyNames=shuffledNames(ENEMY_NAMES);
   if(G.grand){
     /* Đội hình 12 xe: hàng trước xung phong, hàng sau pháo binh/tên lửa
        đứng hậu phương. Fen ở giữa hàng trước (Sarmat thì lùi hàng sau). */
@@ -9870,7 +10237,7 @@ function startBattle(){
     if(allyDefs[0].rocket!==3)slotOf[0]=[0,SPAWN_Z-14];
     for(let i=0;i<teamSize;i++){
       const isP=i===0;
-      const t=createTank(0,allyDefs[i],isP?"Nhựt (Bạn)":ALLY_NAMES[i-1],isP,
+      const t=createTank(0,allyDefs[i],isP?"Nhựt (Bạn)":allyNames[i-1],isP,
         slotOf[i][0],slotOf[i][1],0);
       if(!isP)initAI(t,i);else G.player=t;
     }
@@ -9879,7 +10246,7 @@ function startBattle(){
     const eSlot=new Array(teamSize);
     eOrder.forEach((idx,k)=>{eSlot[idx]=slots[k];});
     for(let i=0;i<teamSize;i++){
-      const t=createTank(1,enemyDefs[i],ENEMY_NAMES[i],false,
+      const t=createTank(1,enemyDefs[i],enemyNames[i],false,
         -eSlot[i][0],-eSlot[i][1],Math.PI);
       initAI(t,i);
     }
@@ -9887,12 +10254,12 @@ function startBattle(){
     const spawnX=[0,-22,22,-46,46,-70,70];
     for(let i=0;i<7;i++){
       const isP=i===0;
-      const t=createTank(0,allyDefs[i],isP?"Nhựt (Bạn)":ALLY_NAMES[i-1],isP,spawnX[i],SPAWN_Z,0);
+      const t=createTank(0,allyDefs[i],isP?"Nhựt (Bạn)":allyNames[i-1],isP,spawnX[i],SPAWN_Z,0);
       if(!isP)initAI(t,i);
       else G.player=t;
     }
     for(let i=0;i<7;i++){
-      const t=createTank(1,enemyDefs[i],ENEMY_NAMES[i],false,-spawnX[i],-SPAWN_Z,Math.PI);
+      const t=createTank(1,enemyDefs[i],enemyNames[i],false,-spawnX[i],-SPAWN_Z,Math.PI);
       initAI(t,i);
     }
   }
@@ -9933,13 +10300,13 @@ function startBattle(){
   G.introT=performance.now();
   layoutHud();
   const cd=$("countdown");cd.classList.remove("hidden");
-  let n=3;cd.textContent=n;AudioSys.tone(440,0.15,0.14,"square");
+  let n=3;cd.textContent=n;AudioSys.click("count");
   const iv=setInterval(()=>{
     if(G.state!=="countdown"){clearInterval(iv);return;}
     if(isPortrait()&&!G.allowPortrait)return; // chờ xoay ngang, hoặc tự vào sau ít giây
     n--;
-    if(n>0){cd.textContent=n;AudioSys.tone(440,0.15,0.14,"square");}
-    else if(n===0){cd.textContent="CHIẾN!";AudioSys.tone(880,0.35,0.18,"square");}
+    if(n>0){cd.textContent=n;AudioSys.click("count");}
+    else if(n===0){cd.textContent="CHIẾN!";AudioSys.click("go");}
     else{clearInterval(iv);cd.classList.add("hidden");if(G.state==="countdown")G.state="battle";}
   },750);
   announce(G.grand?
@@ -10472,7 +10839,7 @@ function updatePlayer(dt){
   if(G.sarmatCam){
     // đang lái điểm rơi đầu đạn: xe đứng yên, joystick dành cho quỹ đạo
     moveTank(p,0,0,dt,true);
-    AudioSys.setEngine(0.12,true);
+    AudioSys.setEngine(0.12,true,p.cls.clsType);
     return;
   }
   if(G.artyMode){
@@ -10495,7 +10862,7 @@ function updatePlayer(dt){
   }
   moveTank(p,throttle,turn,dt,true);
   if(input.fireHeld||input.keys.Space)tryPlayerFire(); // giữ BẮN/Space: nạp xong là bắn tiếp, xe vẫn chạy
-  AudioSys.setEngine(Math.abs(p.speedCur)/p.cls.speed,true);
+  AudioSys.setEngine(Math.abs(p.speedCur)/p.cls.speed,true,p.cls.clsType);
 }
 function updateSpotting(){
   for(const e of G.tanks){
@@ -10526,7 +10893,7 @@ function updateSpotting(){
       if(detected){G.senseT=(G.senseT||0)+0.22;G.senseHold=2.2;}
       else{G.senseT=0;G.senseHold=Math.max(0,(G.senseHold||0)-0.22);}
       const bulbOn=G.senseT>=0.66||(G.senseOn&&G.senseHold>0);
-      if(bulbOn&&!G.senseOn)AudioSys.tone(1568,0.16,0.09,"sine");
+      if(bulbOn&&!G.senseOn)AudioSys.click("sense");
       G.senseOn=bulbOn;
       const bulb=$("senseBulb");
       if(bulb)bulb.classList.toggle("on",!!bulbOn);
@@ -10848,7 +11215,7 @@ function updateInfantry(dt){
           tgt.hp--;if(tgt.hp<=0)killSoldier(tgt);
         }
         const dp=G.player?Math.hypot(s.x-G.player.group.position.x,s.z-G.player.group.position.z):99;
-        if(dp<70&&Math.random()<0.4)AudioSys.tone(1500,0.05,0.05,"square");
+        if(dp<70&&Math.random()<0.4)AudioSys.rifle(dp);
       }
     }else if(s.nearTank&&s.nearTank.alive&&s.nearTankD<22){
       const t=s.nearTank;
@@ -11642,7 +12009,7 @@ function wotDamageModule(target,attacker,label){
       pick==="gun"?"Nạp chậm, đạn tản rộng — bấm SỬA MOD (phím 4)":
       pick==="crew"?"Mọi thao tác chậm lại — bấm CỨU THƯƠNG (phím 5)":
       "Bấm SỬA MOD (phím 4) để sửa ngay"));
-    AudioSys.tone(220,0.3,0.16,"sawtooth");
+    AudioSys.click("alarm");
   }else if(attacker&&attacker.isPlayer){
     V1.copy(target.group.position);V1.y+=2.7;
     spawnDmgNumber(V1.clone(),WOT_MOD_NAMES[pick]+"!","bounce");
@@ -11690,7 +12057,7 @@ function wotStun(t,shell,fall){
     t.stunT=dur;
     if(t.isPlayer){
       showToast("BỊ CHOÁNG PHÁO BINH "+Math.ceil(dur)+"s — nạp đạn, xoay tháp, lái đều chậm!");
-      AudioSys.tone(180,0.4,0.15,"sine");
+      AudioSys.click("alarm");
     }
   }
 }
@@ -11795,7 +12162,7 @@ function wotUseReserve(kind){
       delete G.wot.lastKnown[e.id];
     }
     announce("TRINH SÁT TRÊN KHÔNG: lộ vị trí "+n+" xe địch trong 8 giây!");
-    AudioSys.tone(1320,0.25,0.14,"sine");
+    AudioSys.click("sense");
   }else{
     const tgt=wotReserveTarget();
     const isAir=kind==="air";
@@ -11813,7 +12180,7 @@ function wotUseReserve(kind){
     G.wot.ping={x:tgt.x,z:tgt.z,until:G.elapsed+6};
     announce(isAir?"KHÔNG KÍCH vào "+tgt.name+" — bom sắp rơi!":
       "PHÁO KÍCH vào "+tgt.name+" — 9 quả đạn pháo sắp dội xuống!");
-    AudioSys.tone(520,0.3,0.16,"square");
+    AudioSys.click("go");
   }
   slot.cd=slot.max;
   wotUpdateHud(true);
@@ -11862,7 +12229,7 @@ function wotSendCommand(type){
   announce(msg);
   const reply=allies[(Math.random()*allies.length)|0];
   showToast(reply.name+": Đã rõ, chỉ huy!");
-  AudioSys.tone(880,0.18,0.13,"square");
+  AudioSys.click("lock");
 }
 function wotPingMinimap(x,z){
   if(G.state!=="battle"||!G.wot||!G.player||!G.player.alive)return;
@@ -11875,7 +12242,7 @@ function wotPingMinimap(x,z){
   for(const a of allies)
     a.ai.command={type:"move",x:x+rand(-10,10),z:z+rand(-8,8),t:24};
   announce("Ping bản đồ! "+allies.length+" đồng đội gần nhất tới kiểm tra điểm này");
-  AudioSys.tone(1046,0.16,0.13,"sine");
+  AudioSys.click("sense");
 }
 function wotUpdate(dt){
   if(!G.wot)return;
@@ -12597,7 +12964,7 @@ function pwaSteps(){
   }else if(/Android/i.test(ua)){
     el.innerHTML="Trên Android: bấm menu <b>⋮</b> của Chrome → <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>) → <b>Cài đặt</b>. Nếu chưa thấy mục đó, chờ bản offline tải đủ rồi mở lại trang.";
   }else{
-    el.innerHTML="Trên máy tính: bấm biểu tượng <b>cài đặt</b> ở cuối thanh địa chỉ của Chrome/Edge, hoặc menu trình duyệt → <b>Cài đặt NhutBot Tank Blitz</b>.";
+    el.innerHTML="Trên máy tính: bấm biểu tượng <b>cài đặt</b> ở cuối thanh địa chỉ của Chrome/Edge, hoặc menu trình duyệt → <b>Cài đặt SteelStorm Tank Blitz</b>.";
   }
 }
 async function pwaDownloadOffline(){
@@ -12720,16 +13087,18 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
     G.selectedTankId=tankId||"sarmat";startBattle();},
   endSarmatCam,sarmatPickLock,updatePenIndicator,tankById,
   colliderDist:(x,z,c)=>{colliderDist(x,z,c);return{d:CD.d,nx:CD.nx,nz:CD.nz};},
+  barrelBlocked:(tank,yaw)=>barrelBlocked(tank,yaw===undefined?tank.turretYaw:yaw),
   hullPenetration:tank=>{
     let worst=-1e9;
-    fwdOf(tank.heading,V1);
     for(const c of colliders){
       if(c.dead)continue;
-      for(const s of SAMPLES){
-        colliderDist(tank.group.position.x+V1.x*tank.segHalf*s,
-                     tank.group.position.z+V1.z*tank.segHalf*s,c);
-        worst=Math.max(worst,tank.hullR-CD.d);
-      }
+      tankColliderPen(tank,c);
+      if(OP.pen>worst)worst=OP.pen;
+    }
+    for(const o of G.tanks){
+      if(o===tank)continue;
+      tankTankPen(tank,o);
+      if(OP.pen>worst)worst=OP.pen;
     }
     return worst; // <= 0 means the hull touches nothing
   }};

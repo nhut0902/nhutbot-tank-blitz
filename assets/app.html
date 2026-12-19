@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icon-192.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<title>NhutBot Tank Blitz</title>
+<title>SteelStorm Tank Blitz</title>
 <style>
   html,body{margin:0;height:100%;background:#101408;color:#eef2e2;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="msg">
-  <img src="logo.png" alt="NhutBot Tank Blitz" />
+  <img src="logo.png" alt="SteelStorm Tank Blitz" />
   <p id="status">Đang mở game…</p>
 </div>
 <script>
@@ -50,7 +50,7 @@
       var res=await fetch("../index.html",{cache:"no-cache"});
       if(!res.ok)throw new Error("HTTP "+res.status);
       var html=await res.text();
-      if(html.indexOf("NHUTBOT")<0&&html.indexOf("Tank Blitz")<0)throw new Error("bad html");
+      if(html.indexOf("STEELSTORM")<0&&html.indexOf("Tank Blitz")<0)throw new Error("bad html");
       html=html.replace(/<head([^>]*)>/i,'<head$1><base href="../">');
       document.open();
       document.write(html);

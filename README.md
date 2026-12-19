@@ -1,4 +1,4 @@
-# NhutBot Tank Blitz
+# SteelStorm Tank Blitz
 
 Game đấu tăng 3D của **NhutCoder Team** — chạy thẳng trên trình duyệt, tối ưu điện thoại.
 
@@ -18,3 +18,5 @@ Game đấu tăng 3D của **NhutCoder Team** — chạy thẳng trên trình du
 Mở `index.html` qua một static server bất kỳ (GitHub Pages / Vercel / `python3 -m http.server`).
 
 > Repo gồm đầy đủ mã nguồn, model GLB Blender (`assets/*.glb`) và gói giọng kíp lái MP3 (`assets/crew/`).
+
+> Âm thanh pháo/động cơ/nổ là bản ghi thật CC0 từ Freesound (`assets/sfx/`), pháo theo cỡ nòng, mỗi xe một giọng riêng.
