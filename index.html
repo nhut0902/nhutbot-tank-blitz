@@ -4,7 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#101408" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Tank Blitz" />
+<link rel="manifest" href="assets/manifest.webmanifest" />
+<link rel="icon" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <title>NhutBot Tank Blitz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -990,7 +997,7 @@
     #mapGrid{grid-template-columns:repeat(2,1fr);max-height:24dvh}
   }
 
-  /* ---- Icon nút Giáng Sinh: PNG nền trong suốt CC0 từ mint.gg/free-3d-models/png/category/christmas ---- */
+  /* ---- Icon game tank: PNG AI tách nền trong suốt, phong cách thép + vàng VIP ---- */
   .btnIcon{pointer-events:none;flex:none;object-fit:contain;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
   .btnLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1026,7 +1033,7 @@
     filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
   #btnArty{flex-direction:column;gap:0;line-height:1.05}
   #btnArty .btnIcon{width:31px;height:31px}
-  /* tạm dừng / toàn màn: icon Noel + ký hiệu chức năng nhỏ ở góc */
+  /* tạm dừng / toàn màn: icon tank + ký hiệu chức năng nhỏ ở góc */
   .iconbtn{position:relative}
   .iconbtn .btnIcon{width:31px;height:31px}
   .iconbtn svg{position:absolute;right:2px;bottom:2px;width:16px;height:16px;padding:2px;
@@ -1123,6 +1130,139 @@
   .moeBadge{background:linear-gradient(180deg,#3a2c08,#241a02);color:#ffd76a;font-weight:900;
     font-size:12px;border-radius:8px;padding:5px 9px;border:1.5px solid rgba(255,215,106,.75)}
 
+  /* ============ ICON TANK MỚI + HUD DỌC GỌN + CÀI APP OFFLINE (PWA) ============ */
+  /* icon AI tách nền: kính ngắm/tạm dừng/toàn màn đã tự nói chức năng,
+     bỏ ký hiệu SVG chồng lên cho sạch */
+  #btnSniper svg{display:none}
+  #btnSniper .btnIcon{width:52px;height:52px}
+  .iconbtn svg{display:none}
+  .iconbtn .btnIcon{width:37px;height:37px}
+  .playerPlate .avatar{background:linear-gradient(145deg,#3a4a20,#1c2610)}
+  #btnInstallApp{border-color:rgba(143,224,74,.65);color:#c8f0a8}
+  #btnInstallApp.ready{border-color:#ffb02e;color:#ffd76a;
+    background:linear-gradient(160deg,rgba(84,58,10,.95),rgba(38,28,6,.94))}
+  /* chữ trong thanh máu không bao giờ tràn ngang chồng lên nhau nữa */
+  #reloadTxt,#stealthTxt,#ammoLabel,#wotLog{white-space:normal;line-height:1.3}
+  #penTxt{max-width:94vw;white-space:normal;text-align:center;line-height:1.3;
+    background:rgba(8,11,4,.55);border-radius:999px;padding:3px 12px}
+  /* hộp cài app / trạng thái offline */
+  #installOverlay{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,7,3,.78);padding:14px;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
+  #installOverlay.hidden{display:none!important}
+  #installPanel{width:min(460px,96vw);max-height:92dvh;overflow-y:auto;touch-action:pan-y;
+    background:linear-gradient(165deg,#1c2412,#0d1207 70%);border:1.5px solid rgba(255,215,106,.55);
+    border-radius:10px 24px 10px 24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.75)}
+  #installPanel .iHead{display:flex;align-items:center;gap:14px}
+  #installPanel .iHead img{width:64px;height:64px;border-radius:15px;flex:none}
+  #installPanel h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.03em;color:#ffe9a8}
+  #installPanel h2 span{color:#ffb02e}
+  #installPanel .iSub{color:#c9d4a8;font-weight:700;font-size:12.5px;margin-top:3px;line-height:1.45}
+  #installStatus{margin:16px 0 6px;background:rgba(28,36,17,.9);border:1px solid rgba(255,215,106,.3);
+    border-radius:7px 16px 7px 16px;padding:12px 14px;font-size:13px;font-weight:700;
+    color:#e6edcb;line-height:1.6}
+  #installStatus b{color:#ffd76a}
+  #installBar{height:10px;background:#232b15;border:1px solid #46532c;border-radius:6px;
+    overflow:hidden;margin:10px 0 4px}
+  #installFill{height:100%;width:0%;background:linear-gradient(90deg,#8fe04a,#ffd76a);transition:width .3s}
+  #installSteps{color:#cfd8b4;font-size:13px;font-weight:600;line-height:1.65;margin:12px 2px}
+  #installSteps b{color:#fff}
+  #installPanel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  #installPanel .row button{flex:1;min-width:128px;justify-content:center;
+    font-size:13.5px;padding:12px 8px;gap:6px}
+  #installPanel .btnLabel{white-space:normal;overflow:visible;text-overflow:clip}
+  #installPanel .row .btnIcon{width:24px;height:24px}
+  /* gara: thêm nút CÀI APP nên menu dọc/ngang thu lại cho đủ chỗ */
+  @media (orientation:landscape) and (max-height:560px){
+    .menuBtn{height:min(38px,10.5dvh);min-height:32px}
+    .menuBtn .btnIcon{width:21px;height:21px}
+  }
+  @media (orientation:portrait){
+    #sideMenu{gap:4px;padding:0 4px}
+    .menuBtn{width:min(42px,11.2vw);height:42px;min-height:42px;font-size:7px}
+    .menuBtn .btnIcon{width:22px;height:22px}
+  }
+  /* ---- HUD màn dọc làm lại theo ảnh fen gửi: vật phẩm/dự trữ chuyển sang
+     cột TRÁI, kỹ năng ở cột PHẢI — hai cột ôm mép, giữa màn trống cho kính
+     ngắm; thanh máu thành panel gọn, không chữ nào chồng lên nhau ---- */
+  @media (orientation:portrait){
+    #hud #topbar{width:calc(100vw - 92px)}
+    #hud #killfeed{left:56px;width:calc(100vw - 112px);text-align:center;
+      top:calc(env(safe-area-inset-top,0px) + 134px);font-size:10.5px;line-height:1.45}
+    #hud #announce{top:21%;width:min(300px,66vw);font-size:15px}
+    #wotBar{left:8px;right:auto;top:calc(env(safe-area-inset-top,0px) + 138px);
+      flex-direction:column;gap:4px}
+    #abilityBar{right:8px;top:calc(env(safe-area-inset-top,0px) + 92px);gap:4px}
+    .wbtn,.abtn{width:44px;height:42px;font-size:8px;line-height:1.08;padding:1px}
+    .wbtn .btnIcon,.abtn .btnIcon{width:19px;height:19px}
+    #hud #playerBar{width:min(252px,66vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 212px)!important;
+      background:rgba(10,13,5,.58);border:1px solid rgba(255,215,106,.28);
+      border-radius:6px 16px 6px 16px;padding:5px 8px 6px}
+    #hud #ammoLabel{display:none} /* số đạn đã hiện trên từng nút đạn */
+    #hud #reloadTxt{font-size:9.5px;letter-spacing:.04em}
+    #hud .ammoBtn{min-height:42px}
+    #hud #stealthTxt{font-size:9px;letter-spacing:.05em;min-height:11px}
+    #hud #wotLog{font-size:9px;letter-spacing:.02em;min-height:11px}
+    #hud #penTxt{top:calc(50% + 34px);font-size:11px;max-width:min(308px,74vw)}
+    #senseBulb{top:calc(50% - 116px);width:50px}
+    #senseBulb svg{width:40px;height:48px}
+    #hud #joyLabel{display:none}
+    #crewSub{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 122px);
+      max-width:64vw}
+    #crewNative{font-size:16px}
+    #crewVn{font-size:11.5px}
+    #toast{max-width:68vw;font-size:12px}
+  }
+  #loading .logoImg{width:min(520px,86vw);height:auto;
+    filter:drop-shadow(0 14px 34px rgba(0,0,0,.65))}
+  /* ---- HUD màn ngang làm lại theo ảnh fen gửi: hai cột nút dời lên cạnh
+     minimap (không đè nút BẮN/kính ngắm ở góc dưới-phải nữa), thanh máu
+     thành panel gọn ở giữa-dưới, mũi tên lái sát trái trên joystick,
+     toast nổi trên thanh máu chứ không đè nút đạn ---- */
+  @media (orientation:landscape) and (max-height:700px){
+    #hud #topbar{width:min(400px,38vw)}
+    #hud .roster{width:106px;top:calc(env(safe-area-inset-top,0px) + 48px)}
+    #hud #minimap{width:96px;height:96px}
+    #hud #killfeed{top:calc(env(safe-area-inset-top,0px) + 84px);font-size:11px}
+    #abilityBar{right:114px;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;
+      flex-direction:column;gap:4px}
+    .abtn{width:52px;height:38px;font-size:10px}
+    .abtn .btnIcon{width:19px;height:19px}
+    .abtn small{display:none}
+    #wotBar{right:174px;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;
+      flex-direction:column;gap:3px}
+    .wbtn{width:52px;height:30px;font-size:8px}
+    .wbtn .btnIcon{width:14px;height:14px}
+    .wbtn small{display:none}
+    #hud #playerBar{width:min(300px,34vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px);
+      background:rgba(10,13,5,.58);border:1px solid rgba(255,215,106,.28);
+      border-radius:6px 16px 6px 16px;padding:4px 8px 5px}
+    #hud #playerHpTxt{font-size:13px;line-height:1.2}
+    #hud #playerHpBar{height:10px;margin-top:2px}
+    #hud #reloadTxt{font-size:9.5px;letter-spacing:.04em;margin-top:2px}
+    #hud #ammoPips{display:none}
+    #hud #ammoLabel{font-size:8.5px;letter-spacing:.04em;margin-top:1px}
+    #hud #ammoBar{gap:5px;margin-top:3px}
+    #hud .ammoBtn{flex:1 1 0;min-width:0;min-height:36px;padding:3px 2px;font-size:11.5px}
+    #hud .ammoBtn small{font-size:8px}
+    #hud #stealthTxt{font-size:9px;letter-spacing:.05em;min-height:11px;margin-top:2px}
+    #hud #wotLog{font-size:9px;letter-spacing:.02em;min-height:11px;margin-top:1px}
+    #drivePad{left:12px;grid-template-columns:repeat(4,40px);grid-template-rows:40px;gap:4px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 116px)}
+    #hud #joyLabel{display:none}
+    #penTxt{max-width:56vw;font-size:11.5px;top:calc(50% + 40px)}
+    #crewSub{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 124px);
+      max-width:52vw}
+    #crewNative{font-size:16px}
+    #crewVn{font-size:11.5px}
+    #toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);
+      max-width:min(480px,52vw);font-size:12.5px;padding:8px 16px}
+  }
+  @media (orientation:portrait){
+    #toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 340px)}
+  }
 </style>
 </head>
 <body>
@@ -1144,58 +1284,61 @@
 
 <div id="loading">
   <div>
-    <div class="logo">NHUTBOT<br><span>TANK BLITZ</span></div>
+    <img class="logoImg" src="assets/logo.png" alt="NhutBot Tank Blitz" draggable="false" />
     <div class="sub" style="margin-top:10px">Đang nạp model Blender: xe VIP, gara, chiến trường…</div>
   </div>
   <div id="loadbar"><div id="loadfill"></div></div>
   <div id="loadtxt">0%</div>
-  <button id="loadRetry" class="hidden" type="button"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TẢI LẠI MODEL</span></button>
+  <button id="loadRetry" class="hidden" type="button"><img class="btnIcon" src="assets/icons/repair-kit.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TẢI LẠI MODEL</span></button>
 </div>
 
 <div id="garage" class="hidden">
   <div class="gTop">
     <div class="playerPlate">
-      <div class="avatar"><img class="btnIcon" src="assets/icon-d22fb7311bb3.png" alt="" aria-hidden="true" draggable="false"></div>
+      <div class="avatar"><img class="btnIcon" src="assets/icons/commander.png" alt="" aria-hidden="true" draggable="false"></div>
       <div>
         <div class="pName">NHUTCODER</div>
         <div class="pSub" id="pSub">NhutCoder Team</div>
       </div>
     </div>
     <div class="battleCol">
-      <button id="btnBattleMain"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
+      <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
       <div class="battleSub">
-        <button id="btnToMap"><img class="btnIcon" src="assets/icon-dd0c511e220c.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
-        <button id="btnMode" aria-label="Chuyển chế độ thường / thực tế"><img class="btnIcon" src="assets/icon-1fb7b843a9fe.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
+        <button id="btnToMap"><img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
+        <button id="btnMode" aria-label="Chuyển chế độ thường / thực tế"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
     </div>
     <div class="resPills" aria-label="Tài nguyên kiếm được trong trận: vàng từ tiêu diệt, bạc từ sát thương, sao từ chiến thắng">
-      <div class="res"><img class="btnIcon" src="assets/icon-644f3b525aca.png" alt="" aria-hidden="true" draggable="false"><span id="resGold">0</span> <small>VÀNG</small></div>
-      <div class="res"><img class="btnIcon" src="assets/icon-4e6d6885e3ce.png" alt="" aria-hidden="true" draggable="false"><span id="resSilver">0</span> <small>BẠC</small></div>
-      <div class="res"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span id="resStar">0</span> <small>SAO</small></div>
+      <div class="res"><img class="btnIcon" src="assets/icons/gold.png" alt="" aria-hidden="true" draggable="false"><span id="resGold">0</span> <small>VÀNG</small></div>
+      <div class="res"><img class="btnIcon" src="assets/icons/silver.png" alt="" aria-hidden="true" draggable="false"><span id="resSilver">0</span> <small>BẠC</small></div>
+      <div class="res"><img class="btnIcon" src="assets/icons/medal.png" alt="" aria-hidden="true" draggable="false"><span id="resStar">0</span> <small>SAO</small></div>
     </div>
   </div>
 
   <nav id="sideMenu" aria-label="Menu gara">
     <button class="menuBtn active" id="menuGarage">
-      <img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false">GARA
+      <img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false">GARA
     </button>
     <button class="menuBtn" id="menuMap">
-      <img class="btnIcon" src="assets/icon-dd0c511e220c.png" alt="" aria-hidden="true" draggable="false">BẢN ĐỒ
+      <img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false">BẢN ĐỒ
     </button>
     <button class="menuBtn" id="menuTanks">
-      <img class="btnIcon" src="assets/icon-a1cbb848cd8c.png" alt="" aria-hidden="true" draggable="false">XE TĂNG
+      <img class="btnIcon" src="assets/icons/tank.png" alt="" aria-hidden="true" draggable="false">XE TĂNG
     </button>
     <button class="menuBtn" id="menuHelp">
-      <img class="btnIcon" src="assets/icon-bd3941d46f20.png" alt="" aria-hidden="true" draggable="false">HƯỚNG DẪN
+      <img class="btnIcon" src="assets/icons/guide.png" alt="" aria-hidden="true" draggable="false">HƯỚNG DẪN
     </button>
     <button class="menuBtn" id="btnSettings" aria-label="Cài đặt: cửa hàng, âm thanh, đồ họa">
-      <img class="btnIcon" src="assets/icon-8cb078ed7879.png" alt="" aria-hidden="true" draggable="false">CÀI ĐẶT
+      <img class="btnIcon" src="assets/icons/settings.png" alt="" aria-hidden="true" draggable="false">CÀI ĐẶT
     </button>
     <button class="menuBtn" id="menuMissions">
-      <img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false">NHIỆM VỤ
+      <img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false">NHIỆM VỤ
     </button>
     <button class="menuBtn" id="btnRotateGarage" aria-label="Xoay ngang / toàn màn hình">
-      <img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false">TOÀN MÀN
+      <img class="btnIcon" src="assets/icons/fullscreen.png" alt="" aria-hidden="true" draggable="false">TOÀN MÀN
+    </button>
+    <button class="menuBtn" id="btnInstallApp" aria-label="Cài app về máy để chơi offline">
+      <img class="btnIcon" src="assets/icons/install.png" alt="" aria-hidden="true" draggable="false"><span id="installBtnLabel">CÀI APP</span>
     </button>
   </nav>
 
@@ -1255,10 +1398,12 @@
     khi bị phát hiện, kèm 2 bot tinh nhuệ ngắm chuẩn nạp nhanh mỗi trận.</div>
     <div style="margin-top:6px"><b>Kíp lái</b> đọc theo quốc gia của xe đang chọn (Đức, Liên Xô, Mỹ…) kèm phụ đề tiếng Việt —
     bật/tắt và chỉnh âm lượng ở nút <b>CÀI ĐẶT → ÂM THANH</b>. Cửa hàng nâng cấp và đồ họa cũng nằm trong nút CÀI ĐẶT đó. Tiêu diệt địch kiếm <b>vàng</b>, gây sát thương kiếm <b>bạc</b>, thắng trận kiếm <b>sao</b>.</div>
+    <div style="margin-top:6px"><b>Cài app chơi offline:</b> bấm nút <b>CÀI APP</b> ở menu gara để cài game về màn hình chính như app thật.
+    Game tự tải sẵn toàn bộ xe tăng, bản đồ và âm thanh về máy (khoảng 25MB) — tải xong là <b>mất mạng vẫn chơi được</b>, vàng/bạc vẫn lưu trên máy như thường.</div>
   </div>
 
   <div class="bottom" id="garageBottom">
-    <button id="btnSheetToggle" type="button" aria-label="Ẩn hoặc hiện panel chọn xe"><img class="btnIcon" src="assets/icon-1fb7b843a9fe.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ẨN PANEL ▾</span></button>
+    <button id="btnSheetToggle" type="button" aria-label="Ẩn hoặc hiện panel chọn xe"><img class="btnIcon" src="assets/icons/tank-top.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ẨN PANEL ▾</span></button>
     <div class="sheet">
       <div id="stepTank">
         <div id="tankTabs">
@@ -1285,7 +1430,7 @@
         </div>
         <div id="mapGrid"></div>
         <div class="actionRow">
-          <button class="ghostbtn" id="btnBackTank"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">← Về gara chọn xe</span></button>
+          <button class="ghostbtn" id="btnBackTank"><img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">← Về gara chọn xe</span></button>
         </div>
       </div>
     </div>
@@ -1297,21 +1442,41 @@
     <div class="setHead">
       <h2>CÀI ĐẶT <span>&amp; CỬA HÀNG</span></h2>
       <div class="setWallet">
-        <div class="res"><img class="btnIcon" src="assets/icon-644f3b525aca.png" alt="" aria-hidden="true" draggable="false"><span id="setGold">0</span> <small>VÀNG</small></div>
-        <div class="res"><img class="btnIcon" src="assets/icon-4e6d6885e3ce.png" alt="" aria-hidden="true" draggable="false"><span id="setSilver">0</span> <small>BẠC</small></div>
-        <div class="res"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span id="setStar">0</span> <small>SAO</small></div>
+        <div class="res"><img class="btnIcon" src="assets/icons/gold.png" alt="" aria-hidden="true" draggable="false"><span id="setGold">0</span> <small>VÀNG</small></div>
+        <div class="res"><img class="btnIcon" src="assets/icons/silver.png" alt="" aria-hidden="true" draggable="false"><span id="setSilver">0</span> <small>BẠC</small></div>
+        <div class="res"><img class="btnIcon" src="assets/icons/medal.png" alt="" aria-hidden="true" draggable="false"><span id="setStar">0</span> <small>SAO</small></div>
       </div>
       <button id="btnCloseSettings" aria-label="Đóng cài đặt">✕</button>
     </div>
     <div class="setTabs">
-      <button class="setTab on" data-set-tab="shop"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CỬA HÀNG</span></button>
-      <button class="setTab" data-set-tab="sound"><img class="btnIcon" src="assets/icon-f35c21f5d926.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ÂM THANH</span></button>
-      <button class="setTab" data-set-tab="graphics"><img class="btnIcon" src="assets/icon-2cc33d4d1928.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐỒ HỌA</span></button>
-      <button class="setTab" data-set-tab="crew"><img class="btnIcon" src="assets/icon-a1cbb848cd8c.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">KÍP LÁI</span></button>
-      <button class="setTab" data-set-tab="missions"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">NHIỆM VỤ</span></button>
-      <button class="setTab" data-set-tab="stats"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HỒ SƠ</span></button>
+      <button class="setTab on" data-set-tab="shop"><img class="btnIcon" src="assets/icons/ammo-crate.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CỬA HÀNG</span></button>
+      <button class="setTab" data-set-tab="sound"><img class="btnIcon" src="assets/icons/sound.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ÂM THANH</span></button>
+      <button class="setTab" data-set-tab="graphics"><img class="btnIcon" src="assets/icons/graphics.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐỒ HỌA</span></button>
+      <button class="setTab" data-set-tab="crew"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">KÍP LÁI</span></button>
+      <button class="setTab" data-set-tab="missions"><img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">NHIỆM VỤ</span></button>
+      <button class="setTab" data-set-tab="stats"><img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HỒ SƠ</span></button>
     </div>
     <div id="settingsBody"></div>
+  </div>
+</div>
+
+<div id="installOverlay" class="hidden" role="dialog" aria-label="Cài app chơi offline">
+  <div id="installPanel">
+    <div class="iHead">
+      <img src="assets/icon-192.png" alt="" draggable="false" />
+      <div>
+        <h2>CÀI APP <span>CHƠI OFFLINE</span></h2>
+        <div class="iSub">Cài NhutBot Tank Blitz về màn hình chính, tải sẵn toàn bộ xe tăng + bản đồ về máy — mất mạng vẫn vào trận được.</div>
+      </div>
+    </div>
+    <div id="installStatus">Đang kiểm tra bản offline trên máy fen…</div>
+    <div id="installBar"><div id="installFill"></div></div>
+    <div id="installSteps"></div>
+    <div class="row">
+      <button class="bigbtn" id="btnDoInstall"><img class="btnIcon" src="assets/icons/install.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CÀI APP NGAY</span></button>
+      <button class="ghostbtn" id="btnDownloadOffline"><img class="btnIcon" src="assets/icons/ammo-crate.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TẢI BẢN OFFLINE</span></button>
+      <button class="ghostbtn" id="btnCloseInstall"><img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Đóng</span></button>
+    </div>
   </div>
 </div>
 
@@ -1361,8 +1526,8 @@
     <div class="sInfo" id="sarmatInfo">Đang phóng…</div>
     <div class="sHint">Mũi tên lái / WASD lái điểm rơi đầu đạn · tự động khóa mục tiêu đang bật</div>
     <div class="sBtns">
-      <button id="btnSarmatAuto" class="on" type="button"><img class="btnIcon" src="assets/icon-3d2bb37a0bf2.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TỰ ĐỘNG KHÓA: BẬT</span></button>
-      <button id="btnSarmatCam" type="button"><img class="btnIcon" src="assets/icon-6b7504295467.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VỀ XE</span></button>
+      <button id="btnSarmatAuto" class="on" type="button"><img class="btnIcon" src="assets/icons/radar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TỰ ĐỘNG KHÓA: BẬT</span></button>
+      <button id="btnSarmatCam" type="button"><img class="btnIcon" src="assets/icons/armor.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VỀ XE</span></button>
     </div>
   </div>
   <div id="hitmark"></div>
@@ -1371,7 +1536,7 @@
   <div id="spectate" class="hidden">
     <div class="big">XE CỦA BẠN ĐÃ BỊ PHÁ HỦY</div>
     <p>Đang xem đồng đội chiến đấu tiếp…</p>
-    <button class="ghostbtn" id="btnLeaveBattle"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
+    <button class="ghostbtn" id="btnLeaveBattle"><img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
   </div>
 
   <div id="playerBar">
@@ -1394,26 +1559,26 @@
     <button class="padBtn" id="padRight" data-drive="right" aria-label="Quẹo phải"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button>
     <button class="padBtn" id="padBack" data-drive="back" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button>
   </div>
-  <button id="btnSniper" aria-label="Kính ngắm bắn tỉa"><img class="btnIcon" src="assets/icon-43410213d353.png" alt="" aria-hidden="true" draggable="false">
+  <button id="btnSniper" aria-label="Kính ngắm bắn tỉa"><img class="btnIcon" src="assets/icons/sniper.png" alt="" aria-hidden="true" draggable="false">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>
   </button>
-  <button id="btnArty" class="hidden" aria-label="Ngắm pháo binh từ trên cao"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO BINH</span></button>
+  <button id="btnArty" class="hidden" aria-label="Ngắm pháo binh từ trên cao"><img class="btnIcon" src="assets/icons/artillery.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO BINH</span></button>
   <div id="abilityBar" aria-label="Kỹ năng chiến đấu">
-    <button class="abtn" id="abSmoke"><img class="btnIcon" src="assets/icon-a13387e617a7.png" alt="" aria-hidden="true" draggable="false"><span>KHÓI</span><small>Q · NGỤY TRANG</small><span class="cd"></span></button>
-    <button class="abtn" id="abRepair"><img class="btnIcon" src="assets/icon-84815fb535e4.png" alt="" aria-hidden="true" draggable="false"><span>SỬA</span><small>R · HỒI MÁU</small><span class="cd"></span></button>
-    <button class="abtn" id="abBoost"><img class="btnIcon" src="assets/icon-6b7504295467.png" alt="" aria-hidden="true" draggable="false"><span>TỐC</span><small>E · TĂNG TỐC</small><span class="cd"></span></button>
-    <button class="abtn" id="abLock"><img class="btnIcon" src="assets/icon-43410213d353.png" alt="" aria-hidden="true" draggable="false"><span>KHÓA</span><small>T · MỤC TIÊU</small><span class="cd"></span></button>
-    <button class="abtn" id="abAmmo"><img class="btnIcon" src="assets/icon-6d71c9088363.png" alt="" aria-hidden="true" draggable="false"><span>ĐẠN <span id="ammoType">AP</span></span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
-    <button class="abtn hidden" id="abSalvo"><img class="btnIcon" src="assets/icon-5ad30af1a2f4.png" alt="" aria-hidden="true" draggable="false"><span>SALVO</span><small>V · BẮN CẢ 2 NÒNG</small><span class="cd"></span></button>
+    <button class="abtn" id="abSmoke"><img class="btnIcon" src="assets/icons/smoke.png" alt="" aria-hidden="true" draggable="false"><span>KHÓI</span><small>Q · NGỤY TRANG</small><span class="cd"></span></button>
+    <button class="abtn" id="abRepair"><img class="btnIcon" src="assets/icons/repair-kit.png" alt="" aria-hidden="true" draggable="false"><span>SỬA</span><small>R · HỒI MÁU</small><span class="cd"></span></button>
+    <button class="abtn" id="abBoost"><img class="btnIcon" src="assets/icons/boost.png" alt="" aria-hidden="true" draggable="false"><span>TỐC</span><small>E · TĂNG TỐC</small><span class="cd"></span></button>
+    <button class="abtn" id="abLock"><img class="btnIcon" src="assets/icons/lock.png" alt="" aria-hidden="true" draggable="false"><span>KHÓA</span><small>T · MỤC TIÊU</small><span class="cd"></span></button>
+    <button class="abtn" id="abAmmo"><img class="btnIcon" src="assets/icons/shell.png" alt="" aria-hidden="true" draggable="false"><span>ĐẠN <span id="ammoType">AP</span></span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
+    <button class="abtn hidden" id="abSalvo"><img class="btnIcon" src="assets/icons/salvo.png" alt="" aria-hidden="true" draggable="false"><span>SALVO</span><small>V · BẮN CẢ 2 NÒNG</small><span class="cd"></span></button>
   </div>
   <div id="wotBar" aria-label="Vật phẩm tiêu hao, dự trữ chiến đấu và lệnh đồng đội">
-    <button class="wbtn" data-wot="repair"><img class="btnIcon" src="assets/icon-84815fb535e4.png" alt="" aria-hidden="true" draggable="false"><span>SỬA MOD</span><small>PHÍM 4</small><span class="cd"></span></button>
-    <button class="wbtn" data-wot="med"><img class="btnIcon" src="assets/icon-d22fb7311bb3.png" alt="" aria-hidden="true" draggable="false"><span>CỨU THƯƠNG</span><small>PHÍM 5</small><span class="cd"></span></button>
-    <button class="wbtn" data-wot="ext"><img class="btnIcon" src="assets/icon-a13387e617a7.png" alt="" aria-hidden="true" draggable="false"><span>CHỮA CHÁY</span><small>PHÍM 6</small><span class="cd"></span></button>
-    <button class="wbtn reserve" data-wot="arty"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO KÍCH</span><small>PHÍM 7</small><span class="cd"></span></button>
-    <button class="wbtn reserve" data-wot="air"><img class="btnIcon" src="assets/icon-6b7504295467.png" alt="" aria-hidden="true" draggable="false"><span>KHÔNG KÍCH</span><small>PHÍM 8</small><span class="cd"></span></button>
-    <button class="wbtn reserve" data-wot="recon"><img class="btnIcon" src="assets/icon-43410213d353.png" alt="" aria-hidden="true" draggable="false"><span>TRINH SÁT</span><small>PHÍM 9</small><span class="cd"></span></button>
-    <button class="wbtn cmd" data-wot="cmd"><img class="btnIcon" src="assets/icon-bd3941d46f20.png" alt="" aria-hidden="true" draggable="false"><span>LỆNH</span><small>PHÍM Z</small><span class="cd"></span></button>
+    <button class="wbtn" data-wot="repair"><img class="btnIcon" src="assets/icons/repair-kit.png" alt="" aria-hidden="true" draggable="false"><span>SỬA MOD</span><small>PHÍM 4</small><span class="cd"></span></button>
+    <button class="wbtn" data-wot="med"><img class="btnIcon" src="assets/icons/medkit.png" alt="" aria-hidden="true" draggable="false"><span>CỨU THƯƠNG</span><small>PHÍM 5</small><span class="cd"></span></button>
+    <button class="wbtn" data-wot="ext"><img class="btnIcon" src="assets/icons/extinguisher.png" alt="" aria-hidden="true" draggable="false"><span>CHỮA CHÁY</span><small>PHÍM 6</small><span class="cd"></span></button>
+    <button class="wbtn reserve" data-wot="arty"><img class="btnIcon" src="assets/icons/bomb.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO KÍCH</span><small>PHÍM 7</small><span class="cd"></span></button>
+    <button class="wbtn reserve" data-wot="air"><img class="btnIcon" src="assets/icons/airstrike.png" alt="" aria-hidden="true" draggable="false"><span>KHÔNG KÍCH</span><small>PHÍM 8</small><span class="cd"></span></button>
+    <button class="wbtn reserve" data-wot="recon"><img class="btnIcon" src="assets/icons/recon.png" alt="" aria-hidden="true" draggable="false"><span>TRINH SÁT</span><small>PHÍM 9</small><span class="cd"></span></button>
+    <button class="wbtn cmd" data-wot="cmd"><img class="btnIcon" src="assets/icons/command.png" alt="" aria-hidden="true" draggable="false"><span>LỆNH</span><small>PHÍM Z</small><span class="cd"></span></button>
   </div>
   <div id="cmdMenu" class="hidden" role="dialog" aria-label="Lệnh nhanh cho đồng đội">
     <h3>LỆNH CHO ĐỒNG ĐỘI</h3>
@@ -1424,11 +1589,11 @@
     <button data-cmd="retreat">RÚT LUI! — về căn cứ phe ta</button>
     <button data-cmd="close">Đóng menu lệnh</button>
   </div>
-  <button id="btnFire"><img class="btnIcon" src="assets/icon-d83618222c72.png" alt="" aria-hidden="true" draggable="false"><span>BẮN</span></button>
-  <button class="iconbtn" id="btnPause" aria-label="Tạm dừng"><img class="btnIcon" src="assets/icon-03b12fe11779.png" alt="" aria-hidden="true" draggable="false">
+  <button id="btnFire"><img class="btnIcon" src="assets/icons/explosion.png" alt="" aria-hidden="true" draggable="false"><span>BẮN</span></button>
+  <button class="iconbtn" id="btnPause" aria-label="Tạm dừng"><img class="btnIcon" src="assets/icons/pause.png" alt="" aria-hidden="true" draggable="false">
     <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>
   </button>
-  <button class="iconbtn" id="btnRotateHud" aria-label="Xoay ngang / toàn màn hình"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false">
+  <button class="iconbtn" id="btnRotateHud" aria-label="Xoay ngang / toàn màn hình"><img class="btnIcon" src="assets/icons/fullscreen.png" alt="" aria-hidden="true" draggable="false">
     <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </div>
@@ -1439,8 +1604,8 @@
   <div class="phone" aria-hidden="true"></div>
   <h2>XOAY NGANG MÁY <span>ĐỂ CHƠI</span></h2>
   <p>Xoay ngang điện thoại để chơi như WoT Blitz. Máy không khóa ngang được thì bấm VÀO TRẬN LUÔN, chơi dọc vẫn được, xoay ngang lúc nào cũng được.</p>
-  <button class="bigbtn" id="btnRotateBlock"><img class="btnIcon" src="assets/icon-4a22ecae87b1.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẬT MÀN NGANG</span></button>
-  <button class="ghostbtn" id="btnPlayPortrait"><img class="btnIcon" src="assets/icon-d7b1c2019d7e.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN LUÔN</span></button>
+  <button class="bigbtn" id="btnRotateBlock"><img class="btnIcon" src="assets/icons/fullscreen.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẬT MÀN NGANG</span></button>
+  <button class="ghostbtn" id="btnPlayPortrait"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN LUÔN</span></button>
 </div>
 
 <div id="countdown" class="hidden">3</div>
@@ -1451,8 +1616,8 @@
     <h2 style="font-size:36px">TẠM DỪNG</h2>
     <p class="why">Trận đấu đang chờ fen đó.</p>
     <div class="row">
-      <button class="bigbtn" id="btnResume"><img class="btnIcon" src="assets/icon-84815fb535e4.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Chiến tiếp</span></button>
-      <button class="ghostbtn" id="btnQuitBattle"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
+      <button class="bigbtn" id="btnResume"><img class="btnIcon" src="assets/icons/repair-kit.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Chiến tiếp</span></button>
+      <button class="ghostbtn" id="btnQuitBattle"><img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
     </div>
   </div>
 </div>
@@ -1470,8 +1635,8 @@
     <div id="endMedals"></div>
     <div id="endBreakdown"></div>
     <div class="row">
-      <button class="bigbtn" id="btnRematch"><img class="btnIcon" src="assets/icon-867432397206.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Đánh trận nữa</span></button>
-      <button class="ghostbtn" id="btnEndGarage"><img class="btnIcon" src="assets/icon-a4182bc9b614.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
+      <button class="bigbtn" id="btnRematch"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Đánh trận nữa</span></button>
+      <button class="ghostbtn" id="btnEndGarage"><img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
     </div>
   </div>
 </div>
@@ -1495,19 +1660,19 @@ function headingOf(dx,dz){return Math.atan2(-dx,-dz);}
 function fwdOf(h,out){out.set(-Math.sin(h),0,-Math.cos(h));return out;}
 
 const CLASSES={
-  light:{key:"light",file:"assets/blender-d046d27dd477.glb",clsName:"Tăng nhẹ",name:"Báo Đốm",
+  light:{key:"light",file:"assets/tank-light.glb",clsName:"Tăng nhẹ",name:"Báo Đốm",
     desc:"Nhanh như chớp, vòng sau lưng địch",hp:680,speed:16.5,rev:8,turn:1.0,turret:1.25,
     dmg:118,reload:3.1,len:6.6,radius:1.95,view:135,prefRange:42},
-  medium:{key:"medium",file:"assets/blender-4e5092d290d7.glb",clsName:"Tăng trung",name:"Sói Xám",
+  medium:{key:"medium",file:"assets/tank-medium.glb",clsName:"Tăng trung",name:"Sói Xám",
     desc:"Cân bằng mọi mặt, dễ chơi nhất",hp:980,speed:12.5,rev:6.5,turn:0.8,turret:1.0,
     dmg:172,reload:4.4,len:7.6,radius:2.15,view:128,prefRange:56},
-  heavy:{key:"heavy",file:"assets/blender-5fabaa5f7377.glb",clsName:"Tăng nặng",name:"Voi Thép",
+  heavy:{key:"heavy",file:"assets/tank-heavy.glb",clsName:"Tăng nặng",name:"Voi Thép",
     desc:"Giáp dày đạn to, chậm mà chắc",hp:1480,speed:9.2,rev:5,turn:0.58,turret:0.72,
     dmg:248,reload:6.4,len:8.6,radius:2.4,view:120,prefRange:48},
-  td:{key:"td",file:"assets/blender-5eee25566630.glb",clsName:"Pháo chống tăng",clsShort:"TD",name:"Sát Thủ Mai Phục",
+  td:{key:"td",file:"assets/tank-td.glb",clsName:"Pháo chống tăng",clsShort:"TD",name:"Sát Thủ Mai Phục",
     desc:"Thân thấp, tháp cố định, pháo cực mạnh bắn tỉa từ xa",hp:1080,speed:11.2,rev:6,turn:0.78,turret:0.85,
     dmg:305,reload:6.2,len:7.9,radius:2.1,view:142,prefRange:84},
-  spg:{key:"spg",file:"assets/blender-7ac930826944.glb",clsName:"Pháo tự hành",clsShort:"SPG",name:"Sấm Sét",
+  spg:{key:"spg",file:"assets/tank-spg.glb",clsName:"Pháo tự hành",clsShort:"SPG",name:"Sấm Sét",
     desc:"Pháo binh bắn cầu vồng nổ diện rộng từ hậu phương",hp:640,speed:12.2,rev:6,turn:0.82,turret:0.9,
     dmg:325,reload:11,len:7.1,radius:2.0,view:108,prefRange:125}
 };
@@ -1831,8 +1996,8 @@ const HIST_BATTLES=[
 const battleById=id=>HIST_BATTLES.find(b=>b.id===id)||HIST_BATTLES[0];
 
 
-const PROP_FILES={house:"assets/blender-9578f1b8e4b8.glb",wall:"assets/blender-c2d684369518.glb",crate:"assets/blender-ff51e0d56360.glb",
-  barrel:"assets/blender-c36ca7466451.glb",rock:"assets/blender-d95bc8286ebe.glb",tree:"assets/blender-4641d8c04e1a.glb"};
+const PROP_FILES={house:"assets/house.glb",wall:"assets/wall.glb",crate:"assets/crate.glb",
+  barrel:"assets/barrel.glb",rock:"assets/rock.glb",tree:"assets/tree.glb"};
 const MAP_R=200, SPAWN_Z=176, CAP_R=16, CAP_MAX=100, BATTLE_TIME=480;
 const ALLY_NAMES=["Minh Tuấn","Gia Bảo","Hữu Đạt","Quốc Đạt","Khánh Ngọc","Mỹ Anh",
   "Bảo Hân","Nhựt Linh","Thùy Linh","Đức Anh","Phương Anh"];
@@ -4769,7 +4934,7 @@ function flagDataURL(code){
 
 function buildGarage(){
   setEnvironment(garageScene,"garage",0x33402a,0x59663e,0xffe6b0,0x2c3519);
-  /* FULL BLENDER hangar (assets/blender-01ffa1b5b26d.glb): sàn, sân trưng bày viền vàng,
+  /* FULL BLENDER hangar (assets/garage.glb): sàn, sân trưng bày viền vàng,
      tường panel, xà thép, banner chữ nổi, cửa cuốn, đèn treo, thùng đạn,
      tủ đồ nghề — dựng trong Blender, JS chỉ đặt đèn. */
   if(garageModel){
@@ -8241,8 +8406,12 @@ function updatePenIndicator(dt){
     ratio,cls,zone:zoneName,dist:Math.round(dist)};
   if(txt){
     txt.className="on "+cls;
-    txt.textContent=label+" · "+zoneName+" ~"+Math.round(armorEff)+"mm · đạn "+
-      ammo.id+" xuyên ~"+Math.round(penEff)+"mm · "+Math.round(dist)+"m";
+    /* màn dọc hẹp: rút gọn một dòng ngắn, không tràn chồng thanh máu */
+    txt.textContent=window.matchMedia("(orientation: portrait)").matches
+      ? label.split(" · ")[0]+" · giáp "+Math.round(armorEff)+
+        " · đạn "+Math.round(penEff)+"mm · "+Math.round(dist)+"m"
+      : label+" · "+zoneName+" ~"+Math.round(armorEff)+"mm · đạn "+
+        ammo.id+" xuyên ~"+Math.round(penEff)+"mm · "+Math.round(dist)+"m";
   }
   if(lines)lines.setAttribute("stroke",col);
   if(dot)dot.setAttribute("fill",col);
@@ -11834,23 +12003,23 @@ async function boot(){
        nhà/cây/đá, decor chiến trường, gara, lính, tên lửa — tất cả GLB
        dựng trong Blender. Khung VIP tải trước để vào gara thấy ngay. */
     const TANK_JOBS=[
-      ["prem-heavy","assets/blender-187dce517b27.glb",CLASSES.heavy],
-      ["prem-medium","assets/blender-69e73eaa07dd.glb",CLASSES.medium],
-      ["prem-light","assets/blender-686e720aa20a.glb",CLASSES.light],
-      ["prem-td","assets/blender-1ba738d1fe70.glb",Object.assign({},CLASSES.td,{len:8.6})],
-      ["prem-spg","assets/blender-918c81888027.glb",Object.assign({},CLASSES.spg,{len:6.4})],
-      ["prem-twin","assets/blender-3fa2a5120f0b.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
-      ["prem-fv183","assets/blender-eb1053d2ff61.glb",Object.assign({},CLASSES.td,{len:9.6})],
-      ["prem-fv4005","assets/blender-3502852d6e7d.glb",Object.assign({},CLASSES.td,{len:9.4})],
-      ["prem-sturmtiger","assets/blender-6b440f586394.glb",Object.assign({},CLASSES.td,{len:8.6})],
-      ["light","assets/blender-d046d27dd477.glb",CLASSES.light],
-      ["medium","assets/blender-4e5092d290d7.glb",CLASSES.medium],
-      ["heavy","assets/blender-5fabaa5f7377.glb",CLASSES.heavy],
-      ["td","assets/blender-5eee25566630.glb",Object.assign({},CLASSES.td,{len:8.6})],
-      ["spg","assets/blender-7ac930826944.glb",Object.assign({},CLASSES.spg,{len:8.2})],
-      ["twin","assets/blender-52edfa665be6.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
-      ["mlrs","assets/blender-6aa14133aabc.glb",Object.assign({},CLASSES.spg,{len:6.4})],
-      ["ballistic","assets/blender-f375e3c808a3.glb",Object.assign({},CLASSES.spg,{len:7.6})],
+      ["prem-heavy","assets/prem-heavy.glb",CLASSES.heavy],
+      ["prem-medium","assets/prem-medium.glb",CLASSES.medium],
+      ["prem-light","assets/prem-light.glb",CLASSES.light],
+      ["prem-td","assets/prem-td.glb",Object.assign({},CLASSES.td,{len:8.6})],
+      ["prem-spg","assets/prem-spg.glb",Object.assign({},CLASSES.spg,{len:6.4})],
+      ["prem-twin","assets/prem-twin.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
+      ["prem-fv183","assets/prem-fv183.glb",Object.assign({},CLASSES.td,{len:9.6})],
+      ["prem-fv4005","assets/prem-fv4005.glb",Object.assign({},CLASSES.td,{len:9.4})],
+      ["prem-sturmtiger","assets/prem-sturmtiger.glb",Object.assign({},CLASSES.td,{len:8.6})],
+      ["light","assets/tank-light.glb",CLASSES.light],
+      ["medium","assets/tank-medium.glb",CLASSES.medium],
+      ["heavy","assets/tank-heavy.glb",CLASSES.heavy],
+      ["td","assets/tank-td.glb",Object.assign({},CLASSES.td,{len:8.6})],
+      ["spg","assets/tank-spg.glb",Object.assign({},CLASSES.spg,{len:8.2})],
+      ["twin","assets/tank-twin.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
+      ["mlrs","assets/tank-mlrs.glb",Object.assign({},CLASSES.spg,{len:6.4})],
+      ["ballistic","assets/tank-ballistic.glb",Object.assign({},CLASSES.spg,{len:7.6})],
       ["sarmat","assets/sarmat.glb",Object.assign({},CLASSES.spg,{key:"sarmat"})],
       ["katyusha","assets/katyusha.glb",Object.assign({},CLASSES.spg,{key:"katyusha"})]
     ];
@@ -11862,7 +12031,7 @@ async function boot(){
       });
     }
     if(!garageModel)jobs.push(async()=>{
-      const sc=await loadGLB("assets/blender-01ffa1b5b26d.glb");
+      const sc=await loadGLB("assets/garage.glb");
       sc.updateMatrixWorld(true);
       garageModel=mergePart(sc.children[0]||sc,new Set());
       garageModel.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false;
@@ -11930,8 +12099,162 @@ async function boot(){
   }
 }
 $("loadRetry").addEventListener("click",()=>boot());
+/* ---------------- PWA: cài app về máy + chơi offline ----------------
+   Service worker ở assets/sw.js tải sẵn toàn bộ game (model Blender,
+   texture, icon, tiếng kíp lái ~25MB) vào Cache Storage. Trang chính đăng
+   ký SW để bắt đầu tải nền; app cài về máy mở assets/app.html (trang vỏ
+   trong phạm vi SW) rồi chạy nguyên game này từ cache khi mất mạng. */
+const PWA={deferredPrompt:null,swReg:null,cached:0,total:0,downloading:false,
+  standalone:window.matchMedia("(display-mode: standalone)").matches||
+    window.matchMedia("(display-mode: fullscreen)").matches||
+    window.navigator.standalone===true};
+function pwaSetLabel(){
+  const btn=$("btnInstallApp"),label=$("installBtnLabel");
+  if(!btn||!label)return;
+  if(PWA.standalone){label.textContent="OFFLINE ✓";btn.classList.add("ready");}
+  else if(PWA.deferredPrompt){label.textContent="CÀI APP";btn.classList.add("ready");}
+  else if(PWA.total&&PWA.cached>=PWA.total){label.textContent="OFFLINE ✓";btn.classList.add("ready");}
+  else{label.textContent="CÀI APP";btn.classList.remove("ready");}
+}
+function pwaStatus(html){
+  const el=$("installStatus");if(el)el.innerHTML=html;
+  const fill=$("installFill");
+  if(fill)fill.style.width=(PWA.total?Math.round(PWA.cached/PWA.total*100):0)+"%";
+}
+function pwaRefreshStatus(){
+  const ready=PWA.total>0&&PWA.cached>=PWA.total;
+  if(PWA.swFailed&&!ready){
+    pwaStatus("Trình duyệt/trang nhúng này <b>chưa hỗ trợ tải offline</b>. Fen mở game bằng <b>Chrome trên điện thoại</b> rồi bấm CÀI APP là cài và chơi offline được.");
+    pwaSetLabel();return;
+  }
+  if(PWA.standalone)
+    pwaStatus(ready?"Fen đang chơi bằng <b>app đã cài</b> và bản offline đã đủ — <b>mất mạng vẫn vào trận được</b>."
+      :"Fen đang chơi bằng <b>app đã cài</b>. Bản offline: <b>"+PWA.cached+"/"+PWA.total+"</b> file — bấm TẢI BẢN OFFLINE cho đủ.");
+  else if(ready)
+    pwaStatus("Bản offline đã tải đủ <b>"+PWA.cached+"/"+PWA.total+"</b> file trên máy này. Cài app xong là <b>chơi không cần mạng</b>.");
+  else if(PWA.total)
+    pwaStatus("Đang tải bản offline về máy: <b>"+PWA.cached+"/"+PWA.total+"</b> file (xe tăng, bản đồ, âm thanh). Tải xong fen cài app là chơi offline được.");
+  else
+    pwaStatus("Đang kiểm tra bản offline trên máy fen…");
+  pwaSetLabel();
+}
+function pwaSteps(){
+  const el=$("installSteps");if(!el)return;
+  const ua=navigator.userAgent||"";
+  if(PWA.standalone){
+    el.innerHTML="App đã cài trên máy fen rồi. Mỗi lần có mạng mở app, game tự cập nhật bản mới nhất; mất mạng vẫn chơi bản đã tải.";
+  }else if(PWA.deferredPrompt){
+    el.innerHTML="Bấm <b>CÀI APP NGAY</b> ở dưới, xác nhận cài — icon <b>Tank Blitz</b> sẽ xuất hiện ở màn hình chính như app thật, mở lên là chơi toàn màn hình, không cần mạng.";
+  }else if(/iPhone|iPad|iPod/i.test(ua)){
+    el.innerHTML="Trên iPhone/iPad: bấm nút <b>Chia sẻ</b> của Safari → <b>Thêm vào MH chính</b> → <b>Thêm</b>. Icon Tank Blitz sẽ nằm ở màn hình chính, mở lên chơi offline được.";
+  }else if(/Android/i.test(ua)){
+    el.innerHTML="Trên Android: bấm menu <b>⋮</b> của Chrome → <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>) → <b>Cài đặt</b>. Nếu chưa thấy mục đó, chờ bản offline tải đủ rồi mở lại trang.";
+  }else{
+    el.innerHTML="Trên máy tính: bấm biểu tượng <b>cài đặt</b> ở cuối thanh địa chỉ của Chrome/Edge, hoặc menu trình duyệt → <b>Cài đặt NhutBot Tank Blitz</b>.";
+  }
+}
+async function pwaDownloadOffline(){
+  if(PWA.downloading)return;
+  if(!("serviceWorker" in navigator)||!PWA.swReg){
+    showToast("Trình duyệt này chưa hỗ trợ tải offline, fen mở bằng Chrome nha");
+    return;
+  }
+  PWA.downloading=true;
+  pwaStatus("Đang tải bản offline về máy… giữ mạng một lúc nha fen.");
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sw=reg.active||reg.waiting||reg.installing;
+    if(sw)sw.postMessage({type:"NTB_PRECACHE"});
+    else{PWA.downloading=false;pwaRefreshStatus();}
+  }catch(e){PWA.downloading=false;pwaRefreshStatus();}
+}
+function pwaInit(){
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();
+    PWA.deferredPrompt=e;
+    pwaSetLabel();pwaSteps();
+  });
+  window.addEventListener("appinstalled",()=>{
+    PWA.deferredPrompt=null;
+    showToast("Đã cài Tank Blitz về máy! Mở icon ở màn hình chính là chơi offline được");
+    pwaSetLabel();pwaSteps();pwaRefreshStatus();
+  });
+  window.addEventListener("offline",()=>showToast("Mất mạng — vẫn chơi tiếp bằng bản offline nha fen"));
+  window.addEventListener("online",()=>showToast("Có mạng lại rồi, game tự cập nhật bản mới"));
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("message",e=>{
+      const d=e.data||{};
+      if(d.type==="NTB_CACHE_PROGRESS"||d.type==="NTB_CACHE_DONE"||d.type==="NTB_CACHE_STATUS"){
+        if(d.type==="NTB_CACHE_STATUS")PWA.cached=d.cached;
+        else PWA.cached=d.done-(d.failed||0);
+        PWA.total=d.total||PWA.total;
+        if(d.type==="NTB_CACHE_DONE"){
+          PWA.downloading=false;
+          if(!d.failed)showToast("Bản offline đã tải đủ — mất mạng vẫn chơi được!");
+        }
+        pwaRefreshStatus();
+      }
+    });
+    /* đăng ký sau khi gara hiện để không tranh mạng với model lúc khởi động */
+    const register=()=>{
+      navigator.serviceWorker.register("assets/sw.js").then(reg=>{
+        PWA.swReg=reg;
+        return navigator.serviceWorker.ready;
+      }).then(reg=>{
+        const sw=reg.active||reg.waiting||reg.installing;
+        if(sw)sw.postMessage({type:"NTB_CACHE_STATUS"});
+      }).catch(()=>{/* webview chặn SW: game online vẫn chơi bình thường */
+        PWA.swFailed=true;pwaRefreshStatus();});
+    };
+    if(document.readyState==="complete")setTimeout(register,2500);
+    else window.addEventListener("load",()=>setTimeout(register,2500));
+  }else{
+    PWA.swFailed=true;
+  }
+  const openBtn=$("btnInstallApp");
+  if(openBtn)openBtn.addEventListener("click",()=>{
+    $("installOverlay").classList.remove("hidden");
+    pwaSteps();pwaRefreshStatus();
+    if(PWA.swReg&&navigator.serviceWorker.controller===null){
+      navigator.serviceWorker.ready.then(reg=>{
+        const sw=reg.active||reg.waiting||reg.installing;
+        if(sw)sw.postMessage({type:"NTB_CACHE_STATUS"});
+      }).catch(()=>{});
+    }
+  });
+  const closeBtn=$("btnCloseInstall");
+  if(closeBtn)closeBtn.addEventListener("click",()=>$("installOverlay").classList.add("hidden"));
+  const dlBtn=$("btnDownloadOffline");
+  if(dlBtn)dlBtn.addEventListener("click",pwaDownloadOffline);
+  const doBtn=$("btnDoInstall");
+  if(doBtn)doBtn.addEventListener("click",async()=>{
+    if(PWA.standalone){showToast("App đã cài trên máy fen rồi, chơi offline thoải mái");return;}
+    if(PWA.deferredPrompt){
+      const promptEvent=PWA.deferredPrompt;
+      PWA.deferredPrompt=null;
+      /* hiện hộp cài app của Chrome (API beforeinstallprompt) */
+      const showInstallDialog=promptEvent.prompt.bind(promptEvent);
+      showInstallDialog();
+      try{
+        const choice=await promptEvent.userChoice;
+        if(choice&&choice.outcome==="accepted")
+          showToast("Đang cài Tank Blitz về máy fen…");
+        else showToast("Fen hủy cài rồi, khi nào muốn thì bấm CÀI APP lại nha");
+      }catch(e){}
+      pwaSetLabel();pwaSteps();
+    }else{
+      pwaSteps();
+      showToast("Làm theo hướng dẫn ở trên để cài app nha fen");
+      pwaDownloadOffline();
+    }
+  });
+  pwaSetLabel();
+}
+pwaInit();
+
 /* handle for automated play-testing in the browser */
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,renderer,scene,camera,
+  PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
   tryPlayerFire,canFire,selectTank,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
