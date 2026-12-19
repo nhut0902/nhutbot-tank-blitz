@@ -1558,9 +1558,9 @@
     <b>RS-28 Sarmat</b> phóng thẳng lên ngoài khí quyển rồi tách 6 đầu đạn MIRV rơi xuống điểm ngắm pháo binh.
     Xe <b>2 nòng</b> (ST-II, Object 703-II, IS-2-II) giữ BẮN bắn luân phiên 2 nòng, mỗi nòng nạp riêng;
     khi cả 2 nòng sẵn sàng bấm nút <b>SALVO</b> (phím V) bắn cả 2 nòng cùng lúc.</div>
-    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 66 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
+    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 68 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
     mỗi xe một cơ chế riêng: pháo điện từ xuyên táo, hút máu, khiên năng lượng, đạn EMP liệt xe, đạn cháy,
-    rocket dẫn đường, tàng hình, tự sửa nano… Mới: <b>FV215b 183</b>, <b>FV4005</b> và <b>Sturmtiger</b> pháo khủng sát thương trên 1000, đạn nổ HE/HESH lên tới ~1500 một phát (nạp đạn rất lâu, bắn hụt là khổ). Trong trận thường mỗi đội cũng có xe premium tham chiến!</div>
+    rocket dẫn đường, tàng hình, tự sửa nano… Mới nhất: <b>R-36M Satan VIP</b> phóng tên lửa tách <b>112 đầu đạn</b>, radar quét lộ mọi xe địch ẩn giấu, mỗi đầu đạn tự khóa 1 xe địch giáng 600 sát thương (đạn nổ HE/HESH 900) và <b>OT-55 Rồng Lửa VIP</b> giữ BẮN phun cột lửa 54 m thiêu địch bốc cháy. Trước đó: <b>FV215b 183</b>, <b>FV4005</b> và <b>Sturmtiger</b> pháo khủng sát thương trên 1000, đạn nổ HE/HESH lên tới ~1500 một phát (nạp đạn rất lâu, bắn hụt là khổ). Trong trận thường mỗi đội cũng có xe premium tham chiến!</div>
     <div style="margin-top:6px"><b>Vật lý phá hủy:</b> bắn vào <b>cây</b> là cây gãy đổ, bắn <b>nhà</b> nhà nứt rồi sập thành đống gạch
     (đạn HE/pháo binh phá nhanh gấp đôi), <b>tông cây</b> cây ngã, xe nặng tông cả tường và nhà.
     Thùng nhiên liệu nổ gây sát thương thật — đừng đứng gần!</div>
@@ -2127,6 +2127,9 @@ const TANK_RAW=[
  {id:"cascavel",n:"EE-9 Cascavel",nat:"Brazil",code:"BR",cls:"light",model:"fx-light-wheeled",spec:"r-recon",spName:"TRINH SÁT TẦM XA",spDesc:"Trinh sát tầm xa: tầm nhìn +12%, ẩn giấu tốt hơn 12%.",hp:668,sp:17.8,kmh:70,dmg:163,rl:3.7,tur:1.4,pen:160,armor:74,col:0x3c5a34,col2:0xf2c43e,bar:1.44,cal:1.23,w:1.09,h:1.03,l:1.11,tw:1.09,th:1.06,tl:1.06,view:160,pref:45,gun:"Pháo 90 mm Engesa EC-90",desc:"Cascavel trinh sát bánh lốp tầm nhìn xa."},
  {id:"aslav",n:"ASLAV",nat:"Úc",code:"AU",cls:"light",model:"fx-light-wheeled",spec:"r-dash",spName:"ĐỘNG CƠ ĐUA",spDesc:"Động cơ đua: tốc độ +13%.",hp:626,sp:17.8,kmh:74,dmg:83,rl:8,tur:1.3,pen:256,armor:112,col:0x6a5c3c,col2:0xd8d2c2,bar:1.32,cal:0.96,w:1.05,h:0.93,l:0.98,tw:1.01,th:0.85,tl:1.08,view:153,pref:46,mag:"clip",magType:"clip",intra:8,clipRl:0.2,gun:"Pháo 25 mm M242",desc:"ASLAV bánh lốp tốc độ đua."},
  {id:"lav3",n:"LAV III",nat:"Canada",code:"CA",cls:"light",model:"fx-light-wheeled",spec:"r-medic",spName:"XE CỨU THƯƠNG BỌC THÉP",spDesc:"Xe cứu thương bọc thép: kỹ năng sửa chữa hồi nhanh gấp đôi.",hp:765,sp:19.0,kmh:70,dmg:75,rl:8,tur:1.3,pen:155,armor:68,col:0x4c5c3a,col2:0xb8322a,bar:1.42,cal:1.26,w:1.07,h:0.98,l:1.05,tw:0.93,th:1.09,tl:1.08,view:159,pref:53,mag:"clip",magType:"clip",intra:8,clipRl:0.2,gun:"Pháo 25 mm M242",desc:"LAV III sửa chữa hồi chiêu nhanh gấp đôi."},
+ // --- 2 XE PREMIUM MỚI: Satan 112 đầu đạn quét tàng hình + xe phun lửa ---
+ {id:"satanvip",n:"R-36M Satan VIP · 112 Đầu Đạn",nat:"Nga",code:"RU",cls:"spg",prem:1,model:"prem-satan",spec:"satan",spName:"QUÉT TÀNG HÌNH · 112 ĐẦU ĐẠN MIRV",spDesc:"Phóng 1 tên lửa Satan tách 112 đầu đạn: radar quét lộ MỌI xe địch đang ẩn giấu trong 16 giây, mỗi đầu đạn tự khóa 1 xe địch và giáng 600 sát thương — nạp đạn nổ HE/HESH lên 900 một đầu đạn. Đổi lại nạp lại 45 giây và chỉ mang vài quả tên lửa.",hp:1027,sp:11.2,kmh:42,dmg:545,rl:49,tur:0.4,trav:0.35,view:150,pref:150,splash:9,shellSp:60,rocket:3,pen:400,armor:105,col:0x2e3436,col2:0xd8a428,bar:0.18,cal:0.4,w:1.08,h:1.02,l:1.18,tw:1,th:1,tl:1,clsName:"ICBM · 112 MIRV",clsShort:"SATAN VIP",gun:"ICBM R-36M Satan · 112 đầu đạn MIRV tự khóa",desc:"R-36M Satan (SS-18) bản Premium VIP sơn đen-vàng: bệ phóng bánh xích gắn 2 đĩa radar quét tàng hình, tên lửa khổng lồ mang 112 đầu đạn MIRV. Bấm PHÁO BINH chọn khu vực rồi phóng — radar lộ sạch địch ẩn nấp, 112 đầu đạn tự chia nhau khóa từng xe địch mà giáng xuống như mưa sao băng."},
+ {id:"flamevip",n:"OT-55 Rồng Lửa VIP",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,model:"prem-flame",spec:"flame",spName:"PHUN LỬA RỒNG LỬA",spDesc:"GIỮ nút BẮN phun cột lửa dài 54 m: thiêu địch liên tục tới ~400 sát thương/giây ở cự ly gần, xe trúng lửa bốc cháy thêm, cây/crate/nhà trong cột lửa cũng cháy sập. Bình nhiên liệu phun liên tục ~6,5 giây, thả nút là tự nạp lại.",hp:1768,sp:12.2,kmh:50,dmg:218,rl:0.12,tur:0.95,pen:200,armor:218,col:0x4a3423,col2:0xff7a2e,bar:0.55,cal:1.15,w:1.08,h:1.0,l:1.1,tw:1.08,th:0.95,tl:1.05,view:140,pref:34,clsName:"Tăng phun lửa",clsShort:"RỒNG LỬA",gun:"Súng phun lửa ATO-200 · cột lửa 54 m",desc:"OT-55 Rồng Lửa bản Premium VIP: tăng nặng gắn vòi phun lửa thay pháo chính, 2 bình nhiên liệu lớn hai hông xe và 2 bình napalm trên tháp pháo sơn cam rực. Áp sát, giữ BẮN và quét cột lửa qua đội hình địch — xe nào dính lửa cũng bốc cháy."}
 ];
 function makeTankDef(r){
   const base=CLASSES[r.cls];
@@ -3388,7 +3391,7 @@ const AudioSys={
   },
   /* PHÁO THEO CỠ NÒNG + MỖI XE MỘT GIỌNG: cỡ nòng quyết định độ trầm/độ lớn
      (dB), hash mã xe quyết định mẫu gốc + cao độ riêng ±6% + âm lượng riêng,
-     nên 196 xe không xe nào kêu giống hệt xe nào. */
+     nên 198 xe không xe nào kêu giống hệt xe nào. */
   cannon(def,dist,isPlayer){
     if(!this.ctx||this.muted)return;
     const mm=this.caliberMm(def),h1=this.hash(def.id),h2=this.hash(def.id+"#2"),h3=this.hash(def.id+"#3");
@@ -7363,6 +7366,11 @@ function canFire(tank,ignoreGap){
 }
 function updateTankReload(tank,dt){
   if(typeof wotReloadFactor==="function")dt*=wotReloadFactor(tank); // hỏng pháo/kíp lái/choáng nạp chậm
+  if(tank.cls.sp==="flame"){ // bình nhiên liệu phun lửa tự nạp lại khi thả nút
+    if(tank.flameFuel===undefined)tank.flameFuel=1;
+    if(G.elapsed-(tank.flameOnT||-9)>0.25)
+      tank.flameFuel=Math.min(1,tank.flameFuel+dt*0.16);
+  }
   if(tank.missileMesh)tank.missileMesh.visible=tank.ammo>0;
   /* Katyusha/MLRS: ONE press dumps the whole rack. The remaining rockets
      fire themselves on the intra-salvo timer — releasing BẮN, driving or
@@ -7486,13 +7494,18 @@ function ensureTrajLine(){
 }
 function startSarmatCam(shell){
   G.sarmatCam={shell,auto:true,lock:shell.lockTank||null,center:null,
-    phase:"boost",t:0,warheads:null};
+    phase:"boost",t:0,warheads:null,satan:shell.owner.cls.sp==="satan"};
+  const sTitle=document.querySelector("#sarmatHud .sTitle");
+  if(sTitle)sTitle.textContent=G.sarmatCam.satan?
+    "R-36M SATAN VIP · 112 ĐẦU ĐẠN":"RS-28 SARMAT · CAMERA QUỸ ĐẠO";
   setArty(false);setSniper(false);
   ensureTrajLine();trajLine.visible=true;
   artyMarker.visible=true;
   const hud=$("sarmatHud");if(hud)hud.classList.remove("hidden");
   syncSarmatAutoBtn();
-  announce(shell.lockTank?
+  announce(G.sarmatCam.satan?
+    "SATAN ĐANG BAY RA NGOÀI KHÍ QUYỂN — radar đã lộ sạch địch ẩn giấu, 112 đầu đạn sắp tách!":
+    shell.lockTank?
     "SARMAT TỰ KHÓA: "+shell.lockTank.def.name+" ("+shell.lockTank.name+") — camera đang theo quỹ đạo!":
     "SARMAT ĐÃ PHÓNG — camera đang theo quỹ đạo, lái điểm rơi bằng mũi tên lái!");
 }
@@ -7536,8 +7549,15 @@ function updateSarmatControl(dt){
     if(cam.shell)cam.shell.lockTank=cam.lock;
     if(cam.center)cam.center.lockTank=cam.lock;
   }
+  if(cam.satan&&cam.phase==="mirv"&&cam.center){
+    // tâm camera bám giữa đội địch; từng đầu đạn tự khóa xe của nó
+    let nx=0,nz=0,nn=0;
+    for(const e of G.tanks)if(e.team===1&&e.alive){nx+=e.group.position.x;nz+=e.group.position.z;nn++;}
+    if(nn){cam.center.x+=(nx/nn-cam.center.x)*clamp(dt*2,0,1);
+      cam.center.z+=(nz/nn-cam.center.z)*clamp(dt*2,0,1);}
+  }
   // fen lái joystick/WASD: tắt tự khóa, điểm rơi đi theo tay lái
-  const sx=input.driveX,sy=input.driveY;
+  const sx=cam.satan?0:input.driveX,sy=cam.satan?0:input.driveY;
   const mag=Math.hypot(sx,sy);
   if(mag>0.18){
     if(cam.auto){cam.auto=false;syncSarmatAutoBtn();
@@ -7577,7 +7597,8 @@ function updateSarmatControl(dt){
   const info=$("sarmatInfo");
   if(info){
     const alt=src?src.y:0;
-    const phaseTxt=cam.phase==="mirv"?"ĐẦU ĐẠN MIRV ĐANG LAO XUỐNG":
+    const phaseTxt=cam.satan&&cam.phase==="mirv"?"112 ĐẦU ĐẠN SATAN ĐANG LAO XUỐNG · MỖI ĐẦU ĐẠN KHÓA 1 XE ĐỊCH":
+      cam.phase==="mirv"?"ĐẦU ĐẠN MIRV ĐANG LAO XUỐNG":
       alt>190?"NGOÀI KHÍ QUYỂN · QUỸ ĐẠO ĐẠN ĐẠO":
       alt>95?"XUYÊN TẦNG MÂY · ĐANG LÊN QUỸ ĐẠO":
       cam.t<2.2?"RỜI BỆ PHÓNG":"TĂNG TỐC · NGHIÊNG QUỸ ĐẠO VỀ MỤC TIÊU";
@@ -7585,7 +7606,8 @@ function updateSarmatControl(dt){
       (cam.warheads&&cam.warheads[0]?Math.round(cam.warheads[0].vel.length()*28):0);
     info.textContent=phaseTxt+" · độ cao "+(alt*0.42).toFixed(1)+" km · "+
       spd.toLocaleString("vi-VN")+" km/h"+
-      (cam.auto&&cam.lock?" · KHÓA: "+cam.lock.def.name+" ("+cam.lock.name+")":
+      (cam.satan?" · ĐÃ QUÉT LỘ ĐỊCH ẨN GIẤU":
+       cam.auto&&cam.lock?" · KHÓA: "+cam.lock.def.name+" ("+cam.lock.name+")":
        cam.auto?" · đang quét mục tiêu…":" · LÁI TAY ĐIỂM RƠI");
   }
   if(cam.t>26)endSarmatCam(true); // lưới an toàn, không kẹt camera
@@ -7698,6 +7720,12 @@ function fireShell(tank,dirOverride,opts){
        fen không cần ngắm lại, nhưng vẫn lái được điểm rơi bằng joystick. */
     shellObj.lockTank=opts.lockTank&&opts.lockTank.alive?opts.lockTank:
       sarmatPickLock(icbmTarget,tank.team,tank.isPlayer);
+    if(def.sp==="satan"){
+      shellObj.satan=true;
+      shellObj.satanAmmo=opts.ammoId||"AP";
+      shellObj.satanDmg=(shellObj.satanAmmo==="HE"||shellObj.satanAmmo==="HESH")?900:600;
+      satanScan(tank); // radar quét lộ mọi địch ẩn giấu ngay khi phóng
+    }
     shellObj.autoTrack=true;
     shellObj.controlled=!!tank.isPlayer;
     if(shellObj.lockTank&&tank.isPlayer){
@@ -7730,7 +7758,10 @@ function fireShell(tank,dirOverride,opts){
   if(tank.isPlayer){G.stats.shots++;G.shake=Math.min(G.shake+(def.rocket===3?0.4:0.14),0.55);
     G.scopeKick=Math.min(0.022,(G.scopeKick||0)+0.006+def.caliber*0.007);}
   if(def.rocket===3){
-    if(tank.isPlayer)announce("RS-28 SARMAT ĐÃ PHÓNG! Bay ra ngoài khí quyển — đầu đạn MIRV sắp tách!");
+    if(def.sp==="satan"){
+      if(tank.isPlayer)announce("R-36M SATAN VIP ĐÃ PHÓNG! 112 đầu đạn sắp tách, mỗi đầu đạn khóa 1 xe địch!");
+      else if(distP<300)announce("CẢNH BÁO: SATAN ĐỊCH ĐÃ PHÓNG — 112 ĐẦU ĐẠN ĐANG TỚI!");
+    }else if(tank.isPlayer)announce("RS-28 SARMAT ĐÃ PHÓNG! Bay ra ngoài khí quyển — đầu đạn MIRV sắp tách!");
     else if(distP<260)announce("CẢNH BÁO: SARMAT ĐỊCH ĐÃ PHÓNG — MIRV ĐANG TỚI!");
   }
   /* ONE press, whole rack: queue every remaining rocket to fire itself */
@@ -7902,7 +7933,213 @@ function ballisticVel(from,to,grav){
   const T=clamp(dist/76,1.35,3.0);
   return new THREE.Vector3(dx/T,0.5*grav*T+(to.y-from.y)/T,dz/T);
 }
+
+/* ---------------- R-36M SATAN VIP: quét tàng hình + 112 đầu đạn ----------------
+   Phóng là radar quét lộ MỌI xe địch đang ẩn giấu (hiện hình + minimap
+   16 giây), tên lửa bay ra ngoài khí quyển rồi tách 112 đầu đạn MIRV:
+   mỗi đầu đạn tự khóa 1 xe địch (chia đều cho cả đội địch, kể cả xe
+   đang nấp bụi cỏ), lao xuống theo sóng. Đầu đạn thường 600 sát
+   thương, nạp đạn nổ HE/HESH thì 900 một đầu đạn. */
+function satanScan(tank,quiet){
+  let total=0,hidden=0;
+  for(const e of G.tanks){
+    if(e.team===tank.team||!e.alive)continue;
+    total++;
+    if(!e.spotted)hidden++;
+    e.spottedUntil=Math.max(e.spottedUntil||0,G.elapsed+16);
+    if(e.team===1){e.spotted=true;e.group.visible=true;
+      if(e.plate)e.plate.visible=!G.realistic;}
+  }
+  if(!quiet){
+    const p=tank.group.position;
+    V1.copy(p);V1.y+=3.2;shockwaveFX(V1,true);
+    for(let i=0;i<28;i++){
+      const a=i/28*TAU;
+      V1.copy(p);V1.y+=3.4;
+      V2.set(Math.cos(a)*26,rand(1,4),Math.sin(a)*26);
+      spawnParticle(V1,V2,rand(0.7,1.1),rand(0.8,1.4),0x6ad8ff,0.9,true,1.6,0);
+    }
+    if(tank.isPlayer)announce("RADAR SATAN QUÉT: lộ "+total+" xe địch"+
+      (hidden?" (trong đó "+hidden+" xe đang ẩn giấu)":"")+" — 112 đầu đạn sắp tách!");
+  }
+  return total;
+}
+let satanWhGeo=null,satanWhMat=null,satanImpactN=0,lastSatanBoom=0;
+function makeSatanWarheadMesh(){
+  if(!satanWhGeo){
+    satanWhGeo=new THREE.ConeGeometry(0.34,2.3,10);
+    satanWhGeo.rotateX(Math.PI/2); // mũi đầu đạn -> +Z hướng bay
+    satanWhMat=new THREE.MeshStandardMaterial({color:0x2c2f30,roughness:0.35,
+      metalness:0.7,emissive:0x903c08,emissiveIntensity:0.55});
+  }
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(satanWhGeo,satanWhMat);m.castShadow=true;g.add(m);
+  const flame=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:0xff7a2e,
+    transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+  flame.scale.set(2.4,3.2,1);flame.position.z=-1.25;g.add(flame);
+  g.userData.flame=flame;
+  return g;
+}
+function satanWarheadImpact(s,tgt){
+  const pos=s.pos.clone();
+  pos.y=Math.max(pos.y,groundHeightAt(pos.x,pos.z)+0.7);
+  satanImpactN++;
+  if(satanImpactN%3===0)explosionFX(pos,false);
+  else for(let j=0;j<5;j++){
+    V1.set(rand(-1,1),rand(0.4,1.6),rand(-1,1)).multiplyScalar(rand(2,6));
+    spawnParticle(pos,V1,rand(0.35,0.8),rand(1,2),j%2?0xff7a2e:0xffc46a,0.9,true,1.9,0.5);
+  }
+  const now=performance.now();
+  if(now-lastSatanBoom>170){lastSatanBoom=now;
+    AudioSys.boom(0.85,G.player?pos.distanceTo(G.player.group.position):90,"splash");}
+  damageInfantryRadius(pos,6);
+  if(tgt&&tgt.alive){
+    V1.copy(tgt.group.position);V1.y+=1.6;
+    damageTank(tgt,s.satanDmg,s.owner,V1.clone(),
+      "ĐẦU ĐẠN SATAN "+s.satanAmmo+(s.satanDmg>600?" · ĐẠN NỔ":""));
+    if(tgt.alive)tgt.fireT=Math.max(tgt.fireT||0,3);
+  }else spawnCraterFX(pos,rand(2.2,3.4));
+}
+function separateSatan(s){
+  satanScan(s.owner,true); // tách đầu đạn: quét lại, địch nấp đâu cũng lộ
+  const enemies=G.tanks.filter(t=>t.alive&&t.team!==s.team);
+  let cx=s.icbmTarget?s.icbmTarget.x:s.pos.x,cz=s.icbmTarget?s.icbmTarget.z:s.pos.z;
+  if(enemies.length){
+    cx=0;cz=0;
+    for(const e of enemies){cx+=e.group.position.x;cz+=e.group.position.z;}
+    cx/=enemies.length;cz/=enemies.length;
+  }
+  const center={x:cx,z:cz,lockTank:null};
+  const ordered=enemies.slice().sort((a,b)=>
+    ((a.group.position.x-cx)**2+(a.group.position.z-cz)**2)-
+    ((b.group.position.x-cx)**2+(b.group.position.z-cz)**2));
+  const N=112,warheads=[];
+  for(let i=0;i<N;i++){
+    const tgt=ordered.length?ordered[i%ordered.length]:null;
+    const ang=i*2.39996,rad=2+(i%14)*0.55;
+    const pos=s.pos.clone();
+    pos.x+=Math.cos(ang)*rad;pos.z+=Math.sin(ang)*rad;pos.y+=(i%7)*1.7;
+    const mesh=makeSatanWarheadMesh();
+    mesh.position.copy(pos);scene.add(mesh);
+    const tp=tgt?tgt.group.position:(s.icbmTarget||s.pos);
+    const fallT=3.6+(i%16)*0.24;
+    const vel=new THREE.Vector3((tp.x-pos.x)/fallT,
+      -(17+(i%16)*2.3),(tp.z-pos.z)/fallT);
+    const wh={mesh,pos,vel,team:s.team,owner:s.owner,dist:0,trailAcc:0,
+      life:14,grav:34,splash:0,rocket:4,burn:0,delay:(i%16)*0.27,
+      icbmTarget:tp.clone(),phaseT:0,launchPos:pos.clone(),marker:null,
+      mirvCenter:center,mirvOff:[0,0],controlled:!!s.controlled,
+      satan:true,satanDmg:s.satanDmg||600,satanAmmo:s.satanAmmo||"AP",
+      targetTank:tgt,lastTargetPos:tp.clone(),
+      dmgMult:1,penMult:1,ammoId:s.satanAmmo||"AP",norm:0,ricoCos:-1,
+      penLossK:0,penLossMin:1,he:(s.satanDmg||600)>600,explodeOnProp:true,
+      spacedWeak:false,pierced:new Set(),bouncedFrom:new Set()};
+    G.shells.push(wh);warheads.push(wh);
+  }
+  if(s.controlled&&G.sarmatCam&&G.sarmatCam.shell===s){
+    G.sarmatCam.phase="mirv";G.sarmatCam.center=center;
+    G.sarmatCam.warheads=warheads;G.sarmatCam.shell=null;
+    G.sarmatCam.satan=true;G.sarmatCam.lock=null;
+  }
+  explosionFX(s.pos.clone(),true);
+  if(s.owner.isPlayer)announce("SATAN ĐÃ TÁCH 112 ĐẦU ĐẠN — mỗi đầu đạn khóa 1 xe địch, "+
+    (s.satanDmg||600)+" sát thương một đầu đạn!");
+  else if(G.player)announce("CẢNH BÁO: 112 ĐẦU ĐẠN SATAN ĐANG LAO XUỐNG!");
+}
+/* ---------------- OT-55 RỒNG LỬA: phun lửa liên tục ----------------
+   Giữ BẮN là cột lửa 54 m phun ra: địch trong hình nón lửa bị thiêu
+   liên tục (gần ~400 dps, xa ~150 dps) + bốc cháy thêm 3,2s, cây/
+   crate/thùng/nhà trong cột lửa cháy dần rồi sập. Bình nhiên liệu
+   phun liên tục ~6,5s, thả nút tự nạp lại. Tường/nhà chắn lửa. */
+function flameStream(tank,dt){
+  if(!tank.alive||G.state!=="battle")return false;
+  if(tank.flameFuel===undefined)tank.flameFuel=1;
+  if(tank.flameFuel<=0.02){
+    if(tank.isPlayer&&G.elapsed-(tank.flameToastT||-9)>2.5){
+      tank.flameToastT=G.elapsed;
+      showToast("HẾT NHIÊN LIỆU LỬA! Thả BẮN chờ bình nạp lại nha fen");
+    }
+    return false;
+  }
+  tank.flameFuel=Math.max(0,tank.flameFuel-dt/6.5);
+  tank.flameOnT=G.elapsed;
+  tank.lastFired=G.elapsed;tank.coverT=0; // phun lửa là lộ vị trí
+  const origin=new THREE.Vector3();muzzleWorld(tank,origin);
+  const dir=gunForward(tank,new THREE.Vector3());
+  const RANGE=54;
+  tank.flameAcc=(tank.flameAcc||0)+dt*95*FX_Q;
+  while(tank.flameAcc>=1){
+    tank.flameAcc-=1;
+    const t=Math.pow(Math.random(),0.72)*RANGE*0.92;
+    V1.copy(origin).addScaledVector(dir,t);
+    const spread=0.35+t*0.075;
+    V1.x+=rand(-spread,spread);
+    V1.y+=rand(-spread,spread)*0.7+t*0.012;
+    V1.z+=rand(-spread,spread);
+    V2.copy(dir).multiplyScalar(rand(20,34));
+    V2.x+=rand(-2.4,2.4);V2.y+=rand(0.5,3.2);V2.z+=rand(-2.4,2.4);
+    const col=t<9?0xfff2c8:t<24?0xffc46a:t<40?0xff7a2e:0xd83a1e;
+    spawnParticle(V1,V2,rand(0.4,0.85),rand(1.1,2.3)+t*0.035,col,0.92,true,2.3,0.9,
+      {col2:0x5e1a06,turb:1.1});
+  }
+  if(Math.random()<dt*9){
+    V1.copy(origin).addScaledVector(dir,RANGE*rand(0.55,0.9));V1.y+=1.2;
+    spawnParticle(V1,V2.set(rand(-1,1),rand(1.6,3),rand(-1,1)),
+      rand(1.2,2.2),rand(2,3.4),0x2c2c2c,0.42,false,2.6,0.7);
+  }
+  if(Math.random()<dt*7)flashLight(V1.copy(origin).addScaledVector(dir,10),rand(120,220));
+  if(G.elapsed-(tank.flameSndT||-9)>0.42){ // tiếng xì lửa thật, phát lặp thưa
+    tank.flameSndT=G.elapsed;
+    const dP=tank.isPlayer?0:(G.player?tank.group.position.distanceTo(G.player.group.position):90);
+    AudioSys.play("hiss",0.55,0.52,dP);
+    AudioSys.play("spray",0.4,0.66,dP,0.05);
+  }
+  for(const e of G.tanks){
+    if(!e.alive||e.team===tank.team)continue;
+    V1.copy(e.group.position);V1.y+=1.2;
+    V2.copy(V1).sub(origin);
+    const dist=V2.length();
+    if(dist>RANGE+e.hullR)continue;
+    const along=V2.dot(dir);
+    if(along<2)continue;
+    const perp=Math.sqrt(Math.max(0,dist*dist-along*along));
+    if(perp>2.3+along*0.085+e.hullR*0.6)continue;
+    if(losBlocked(origin.x,origin.z,e.group.position.x,e.group.position.z))continue;
+    const dps=330*(1-along/(RANGE*1.35))+70;
+    e._flameAcc=(e._flameAcc||0)+dps*dt;
+    e.fireT=Math.max(e.fireT||0,3.2);
+    if(e._flameAcc>=26){
+      const amt=e._flameAcc;e._flameAcc=0;
+      V3.copy(e.group.position);V3.y+=1.6;
+      damageTank(e,amt,tank,V3.clone(),"PHUN LỬA THIÊU ĐỐT");
+    }
+  }
+  tank.flamePropT=(tank.flamePropT||0)-dt;
+  if(tank.flamePropT<=0){
+    tank.flamePropT=0.4;
+    let burned=0;
+    for(const c of colliders){
+      if(burned>=3)break;
+      if(c.dead||!(c.type==="tree"||c.type==="crate"||c.type==="barrel"||c.type==="house"))continue;
+      V1.set(c.x-origin.x,0,c.z-origin.z);
+      const dist=V1.length();
+      if(dist>RANGE)continue;
+      const along=V1.dot(dir);
+      if(along<3)continue;
+      const perp=Math.sqrt(Math.max(0,dist*dist-along*along));
+      if(perp>2.5+along*0.09)continue;
+      V2.set(c.x,groundHeightAt(c.x,c.z)+1.4,c.z);
+      damageProp(c,c.type==="house"?0.3:1,dir,V2.clone());
+      burned++;
+    }
+    V1.copy(origin).addScaledVector(dir,RANGE*0.55);
+    damageInfantryRadius(V1,9);
+  }
+  if(tank.isPlayer)G.shake=Math.min(G.shake+dt*0.12,0.3);
+  return true;
+}
 function separateMirv(s){
+  if(s.owner&&s.owner.cls.sp==="satan"){separateSatan(s);return;}
   /* Ngoài khí quyển: bus tách 6 đầu đạn MIRV, mỗi đầu đạn tự rơi xuống
      một điểm quanh mục tiêu, có vòng cảnh báo đỏ trên mặt đất.
      Đầu đạn của fen có dẫn đường: tâm điểm rơi lái được / tự bám mục tiêu
@@ -7995,6 +8232,61 @@ function updateShells(dt){
       if(dead){
         s.mesh.traverse(o=>{if(o.isSprite)o.material.dispose();});
         scene.remove(s.mesh);G.shells.splice(i,1);
+      }
+      continue;
+    }
+    if(s.satan&&s.rocket===4){
+      /* Đầu đạn Satan: chờ sóng của nó rồi lao xuống tự khóa đúng xe
+         địch được chia — xe di chuyển/nấp bụi cũng bám theo tới cùng.
+         Xe đích đã chết thì đầu đạn nổ tại vị trí cuối của nó. */
+      if(!dead){
+        const tgt=s.targetTank;
+        if(tgt&&tgt.alive)s.lastTargetPos.copy(tgt.group.position);
+        if(s.delay>0){
+          s.delay-=dt;
+          s.pos.addScaledVector(s.vel,dt*0.16);
+        }else{
+          const tp=s.lastTargetPos,gy=groundHeightAt(tp.x,tp.z)+0.6;
+          const dy=Math.max(s.pos.y-gy,0.5);
+          const vy=Math.max(-s.vel.y,6);
+          const tHit=clamp((Math.sqrt(vy*vy+2*s.grav*dy)-vy)/s.grav,0.18,4);
+          const wantVx=clamp((tp.x-s.pos.x)/tHit,-95,95);
+          const wantVz=clamp((tp.z-s.pos.z)/tHit,-95,95);
+          const gk=clamp(dt*3.2,0,1);
+          s.vel.x+=(wantVx-s.vel.x)*gk;
+          s.vel.z+=(wantVz-s.vel.z)*gk;
+          s.vel.y-=s.grav*dt;
+          s.pos.addScaledVector(s.vel,dt);
+        }
+        s.mesh.position.copy(s.pos);
+        if(s.vel.lengthSq()>4)s.mesh.lookAt(V1.copy(s.pos).add(s.vel));
+        if(s.mesh.userData.flame){
+          const fl=s.mesh.userData.flame;
+          fl.material.opacity=s.delay>0?0.35:clamp(0.45+Math.abs(s.vel.y)/80,0.45,0.95);
+          const ps=2.2+Math.abs(s.vel.y)*0.035;
+          fl.scale.set(ps,ps*1.45,1);
+        }
+        if(s.delay<=0&&Math.random()<dt*7*FX_Q)
+          spawnParticle(s.pos,V1.set(rand(-0.4,0.4),rand(0.5,1.8),rand(-0.4,0.4)),
+            rand(0.4,0.8),rand(0.9,1.6),0xff8a3e,0.75,true,1.7,0.4);
+        const groundY=groundHeightAt(s.pos.x,s.pos.z);
+        const hitTank=tgt&&tgt.alive&&s.delay<=0&&
+          Math.hypot(s.pos.x-tgt.group.position.x,s.pos.z-tgt.group.position.z)<tgt.hullR+0.7&&
+          s.pos.y<tgt.groundY+tgt.heightTop+0.6;
+        if(hitTank||(s.delay<=0&&s.pos.y<=groundY+0.35)){
+          satanWarheadImpact(s,hitTank?tgt:null);
+          dead=true;
+        }
+      }
+      if(dead){
+        s.mesh.traverse(o=>{if(o.isSprite)o.material.dispose();});
+        scene.remove(s.mesh);
+        G.shells.splice(i,1);
+        if(s.controlled&&G.sarmatCam&&
+           !G.shells.some(o=>o.controlled&&o.rocket===4)){
+          const camRef=G.sarmatCam;
+          setTimeout(()=>{if(G.sarmatCam===camRef)endSarmatCam(true);},1600);
+        }
       }
       continue;
     }
@@ -8895,7 +9187,9 @@ function aiThink(tank,dt){
     const wantPitch=clamp(Math.atan2((ep.y+1.5)-(p.y+2.1),dist)+(G.ballGrav||3.4)*flight*flight/(2*dist),-0.16,0.38);
     aimTurret(tank,wantYaw,wantPitch,dt);
     const yawErr=Math.abs(angNorm(tank.turretYaw-wantYaw));
-    if(canFire(tank)&&yawErr<0.03*(ai.fireTol||1)&&dist<250){
+    if(tank.cls.sp==="flame"){
+      if(dist<56&&yawErr<0.14)flameStream(tank,dt); // bot phun lửa khi áp sát
+    }else if(canFire(tank)&&yawErr<0.03*(ai.fireTol||1)&&dist<250){
       fireShell(tank);
       ai.aimTime=0;
       if(ai.hitRun&&Math.random()<0.65)ai.reverseT=rand(0.8,1.3); // du kích: bắn xong rút
@@ -9643,13 +9937,15 @@ function renderAmmoPips(p){
     fill.style.height=h+"%";
   }
   $("ammoLabel").textContent=
-    (p.cls.rocket?(p.cls.rocket===3?"ICBM SARMAT · 6 ĐẦU ĐẠN MIRV":
+    (p.cls.sp==="flame"?"SÚNG PHUN LỬA · GIỮ BẮN PHUN LIÊN TỤC":
+     p.cls.sp==="satan"?"ICBM SATAN VIP · 112 ĐẦU ĐẠN · QUÉT TÀNG HÌNH":
+     p.cls.rocket?(p.cls.rocket===3?"ICBM SARMAT · 6 ĐẦU ĐẠN MIRV":
       p.cls.rocket===2?"TÊN LỬA ĐẠN ĐẠO":"BẤM 1 LẦN XẢ HẾT "+mag+" QUẢ ROCKET"):
      p.cls.magType==="twin"?"2 NÒNG · BẮN LUÂN PHIÊN":
      p.cls.magType==="clip"?"BĂNG "+mag+" · NẠP TOÀN BỘ":
      p.cls.magType==="auto"?"BĂNG "+mag+" · NẠP TỪNG VIÊN":
      "PHÁO THƯỜNG · NẠP TỪNG PHÁT")+
-    (p.isPlayer&&!p.cls.rocket?" · ĐẠN "+currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0):"");
+    (p.isPlayer&&(!p.cls.rocket||p.cls.sp==="satan")&&p.cls.sp!=="flame"?" · ĐẠN "+currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0):"");
 }
 /* Chỉ báo xuyên giáp ở tâm ngắm: tính đúng như đạn thật sẽ va chạm —
    vùng giáp (trước/sườn/sau), góc nghiêng hiệu dụng sau chuẩn hoá,
@@ -9664,7 +9960,7 @@ function updatePenIndicator(dt){
   const p=G.player;
   const hide=()=>{if(txt)txt.className="";if(lines)lines.setAttribute("stroke","#fff");
     if(dot)dot.setAttribute("fill","#dfc07c");G.penInfo=null;};
-  if(!p||!p.alive||G.state!=="battle"||G.artyMode||G.sarmatCam||p.cls.rocket){hide();return;}
+  if(!p||!p.alive||G.state!=="battle"||G.artyMode||G.sarmatCam||p.cls.rocket||p.cls.sp==="flame"){hide();return;}
   const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
   const o=camera.position;
   let hitTank=null,hitPoint=null;
@@ -9750,6 +10046,12 @@ function updateHud(dt){
     const ready=canFire(p);
     let frac=1,rtxt="SẴN SÀNG BẮN";
     if(!p.alive)rtxt="XE ĐÃ BỊ PHÁ HỦY";
+    else if(p.cls.sp==="flame"){
+      const fuel=p.flameFuel===undefined?1:p.flameFuel;
+      frac=fuel;
+      rtxt=fuel<=0.02?"HẾT NHIÊN LIỆU LỬA · ĐANG NẠP BÌNH…":
+        "BÌNH LỬA "+Math.round(fuel*100)+"% · GIỮ BẮN PHUN LỬA 54 M";
+    }
     else if(p.cls.magType==="twin"&&p.ammo<=0){
       const nxt=Math.min(p.barrelT[0],p.barrelT[1]);
       rtxt="CẢ 2 NÒNG ĐANG NẠP · NÒNG KẾ "+nxt.toFixed(1)+"s";
@@ -9770,18 +10072,21 @@ function updateHud(dt){
       rtxt="ĐANG XẢ LOẠT TỰ ĐỘNG… CÒN "+p.salvoLeft+" QUẢ";
       frac=1-p.salvoLeft/Math.max(1,p.cls.mag);
     }else if(p.reloadT>0){
-      rtxt=p.cls.clsType==="spg"?"ĐANG NẠP LỰU PHÁO… "+p.reloadT.toFixed(1)+"s":
+      rtxt=p.cls.sp==="satan"?"ĐANG NẠP TÊN LỬA SATAN… "+p.reloadT.toFixed(1)+"s":
+        p.cls.clsType==="spg"?"ĐANG NẠP LỰU PHÁO… "+p.reloadT.toFixed(1)+"s":
         p.cls.mag>1?"ĐANG LÊN ĐẠN TRONG BĂNG…":"ĐANG NẠP ĐẠN…";
       frac=1-p.reloadT/(p.cls.mag>1?p.cls.intra:p.cls.reload);
     }else if(p.cls.mag>1){
       rtxt="SẴN SÀNG · "+p.ammo+"/"+p.cls.mag+" VIÊN";
     }else if(p.cls.rocket===3){
-      rtxt=G.artyMode?"SẴN SÀNG PHÓNG SARMAT · MIRV":"SẴN SÀNG · PHÁO BINH CHỌN ĐIỂM RƠI MIRV";
+      rtxt=p.cls.sp==="satan"?(G.artyMode?"SẴN SÀNG PHÓNG SATAN · QUÉT ẨN GIẤU + 112 ĐẦU ĐẠN":"SẴN SÀNG · PHÁO BINH CHỌN KHU VỰC QUÉT SATAN"):
+        G.artyMode?"SẴN SÀNG PHÓNG SARMAT · MIRV":"SẴN SÀNG · PHÁO BINH CHỌN ĐIỂM RƠI MIRV";
     }else if(p.cls.clsType==="spg"){
       rtxt=G.artyMode?"SẴN SÀNG BẮN CẦU VỒNG":"SẴN SÀNG · BẤM PHÁO BINH ĐỂ NGẮM TRÊN CAO";
     }
     $("reloadTxt").textContent=rtxt;
-    $("reloadTxt").style.color=ready?"#7d9c52":"#dfc07c";
+    const flameDry=p.cls.sp==="flame"&&(p.flameFuel===undefined?1:p.flameFuel)<=0.02;
+    $("reloadTxt").style.color=(ready&&!flameDry)?"#7d9c52":"#dfc07c";
     $("reloadArc").style.strokeDashoffset=String(188.5*(1-clamp(frac,0,1)));
     $("reloadArc").style.stroke=ready?"#7d9c52":"#dfc07c";
     $("btnFire").classList.toggle("cooling",!ready);
@@ -10276,17 +10581,20 @@ const ammoMats={
 /* Trang bị đạn: mỗi xe chọn đúng 3 loại + chia số lượng trong khoang đạn */
 function ammoCapacity(d){
   if(d.sp==="derp"||d.sp==="sturm")return 24; // đạn 183/380 mm khổng lồ, khoang chứa ít
+  if(d.sp==="satan")return 6; // tên lửa Satan khổng lồ: chỉ mang 6 quả
   return {light:54,medium:48,heavy:42,td:40,spg:36}[d.clsType]||42;
 }
 function defaultAmmoLoadout(d){
   let types;
-  if(d.sp==="sturm")types=["HE","HEAT","AP"]; // Sturmtiger chủ yếu đạn nổ rocket
+  if(d.sp==="satan")types=["AP","HE","HESH"]; // Satan: đầu đạn thường 600, đầu đạn nổ HE/HESH 900
+  else if(d.sp==="sturm")types=["HE","HEAT","AP"]; // Sturmtiger chủ yếu đạn nổ rocket
   else if(d.rocket)types=["AP","HEAT","HE"];
   else if(d.code==="GB")types=["AP","HESH","HE"];
   else if(d.clsType==="spg")types=["HE","HEAT","AP"];
   else if(d.clsType==="heavy"||d.clsType==="td")types=["AP","HEAT","HE"];
   else types=["AP","APCR","HE"];
   const cap=ammoCapacity(d);
+  if(d.sp==="satan")return {types:types.slice(),qty:{AP:3,HE:2,HESH:1}};
   if(d.sp==="sturm")return {types:types.slice(),qty:{HE:16,HEAT:5,AP:3}};
   if(d.sp==="derp")return {types:types.slice(),qty:{AP:10,HESH:9,HE:5}};
   const q1=Math.round(cap*0.55),q2=Math.round(cap*0.3);
@@ -10362,7 +10670,7 @@ function initAmmoTaskbar(){
 function renderAmmoBar(){
   const bar=$("ammoBar");if(!bar)return;
   const p=G.player,taskbar=$("ammoTaskbar");
-  if(!p||p.cls.rocket||!G.ammoTypes){
+  if(!p||(p.cls.rocket&&p.cls.sp!=="satan")||p.cls.sp==="flame"||!G.ammoTypes){
     bar.innerHTML="";
     if(taskbar){taskbar.classList.add("hidden");setAmmoTaskbar(false);}
     return;
@@ -10592,10 +10900,11 @@ function updateAbilityBar(){
 function tryPlayerFire(salvo){
   const p=G.player;
   if(!p||G.state!=="battle")return false;
+  if(p.cls.sp==="flame")return false; // phun lửa: giữ BẮN, updatePlayer gọi flameStream liên tục
   if(salvo&&(!p.cls.twin||p.ammo<2))return false;
   if(!salvo&&!canFire(p))return false;
   const ammo=currentAmmo();
-  if(!p.cls.rocket){
+  if(!p.cls.rocket||p.cls.sp==="satan"){
     const need=salvo?2:1;
     if(!G.ammoStock||(G.ammoStock[ammo.id]||0)<need){
       showToast("Hết đạn "+ammo.id+"! Bấm X hoặc phím 1/2/3 đổi loại khác");
@@ -10604,7 +10913,7 @@ function tryPlayerFire(salvo){
     }
   }
   let fired=false;
-  const mods=p.cls.rocket?{}:{
+  const mods=p.cls.sp==="satan"?{ammoId:ammo.id,he:!!ammo.he}:p.cls.rocket?{}:{
     dmgMult:ammo.dmgMult,penMult:ammo.penMult,speedMult:ammo.speedMult,
     splash:p.cls.clsType==="spg"?(p.cls.splash||10.5)*(ammo.he?1.25:ammo.id==="HEAT"?0.55:0.8)
       :p.cls.sp==="sturm"?9.5
@@ -10655,7 +10964,7 @@ function tryPlayerFire(salvo){
   }
   if(fired){
     input.bloom=Math.min(1,input.bloom+0.18); // bắn xong vòng ngắm nở thêm
-    if(!p.cls.rocket&&G.ammoStock){G.ammoStock[ammo.id]--;renderAmmoBar();}
+    if((!p.cls.rocket||p.cls.sp==="satan")&&G.ammoStock){G.ammoStock[ammo.id]--;renderAmmoBar();}
   }
   return fired;
 }
@@ -10789,7 +11098,7 @@ function startBattle(){
   const grandEnemy=["abrams","leo2","merkava4","k2","type10","challenger3",
     "pzh2000","himars","m270","k9","type99","leclerc"];
   const pickPrem=()=>{
-    const pool=TANKS.filter(t=>t.prem&&!used.has(t.id));
+    const pool=TANKS.filter(t=>t.prem&&t.id!=="satanvip"&&!used.has(t.id)); // Satan 112 đầu đạn chỉ fen lái, bot không bốc ngẫu nhiên
     if(!pool.length)return null;
     const d=pool[(Math.random()*pool.length)|0];used.add(d.id);return d;};
   const allyDefs=G.grand?
@@ -10922,6 +11231,8 @@ function startBattle(){
     G.realistic?battle.announce:
     "Bản đồ "+currentMap.name+" — diệt sạch địch hoặc chiếm cứ điểm giữa!"+
     (selectedTank().rocket===1?" Bấm BẮN một lần là cả dàn rocket tự xả hết, hoặc bấm PHÁO BINH ngắm điểm rơi!":
+     selectedTank().sp==="satan"?" Bấm PHÁO BINH chọn khu vực rồi phóng Satan: radar quét lộ mọi địch ẩn giấu, 112 đầu đạn tự khóa từng xe địch (đạn thường 600, đạn nổ HE/HESH 900 mỗi đầu đạn)!":
+     selectedTank().sp==="flame"?" Áp sát rồi GIỮ nút BẮN phun cột lửa 54 m thiêu địch — bình nhiên liệu hết thì thả nút chờ nạp lại!":
      selectedTank().rocket===3?" Bấm PHÁO BINH chọn điểm rơi rồi phóng Sarmat lên vũ trụ, MIRV sẽ giáng xuống!":
      selectedTank().rocket===2?" Bấm PHÁO BINH ngắm điểm trên bản đồ rồi phóng tên lửa đạn đạo!":
      selectedTank().clsType==="spg"?" Bấm nút PHÁO BINH để ngắm từ trên cao!":
@@ -11451,7 +11762,10 @@ function updatePlayer(dt){
     aimTurret(p,G.aimYaw,G.aimPitch,dt);
   }
   moveTank(p,throttle,turn,dt,true);
-  if(input.fireHeld||input.keys.Space)tryPlayerFire(); // giữ BẮN/Space: nạp xong là bắn tiếp, xe vẫn chạy
+  if(input.fireHeld||input.keys.Space){
+    if(p.cls.sp==="flame")flameStream(p,dt); // giữ BẮN: phun cột lửa liên tục
+    else tryPlayerFire(); // giữ BẮN/Space: nạp xong là bắn tiếp, xe vẫn chạy
+  }
   AudioSys.setEngine(Math.abs(p.speedCur)/p.cls.speed,true,p.cls.clsType);
 }
 function updateSpotting(){
@@ -12207,7 +12521,7 @@ function renderSettings(){
     return;
   }
   if(settingsTab==="shop"){
-    const premShow=["fv183","sturmtiger","fv4005","leo2ax","rongvang","maushg"]
+    const premShow=["satanvip","flamevip","fv183","sturmtiger","fv4005","leo2ax","rongvang","maushg"]
       .map(id=>tankById(id)).filter(Boolean);
     body.innerHTML=
       '<div class="setSectionTitle">NÂNG CẤP VĨNH VIỄN — MUA BẰNG VÀNG/BẠC KIẾM TRONG TRẬN</div>'+
@@ -13447,6 +13761,8 @@ async function boot(){
       ["prem-fv183","assets/prem-fv183.glb",Object.assign({},CLASSES.td,{len:9.6})],
       ["prem-fv4005","assets/prem-fv4005.glb",Object.assign({},CLASSES.td,{len:9.4})],
       ["prem-sturmtiger","assets/prem-sturmtiger.glb",Object.assign({},CLASSES.td,{len:8.6})],
+      ["prem-satan","assets/prem-satan.glb",Object.assign({},CLASSES.spg,{len:8.6})],
+      ["prem-flame","assets/prem-flame.glb",Object.assign({},CLASSES.heavy,{len:8.4})],
       ["light","assets/tank-light.glb",CLASSES.light],
       ["medium","assets/tank-medium.glb",CLASSES.medium],
       ["heavy","assets/tank-heavy.glb",CLASSES.heavy],
@@ -13530,7 +13846,7 @@ async function boot(){
     }
     for(const key of ["light","medium","heavy","td","spg","twin","mlrs","ballistic",
         "prem-light","prem-medium","prem-heavy","prem-td","prem-spg","prem-twin",
-        "prem-fv183","prem-fv4005","prem-sturmtiger"])
+        "prem-fv183","prem-fv4005","prem-sturmtiger","prem-satan","prem-flame"])
       if(!templates[key])templates[key]=anyTank;
     if(!garageBuilt){buildGarage();buildGarageUI();garageBuilt=true;}
     showGarageTank(selectedTank());
@@ -15335,6 +15651,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   startGrand:(tankId)=>{G.mode="grand";G.grand=true;G.realistic=false;
     G.selectedTankId=tankId||"sarmat";startBattle();},
   endSarmatCam,sarmatPickLock,updatePenIndicator,tankById,fxSetMode,fxProfile,fxOpenContainer,renderLeagueSettings,
+  flameStream,satanScan,
   colliderDist:(x,z,c)=>{colliderDist(x,z,c);return{d:CD.d,nx:CD.nx,nz:CD.nz};},
   barrelBlocked:(tank,yaw)=>barrelBlocked(tank,yaw===undefined?tank.turretYaw:yaw),
   hullPenetration:tank=>{
