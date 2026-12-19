@@ -2978,7 +2978,7 @@ async function loadGLB(url){
    wubitog 234782 + Breviceps 457030, cơ khí WasabiWielder 323371/323374 +
    Rudmer_Rotteveel 457454/457456. Cắt/chuẩn hoá sẵn trong assets/sfx/. */
 const AudioSys={
-  ctx:null,muted:false,bufs:{},loading:false,engineSrc:null,engineGain:null,engineKind:null,_lastClick:0,
+  ctx:null,muted:false,bufs:{},loading:false,engineSrc:null,engineGain:null,engineKind:null,_lastClick:0,_reloadSrcs:{},_lastReloadStart:{},_lastEnemyReload:0,
   FILES:["cannon-a","cannon-b","cannon-c","cannon-d","cannon-e","cannon-f","cannon-g","cannon-h",
     "naval","cannon-heavy","boom-big","boom-med","boom-small","boom-distant","expl-small1","expl-small2",
     "rocket-mlrs","rocket-hellfire","rocket-big","engine-a","engine-b","clang-a","clang-b",
@@ -3008,8 +3008,8 @@ const AudioSys={
   },
   resume(){if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();},
   /* phát 1 mẫu thật: vol, tốc độ (cao độ), lọc trầm theo khoảng cách, trễ */
-  play(name,vol,rate,dist,delay){
-    if(!this.ctx||this.muted)return;
+  play(name,vol,rate,dist,delay,tag){
+    if(!this.ctx||this.muted)return null;
     const buf=this.bufs[name];if(!buf)return;
     const t=this.ctx.currentTime+(delay||0);
     const src=this.ctx.createBufferSource();src.buffer=buf;
@@ -3023,6 +3023,86 @@ const AudioSys={
       src.connect(lp);lp.connect(g);
     }else src.connect(g);
     g.connect(this.master);src.start(t);
+    if(tag){ // giữ nguồn tiếng nạp đạn để hủy khi xe bị phá / hết trận
+      (this._reloadSrcs[tag]=this._reloadSrcs[tag]||[]).push(src);
+      src.onended=()=>{const a=this._reloadSrcs[tag];
+        if(a){const i=a.indexOf(src);if(i>=0)a.splice(i,1);}};
+    }
+    return src;
+  },
+  cancelReload(tankId){
+    const a=this._reloadSrcs[tankId];if(!a)return;
+    for(const src of a.slice()){try{src.stop();}catch(e){}}
+    delete this._reloadSrcs[tankId];
+  },
+  /* NẠP ĐẠN THEO TỪNG GIAI ĐOẠN, tiếng cơ khí thật kéo dài đúng thời gian
+     nạp của xe: mở khóa nòng -> đẩy đạn vào buồng -> ram đạn -> (nạp xong
+     kêu chốt khóa riêng ở reloadDone). Nòng càng to tiếng càng trầm/nặng,
+     nạp tự động/băng đạn kêu cơ khí nhanh, dàn rocket kêu xì + cạch ống.
+     Xe địch ở gần cũng nghe được tiếng nạp mờ mờ, có chống kêu chồng. */
+  reloadStart(def,total,dist,isPlayer,tankId){
+    if(!this.ctx||this.muted||!total||total<0.9)return;
+    const now=performance.now();
+    if(tankId!==undefined&&now-(this._lastReloadStart[tankId]||0)<280)return;
+    if(!isPlayer){
+      if(dist>44||now-this._lastEnemyReload<450)return;
+      this._lastEnemyReload=now;
+    }
+    if(tankId!==undefined)this._lastReloadStart[tankId]=now;
+    const mm=this.caliberMm(def),tag=tankId;
+    const rate=clamp(1.28-mm/230,0.6,1.14)*(0.97+this.hash(def.id+"#r")*0.06);
+    const vol=isPlayer?0.6:0.42,d=isPlayer?0:dist;
+    const at=f=>Math.min(total-0.12,Math.max(0.08,total*f));
+    if(def.rocket){ // nạp lại dàn ống phóng: xì hơi + cạch kim loại từng ống
+      this.play("hiss",vol*0.7,0.72*rate,d,at(0.14),tag);
+      this.play("clang-b",vol*0.55,0.66*rate,d,at(0.42),tag);
+      this.play("reload-b",vol*0.8,0.82*rate,d,at(0.7),tag);
+      return;
+    }
+    if(def.magType==="clip"||def.magType==="auto"){ // nạp tự động: cơ cấu chạy ro ro
+      this.play("reload-b",vol*0.85,1.12*rate,d,at(0.12),tag);
+      this.play("click-b",vol*0.6,1.25*rate,d,at(0.38),tag);
+      this.play("reload-a",vol*0.8,1.05*rate,d,at(0.66),tag);
+      this.play("click-b",vol*0.55,0.95*rate,d,at(0.86),tag);
+      return;
+    }
+    this.play("reload-b",vol,0.88*rate,d,at(0.1),tag);          // mở khóa nòng, vỏ đạn văng
+    if(total>8){ // pháo khủng nạp lâu: tời kéo đạn + xích cạch giữa chừng
+      this.play("reload-a",vol*0.75,0.62*rate,d,at(0.3),tag);
+      this.play("clang-b",vol*0.4,0.58*rate,d,at(0.48),tag);
+    }
+    this.play("reload-a",vol*0.95,rate,d,at(total>8?0.62:0.45),tag); // đẩy đạn vào buồng
+    this.play("click-b",vol*0.85,0.72*rate,d,at(0.76),tag);     // ram đạn vào vị trí
+    if(mm>=110)this.play("clang-b",vol*0.38,0.6*rate,d,at(0.76)+0.05,tag);
+  },
+  /* NẠP XONG: chốt khóa nòng sập cạch một tiếng rõ, khác hẳn tiếng nạp */
+  reloadDone(def){
+    if(!this.ctx||this.muted)return;
+    const mm=def?this.caliberMm(def):90;
+    const rate=clamp(1.28-mm/230,0.6,1.14);
+    this.play("reload-a",0.62,rate,0);
+    this.play("click-b",0.55,0.85*rate,0,0.16);
+    if(mm>=110)this.play("clang-b",0.3,0.62*rate,0,0.04);
+  },
+  /* PHÁ XE TĂNG: nổ lớn + tháp/thân kim loại văng + sập vụn + lửa xì +
+     đạn trong xe nấu chín nổ lốp bốp mấy phát sau đó. Xe càng to/nòng
+     càng khủng nổ càng trầm và to, xa thì trầm đục + vọng tiếng dội. */
+  destroyTank(def,dist,isPlayer){
+    if(!this.ctx||this.muted)return;
+    const mm=def?this.caliberMm(def):90;
+    const big=(def&&def.hp>1750)||mm>=150;
+    const r=rand(0.94,1.05),d=isPlayer?0:dist;
+    this.play("boom-big",big?1.3:1.08,r*(big?0.8:0.9),d);
+    this.play("boom-med",0.72,r*0.88,d,0.07);
+    this.play("clang-a",0.55,r*0.6,d,0.16);        // kim loại tháp pháo/thân xe văng
+    this.play("collapse",0.5,r*0.9,d,0.3);         // mảnh vỡ sập xuống
+    this.play("rubble",0.42,r,d,0.55);
+    this.play("hiss",isPlayer?0.75:0.5,0.68*r,d,0.7); // lửa cháy xì hơi
+    const pops=big?4:3;
+    for(let i=0;i<pops;i++) // đạn nấu chín nổ phụ lốp bốp trong xác xe
+      this.play(i%2?"expl-small2":"expl-small1",0.34+Math.random()*0.16,
+        r*rand(0.78,1.08),d,1.0+i*0.55+Math.random()*0.25);
+    if(dist>60)this.play("boom-distant",0.4,0.85*r,d,0.45); // tiếng dội từ xa
   },
   hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;},
   caliberMm(def){
@@ -3092,8 +3172,11 @@ const AudioSys={
       case "treeland":this.play("wood-b",vol,r*0.75,dist);this.play("branch",vol*0.8,r*0.9,dist,0.1);return;
       case "wall":this.play("rubble",vol,r,dist);this.play("stone",vol*0.7,r*0.9,dist,0.06);return;
       case "barrel":this.play("boom-med",vol,r,dist);this.play("clang-b",vol*0.35,r*0.8,dist,0.03);return;
-      case "kill":this.play("boom-med",vol,r*0.9,dist);this.play("expl-small1",vol*0.6,r*0.8,dist,0.05);
-        this.play("clang-a",vol*0.4,r*0.7,dist,0.12);return;
+      case "kill":this.play("boom-big",vol,r*0.85,dist);this.play("boom-med",vol*0.65,r*0.9,dist,0.07);
+        this.play("clang-a",vol*0.5,r*0.62,dist,0.16);this.play("collapse",vol*0.45,r*0.9,dist,0.3);
+        this.play("hiss",vol*0.45,0.68*r,dist,0.7);
+        this.play("expl-small1",vol*0.4,r*0.85,dist,1.05);
+        this.play("expl-small2",vol*0.34,r*0.95,dist,1.6);return;
       case "splash":this.play("boom-big",vol*0.95,r*0.85,dist);this.play("rubble",vol*0.4,r,dist,0.35);return;
       case "ground":this.play("stone",vol*0.75,r*0.68,dist);this.play("expl-small1",vol*0.55,r*0.85,dist);return;
       default:
@@ -3223,6 +3306,27 @@ function distToSeg(px,pz,x1,z1,x2,z2){
   return Math.hypot(px-(x1+dx*t),pz-(z1+dz*t));
 }
 let mapFx={clouds:[],ambient:null,waterTex:null,spinners:[],beam:null};
+/* Gió wiggle: cỏ/bụi instanced đung đưa theo gió trong shader (gốc đứng
+   yên, ngọn uốn), pha theo vị trí từng bụi nên sóng gió chạy qua đồng. */
+const WIND_TIME={value:0};
+function addWindSway(mat,amp){
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uWindT=WIND_TIME;
+    sh.vertexShader="uniform float uWindT;\n"+sh.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n"+
+      "#ifdef USE_INSTANCING\n"+
+      "vec4 iposW=instanceMatrix*vec4(0.0,0.0,0.0,1.0);\n"+
+      "float swayPh=uWindT*2.1+iposW.x*0.14+iposW.z*0.11;\n"+
+      "float gustW=0.72+0.28*sin(uWindT*0.53+iposW.x*0.02);\n"+
+      "float bendW=smoothstep(0.0,1.1,position.y)*"+amp+"*gustW;\n"+
+      "transformed.x+=(sin(swayPh)+0.45*sin(swayPh*2.7))*bendW;\n"+
+      "transformed.z+=cos(swayPh*0.83)*bendW*0.6;\n"+
+      "#endif\n");
+  };
+  mat.customProgramCacheKey=()=>"windsway"+amp;
+  return mat;
+}
 /* Quintic smootherstep: đạo hàm bậc 1+2 đều về 0 ở hai đầu nên mép đồi,
    mép đường san phẳng, mép bãi đáp nối vào địa hình không còn gờ cứng
    kiểu "cắt bánh" như smoothstep bậc 3 cũ. */
@@ -3636,6 +3740,20 @@ function buildMap(mapDef){
       let r=n,g=n,b=n;
       const moist=0.5+0.5*Math.sin(x*0.021+2.1)*Math.sin(z*0.017-1.3);
       r*=0.92+moist*0.1;g*=0.95+moist*0.12;b*=0.9+moist*0.08; // damp hollows vs dry rises
+      /* TRỘN LỚP ĐỊA HÌNH kiểu Terrain Mixer: mảng đất khô/cỏ loang nhiều
+         tầng noise chồng nhau + rãnh xói mòn dọc sườn + tối ở chỗ trũng
+         (AO địa hình) — mặt đất không còn một màu phẳng lì từng vùng. */
+      const patch=vnoise(x/23+11.4,z/23-6.2),patch2=vnoise(x/6.5-4.1,z/6.5+9.3);
+      const dirtBlend=smoothstep(0.56,0.8,patch*0.72+patch2*0.28)*0.38;
+      r=lerp(r,1.14,dirtBlend);g=lerp(g,0.95,dirtBlend);b=lerp(b,0.72,dirtBlend);
+      const lush=smoothstep(0.6,0.82,1-patch)*0.3;
+      r=lerp(r,0.8,lush);g=lerp(g,1.12,lush);b=lerp(b,0.78,lush);
+      const streak=vnoise(x/3.1+31.7,z/17-8.4);
+      const erode=clamp(grad*1.25,0,0.5)*smoothstep(0.55,0.82,streak)*0.4;
+      r*=1-erode*0.55;g*=1-erode*0.5;b*=1-erode*0.42;
+      const cav=(hArr[j*N+iL]+hArr[j*N+iR]+hArr[jD*N+i]+hArr[jU*N+i])/4-h;
+      const ao=clamp(1-cav*0.5,0.84,1.07);
+      r*=ao;g*=ao;b*=ao;
       /* Sườn dốc lộ đất khô rồi đá tảng theo độ dốc liên tục (kiểu mép đồi
          WoT: cỏ -> đất vàng -> đá xám), kèm vân lớp đá theo cao độ. */
       const dry=clamp(h/7,0,0.55)+clamp(grad*1.5,0,0.55);
@@ -4959,8 +5077,8 @@ function buildMap(mapDef){
   const grassCount=Math.round((M.grass!==undefined?M.grass:700)*(IS_MOBILE?0.5:1));
   if(grassCount>0){
     const tuftGeo=decorGeometry("grass")||new THREE.ConeGeometry(0.6,1.1,7);
-    const tuftMat=new THREE.MeshStandardMaterial({vertexColors:true,
-      roughness:0.95,metalness:0,envMapIntensity:0.3,flatShading:true});
+    const tuftMat=addWindSway(new THREE.MeshStandardMaterial({vertexColors:true,
+      roughness:0.95,metalness:0,envMapIntensity:0.3,flatShading:true}),"0.085");
     track(tuftGeo,tuftMat);
     const inst=new THREE.InstancedMesh(tuftGeo,tuftMat,grassCount);
     const dummy=new THREE.Object3D(),col=new THREE.Color();
@@ -5000,8 +5118,8 @@ function buildMap(mapDef){
   const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*(IS_MOBILE?0.65:1))*1.4|0;
   if(bushCount>0){
     const bushGeo=decorGeometry("bush")||new THREE.IcosahedronGeometry(0.85,1);
-    const bushMat=new THREE.MeshStandardMaterial({vertexColors:true,
-      roughness:0.95,metalness:0,envMapIntensity:0.35,flatShading:true});
+    const bushMat=addWindSway(new THREE.MeshStandardMaterial({vertexColors:true,
+      roughness:0.95,metalness:0,envMapIntensity:0.35,flatShading:true}),"0.032");
     track(bushGeo,bushMat);
     // cụm bụi cỏ mai phục đối xứng hai phe: điểm ẩn nấp thật trên các làn đánh
     const clusterCenters=[];
@@ -5290,6 +5408,7 @@ function buildMap(mapDef){
   }
 }
 function updateMapFx(dt,t){
+  WIND_TIME.value=t*0.001;
   for(const c of mapFx.clouds){
     c.sp.position.x+=c.vx*dt;
     if(c.y0!==undefined)c.sp.position.y=c.y0+Math.sin(t*0.00022+c.ph)*2.2;
@@ -5728,7 +5847,7 @@ function createTank(team,def,name,isPlayer,x,z,heading){
     barrelT:[0,0],nextBarrel:0,lastBarrel:0,barrelRecoil:[0,0],barrelRecoilV:[0,0],
     spotted:false,spottedUntil:-99,stillT:0,coverT:0,fireT:0,trackT:0,equip:{},
     rlMult:1,viewMult:1,camoMult:1,armorMult:1,speedMult:1,turretMult:1,
-    fireTimer:0,recoil:0,recoilV:0,vel:new THREE.Vector3(),
+    fireTimer:0,cookT:[],recoil:0,recoilV:0,vel:new THREE.Vector3(),
     antenna:parts.turret.userData.antenna||null,trackMats,premRing,
     turretVel:0,pitchVel:0,antX:0,antZ:0,antVX:0,antVZ:0,wreckPitch:-0.14,
     // suspension spring state + driving inertia
@@ -6893,14 +7012,14 @@ function updateTankReload(tank,dt){
     tank.reloadT-=dt;
     if(tank.reloadT<=0&&tank.cls.magType==="single"){
       tank.ammo=1;
-      if(tank.isPlayer){AudioSys.click("reload");crewSay("reload");}
+      if(tank.isPlayer){AudioSys.reloadDone(tank.cls);crewSay("reload");}
     }
   }
   if(tank.clipReloadT>0){ // clip: whole magazine comes back at once, only when empty
     tank.clipReloadT-=dt;
     if(tank.clipReloadT<=0){
       tank.ammo=tank.cls.mag;
-      if(tank.isPlayer){AudioSys.click("reload");crewSay("reload",true);}
+      if(tank.isPlayer){AudioSys.reloadDone(tank.cls);crewSay("reload",true);}
     }
   }
   if(tank.cls.magType==="twin"){ // 2 nòng: mỗi nòng nạp độc lập, xong nòng nào bắn nòng đó
@@ -6910,7 +7029,7 @@ function updateTankReload(tank,dt){
         if(tank.barrelT[i]<=0){
           tank.barrelT[i]=0;
           tank.ammo=Math.min(2,tank.ammo+1);
-          if(tank.isPlayer){AudioSys.click("reload");
+          if(tank.isPlayer){AudioSys.reloadDone(tank.cls);
             if(tank.ammo>=2)crewSay("reload",true);}
         }
       }
@@ -6922,7 +7041,7 @@ function updateTankReload(tank,dt){
     while(head&&head.t<=0){
       tank.reloadQueue.shift();
       tank.ammo=Math.min(tank.cls.mag,tank.ammo+1);
-      if(tank.isPlayer){AudioSys.click("reload");
+      if(tank.isPlayer){AudioSys.reloadDone(tank.cls);
         if(tank.ammo>=tank.cls.mag)crewSay("reload",true);}
       head=tank.reloadQueue[0];
       if(head)head.t+=0; // next shell only starts after the previous one finished
@@ -7217,6 +7336,15 @@ function fireShell(tank,dirOverride,opts){
   }
   const distP=G.player?tank.group.position.distanceTo(G.player.group.position):0;
   AudioSys.cannon(def,tank.isPlayer?0:distP,tank.isPlayer); // pháo theo cỡ nòng + giọng riêng từng xe
+  /* tiếng nạp đạn bắt đầu ngay sau phát bắn, kéo dài đúng thời gian nạp */
+  if(!opts.autoSalvo||tank.ammo<=0){ // xả loạt: chỉ kêu nạp khi dàn đã rỗng
+    const rlTotal=def.magType==="clip"?(tank.ammo<=0?def.clipReload*(tank.rlMult||1):0):
+      def.magType==="auto"?(tank.reloadQueue.length?tank.reloadQueue[tank.reloadQueue.length-1].total:0):
+      def.magType==="twin"?(def.reload+(opts.salvo?2.5:0))*(tank.rlMult||1):
+      def.reload*(tank.rlMult||1);
+    AudioSys.reloadStart(def,rlTotal,distP,tank.isPlayer,tank.id);
+  }
+  if(tank.antenna)tank.antVX=(tank.antVX||0)+2.6; // ăng-ten giật theo phát bắn (wiggle)
   if(tank.isPlayer){G.stats.shots++;G.shake=Math.min(G.shake+(def.rocket===3?0.4:0.14),0.55);
     G.scopeKick=Math.min(0.022,(G.scopeKick||0)+0.006+def.caliber*0.007);}
   if(def.rocket===3){
@@ -7330,7 +7458,9 @@ function killTank(target,attacker){
   V1.copy(target.group.position);V1.y+=1.6;
   explosionFX(V1,true);
   const distP=G.player?target.group.position.distanceTo(G.player.group.position):0;
-  AudioSys.boom(1.15,distP,"kill");
+  AudioSys.cancelReload(target.id); // xe đã phá thì thôi tiếng nạp dở dang
+  AudioSys.destroyTank(target.cls,distP,target.isPlayer);
+  target.cookT=[1.0,1.55,2.2]; // đạn nấu chín: nổ phụ + lóe lửa trong xác xe
   // wreck look
   target.hull.traverse(o=>{if(o.isMesh){if(o.material&&o.material.transparent)o.visible=false;else o.material=wreckMat;}});
   target.wreckYaw=target.turret.rotation.y+rand(-0.85,0.85);
@@ -10217,7 +10347,16 @@ function startBattle(){
   G.lastEnemyIds=enemyDefs.map(d=>d.id);
   if(G.realistic)spawnInfantry(battle);
   else if(G.grand)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x5c6248,0x474e38]});
-  else clearInfantry();
+  else{ /* trận thường cũng có bộ binh hai phía, quân phục theo map,
+            sát thương chống tăng nhẹ hơn để không phá cân bằng 7v7 */
+    const lay=mapDef.layout||mapDef.id;
+    const infCols=(lay==="snow"||lay==="ardennes")?[0xd8dee2,0xb9c2c9,0x9aa4ac,0x7e8a92]:
+      (lay==="desert"||lay==="elalamein")?[0xb59a68,0x9a7f52,0x8a7a58,0x6e5f42]:
+      (lay==="city"||lay==="stalingrad"||lay==="berlin"||lay==="port")?
+        [0x5c6258,0x474e44,0x6a6050,0x524a3c]:
+        [0x4a5a3c,0x35422c,0x6a5c40,0x4e4430];
+    spawnInfantry({inf:infCols},{perSide:IS_MOBILE?12:18,dmgMult:0.55});
+  }
   const teamSize=allyDefs.length;
   const allyNames=shuffledNames(ALLY_NAMES),enemyNames=shuffledNames(ENEMY_NAMES);
   if(G.grand){
@@ -11112,9 +11251,10 @@ function clearInfantry(){
   }
   infantry=[];
 }
-function spawnInfantry(battle){
+function spawnInfantry(battle,opts){
   clearInfantry();
-  const perSide=IS_MOBILE?16:24,total=perSide*2;
+  opts=opts||{};
+  const perSide=opts.perSide||(IS_MOBILE?16:24),total=perSide*2;
   /* lính Blender: thân/mũ/ba lô, hai chân riêng vung ngược pha, súng riêng */
   const bodyGeo=decorGeometry("soldier-body");
   const legGeoL=decorGeometry("soldier-leg-l");
@@ -11137,6 +11277,7 @@ function spawnInfantry(battle){
       const x=lane,z=-dir*(138+rand(0,26));
       infantry.push({team,x,z,heading:dir<0?0:Math.PI,wantHeading:dir<0?0:Math.PI,
         hp:2,alive:true,speedCur:0,crouch:0,recoilT:0,
+        scale:rand(0.92,1.08),speedMul:rand(0.88,1.13),dmgMult:opts.dmgMult||1,
         phase:rand(0,TAU),shootCd:rand(0.4,2),thinkT:rand(0,0.3),target:null,
         stage:0,lane,coverT:0,deadT:0,
         stages:[104,58,12,-38,-92,-140].map(v=>dir*v)});
@@ -11176,8 +11317,8 @@ function updateInfantry(dt){
       s.deadT+=dt;
       const ft=clamp(s.deadT/0.5,0,1),fe=1-Math.pow(1-ft,3);
       _infDummy.position.set(s.x,gy+0.22*fe+Math.sin(ft*Math.PI)*0.05,s.z);
-      _infDummy.rotation.set(-(Math.PI/2-0.12)*fe,s.heading,0);
-      _infDummy.scale.setScalar(1);_infDummy.updateMatrix();
+      _infDummy.rotation.set(-(Math.PI/2-0.12)*fe,s.heading,(i%2?1:-1)*0.38*fe);
+      _infDummy.scale.setScalar(s.scale||1);_infDummy.updateMatrix();
       bodies.setMatrixAt(i,_infDummy.matrix);
       legsL.setMatrixAt(i,_infDummy.matrix);
       legsR.setMatrixAt(i,_infDummy.matrix);
@@ -11227,7 +11368,7 @@ function updateInfantry(dt){
           0.4,0.5,0xffc46a,0.95,true,0,0);
         if(Math.random()<0.55){
           t.trackT=Math.max(t.trackT||0,1.8);
-          damageTank(t,rand(5,13),null,t.group.position.clone(),"BỘ BINH CHỐNG TĂNG");
+          damageTank(t,rand(5,13)*(s.dmgMult||1),null,t.group.position.clone(),"BỘ BINH CHỐNG TĂNG");
         }
       }
     }else{
@@ -11239,7 +11380,7 @@ function updateInfantry(dt){
       else if(s.coverT>0){s.coverT-=dt;}
       else if(d>1){
         s.wantHeading=headingOf(dx,dz);
-        s.speedCur=Math.min(3.4,(s.speedCur||0)+dt*7); // tăng tốc dần, không vọt
+        s.speedCur=Math.min(3.4*(s.speedMul||1),(s.speedCur||0)+dt*7); // tăng tốc dần, không vọt
         s.x+=dx/d*s.speedCur*dt;s.z+=dz/d*s.speedCur*dt;moving=1;
         s.phase+=dt*(3+s.speedCur*2.1); // nhịp chân khớp tốc độ chạy
       }
@@ -11258,24 +11399,35 @@ function updateInfantry(dt){
     // đứng bắn / nấp bụi thì khom người xuống, chạy thì thẳng người lao tới
     const wantCrouch=moving?0:0.85;
     s.crouch=(s.crouch||0)+(wantCrouch-(s.crouch||0))*(1-Math.exp(-dt*6));
-    const runF=clamp((s.speedCur||0)/3.4,0,1);
-    const bob=runF*Math.abs(Math.sin(s.phase))*0.09;
+    const runF=clamp((s.speedCur||0)/(3.4*(s.speedMul||1)),0,1);
+    const bob=runF*Math.abs(Math.sin(s.phase))*0.1;
     const crouchY=s.crouch*0.3;
-    const lean=0.03+runF*0.16+s.crouch*0.22+s.recoilT*0.1;
-    _infDummy.position.set(s.x,gy+bob-crouchY,s.z);
-    _infDummy.rotation.set(lean,s.heading,Math.sin(s.phase)*0.07*runF);
-    _infDummy.scale.setScalar(1);_infDummy.updateMatrix();
+    const lean=0.03+runF*0.17+s.crouch*0.22+s.recoilT*0.1;
+    /* chu kỳ chạy kiểu Mixamo: thân lắc ngang theo nhịp chân, vai xoay
+       ngược pha chân, đứng yên thì thở nhẹ, ngắm bắn thì súng rung nhỏ */
+    const swayLat=Math.sin(s.phase)*0.055*runF;
+    const px=s.x+Math.cos(s.heading)*swayLat,pz=s.z-Math.sin(s.heading)*swayLat;
+    const breath=moving?0:Math.sin(G.elapsed*1.9+i*2.3)*0.012;
+    const sc=s.scale||1;
+    _infDummy.position.set(px,gy+bob-crouchY,pz);
+    _infDummy.rotation.set(lean,s.heading+Math.sin(s.phase)*0.09*runF,
+      Math.sin(s.phase)*0.08*runF);
+    _infDummy.scale.set(sc,sc*(1+breath),sc);_infDummy.updateMatrix();
     bodies.setMatrixAt(i,_infDummy.matrix);
-    // súng giật lùi theo phát bắn
+    // súng: giật lùi khi bắn, bơm theo nhịp chạy, rung nhẹ khi ngắm
+    const pump=Math.sin(s.phase)*0.07*runF-s.recoilT*0.12;
+    const aimSway=moving?0:Math.sin(G.elapsed*2.6+i*1.9)*0.014;
     _infDummy.position.set(
-      s.x+Math.sin(s.heading)*s.recoilT*0.1,gy+bob-crouchY,
-      s.z+Math.cos(s.heading)*s.recoilT*0.1);
-    _infDummy.rotation.set(lean+s.recoilT*0.16,s.heading,Math.sin(s.phase)*0.07*runF);
-    _infDummy.updateMatrix();
+      px+Math.sin(s.heading)*pump,gy+bob-crouchY+aimSway,
+      pz+Math.cos(s.heading)*pump);
+    _infDummy.rotation.set(lean+s.recoilT*0.16+aimSway*2,s.heading+Math.sin(s.phase)*0.09*runF,
+      Math.sin(s.phase)*0.08*runF);
+    _infDummy.scale.setScalar(sc);_infDummy.updateMatrix();
     rifles.setMatrixAt(i,_infDummy.matrix);
     // hai chân vung ngược pha; khom người thì gập gối về trước
-    const swing=Math.sin(s.phase)*0.68*runF;
-    _infDummy.position.set(s.x,gy+0.85+bob-crouchY,s.z);
+    const swing=Math.sin(s.phase)*0.72*runF;
+    _infDummy.scale.setScalar(sc);
+    _infDummy.position.set(px,gy+(0.85+bob-crouchY)*sc,pz);
     _infDummy.rotation.set(swing+s.crouch*0.55,s.heading,0);
     _infDummy.updateMatrix();
     legsL.setMatrixAt(i,_infDummy.matrix);
@@ -11370,6 +11522,16 @@ function updateBattle(dt){
       }
     }else if(t.fireTimer>0){
       t.fireTimer-=dt;
+      if(t.cookT&&t.cookT.length){ // nổ phụ đạn nấu chín, khớp tiếng lốp bốp
+        t.cookT=t.cookT.map(v=>v-dt);
+        if(t.cookT[0]<=0){
+          t.cookT.shift();
+          V1.copy(t.group.position);V1.y+=2.0;
+          spawnParticle(V1,V2.set(rand(-0.6,0.6),rand(3,5),rand(-0.6,0.6)),
+            0.42,2.6,0xffc46a,0.95,true,2.2,0.4,{col2:0x8a2e12});
+          sparkFX(V1,null,9);flashLight(t.group.position,170);
+        }
+      }
       if(Math.random()<dt*16){
         V1.copy(t.group.position);V1.x+=rand(-1.2,1.2);V1.z+=rand(-1.2,1.2);V1.y+=1.8;
         spawnParticle(V1,V2.set(rand(-0.5,0.5),rand(2,4),rand(-0.5,0.5)),
@@ -11511,13 +11673,14 @@ function animateFrame(){
     if(window.__flag){
       const fl=window.__flag,fpos=fl.geometry.attributes.position;
       const fbase=fl.userData.base,tF=performance.now()*0.001;
+      const gust=0.72+0.5*Math.max(0,Math.sin(tF*0.9)+0.4*Math.sin(tF*2.3)); // gió giật từng cơn
       for(let i=0;i<fpos.count;i++){
         const bx=fbase[i*3],amp=(bx+1.8)/3.6; // pinned at pole, free at fly end
-        fpos.setZ(i,Math.sin(bx*2.1-tF*7)*0.22*amp+Math.sin(bx*4.3-tF*11)*0.07*amp);
-        fpos.setY(i,fbase[i*3+1]+Math.sin(bx*1.6-tF*5.2)*0.06*amp);
+        fpos.setZ(i,(Math.sin(bx*2.1-tF*7)*0.22+Math.sin(bx*4.3-tF*11)*0.07)*amp*gust);
+        fpos.setY(i,fbase[i*3+1]+Math.sin(bx*1.6-tF*5.2)*0.06*amp*gust);
       }
       fpos.needsUpdate=true;
-      fl.rotation.y=Math.sin(tF*0.7)*0.18;
+      fl.rotation.y=Math.sin(tF*0.7)*0.18+Math.sin(tF*1.9)*0.05*gust;
     }
     if(window.__capRing)window.__capRing.material.opacity=0.6+Math.sin(performance.now()*0.004)*0.3;
     renderer.render(scene,camera);
@@ -13077,7 +13240,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   MAPS,TANKS,mapFx,useAbility,toggleLock,AMMO_TYPES,deploySmoke,
   sniperSpots:()=>sniperSpots,hills:()=>hills,
   EQUIPMENT,ammoLoadout,equipLoadout,concealmentAt,detectionRange,
-  infantry:()=>infantry,selectAmmoSlot,renderAmmoBar,HIST_BATTLES,battleById,renderMapGrid,
+  infantry:()=>infantry,AudioSys,selectAmmoSlot,renderAmmoBar,HIST_BATTLES,battleById,renderMapGrid,
   fps:()=>G.fps,
   drawCalls:()=>renderer.info.render.calls,
   triangles:()=>renderer.info.render.triangles,
