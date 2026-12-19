@@ -2212,20 +2212,20 @@ const MAPS=[
   sw:"linear-gradient(180deg,#92bace 0 38%,#416b8e 38% 58%,#6e706d 58% 100%)"},
 ];
 const MAP_FX={
- village:{zen:0x47678a,hor:0xb4bfba,exposure:1.0,dust:0x9a8a62,ambient:"pollen",
+ village:{zen:0x4a7fb8,hor:0xcfe0e2,exposure:1.1,dust:0x9a8a62,ambient:"pollen",
    groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:2.0,grass:1000,bushes:54},
- desert:{zen:0x5d7d9c,hor:0xd8c49c,exposure:1.02,dust:0xd8ba7e,ambient:"sand",
+ desert:{zen:0x5f96c4,hor:0xe8d8b0,exposure:1.1,dust:0xd8ba7e,ambient:"sand",
    groundKind:"sandGround",roadKind:"sandRoad",hillAmp:2.9,grass:170,bushes:26,sunOff:[60,122,30]},
- snow:{zen:0x5f7d9c,hor:0xc3ccd2,exposure:0.97,dust:0xe8f0f5,ambient:"snow",
+ snow:{zen:0x6d9cc4,hor:0xdce8ee,exposure:1.08,dust:0xe8f0f5,ambient:"snow",
    groundKind:"snowGround",roadKind:"snowRoad",hillAmp:1.7,grass:280,bushes:36,sunOff:[70,96,45]},
- city:{zen:0x4d5a72,hor:0xc49a76,exposure:0.99,dust:0x9a8a74,ambient:"dust",
+ city:{zen:0x5d7ca6,hor:0xe0bc92,exposure:1.09,dust:0x9a8a74,ambient:"dust",
    groundKind:"asphaltGround",roadKind:"asphaltRoad",hillAmp:0.45,grass:100,bushes:16,
    sunOff:[98,52,34],fog:0xb08d6c,sun:0xe8b183,sunI:2.55},
- forest:{zen:0x3d5c6e,hor:0x9db3a4,exposure:0.98,dust:0x6d7f4a,ambient:"leaves",
+ forest:{zen:0x4d84a8,hor:0xc2d8c4,exposure:1.1,dust:0x6d7f4a,ambient:"leaves",
    groundKind:"forestGround",roadKind:"dirtRoad",hillAmp:2.5,grass:1200,bushes:92,sunOff:[55,106,35]},
- port:{zen:0x40668a,hor:0xaebfc2,exposure:1.0,dust:0x9aa096,ambient:"spray",sea:"east",
+ port:{zen:0x4784bc,hor:0xcfe2e4,exposure:1.1,dust:0x9aa096,ambient:"spray",sea:"east",
    groundKind:"portGround",roadKind:"asphaltRoad",hillAmp:0.3,grass:60,bushes:10,sunOff:[76,112,40],layoutScale:1.78},
- kursk:{zen:0x47678a,hor:0xb8c0ba,exposure:1.0,dust:0xa89468,ambient:"pollen",
+ kursk:{zen:0x4a7fb8,hor:0xd4e2dc,exposure:1.1,dust:0xa89468,ambient:"pollen",
    groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:1.55,grass:850,bushes:30,sunOff:[66,118,36]}
 };
 for(const m of MAPS)Object.assign(m,MAP_FX[m.id]||{});
@@ -2967,7 +2967,7 @@ function setSky(mesh,zen,hor,sunCol){
   mesh.material.uniforms.uHor.value.set(hor);
   mesh.material.uniforms.uSunCol.value.set(sunCol);
 }
-const skyDome=makeSkyMesh(0x47678a,0xb4bfba,SUN_DIR,0xfff2d8);
+const skyDome=makeSkyMesh(0x4a7fb8,0xcfe0e2,SUN_DIR,0xfff2d8);
 scene.add(skyDome);
 const garageSky=makeSkyMesh(0x141a12,0x2a3324,new THREE.Vector3(0.4,0.8,0.4).normalize(),0xffe6b0,300);
 garageScene.add(garageSky);
@@ -3790,11 +3790,12 @@ function buildMap(mapDef){
 
   scene.background.set(M.hor||M.sky);
   scene.fog.color.set(M.fog);scene.fog.near=M.fogNear*1.0;scene.fog.far=M.fogFar*1.12;
-  sunLight.color.set(M.sun);sunLight.intensity=M.sunI;
+  sunLight.color.set(M.sun);sunLight.intensity=M.sunI*1.12;
   if(M.sunOff)sunLight.position.set(M.sunOff[0],M.sunOff[1],M.sunOff[2]);
-  if(sceneHemi){sceneHemi.color.set(M.hemiSky);sceneHemi.groundColor.set(M.hemiGnd);sceneHemi.intensity=0.45;}
+  if(sceneHemi){sceneHemi.color.set(M.hemiSky);sceneHemi.groundColor.set(M.hemiGnd);sceneHemi.intensity=0.62;}
   renderer.toneMappingExposure=(M.exposure||1.0)*(typeof SETTINGS!=="undefined"?SETTINGS.brightness:1);
   setSky(skyDome,M.zen||M.sky,M.hor||M.fog,M.sun);
+  skyDome.material.uniforms.uSpace.value=0; // trận mới luôn trời ngày, không dính sao đêm trận trước
   if(M.sunOff)skyDome.material.uniforms.uSunDir.value
     .set(M.sunOff[0],M.sunOff[1],M.sunOff[2]).normalize();
   else skyDome.material.uniforms.uSunDir.value.copy(SUN_DIR);
@@ -14078,7 +14079,7 @@ function renderLeagueSettings(body){
     seg("weather",[["auto","TỰ ĐỘNG"],["clear","TRỜI QUANG"],["rain","MƯA"],["fog","SƯƠNG MÙ"],["sand","BÃO CÁT"],["snow","TUYẾT RƠI"]],f.weather)+
     '<div style="height:8px"></div>'+
     seg("night",[["auto","ĐÊM TỰ ĐỘNG"],["off","BAN NGÀY"],["on","ĐÁNH ĐÊM"]],f.night)+
-    '<div class="sDesc" style="margin-top:6px">Mưa/sương/bão cát/tuyết và đêm làm ngắn tầm phát hiện; đánh đêm xe fen bật đèn pha quét đường.</div>'+
+    '<div class="sDesc" style="margin-top:6px">Mặc định trời quang ban ngày, mưa/sương/bão cát/tuyết và đêm chỉ thỉnh thoảng mới gặp — muốn cố định thì chọn ở trên. Thời tiết xấu/đêm làm ngắn tầm phát hiện; đánh đêm xe fen bật đèn pha quét đường.</div>'+
     '<div class="setSectionTitle" style="margin-top:16px">REPLAY TRẬN TRƯỚC</div>'+
     (f.replays.length?
       '<div class="segRow">'+replays+'</div>'+
@@ -14223,13 +14224,16 @@ function fxWeatherFor(mapDef){
   let weather=f.weather;
   if(weather==="auto"){
     const r=Math.random();
-    if(lay==="desert"||lay==="elalamein")weather=r<0.34?"sand":r<0.5?"fog":"clear";
-    else if(lay==="snow"||lay==="ardennes")weather=r<0.42?"snow":r<0.58?"fog":"clear";
-    else if(lay==="forest")weather=r<0.36?"rain":r<0.62?"fog":"clear";
-    else if(lay==="port")weather=r<0.3?"rain":r<0.52?"fog":"clear";
-    else weather=r<0.24?"rain":r<0.4?"fog":"clear";
+    // mặc định trời quang ban ngày là chính (~80-85%); mưa/sương/bão cát/
+    // tuyết chỉ thỉnh thoảng mới gặp, muốn cố định thì chọn trong GIẢI ĐẤU
+    if(lay==="desert"||lay==="elalamein")weather=r<0.12?"sand":r<0.18?"fog":"clear";
+    else if(lay==="snow"||lay==="ardennes")weather=r<0.16?"snow":r<0.22?"fog":"clear";
+    else if(lay==="forest")weather=r<0.12?"rain":r<0.2?"fog":"clear";
+    else if(lay==="port")weather=r<0.1?"rain":r<0.17?"fog":"clear";
+    else weather=r<0.09?"rain":r<0.15?"fog":"clear";
   }
-  const night=f.night==="on"||(f.night==="auto"&&Math.random()<0.25);
+  const night=f.night==="on"||(f.night==="auto"&&Math.random()<0.1);
+  if(night&&f.weather==="auto")weather="clear"; // tự động: đêm thì trời quang, không chồng mưa + tối
   return{weather,night};
 }
 const FX_WEATHER_NAME={clear:"Trời quang",rain:"Mưa",fog:"Sương mù",sand:"Bão cát",snow:"Tuyết rơi"};
@@ -14240,11 +14244,11 @@ function fxApplyEnvironment(mapDef){
   st.viewMult=1;
   const fogBase=G.fogBase?G.fogBase.slice():[scene.fog.near,scene.fog.far];
   let near=fogBase[0],far=fogBase[1];
-  if(env.weather==="rain"){near*=0.55;far*=0.62;st.viewMult*=0.82;}
-  else if(env.weather==="fog"){near*=0.3;far*=0.42;st.viewMult*=0.68;}
-  else if(env.weather==="sand"){near*=0.38;far*=0.5;st.viewMult*=0.72;}
-  else if(env.weather==="snow"){near*=0.5;far*=0.6;st.viewMult*=0.8;}
-  if(env.night){near*=0.7;far*=0.82;st.viewMult*=0.78;}
+  if(env.weather==="rain"){near*=0.68;far*=0.74;st.viewMult*=0.82;}
+  else if(env.weather==="fog"){near*=0.42;far*=0.55;st.viewMult*=0.68;}
+  else if(env.weather==="sand"){near*=0.5;far*=0.62;st.viewMult*=0.72;}
+  else if(env.weather==="snow"){near*=0.62;far*=0.72;st.viewMult*=0.8;}
+  if(env.night){near*=0.8;far*=0.88;st.viewMult*=0.78;}
   scene.fog.near=near;scene.fog.far=far;
   G.fogBase=[near,far]; // các hệ thống reset sương giữ nguyên thời tiết
   st.envSaved={
@@ -14256,36 +14260,35 @@ function fxApplyEnvironment(mapDef){
     fogCol:scene.fog.color.getHex()};
   if(env.night){
     // đêm trăng sáng kiểu WoT: vẫn đọc được địa hình/xe/núi, không đen sì
-    sunLight.intensity*=0.52;sunLight.color.setHex(0xaec6e8);
-    if(sceneHemi){sceneHemi.intensity=0.42;
-      sceneHemi.color.setHex(0x8fa8c8);sceneHemi.groundColor.setHex(0x3d4a34);}
-    renderer.toneMappingExposure*=0.95;
-    scene.fog.color.setHex(0x46566a);
-    setSky(skyDome,0x1a2c47,0x51657c,0xcfe0f4);
-    skyDome.material.uniforms.uSpace.value=0.3; // sao đêm
+    sunLight.intensity*=0.68;sunLight.color.setHex(0xaec6e8);
+    if(sceneHemi){sceneHemi.intensity=0.55;
+      sceneHemi.color.setHex(0x9db4d4);sceneHemi.groundColor.setHex(0x46543c);}
+    scene.fog.color.setHex(0x55687e);
+    setSky(skyDome,0x2c4470,0x7086a4,0xcfe0f4);
+    skyDome.material.uniforms.uSpace.value=0.22; // sao đêm
     if(typeof mapFx!=="undefined"){
       st.cloudSaved=[];
       for(const c of mapFx.clouds){
         if(c.sp&&c.sp.material){
           st.cloudSaved.push({m:c.sp.material,col:c.sp.material.color.getHex(),
             op:c.sp.material.opacity,ei:c.sp.material.emissiveIntensity});
-          c.sp.material.color.setHex(0x5d6d80);
-          c.sp.material.emissiveIntensity=0.03;c.sp.material.opacity*=0.65;}
+          c.sp.material.color.setHex(0x74869c);
+          c.sp.material.emissiveIntensity=0.03;c.sp.material.opacity*=0.8;}
       }
     }
   }else if(env.weather==="fog"||env.weather==="rain"){
-    sunLight.intensity*=0.72;
-    if(sceneHemi)sceneHemi.intensity*=0.85;
-    scene.fog.color.setHex(env.weather==="fog"?0xb9c0b8:0x8b98a0);
-    setSky(skyDome,0x5d6d78,0xaeb6ae,0xd8e2ea);
+    sunLight.intensity*=0.86;
+    if(sceneHemi)sceneHemi.intensity*=0.96;
+    scene.fog.color.setHex(env.weather==="fog"?0xc6cec4:0xa8b6ba);
+    setSky(skyDome,0x7f96a6,0xc9d4cc,0xd8e2ea);
   }else if(env.weather==="sand"){
-    sunLight.intensity*=0.85;sunLight.color.setHex(0xffd9a0);
-    scene.fog.color.setHex(0xc9a86a);
-    setSky(skyDome,0x8a7a52,0xd8ba7e,0xffe2ae);
+    sunLight.intensity*=0.92;sunLight.color.setHex(0xffd9a0);
+    scene.fog.color.setHex(0xd8bc82);
+    setSky(skyDome,0xa8915e,0xe6cc96,0xffe2ae);
   }else if(env.weather==="snow"){
-    sunLight.intensity*=0.88;
-    scene.fog.color.setHex(0xc8d2da);
-    setSky(skyDome,0x7d94ac,0xd4dde4,0xffffff);
+    sunLight.intensity*=0.94;
+    scene.fog.color.setHex(0xd6e2ea);
+    setSky(skyDome,0x93aec4,0xe2ecf2,0xffffff);
   }
   // hạt mưa/tuyết/cát quanh người chơi
   if(env.weather!=="clear"){
