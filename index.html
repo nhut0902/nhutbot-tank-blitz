@@ -1390,6 +1390,73 @@
       max-width:58vw}
     #toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 292px)}
   }
+
+  /* ---- THANH ĐẠN RIÊNG DẠNG TASKBAR KÉO RA (19/12): đạn tách hẳn khỏi
+     panel máu, thu gọn thành tay cầm ở mép phải — kéo tay cầm sang trái
+     (hoặc chạm) là thanh đạn trượt ra, chọn xong tự thu vào. Nhờ vậy
+     panel máu không còn đè nút PHÁO BINH của xe pháo tự hành nữa;
+     nút PHÁO BINH xếp ngay trên nút kính ngắm, luôn lộ và bấm được ---- */
+  #btnArty{z-index:8}
+  #ammoTaskbar{--ammoHandleW:58px;position:absolute;right:0;top:62%;z-index:9;
+    display:flex;align-items:stretch;pointer-events:none;
+    transform:translate(calc(100% - var(--ammoHandleW)),-50%);
+    transition:transform .3s cubic-bezier(.22,1.15,.36,1);
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+  #ammoTaskbar.open{transform:translate(0,-50%)}
+  #ammoTaskbar.dragging{transition:none}
+  #ammoTaskHandle{touch-action:none;pointer-events:auto;flex:none;
+    width:var(--ammoHandleW);padding:7px 2px 6px;cursor:grab;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    border:1.5px solid rgba(223,192,124,.75);border-right:0;
+    border-radius:14px 0 0 14px;color:#e8d5a0;font-weight:900;line-height:1.12;
+    background:linear-gradient(180deg,rgba(74,56,16,.94),rgba(24,20,8,.94))}
+  #ammoTaskHandle:active{cursor:grabbing}
+  #ammoTaskHandle .atChev{width:17px;height:17px;fill:none;stroke:#dfc07c;
+    stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+    animation:atPull 1.6s ease-in-out infinite}
+  #ammoTaskbar.open #ammoTaskHandle .atChev{transform:rotate(180deg);animation:none}
+  @keyframes atPull{0%,100%{transform:translateX(2px)}50%{transform:translateX(-3px)}}
+  #ammoTaskIcon{width:29px;height:29px;object-fit:contain;pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+  #ammoTaskHandle .atName{font-size:11px;letter-spacing:.14em;color:#fff3cf}
+  #ammoTaskCur{font-size:10.5px;color:#dfc07c;white-space:nowrap}
+  #ammoTaskHandle .atPull{font-size:8.5px;letter-spacing:.18em;color:#c9d4a8}
+  #ammoTaskPanel{pointer-events:auto;visibility:hidden;
+    transition:visibility 0s linear .3s;
+    background:linear-gradient(180deg,rgba(26,32,15,.95),rgba(10,13,5,.95));
+    border:1.5px solid rgba(223,192,124,.55);border-right:0;
+    border-radius:0;padding:7px 9px 8px 8px}
+  #ammoTaskbar.open #ammoTaskPanel,#ammoTaskbar.dragging #ammoTaskPanel{
+    visibility:visible;transition-delay:0s}
+  #ammoTaskPanel .atTitle{font-size:10px;font-weight:900;letter-spacing:.16em;
+    color:#e8d5a0;white-space:nowrap}
+  #ammoTaskPanel .atTitle span{letter-spacing:.02em;color:#a9c48a;font-size:9.5px}
+  #ammoTaskbar #ammoBar{margin-top:4px;gap:6px}
+  #ammoTaskbar .ammoBtn{flex:1 1 0;min-width:68px;min-height:56px;
+    padding:4px 4px 3px;border-radius:5px 13px 5px 13px}
+  #ammoTaskbar .ammoBtn .shellIcon{width:28px;height:28px}
+  @media (orientation:portrait){
+    #ammoTaskbar{--ammoHandleW:54px;top:calc(50% + 52px)}
+    #ammoTaskbar .ammoBtn{min-width:60px;min-height:54px;font-size:12px}
+    /* panel máu gọn lại (không còn hàng đạn) và nhấc lên trên cụm nút
+       bắn/kính/pháo binh — nút PHÁO BINH nằm trên kính ngắm, không bị che */
+    #hud #playerBar{width:min(214px,56vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 154px)!important}
+    #hud #btnArty{width:56px;height:56px;right:116px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 88px)}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    /* tay cầm dưới minimap, thanh kéo ra không đè nút BẮN; PHÁO BINH
+       xếp trên kính ngắm như màn dọc cho khỏi bị panel máu che mép */
+    #ammoTaskbar{--ammoHandleW:54px;top:164px}
+    #ammoTaskbar .ammoBtn{min-width:60px;min-height:52px;font-size:12px}
+    #hud #btnArty{width:54px;height:54px;right:114px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #ammoTaskbar{transition:none}
+    #ammoTaskHandle .atChev{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -1486,7 +1553,7 @@
     Đạn xuyên cây/tường, giáp nghiêng có thể <b>nảy giáp</b>. Diệt sạch địch hoặc chiếm cứ điểm giữa để thắng!</div>
     <div style="margin-top:6px"><b>Kỹ năng</b> (nút bên phải / phím): <b>KHÓI</b> Q ngụy trang cắt tầm nhìn địch ·
     <b>SỬA</b> R hồi máu 5 giây · <b>TỐC</b> E tăng tốc 4 giây · <b>KHÓA</b> T khóa mục tiêu tự bám ngắm ·
-    <b>ĐẠN</b> X đổi AP / HE nổ diện rộng / APCR xuyên giáp. Xe <b>Katyusha/MLRS</b> bấm BẮN <b>một lần</b> là rocket tự xả hết cả dàn (Katyusha 16 quả),
+    <b>ĐẠN</b> X đổi AP / HE nổ diện rộng / APCR xuyên giáp, hoặc <b>kéo thanh ĐẠN ở mép phải</b> ra chọn loại đạn (chọn xong thanh tự thu vào, không che nút PHÁO BINH của xe pháo tự hành). Xe <b>Katyusha/MLRS</b> bấm BẮN <b>một lần</b> là rocket tự xả hết cả dàn (Katyusha 16 quả),
     <b>Scud</b> bấm PHÁO BINH ngắm trên bản đồ rồi phóng tên lửa đạn đạo,
     <b>RS-28 Sarmat</b> phóng thẳng lên ngoài khí quyển rồi tách 6 đầu đạn MIRV rơi xuống điểm ngắm pháo binh.
     Xe <b>2 nòng</b> (ST-II, Object 703-II, IS-2-II) giữ BẮN bắn luân phiên 2 nòng, mỗi nòng nạp riêng;
@@ -1690,10 +1757,26 @@
     <div id="reloadTxt">SẴN SÀNG BẮN</div>
     <div id="ammoPips"></div>
     <div id="ammoLabel"></div>
-    <div id="ammoBar"></div>
     <div id="stealthTxt"></div>
     <div id="wotLog"></div>
     <div id="modPanel"></div>
+  </div>
+
+  <!-- thanh đạn riêng dạng taskbar: thu gọn ở mép phải, kéo tay cầm
+       sang trái (hoặc chạm) để trượt ra đổi đạn, chọn xong tự thu vào -->
+  <div id="ammoTaskbar" aria-label="Thanh đạn kéo ra để đổi đạn">
+    <button id="ammoTaskHandle" type="button" aria-expanded="false"
+      aria-controls="ammoTaskPanel" aria-label="Kéo ra để đổi đạn">
+      <svg class="atChev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+      <img id="ammoTaskIcon" src="assets/icons/shell-ap.png" alt="" aria-hidden="true" draggable="false">
+      <span class="atName">ĐẠN</span>
+      <span id="ammoTaskCur">AP ×0</span>
+      <span class="atPull">KÉO RA</span>
+    </button>
+    <div id="ammoTaskPanel">
+      <div class="atTitle">ĐỔI ĐẠN <span>· chọn xong tự thu vào</span></div>
+      <div id="ammoBar"></div>
+    </div>
   </div>
 
   <div id="joyZone"><div id="joyBase"><i class="jArr up"></i><i class="jArr down"></i><i class="jArr left"></i><i class="jArr right"></i><div id="joyKnob"></div></div><div id="joyLabel">JOYSTICK LÁI</div></div>
@@ -9936,6 +10019,7 @@ function setupInput(){
     if(el)el.addEventListener("pointerdown",e=>{e.preventDefault();useAbility(kind);});
   }
   $("btnArty").addEventListener("pointerdown",e=>{e.preventDefault();setArty(!G.artyMode);});
+  initAmmoTaskbar(); // thanh đạn taskbar mép phải: kéo ra đổi đạn
   $("btnRotateGarage").addEventListener("click",goLandscape);
   $("btnRotateHud").addEventListener("click",()=>requestLandscapeLock());
   $("btnRotateBlock").addEventListener("click",()=>requestLandscapeLock());
@@ -10216,10 +10300,73 @@ function currentAmmo(){
   const types=G.ammoTypes&&G.ammoTypes.length?G.ammoTypes:["AP"];
   return ammoById(types[clamp(G.ammoIdx||0,0,types.length-1)]);
 }
+/* Thanh đạn taskbar mép phải: mặc định thu gọn chỉ lộ tay cầm ghi loại
+   đạn đang nạp; kéo tay cầm sang trái (hoặc chạm) để trượt ra đổi đạn,
+   chọn xong tự thu vào — panel máu không còn đè nút PHÁO BINH nữa. */
+let ammoTaskOpen=false,ammoTaskDrag=null,ammoTaskCloseTimer=null;
+function setAmmoTaskbar(open){
+  ammoTaskOpen=!!open;
+  clearTimeout(ammoTaskCloseTimer);ammoTaskCloseTimer=null;
+  const bar=$("ammoTaskbar"),handle=$("ammoTaskHandle"),panel=$("ammoTaskPanel");
+  if(!bar||!handle||!panel)return;
+  bar.classList.remove("dragging");
+  bar.style.transform="";
+  bar.classList.toggle("open",ammoTaskOpen);
+  handle.setAttribute("aria-expanded",ammoTaskOpen?"true":"false");
+  handle.setAttribute("aria-label",ammoTaskOpen?"Thu thanh đạn vào":"Kéo ra để đổi đạn");
+  const pull=handle.querySelector(".atPull");
+  if(pull)pull.textContent=ammoTaskOpen?"THU VÀO":"KÉO RA";
+  panel.setAttribute("aria-hidden",ammoTaskOpen?"false":"true");
+  try{panel.inert=!ammoTaskOpen;}catch(err){}
+}
+function initAmmoTaskbar(){
+  const bar=$("ammoTaskbar"),handle=$("ammoTaskHandle"),panel=$("ammoTaskPanel");
+  if(!bar||!handle||!panel||handle.dataset.ready)return;
+  handle.dataset.ready="1";
+  // chạm vào nền thanh đạn không thành vuốt ngắm
+  panel.addEventListener("pointerdown",e=>e.stopPropagation());
+  handle.addEventListener("pointerdown",e=>{
+    e.preventDefault();e.stopPropagation();
+    clearTimeout(ammoTaskCloseTimer);ammoTaskCloseTimer=null;
+    const closedX=Math.max(0,bar.offsetWidth-handle.offsetWidth);
+    ammoTaskDrag={id:e.pointerId,startX:e.clientX,closedX:closedX,
+      startOffset:ammoTaskOpen?0:closedX,offset:ammoTaskOpen?0:closedX,moved:0};
+    bar.classList.add("dragging");
+    try{handle.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  handle.addEventListener("pointermove",e=>{
+    const d=ammoTaskDrag;
+    if(!d||e.pointerId!==d.id)return;
+    e.preventDefault();e.stopPropagation();
+    d.moved=Math.max(d.moved,Math.abs(e.clientX-d.startX));
+    d.offset=clamp(d.startOffset+(e.clientX-d.startX),0,d.closedX);
+    bar.style.transform="translate("+d.offset+"px,-50%)";
+  });
+  const endDrag=e=>{
+    const d=ammoTaskDrag;
+    if(!d||e.pointerId!==d.id)return;
+    ammoTaskDrag=null;
+    e.preventDefault();e.stopPropagation();
+    if(e.type==="pointercancel"){setAmmoTaskbar(ammoTaskOpen);return;}
+    // chạm nhẹ = mở/thu, kéo qua nửa thanh = chốt theo hướng kéo
+    if(d.moved<7)setAmmoTaskbar(!ammoTaskOpen);
+    else setAmmoTaskbar(d.offset<d.closedX*0.5);
+  };
+  handle.addEventListener("pointerup",endDrag);
+  handle.addEventListener("pointercancel",endDrag);
+  // bàn phím (Enter/Space) vẫn mở/thu được; click chuột đã xử lý ở pointerup
+  handle.addEventListener("click",e=>{if(e.detail===0)setAmmoTaskbar(!ammoTaskOpen);});
+  setAmmoTaskbar(false);
+}
 function renderAmmoBar(){
   const bar=$("ammoBar");if(!bar)return;
-  const p=G.player;
-  if(!p||p.cls.rocket||!G.ammoTypes){bar.innerHTML="";return;}
+  const p=G.player,taskbar=$("ammoTaskbar");
+  if(!p||p.cls.rocket||!G.ammoTypes){
+    bar.innerHTML="";
+    if(taskbar){taskbar.classList.add("hidden");setAmmoTaskbar(false);}
+    return;
+  }
+  if(taskbar)taskbar.classList.remove("hidden");
   bar.innerHTML=G.ammoTypes.map((id,i)=>{
     const n=G.ammoStock?G.ammoStock[id]||0:0;
     return '<button class="ammoBtn'+(i===G.ammoIdx?" on":"")+(n<=0?" empty":"")+
@@ -10229,11 +10376,22 @@ function renderAmmoBar(){
   }).join("");
   bar.querySelectorAll("[data-ammo-slot]").forEach(b=>
     b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
-      selectAmmoSlot(+b.dataset.ammoSlot);}));
+      const slot=+b.dataset.ammoSlot;
+      const ok=!G.ammoStock||G.ammoStock[G.ammoTypes[slot]]>0;
+      selectAmmoSlot(slot);
+      // chọn được đạn thì thanh tự thu vào trả màn hình; hết đạn thì giữ
+      // thanh mở để fen chọn loại khác
+      if(ok&&ammoTaskOpen){
+        clearTimeout(ammoTaskCloseTimer);
+        ammoTaskCloseTimer=setTimeout(()=>setAmmoTaskbar(false),240);
+      }}));
   const at=$("ammoType");
   if(at)at.textContent=currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0);
   const ai=$("abAmmoIcon");
   if(ai&&ai.getAttribute("src")!==currentAmmo().icon)ai.src=currentAmmo().icon;
+  const ti=$("ammoTaskIcon"),tc=$("ammoTaskCur");
+  if(ti&&ti.getAttribute("src")!==currentAmmo().icon)ti.src=currentAmmo().icon;
+  if(tc)tc.textContent=currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0);
 }
 function selectAmmoSlot(i){
   if(!G.ammoTypes||i<0||i>=G.ammoTypes.length)return;
@@ -10723,6 +10881,7 @@ function startBattle(){
   const loadout=ammoLoadout(selectedTank());
   G.ammoTypes=loadout.types.slice();
   G.ammoStock=Object.assign({},loadout.qty);
+  setAmmoTaskbar(false); // vào trận thanh đạn thu gọn ở mép phải
   renderAmmoBar();updateAbilityBar();
   if(typeof wotStartBattle==="function")wotStartBattle();
   if(typeof fxStartBattle==="function")fxStartBattle();
@@ -10792,7 +10951,7 @@ function toGarage(){
   clearTimeout(portraitAutoTimer);portraitAutoTimer=null;
   G.state="garage";
   clearBattle();
-  setSniper(false);setArty(false);
+  setSniper(false);setArty(false);setAmmoTaskbar(false);
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
   $("rotateBlock").classList.add("hidden");
   $("hud").classList.add("hidden");
@@ -10808,6 +10967,7 @@ function onPlayerDeath(){
   setSniper(false);setArty(false);
   G.lockTarget=null;lockRing.visible=false;
   $("btnArty").classList.add("hidden");
+  setAmmoTaskbar(false);$("ammoTaskbar").classList.add("hidden");
   resetInputs();
   $("joyZone").classList.add("hidden");
   $("drivePad").classList.add("hidden");
@@ -15162,7 +15322,8 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   MAPS,TANKS,mapFx,useAbility,toggleLock,AMMO_TYPES,deploySmoke,
   sniperSpots:()=>sniperSpots,hills:()=>hills,
   EQUIPMENT,ammoLoadout,equipLoadout,concealmentAt,detectionRange,
-  infantry:()=>infantry,AudioSys,selectAmmoSlot,renderAmmoBar,HIST_BATTLES,battleById,renderMapGrid,
+  infantry:()=>infantry,AudioSys,selectAmmoSlot,renderAmmoBar,setAmmoTaskbar,
+  ammoTaskbarOpen:()=>ammoTaskOpen,HIST_BATTLES,battleById,renderMapGrid,
   fps:()=>G.fps,
   drawCalls:()=>renderer.info.render.calls,
   triangles:()=>renderer.info.render.triangles,
