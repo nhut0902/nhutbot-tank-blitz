@@ -1216,9 +1216,9 @@
     <b>RS-28 Sarmat</b> phóng thẳng lên ngoài khí quyển rồi tách 6 đầu đạn MIRV rơi xuống điểm ngắm pháo binh.
     Xe <b>2 nòng</b> (ST-II, Object 703-II, IS-2-II) giữ BẮN bắn luân phiên 2 nòng, mỗi nòng nạp riêng;
     khi cả 2 nòng sẵn sàng bấm nút <b>SALVO</b> (phím V) bắn cả 2 nòng cùng lúc.</div>
-    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 34 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
+    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 36 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
     mỗi xe một cơ chế riêng: pháo điện từ xuyên táo, hút máu, khiên năng lượng, đạn EMP liệt xe, đạn cháy,
-    rocket dẫn đường, tàng hình, tự sửa nano… Trong trận thường mỗi đội cũng có xe premium tham chiến!</div>
+    rocket dẫn đường, tàng hình, tự sửa nano… Mới: <b>FV215b 183</b>, <b>FV4005</b> và <b>Sturmtiger</b> pháo khủng sát thương trên 1000, đạn nổ HE/HESH lên tới ~1500 một phát (nạp đạn rất lâu, bắn hụt là khổ). Trong trận thường mỗi đội cũng có xe premium tham chiến!</div>
     <div style="margin-top:6px"><b>Vật lý phá hủy:</b> bắn vào <b>cây</b> là cây gãy đổ, bắn <b>nhà</b> nhà nứt rồi sập thành đống gạch
     (đạn HE/pháo binh phá nhanh gấp đôi), <b>tông cây</b> cây ngã, xe nặng tông cả tường và nhà.
     Thùng nhiên liệu nổ gây sát thương thật — đừng đứng gần!</div>
@@ -1623,7 +1623,7 @@ const TANK_RAW=[
  // ---- Siêu nặng Đức ----
  {id:"e100",n:"E 100",nat:"Đức",code:"DE",cls:"heavy",hp:2250,sp:7.8,kmh:40,dmg:372,rl:8.8,tur:0.44,view:128,pref:72,pen:322,armor:262,col:0x6e6244,col2:0x4e4a38,bar:1.3,cal:1.48,w:1.2,h:1.16,l:1.24,tw:1.24,th:1.14,tl:1.16,gun:"Pháo 150 mm KwK 44 L/38",desc:"E 100 siêu nặng Đức 140 tấn: giáp trước dày nhất game, pháo 150 mm bắn phát nào địch bốc hơi phát đó, chậm như pháo đài di động."},
  {id:"jgpze100",n:"Jagdpanzer E 100",nat:"Đức",code:"DE",cls:"td",hp:2080,sp:7.4,kmh:40,dmg:438,rl:10.6,tur:0.5,trav:0.3,view:134,pref:92,pen:352,armor:268,col:0x655a40,col2:0x48422f,bar:1.42,cal:1.62,w:1.2,h:1.1,l:1.26,tw:1.3,th:0.62,tl:1.34,gun:"Pháo 170 mm PaK 44",desc:"Jagdpanzer E 100: pháo chống tăng 170 mm uy lực nhất game, một phát xuyên mọi giáp, giáp trước 268 mm gần như bất khả xâm phạm — đổi lại pháo cố định, xoay thân để ngắm."},
- // ---- 34 XE PREMIUM VIP: sơn vàng kim, chỉ số siêu mạnh, mỗi xe một cơ chế đặc biệt ----
+ // ---- 36 XE PREMIUM VIP: sơn vàng kim, chỉ số siêu mạnh, mỗi xe một cơ chế đặc biệt ----
  {id:"rongvang",n:"T-90S Rồng Vàng",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,spec:"vamp",spName:"HÚT MÁU CHIẾN THẦN",spDesc:"Mỗi phát xuyên giáp hồi lại 22% sát thương gây ra thành máu cho xe. Càng bắn trúng càng lì!",hp:1950,sp:14.6,kmh:68,dmg:348,rl:4.3,tur:1.22,pen:352,armor:252,col:0x5a2e1e,col2:0xd8a428,bar:1.4,cal:1.26,w:1.05,h:0.92,l:1.14,tw:1.1,th:0.86,tl:1.16,view:152,pref:62,gun:"Pháo 125 mm 2A46M mạ vàng",desc:"Bản premium của T-90S Việt Nam sơn đỏ-vàng Rồng Vàng: pháo 125 mm siêu mạnh, giáp phản ứng nổ phủ kín, kíp lái nói tiếng Việt."},
  {id:"t54bht",n:"T-54B Huyền Thoại",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,spec:"regen",spName:"TỰ SỬA NANO",spDesc:"Thân xe tự hồi 7 máu/giây liên tục trong trận và nạp đạn nhanh hơn 8%. Đánh lâu càng lợi.",hp:1780,sp:14.2,kmh:60,dmg:318,rl:4.1,tur:1.15,pen:322,armor:218,col:0x44582c,col2:0xc9a227,bar:1.26,cal:1.18,w:1.02,h:0.92,l:1.1,tw:1.08,th:0.86,tl:1.12,view:148,pref:60,gun:"Pháo 100 mm D-10T2S nâng cấp",desc:"T-54B huyền thoại 30/4 bản premium: giáp phụ, kính ngắm đêm, động cơ mới — nhanh và lì hơn hẳn bản thường."},
  {id:"xcb01",n:"XCB-01 Sấm Việt",nat:"Việt Nam",code:"VN",cls:"light",prem:1,spec:"burst",spName:"BÃO ĐẠN 30 MM",spDesc:"Băng 6 viên giãn cách chỉ 0,32s/viên, nạp lại cả băng 9s. Lao vào xả hết rồi rút!",hp:1050,sp:18.6,kmh:78,dmg:128,rl:0.32,tur:1.5,pen:268,armor:96,col:0x3c5230,col2:0xd8a428,bar:1.05,cal:0.92,w:0.94,h:0.94,l:1.02,tw:0.96,th:0.9,tl:1.0,mag:6,magType:"clip",intra:0.32,clipRl:9,view:156,pref:50,gun:"Pháo 30 mm + tên lửa chống tăng",desc:"Xe chiến đấu bộ binh Việt Nam bản premium: chạy như gió, băng 6 viên pháo 30 mm xả xé sườn địch."},
@@ -1632,6 +1632,7 @@ const TANK_RAW=[
  {id:"maushg",n:"Maus Hoàng Đế",nat:"Đức",code:"DE",cls:"heavy",prem:1,spec:"fortress",spName:"PHÁO ĐÀI DI ĐỘNG",spDesc:"Giáp hiệu dụng +22%, máu 2850. Tông cây đổ cây, tông nhà nhà nứt — không gì cản nổi.",hp:2850,sp:8.2,kmh:22,dmg:398,rl:7.6,tur:0.5,pen:348,armor:312,col:0x4a4234,col2:0xd8a428,bar:1.24,cal:1.42,w:1.2,h:1.18,l:1.26,tw:1.26,th:1.16,tl:1.16,view:134,pref:74,gun:"Pháo 128 mm KwK 44 mạ vàng",desc:"Chuột Maus bản Hoàng Đế: 188 tấn giáp vàng, máu dày nhất game, pháo 128 mm. Đứng đâu pháo đài ở đó, tông sập cả nhà!"},
  {id:"e100hk",n:"E 100 Hắc Kim",nat:"Đức",code:"DE",cls:"td",prem:1,spec:"cluster",spName:"ĐẠN CHÙM 170 MM",spDesc:"Mỗi phát bắn nổ diện rộng bán kính 7 m và đốt cháy xe trúng đạn. Giáp trước 298 mm gần như bất khả xâm phạm.",hp:2350,sp:8.6,kmh:42,dmg:540,rl:9.8,tur:0.55,pen:392,armor:298,col:0x2c2c30,col2:0xc9a227,bar:1.46,cal:1.7,w:1.22,h:1.12,l:1.28,tw:1.32,th:0.64,tl:1.38,trav:0.32,view:142,pref:96,splash:7,gun:"Pháo 170 mm PaK 44 đạn chùm",desc:"Jagdpanzer E 100 sơn đen-vàng Hắc Kim: pháo 170 mm bắn đạn chùm nổ diện rộng, một phát cả cụm địch bốc hơi."},
  {id:"wte100",n:"Waffenträger E 100",nat:"Đức",code:"DE",cls:"td",prem:1,spec:"burst",spName:"BĂNG 5 VIÊN 128 MM",spDesc:"Xả 5 viên 315 sát thương liên tiếp cách nhau 0,85s. Địch chưa kịp quay tháp đã bốc hơi.",hp:1650,sp:11.4,kmh:45,dmg:315,rl:0.85,tur:0.95,pen:368,armor:128,col:0x3e3a30,col2:0xc9a227,bar:1.34,cal:1.3,w:1.12,h:1.02,l:1.2,tw:1.18,th:0.9,tl:1.24,mag:5,magType:"clip",intra:0.85,clipRl:17,trav:3.2,view:150,pref:82,gun:"Pháo 128 mm băng 5 viên",desc:"Sát thủ băng đạn huyền thoại của Đức: tháp xoay trọn, băng 5 viên 128 mm xả 5 phát trong 4 giây."},
+ {id:"sturmtiger",n:"Sturmtiger",nat:"Đức",code:"DE",cls:"td",prem:1,model:"prem-sturmtiger",spec:"sturm",spName:"CỐI ROCKET 380 MM · NỔ 1500",spDesc:"Sát thương gốc 1155, đạn nổ HE 1548 nổ diện rộng 9,5 m, không xuyên giáp vẫn nổ văng ~600 + liệt xích. Đổi lại nạp 23s, pháo cố định, đạn bay chậm cầu vồng.",hp:2100,sp:8.6,kmh:40,dmg:1050,rl:25,tur:0.4,pen:150,armor:255,col:0x6e6244,col2:0xd8a428,bar:1,cal:1,w:1.14,h:1.12,l:1.08,tw:1,th:1,tl:1,trav:0.18,view:132,pref:58,splash:9.5,shellSp:94,shellGrav:13,shellScale:2.0,clsName:"Pháo công thành",clsShort:"STURMTIGER",gun:"Cối rocket 380 mm RW61",desc:"Sturmtiger: Tiger gắn hộp thép khổng lồ chứa cối rocket 380 mm phá công trình. Một quả đạn nổ 1548 sát thương san phẳng cả cụm địch — nhưng nạp đạn 23 giây, phải xoay cả thân xe để ngắm."},
  {id:"kpz70",n:"KPz-70 Vàng",nat:"Đức",code:"DE",cls:"medium",prem:1,spec:"auto",spName:"NẠP TỰ ĐỘNG SIÊU TỐC",spDesc:"Băng 3 viên tái nạp từng viên chỉ 4–7,5s/viên: bắn lẻ liên tục không bao giờ hết đạn.",hp:1720,sp:15.4,kmh:69,dmg:302,rl:2.1,tur:1.25,pen:342,armor:196,col:0x3a4034,col2:0xd8a428,bar:1.3,cal:1.18,w:1.04,h:0.9,l:1.14,tw:1.06,th:0.82,tl:1.14,mag:3,magType:"auto",intra:2.1,shellRl:[4,5.5,7.5],view:154,pref:64,gun:"Pháo 152 mm XM150 nạp tự động",desc:"Tăng Đức-Mỹ KPz-70 bản premium: treo thủy khí, nạp tự động băng 3 viên tái nạp từng viên siêu nhanh."},
  {id:"obj279",n:"Object 279",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,spec:"shield",spName:"KHIÊN NĂNG LƯỢNG",spDesc:"Khiên hấp thụ 38% mọi sát thương nhận vào. Bắn mãi không chết là có thật!",hp:2250,sp:11.8,kmh:55,dmg:358,rl:6.4,tur:0.72,pen:362,armor:288,col:0x39452e,col2:0xc9a227,bar:1.3,cal:1.34,w:1.16,h:0.9,l:1.18,tw:1.14,th:0.8,tl:1.14,view:140,pref:66,gun:"Pháo 130 mm M-65",desc:"Tăng đĩa bay Object 279 chống sóng xung kích hạt nhân: giáp elip dày khủng khiếp, pháo 130 mm."},
  {id:"is7ct",n:"IS-7 Chiến Thần",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,spec:"fire",spName:"ĐẠN CHÁY ĐỊA NGỤC",spDesc:"Mọi phát xuyên giáp đều đốt cháy xe địch 4,5 giây, cháy rút máu liên tục.",hp:2300,sp:11.6,kmh:60,dmg:368,rl:6.8,tur:0.7,pen:356,armor:282,col:0x33402a,col2:0xd8a428,bar:1.3,cal:1.4,w:1.14,h:1.0,l:1.2,tw:1.16,th:0.92,tl:1.12,view:142,pref:68,gun:"Pháo 130 mm S-70 đạn cháy",desc:"IS-7 bản Chiến Thần: giáp mũi giáo dày nhất dòng IS, đạn cháy đốt xe địch mỗi phát trúng."},
@@ -1646,7 +1647,8 @@ const TANK_RAW=[
  {id:"thumper",n:"M1 Thumper 2 Nòng",nat:"Mỹ",code:"US",cls:"heavy",prem:1,spec:"twin",spName:"2 NÒNG 140 MM + SALVO",spDesc:"Luân phiên 0,5s/phát, mỗi nòng nạp 9,2s. Cả 2 nòng sẵn sàng bấm SALVO (V) bắn chùm 616 sát thương!",hp:2050,sp:13.8,kmh:65,dmg:308,rl:9.2,tur:1.05,pen:372,armor:258,col:0x565e3c,col2:0xd8a428,bar:1.34,cal:1.3,w:1.1,h:1.02,l:1.18,tw:1.2,th:0.98,tl:1.18,mag:2,magType:"twin",intra:0.5,twin:1,view:150,pref:64,gun:"2 × pháo 140 mm XM291",desc:"Nguyên mẫu Abrams pháo 140 mm bản 2 nòng premium: bắn luân phiên hoặc SALVO cả hai nòng 140 mm cùng lúc."},
  {id:"himarsvip",n:"M142 HIMARS VIP",nat:"Mỹ",code:"US",cls:"spg",prem:1,spec:"guided",spName:"GMLRS DẪN ĐƯỜNG",spDesc:"8 rocket tự xả và tự lái bám địch gần nhất. Bắn là trúng, trúng là bốc hơi.",hp:920,sp:16.8,kmh:90,dmg:192,rl:0.45,tur:0.85,pen:102,armor:58,col:0x4c5638,col2:0xd8a428,bar:0.22,cal:0.5,w:1.02,h:0.98,l:1.2,tw:1,th:1,tl:1,clsName:"Pháo phản lực",clsShort:"HIMARS VIP",mag:8,magType:"clip",intra:0.45,clipRl:18,trav:0.6,view:134,splash:10.5,shellSp:96,rocket:1,gun:"8 ống phóng rocket GMLRS dẫn đường",desc:"HIMARS bản VIP 8 ống phóng: rocket GMLRS dẫn đường tự bám mục tiêu, nổ diện rộng 10,5 m, bắn xong chạy 90 km/h."},
  {id:"chieft95",n:"Chieftain/T95",nat:"Anh",code:"GB",cls:"heavy",prem:1,spec:"shield",spName:"GIÁP CHOBHAM + KHIÊN",spDesc:"Khiên hấp thụ 38% sát thương trên nền giáp 296 mm. Lì lợm kiểu Anh quốc.",hp:2180,sp:12.2,kmh:52,dmg:352,rl:5.2,tur:0.95,pen:366,armor:296,col:0x3c4a34,col2:0xc9a227,bar:1.4,cal:1.26,w:1.1,h:1.06,l:1.18,tw:1.14,th:1.0,tl:1.2,view:148,pref:68,gun:"Pháo 120 mm L11A5",desc:"Chieftain ghép tháp T95 giáp Chobham: mặt trước gần như không thể xuyên, pháo 120 mm rãnh xoắn bắn xa cực chuẩn."},
- {id:"fv4005",n:"FV4005 Stage II",nat:"Anh",code:"GB",cls:"td",prem:1,spec:"rail",spName:"PHÁO ĐIỆN TỪ 183 MM",spDesc:"Đạn siêu tốc xuyên táo qua xe địch, phá nhà/cây không giảm sát thương. Một phát bay màu!",hp:1580,sp:11.8,kmh:50,dmg:565,rl:10.8,tur:0.85,pen:402,armor:118,col:0x46543a,col2:0xd8a428,bar:1.52,cal:1.78,w:1.06,h:1.08,l:1.2,tw:1.22,th:1.18,tl:1.34,trav:3.2,view:152,pref:92,shellSp:320,gun:"Pháo điện từ 183 mm L4",desc:"Quái vật pháo 183 mm của Anh bản điện từ: một phát 565 sát thương xuyên táo mọi giáp, tháp xoay trọn."},
+ {id:"fv183",n:"FV215b 183",nat:"Anh",code:"GB",cls:"td",prem:1,model:"prem-fv183",spec:"derp",spName:"PHÁO 183 MM · NỔ 1500",spDesc:"AP 1122 sát thương xuyên 355 mm, HESH nổ 1346 (roll cao lên ~1550), HE 1503. Không xuyên vẫn nổ văng hàng trăm + liệt xích. Nạp 16,1s, tháp xoay hẹp.",hp:1900,sp:10.6,kmh:35,dmg:1020,rl:17.5,tur:0.55,pen:335,armor:225,col:0x46543a,col2:0xd8a428,bar:1,cal:1,w:1.12,h:1.06,l:1.14,tw:1,th:1,tl:1,trav:0.85,view:150,pref:92,shellSp:172,shellScale:1.7,clsShort:"FV183",gun:"Pháo 183 mm L4",desc:"FV215b 183 (Death Star): tháp pháo đặt sau thân Conqueror, pháo 183 mm một phát trên 1000 sát thương, đạn HESH/HE nổ lên tới 1500. Chậm, nạp lâu, nhưng địch trúng một phát là bay nửa cây máu."},
+ {id:"fv4005",n:"FV4005 Stage II",nat:"Anh",code:"GB",cls:"td",prem:1,model:"prem-fv4005",spec:"derp",spName:"PHÁO 183 MM · NỔ 1500",spDesc:"AP 1111 sát thương xuyên 360 mm, HESH nổ 1333 (roll cao lên ~1530), HE 1489. Tháp xoay trọn, nạp 14,3s — nhưng giáp tháp mỏng như giấy.",hp:1650,sp:11.6,kmh:50,dmg:1010,rl:15.5,tur:0.7,pen:340,armor:95,col:0x4c5c3a,col2:0xd8a428,bar:1,cal:1,w:1.08,h:1.12,l:1.12,tw:1,th:1,tl:1,trav:3.2,view:152,pref:94,shellSp:178,shellScale:1.7,clsShort:"FV4005",gun:"Pháo 183 mm L4",desc:"FV4005 Stage II: tháp hộp khổng lồ chứa pháo 183 mm trên thân Centurion, tháp xoay trọn. Một phát AP 1111, đạn nổ HE/HESH chạm mốc 1500 — đổi lại giáp mỏng, bị bắn là đau."},
  {id:"centax",n:"Centurion AX",nat:"Anh",code:"GB",cls:"medium",prem:1,spec:"sniper",spName:"MẮT THẦN BẮN TỈA",spDesc:"Tầm nhìn +18%, xuyên giáp 368 mm. Thấy địch trước, bắn trước, thắng trước.",hp:1820,sp:13.6,kmh:52,dmg:328,rl:4.4,tur:1.1,pen:368,armor:232,col:0x404e36,col2:0xd8a428,bar:1.42,cal:1.22,w:1.04,h:1.0,l:1.16,tw:1.08,th:0.98,tl:1.2,view:168,pref:78,shellSp:196,gun:"Pháo 105 mm L7A1 bắn tỉa",desc:"Centurion AX bản premium: kính ngắm laser, tầm nhìn xa nhất dòng tăng trung, pháo L7 xuyên 368 mm."},
  {id:"brennus",n:"AMX 30 B2 Brennus",nat:"Pháp",code:"FR",cls:"medium",prem:1,spec:"stealth",spName:"TÀNG HÌNH NHIỆT",spDesc:"Ẩn giấu mạnh hơn 48%, chạy 68 km/h. Địch chưa thấy đã ăn đạn.",hp:1700,sp:15.6,kmh:68,dmg:322,rl:4.0,tur:1.28,pen:352,armor:188,col:0x3a4a34,col2:0x9ad8e8,bar:1.36,cal:1.22,w:1.02,h:0.96,l:1.16,tw:1.06,th:0.9,tl:1.16,view:158,pref:66,gun:"Pháo 105 mm CN-105-F1",desc:"AMX 30 Brennus giáp phản ứng nổ + sơn tàng hình nhiệt: nhanh, ẩn giấu cực tốt, pháo 105 mm mạnh."},
  {id:"charfutur",n:"Char Futur 4",nat:"Pháp",code:"FR",cls:"medium",prem:1,spec:"auto",spName:"BĂNG 4 VIÊN NẠP TỪNG VIÊN",spDesc:"4 viên 248 sát thương, viên đầu hồi chỉ 5s. Linh hoạt nhất dòng băng đạn.",hp:1680,sp:16.2,kmh:70,dmg:248,rl:2.2,tur:1.3,pen:348,armor:172,col:0x36443a,col2:0xd8a428,bar:1.34,cal:1.18,w:1.0,h:0.94,l:1.14,tw:1.04,th:0.88,tl:1.14,mag:4,magType:"auto",intra:2.2,shellRl:[5,7,9.5,12.5],view:156,pref:64,gun:"Pháo 105 mm băng nạp từng viên",desc:"Char Futur 4 tương lai của Pháp: băng 4 viên tái nạp từng viên, cơ động như tăng nhẹ."},
@@ -1679,7 +1681,7 @@ function makeTankDef(r){
     len:base.len*(r.l||1),radius:base.radius*(r.w||1),
     col:r.col,col2:r.col2,barrel:r.bar||1,caliber:r.cal||1,
     w:r.w||1,h:r.h||1,l:r.l||1,tw:r.tw||1,th:r.th||1,tl:r.tl||1,gun:r.gun,
-    prem:!!r.prem,sp:r.spec||null,spName:r.spName||"",spDesc:r.spDesc||"",
+    prem:!!r.prem,model:r.model||null,shellScale:r.shellScale||1,sp:r.spec||null,spName:r.spName||"",spDesc:r.spDesc||"",
     tier:r.prem?11:clamp(Math.round(3+r.hp/380+r.dmg/115),5,10)
   });
 }
@@ -2578,6 +2580,7 @@ const templates={};   // classKey -> {hull,turret,gun groups (clonable), muzzleZ
 const propTemplates={};
 let mountainScene=null; // Blender-sculpted mountain ring (assets/mountains.glb)
 function templateFor(def){
+  if(def.model&&templates[def.model])return templates[def.model];
   if((def.id==="sarmat"||def.id==="katyusha")&&templates[def.id])return templates[def.id];
   /* FULL BLENDER: mỗi dòng xe một khung GLB riêng dựng trong Blender —
      premium 6 khung VIP, thường có TD/SPG/2 nòng/MLRS/tên lửa riêng,
@@ -6388,11 +6391,12 @@ function fireShell(tank,dirOverride,opts){
     mesh=makeRocketMesh(def.rocket);
   }else{
     mesh=new THREE.Mesh(shellGeo,opts.tracerMat||shellMat);
-    mesh.scale.set(1.15,1.15,11);
+    const ss=def.shellScale||1;
+    mesh.scale.set(1.15*ss,1.15*ss,11*Math.min(ss,1.3));
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,
       color:def.sp==="rail"?0x6ad8ff:(opts.glowColor||0xffc46a),
       transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(2.1,2.1,1);mesh.add(glow);
+    glow.scale.set(2.1*ss,2.1*ss,1);mesh.add(glow);
   }
   mesh.position.copy(V1);
   mesh.lookAt(V1.clone().add(dir));
@@ -6609,6 +6613,7 @@ function explodeSplash(pos,shell){
     const dmg=shell.owner.cls.dmg*rand(0.82,1.14)*fall*shell.dmgMult;
     V1.copy(t.group.position);V1.y+=1.6;
     damageTank(t,dmg,shell.owner,V1.clone(),
+      shell.sp==="sturm"?"ROCKET 380 MM NỔ":shell.sp==="derp"?"ĐẠN NỔ 183 MM":
       shell.sp==="thermo"?"ĐẠN NHIỆT ÁP":shell.sp==="cluster"?"ĐẠN CHÙM":"NỔ DIỆN RỘNG");
     if(shell.sp==="thermo"||shell.sp==="cluster")
       t.fireT=Math.max(t.fireT||0,shell.sp==="thermo"?5:3.5); // biển lửa đốt xe
@@ -6827,11 +6832,14 @@ function updateShells(dt){
             // HE/HESH: xuyên thì nổ trong xe, không xuyên vẫn nổ văng + phá xích
             const pen=penEff>=armorEff;
             let dmg=s.owner.cls.dmg*rand(0.85,1.15)*s.dmgMult;
-            if(!pen)dmg*=0.55*clamp(1.15-armorEff/380,0.18,0.85);
+            const derp=s.sp==="derp"||s.sp==="sturm";
+            if(!pen)dmg*=derp?0.62*clamp(1.28-armorEff/430,0.38,0.92)
+                             :0.55*clamp(1.15-armorEff/380,0.18,0.85);
             if(t.equip&&t.equip.spall)dmg*=0.7; // giáp phụ chống nổ văng
-            t.trackT=Math.max(t.trackT||0,pen?1.6:2.8);
-            explosionFX(hitPos,false);sparkFX(hitPos,dirN,10);
-            damageTank(t,dmg,s.owner,hitPos,pen?s.ammoId+" XUYÊN GIÁP":s.ammoId+" NỔ VĂNG · PHÁ XÍCH");
+            t.trackT=Math.max(t.trackT||0,derp?3.4:(pen?1.6:2.8));
+            explosionFX(hitPos,derp);sparkFX(hitPos,dirN,derp?22:10);
+            if(derp&&s.owner.isPlayer&&dmg>=1000)announce("ĐẠN NỔ KHỦNG "+Math.round(dmg)+" SÁT THƯƠNG!");
+            damageTank(t,dmg,s.owner,hitPos,(pen?s.ammoId+" XUYÊN GIÁP":s.ammoId+" NỔ VĂNG · PHÁ XÍCH")+(derp?" · ĐẠN NỔ KHỦNG":""));
             dead=true;break;
           }
           if(penEff<armorEff){
@@ -8783,16 +8791,20 @@ const ammoMats={
 };
 /* Trang bị đạn: mỗi xe chọn đúng 3 loại + chia số lượng trong khoang đạn */
 function ammoCapacity(d){
+  if(d.sp==="derp"||d.sp==="sturm")return 24; // đạn 183/380 mm khổng lồ, khoang chứa ít
   return {light:54,medium:48,heavy:42,td:40,spg:36}[d.clsType]||42;
 }
 function defaultAmmoLoadout(d){
   let types;
-  if(d.rocket)types=["AP","HEAT","HE"];
+  if(d.sp==="sturm")types=["HE","HEAT","AP"]; // Sturmtiger chủ yếu đạn nổ rocket
+  else if(d.rocket)types=["AP","HEAT","HE"];
   else if(d.code==="GB")types=["AP","HESH","HE"];
   else if(d.clsType==="spg")types=["HE","HEAT","AP"];
   else if(d.clsType==="heavy"||d.clsType==="td")types=["AP","HEAT","HE"];
   else types=["AP","APCR","HE"];
   const cap=ammoCapacity(d);
+  if(d.sp==="sturm")return {types:types.slice(),qty:{HE:16,HEAT:5,AP:3}};
+  if(d.sp==="derp")return {types:types.slice(),qty:{AP:10,HESH:9,HE:5}};
   const q1=Math.round(cap*0.55),q2=Math.round(cap*0.3);
   return {types:types.slice(),qty:{[types[0]]:q1,[types[1]]:q2,[types[2]]:cap-q1-q2}};
 }
@@ -9033,6 +9045,8 @@ function tryPlayerFire(salvo){
   const mods=p.cls.rocket?{}:{
     dmgMult:ammo.dmgMult,penMult:ammo.penMult,speedMult:ammo.speedMult,
     splash:p.cls.clsType==="spg"?(p.cls.splash||10.5)*(ammo.he?1.25:ammo.id==="HEAT"?0.55:0.8)
+      :p.cls.sp==="sturm"?9.5
+      :(p.cls.sp==="derp"&&ammo.he)?7.5
       :(ammo.splash||undefined),
     glowColor:ammo.glow,tracerMat:ammoMats[ammo.id],
     ammoId:ammo.id,norm:ammo.norm,ricoCos:ammo.ricoCos,
@@ -9541,7 +9555,7 @@ function updateSelTankInfo(){
   $("statPanel").innerHTML=
     '<h3>'+(d.prem?"★ THÔNG SỐ PREMIUM VIP":"THÔNG SỐ CHIẾN ĐẤU")+'</h3>'+
     statRow("Máu",d.hp,2600,d.hp)+
-    statRow("Sát thương",d.dmg,520,d.dmg)+
+    statRow("Sát thương",d.dmg,Math.max(520,d.dmg),d.dmg)+
     (d.magType==="twin"?statRow("Nạp đạn",14-d.reload,14,d.reload.toFixed(1)+"s/nòng"):
      d.magType==="clip"?statRow("Nạp đạn",30-d.clipReload,30,d.clipReload+"s/băng"):
      d.magType==="auto"?statRow("Nạp đạn",18-d.shellReloads[d.shellReloads.length-1],18,
@@ -10591,7 +10605,7 @@ function renderSettings(){
     return;
   }
   if(settingsTab==="shop"){
-    const premShow=["leo2ax","rongvang","t14hk","maushg","e100hk","himarsvip"]
+    const premShow=["fv183","sturmtiger","fv4005","leo2ax","rongvang","maushg"]
       .map(id=>tankById(id)).filter(Boolean);
     body.innerHTML=
       '<div class="setSectionTitle">NÂNG CẤP VĨNH VIỄN — MUA BẰNG VÀNG/BẠC KIẾM TRONG TRẬN</div>'+
@@ -11816,7 +11830,7 @@ async function boot(){
     if(!inputReady){setupInput();inputReady=true;}
     $("loadRetry").classList.add("hidden");
     const jobs=[];
-    /* FULL BLENDER: 14 khung xe (6 VIP + 8 thường) + Katyusha/Sarmat,
+    /* FULL BLENDER: 17 khung xe (6 VIP + 3 pháo khủng riêng + 8 thường) + Katyusha/Sarmat,
        nhà/cây/đá, decor chiến trường, gara, lính, tên lửa — tất cả GLB
        dựng trong Blender. Khung VIP tải trước để vào gara thấy ngay. */
     const TANK_JOBS=[
@@ -11826,6 +11840,9 @@ async function boot(){
       ["prem-td","assets/blender-1ba738d1fe70.glb",Object.assign({},CLASSES.td,{len:8.6})],
       ["prem-spg","assets/blender-918c81888027.glb",Object.assign({},CLASSES.spg,{len:6.4})],
       ["prem-twin","assets/blender-3fa2a5120f0b.glb",Object.assign({},CLASSES.heavy,{len:9.0})],
+      ["prem-fv183","assets/blender-eb1053d2ff61.glb",Object.assign({},CLASSES.td,{len:9.6})],
+      ["prem-fv4005","assets/blender-3502852d6e7d.glb",Object.assign({},CLASSES.td,{len:9.4})],
+      ["prem-sturmtiger","assets/blender-6b440f586394.glb",Object.assign({},CLASSES.td,{len:8.6})],
       ["light","assets/blender-d046d27dd477.glb",CLASSES.light],
       ["medium","assets/blender-4e5092d290d7.glb",CLASSES.medium],
       ["heavy","assets/blender-5fabaa5f7377.glb",CLASSES.heavy],
@@ -11895,7 +11912,8 @@ async function boot(){
       return;
     }
     for(const key of ["light","medium","heavy","td","spg","twin","mlrs","ballistic",
-        "prem-light","prem-medium","prem-heavy","prem-td","prem-spg","prem-twin"])
+        "prem-light","prem-medium","prem-heavy","prem-td","prem-spg","prem-twin",
+        "prem-fv183","prem-fv4005","prem-sturmtiger"])
       if(!templates[key])templates[key]=anyTank;
     if(!garageBuilt){buildGarage();buildGarageUI();garageBuilt=true;}
     showGarageTank(selectedTank());
