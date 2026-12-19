@@ -6413,7 +6413,7 @@ function damageTank(target,amount,attacker,hitPos,label){
   target.lastHitBy=attacker;
   if(attacker&&attacker.isPlayer){
     G.stats.dmg+=Math.round(amount);G.stats.hits++;
-    wallet().silver+=Math.round(amount);
+    wallet().silver+=Math.round(amount);saveWallet(); // bạc ghi xuống máy ngay, reload giữa trận không mất
     crewSay("pen");
     showHitmark();
     spawnDmgNumber(hitPos,(label||"XUYÊN GIÁP")+"<b>-"+Math.round(amount)+"</b>","pen");
@@ -6451,7 +6451,7 @@ function killTank(target,attacker){
   if((attacker&&attacker.isPlayer)||target.isPlayer)G.slowT=0.16; // hit-stop
   if(target.plate)target.plate.visible=false;
   target.fireTimer=rand(4,7);
-  if(attacker&&attacker.isPlayer){G.stats.kills++;wallet().gold+=5;
+  if(attacker&&attacker.isPlayer){G.stats.kills++;wallet().gold+=5;saveWallet();
     announce("Tiêu diệt "+target.name+"! +5 vàng");crewSay("kill",true);}
   killFeed(attacker,target);
   updateRosters();updateScore();
@@ -7743,13 +7743,60 @@ function crewSay(ev,force){
   if(p&&p.catch)p.catch(()=>{if(crewAudio===a)crewSpeakTTS(c,text,true);}); // file lỗi thì TTS đọc thay
   preloadCrewPack(d.code);
 }
-/* ví tài nguyên trong phiên chơi: vàng từ tiêu diệt, bạc từ sát thương, sao từ thắng trận */
-function wallet(){if(!G.wallet)G.wallet={gold:0,silver:0,star:0};return G.wallet;}
+/* Ví tài nguyên: vàng từ tiêu diệt, bạc từ sát thương, sao từ thắng trận.
+   LƯU TRÊN MÁY BẰNG localStorage: mở trang là localStorage.getItem đọc lại
+   vàng/bạc/sao + cấp nâng cấp đã mua, mỗi lần cộng/trừ tiền là
+   localStorage.setItem ghi xuống ngay — reload trang không mất nữa.
+   Trình duyệt chặn lưu (ẩn danh/chặn cookie) thì game vẫn chơi bình
+   thường trong phiên, chỉ là không giữ được qua lần mở sau. */
+const SAVE_KEY="nhutbot-tank-blitz-save-v1";
+const SHOP_MAX={armor:5,dmg:5,speed:5,reload:5,nano:3,smoke:3};
+function cleanNum(v,max){
+  const n=Math.floor(Number(v));
+  return Number.isFinite(n)?Math.min(Math.max(n,0),max):0;
+}
+function loadSave(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return null;
+    const s=JSON.parse(raw);
+    return (s&&typeof s==="object")?s:null;
+  }catch(e){return null;}
+}
+function wallet(){
+  if(!G.wallet){
+    const s=loadSave()||{};
+    G.wallet={gold:cleanNum(s.gold,999999999),
+              silver:cleanNum(s.silver,999999999),
+              star:cleanNum(s.star,999999999)};
+  }
+  return G.wallet;
+}
+function savedShopLevels(){
+  const s=loadSave(),lv=(s&&s.shop&&typeof s.shop==="object")?s.shop:{};
+  const out={};
+  for(const id of Object.keys(SHOP_MAX))out[id]=cleanNum(lv[id],SHOP_MAX[id]);
+  return out;
+}
+function saveWallet(){
+  try{
+    const w=wallet();
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      v:1,gold:w.gold,silver:w.silver,star:w.star,
+      shop:G.shop?Object.assign({},G.shop):savedShopLevels(),
+      savedAt:Date.now()
+    }));
+  }catch(e){/* máy chặn localStorage: bỏ qua, tiền vẫn còn trong phiên này */}
+}
+/* lưới an toàn: rời trang / ẩn tab / reload giữa trận cũng ghi lại lần cuối */
+addEventListener("pagehide",saveWallet);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveWallet();});
 function updateResources(){
   const w=wallet();
   if($("resGold"))$("resGold").textContent=w.gold;
   if($("resSilver"))$("resSilver").textContent=w.silver;
   if($("resStar"))$("resStar").textContent=w.star;
+  saveWallet();
 }
 /* ---------------- HUD ---------------- */
 let announceTimer=null;
@@ -10324,7 +10371,7 @@ function animateFrame(){
 const SETTINGS={volume:0.9,crewVol:0.95,muted:false,crew:true,
   quality:"high",shadows:true,brightness:1,compactHud:true};
 G.settings=SETTINGS;
-G.shop={armor:0,dmg:0,speed:0,reload:0,nano:0,smoke:0};
+G.shop=savedShopLevels(); // cấp nâng cấp đã mua đọc lại từ localStorage, reload không mất đồ đã mua
 const SHOP_ITEMS=[
   {id:"armor",tag:"PHÒNG THỦ",name:"Giáp phụ VIP",desc:"+3% giáp hiệu dụng cho xe của fen, cộng dồn tối đa 5 cấp (+15%).",
    cur:"silver",price:600,max:5},
@@ -10381,6 +10428,7 @@ function renderSettings(){
       .map(id=>tankById(id)).filter(Boolean);
     body.innerHTML=
       '<div class="setSectionTitle">NÂNG CẤP VĨNH VIỄN — MUA BẰNG VÀNG/BẠC KIẾM TRONG TRẬN</div>'+
+      '<div class="sDesc" style="margin:-4px 0 12px">Vàng, bạc, sao và cấp nâng cấp tự lưu trên máy này — reload trang vẫn còn nguyên.</div>'+
       '<div class="shopGrid">'+SHOP_ITEMS.map(it=>{
         const lv=G.shop[it.id],maxed=lv>=it.max,afford=w[it.cur]>=it.price;
         return '<div class="shopCard"><div class="sTag">'+it.tag+'</div>'+
@@ -10632,6 +10680,7 @@ async function boot(){
 $("loadRetry").addEventListener("click",()=>boot());
 /* handle for automated play-testing in the browser */
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,renderer,scene,camera,
+  wallet,saveWallet,updateResources,SAVE_KEY,
   tryPlayerFire,canFire,selectTank,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
