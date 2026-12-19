@@ -1353,6 +1353,43 @@
     .fxLeague b{font-size:12.5px}
     .fxAvatarRow{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
   }
+  /* ---- HUD dọc v2 theo ảnh chụp 19/12: panel máu/đạn dời xuống góc
+     dưới-phải (trên nút BẮN) để xe mình lộ hẳn ở giữa-dưới màn hình,
+     cột nút hai bên thu nhỏ, thanh môi trường một dòng không quấn ---- */
+  @media (orientation:portrait){
+    #hud #topbar{width:calc(100vw - 88px)}
+    #hud #score{font-size:17px}
+    #hud #capwrap{padding:2px 7px 3px}
+    #hud #envBar{display:block;margin:4px 0 0 50px;max-width:calc(100% - 50px);
+      padding:2px 9px;font-size:10px;line-height:1.35;text-align:center;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #hud #minimap{width:72px;height:72px}
+    #hud #btnPause,#hud #btnRotateHud{top:calc(env(safe-area-inset-top,0px) + 84px);width:40px;height:40px}
+    #hud #btnRotateHud{left:54px}
+    #wotBar{top:calc(env(safe-area-inset-top,0px) + 130px);gap:3px}
+    #abilityBar{top:calc(env(safe-area-inset-top,0px) + 88px);gap:3px}
+    .wbtn,.abtn{width:40px;height:40px;font-size:7.5px}
+    .wbtn .btnIcon,.abtn .btnIcon{width:17px;height:17px}
+    #hud #announce{top:19%}
+    #hud #killfeed{top:calc(env(safe-area-inset-top,0px) + 128px)}
+    #hud #playerBar{left:auto;right:8px;transform:none;width:min(224px,55vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px)!important;
+      padding:4px 8px 5px}
+    #hud #playerHpTxt{font-size:12.5px}
+    #hud #playerHpBar{height:8px}
+    #hud #reloadTxt{font-size:9px;margin-top:1px}
+    #hud #ammoBar{margin-top:3px}
+    #hud .ammoBtn{min-height:40px;font-size:12px}
+    #hud #stealthTxt{font-size:8.5px;min-height:10px;margin-top:1px}
+    #hud #wotLog{display:none}
+    #drivePad{grid-template-columns:repeat(4,40px);grid-template-rows:40px;gap:4px;left:8px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 164px)}
+    #hud #btnFire{width:92px;height:92px;right:12px}
+    #hud #btnSniper{width:56px;height:56px;right:116px}
+    #crewSub{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 238px);
+      max-width:58vw}
+    #toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 292px)}
+  }
 </style>
 </head>
 <body>
@@ -14047,21 +14084,35 @@ function fxApplyEnvironment(mapDef){
   else if(env.weather==="fog"){near*=0.3;far*=0.42;st.viewMult*=0.68;}
   else if(env.weather==="sand"){near*=0.38;far*=0.5;st.viewMult*=0.72;}
   else if(env.weather==="snow"){near*=0.5;far*=0.6;st.viewMult*=0.8;}
-  if(env.night){near*=0.62;far*=0.72;st.viewMult*=0.78;}
+  if(env.night){near*=0.7;far*=0.82;st.viewMult*=0.78;}
   scene.fog.near=near;scene.fog.far=far;
   G.fogBase=[near,far]; // các hệ thống reset sương giữ nguyên thời tiết
   st.envSaved={
     sunI:sunLight.intensity,sunCol:sunLight.color.getHex(),
     hemiI:sceneHemi?sceneHemi.intensity:0.45,
+    hemiCol:sceneHemi?sceneHemi.color.getHex():0xaebfcc,
+    hemiGnd:sceneHemi?sceneHemi.groundColor.getHex():0x4c5638,
     exposure:renderer.toneMappingExposure,
     fogCol:scene.fog.color.getHex()};
   if(env.night){
-    sunLight.intensity*=0.32;sunLight.color.setHex(0x9fb8dd);
-    if(sceneHemi)sceneHemi.intensity*=0.5;
-    renderer.toneMappingExposure*=0.78;
-    scene.fog.color.setHex(0x2c3644);
-    setSky(skyDome,0x0d1626,0x33404f,0xbdd2ee);
-    skyDome.material.uniforms.uSpace.value=0.42; // sao đêm
+    // đêm trăng sáng kiểu WoT: vẫn đọc được địa hình/xe/núi, không đen sì
+    sunLight.intensity*=0.52;sunLight.color.setHex(0xaec6e8);
+    if(sceneHemi){sceneHemi.intensity=0.42;
+      sceneHemi.color.setHex(0x8fa8c8);sceneHemi.groundColor.setHex(0x3d4a34);}
+    renderer.toneMappingExposure*=0.95;
+    scene.fog.color.setHex(0x46566a);
+    setSky(skyDome,0x1a2c47,0x51657c,0xcfe0f4);
+    skyDome.material.uniforms.uSpace.value=0.3; // sao đêm
+    if(typeof mapFx!=="undefined"){
+      st.cloudSaved=[];
+      for(const c of mapFx.clouds){
+        if(c.sp&&c.sp.material){
+          st.cloudSaved.push({m:c.sp.material,col:c.sp.material.color.getHex(),
+            op:c.sp.material.opacity,ei:c.sp.material.emissiveIntensity});
+          c.sp.material.color.setHex(0x5d6d80);
+          c.sp.material.emissiveIntensity=0.03;c.sp.material.opacity*=0.65;}
+      }
+    }
   }else if(env.weather==="fog"||env.weather==="rain"){
     sunLight.intensity*=0.72;
     if(sceneHemi)sceneHemi.intensity*=0.85;
@@ -14094,9 +14145,12 @@ function fxApplyEnvironment(mapDef){
     st.precip=pts;
   }
   if(env.night){
-    const spot=new THREE.SpotLight(0xffe2ae,900,95,0.42,0.55,1.6);
+    const spot=new THREE.SpotLight(0xffe2ae,1500,115,0.5,0.65,1.35);
     scene.add(spot);scene.add(spot.target);
     st.headlight=spot;
+    // đèn hắt ấm quanh xe mình: thân xe không chìm đen vào nền đêm
+    const fill=new THREE.PointLight(0xffd9a0,55,27,1.6);
+    scene.add(fill);st.nightFill=fill;
   }
   return env;
 }
@@ -14330,8 +14384,8 @@ function fxUpdateEnvBar(extra){
   const bar=$("envBar"),st=G.fx;
   if(!bar||!st)return;
   const depotTxt=st.depots.map((d,i)=>
-    "Kho "+(i===0?"trái":"phải")+": "+
-    (d.owner===0?"TA":d.owner===1?"ĐỊCH":d.prog>0.05?("đang chiếm "+Math.round(d.prog*100)+"%"):"trống")).join(" · ");
+    "Kho "+(i===0?"T":"P")+": "+
+    (d.owner===0?"TA":d.owner===1?"ĐỊCH":d.prog>0.05?("chiếm "+Math.round(d.prog*100)+"%"):"trống")).join(" · ");
   const modeTxt={rating:"RATING",mad:"MAD: "+st.mad.map(m=>m.name).join(" + "),
     realistic:"THỰC TẾ",grand:"12v12",normal:"7v7"}[G.mode]||"";
   bar.textContent=modeTxt+" · "+FX_WEATHER_NAME[st.weather]+(st.night?" · ĐÊM":"")+
@@ -14356,13 +14410,18 @@ function fxClearBattle(){
   if(!st)return;
   if(st.precip){scene.remove(st.precip);st.precip.geometry.dispose();st.precip.material.dispose();}
   if(st.headlight){scene.remove(st.headlight);scene.remove(st.headlight.target);}
+  if(st.nightFill)scene.remove(st.nightFill);
+  if(st.cloudSaved)for(const c of st.cloudSaved){
+    c.m.color.setHex(c.col);c.m.opacity=c.op;c.m.emissiveIntensity=c.ei;}
   for(const d of st.depots)if(d.mesh)scene.remove(d.mesh);
   if(st.bridge&&st.bridge.mesh)scene.remove(st.bridge.mesh);
   for(const m of st.mines)if(m.mesh)scene.remove(m.mesh);
   if(st.envSaved){
     sunLight.intensity=st.envSaved.sunI;
     sunLight.color.setHex(st.envSaved.sunCol);
-    if(sceneHemi)sceneHemi.intensity=st.envSaved.hemiI;
+    if(sceneHemi){sceneHemi.intensity=st.envSaved.hemiI;
+      if(st.envSaved.hemiCol!=null)sceneHemi.color.setHex(st.envSaved.hemiCol);
+      if(st.envSaved.hemiGnd!=null)sceneHemi.groundColor.setHex(st.envSaved.hemiGnd);}
     renderer.toneMappingExposure=st.envSaved.exposure;
     scene.fog.color.setHex(st.envSaved.fogCol);
     skyDome.material.uniforms.uSpace.value=0;
@@ -14690,6 +14749,8 @@ function fxUpdate(dt){
     st.headlight.target.position.set(p.group.position.x+V1.x*42,
       groundHeightAt(p.group.position.x+V1.x*42,p.group.position.z+V1.z*42)+0.6,
       p.group.position.z+V1.z*42);
+    if(st.nightFill)st.nightFill.position.set(p.group.position.x,
+      p.group.position.y+3.2,p.group.position.z);
   }
   // mìn
   st.mineWarnT-=dt;
