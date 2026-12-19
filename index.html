@@ -436,6 +436,12 @@
   .ammoBtn small{display:block;font-size:9px;color:#c9d4a8;letter-spacing:.06em}
   .ammoBtn.on{border-color:#ffb02e;background:rgba(120,64,10,.88);color:#ffd76a}
   .ammoBtn.empty{opacity:.38}
+  .ammoBtn .shellIcon{width:30px;height:30px;object-fit:contain;display:block;margin:-3px auto 0;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+  .ammoBtn.on .shellIcon{transform:scale(1.12)}
+  .ammoCard .an{display:flex;align-items:center;gap:7px}
+  .ammoCard .shellIcon{width:38px;height:38px;object-fit:contain;flex:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
   #ammoLabel{white-space:nowrap;font-size:10px;font-weight:900;letter-spacing:.14em;color:#e8eed2;text-shadow:0 1px 6px #000;margin-top:2px}
   #toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
     transform:translateX(-50%);z-index:80;background:rgba(10,13,5,.88);border:1px solid rgba(255,176,46,.6);
@@ -1057,6 +1063,25 @@
   }
 
 
+  /* Nút chọn chế độ chơi nằm ngay bên phải nút VÀO TRẬN (kiểu WoT Blitz):
+     ô vuông cao bằng nút tham chiến, icon trên + tên chế độ dưới. */
+  .battleRow{display:flex;gap:8px;align-items:stretch;justify-content:center}
+  .battleRow #btnMode{margin:0;flex:none;width:124px;max-width:34vw;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:6px 8px;font-size:11px;line-height:1.18;letter-spacing:.02em;
+    white-space:normal;text-align:center;border-radius:13px}
+  .battleRow #btnMode .btnIcon{width:24px;height:24px;margin:0}
+  @media (orientation:portrait){
+    .battleRow{flex:1.7;min-width:0;gap:6px}
+    .battleRow #btnBattleMain{flex:1.25}
+    .battleRow #btnMode{flex:1;width:auto;max-width:none;padding:5px 3px;font-size:9px}
+    .battleRow #btnMode .btnIcon{width:18px;height:18px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .battleRow #btnMode{width:108px;font-size:10px}
+    .battleRow #btnMode .btnIcon{width:20px;height:20px}
+  }
+
   /* ============ GÓI TÍNH NĂNG WoT: vật phẩm · dự trữ · module · lệnh · huy chương ============ */
   .setTabs{flex-wrap:wrap}
   .setTab{flex:1 1 21%}
@@ -1302,10 +1327,12 @@
       </div>
     </div>
     <div class="battleCol">
-      <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
+      <div class="battleRow">
+        <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
+        <button id="btnMode" aria-label="Chọn chế độ chơi: thường, thực tế hoặc trận chiến lớn"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
+      </div>
       <div class="battleSub">
         <button id="btnToMap"><img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
-        <button id="btnMode" aria-label="Chuyển chế độ thường / thực tế"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
     </div>
     <div class="resPills" aria-label="Tài nguyên kiếm được trong trận: vàng từ tiêu diệt, bạc từ sát thương, sao từ chiến thắng">
@@ -1371,6 +1398,11 @@
     chạy nhanh hoặc <b>bắn</b> là lộ vị trí (bắn xong lộ khoảng 4 giây rồi ẩn lại được). Minimap và tên địch chỉ hiện khi đã bị phát hiện — chữ dưới thanh máu báo
     fen đang ẩn nấp hay đã bị lộ. Tab <b>Đạn</b> chọn 3 loại đạn mang theo + số lượng từng loại
     (phím 1/2/3 hoặc X đổi đạn trong trận), tab <b>Trang bị</b> chọn 3 món trang bị kiểu WoT.</div>
+    <div style="margin-top:6px"><b>Địa hình đồi núi:</b> mỗi bản đồ có <b>đồi bắn tỉa đỉnh phẳng</b>
+    (dấu ▲ + vòng đồng mức trên minimap) với đường mòn leo lên, bao cát, bụi cỏ và đá chắn ở mép đỉnh.
+    Kéo pháo/TD lên đỉnh: <b>tầm nhìn xa hơn</b>, bắn hull-down sau mép đồi — nhưng đứng lộ trên đỉnh
+    cũng dễ bị phát hiện hơn, nhớ nấp sau bao cát/bụi cỏ. Bot TD và pháo binh cũng chiếm đồi giữ vị trí.
+    <b>Trận chiến lớn 12v12</b> đồi cao và rõ nét hơn nữa, sương xa thấy hết lớp đồi.</div>
     <div style="margin-top:6px"><b>Chế độ THỰC TẾ</b> (nút cạnh VÀO TRẬN): tái hiện 6 trận chiến thật —
     <b>Kursk 1943, Stalingrad 1942–43, Berlin 1945, Ardennes 1944, El Alamein 1942, Normandy 1944</b>.
     Bật thực tế rồi bấm nút <b>TRẬN</b> để chọn trận: bản đồ, đội hình xe hai phe và quân phục bộ binh
@@ -1568,7 +1600,7 @@
     <button class="abtn" id="abRepair"><img class="btnIcon" src="assets/icons/repair-kit.png" alt="" aria-hidden="true" draggable="false"><span>SỬA</span><small>R · HỒI MÁU</small><span class="cd"></span></button>
     <button class="abtn" id="abBoost"><img class="btnIcon" src="assets/icons/boost.png" alt="" aria-hidden="true" draggable="false"><span>TỐC</span><small>E · TĂNG TỐC</small><span class="cd"></span></button>
     <button class="abtn" id="abLock"><img class="btnIcon" src="assets/icons/lock.png" alt="" aria-hidden="true" draggable="false"><span>KHÓA</span><small>T · MỤC TIÊU</small><span class="cd"></span></button>
-    <button class="abtn" id="abAmmo"><img class="btnIcon" src="assets/icons/shell.png" alt="" aria-hidden="true" draggable="false"><span>ĐẠN <span id="ammoType">AP</span></span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
+    <button class="abtn" id="abAmmo"><img class="btnIcon" id="abAmmoIcon" src="assets/icons/shell-ap.png" alt="" aria-hidden="true" draggable="false"><span>ĐẠN <span id="ammoType">AP</span></span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
     <button class="abtn hidden" id="abSalvo"><img class="btnIcon" src="assets/icons/salvo.png" alt="" aria-hidden="true" draggable="false"><span>SALVO</span><small>V · BẮN CẢ 2 NÒNG</small><span class="cd"></span></button>
   </div>
   <div id="wotBar" aria-label="Vật phẩm tiêu hao, dự trữ chiến đấu và lệnh đồng đội">
@@ -3025,7 +3057,9 @@ function propMaterial(mat,mapDef,tintOverride,tintAmt){
    draped roads, a paved capture plaza, hand-placed symmetric layouts
    (fair for both teams) and themed decor — fences, sandbags, lamps,
    hay bales, cacti, palms, rubble, cranes, containers, mist... */
-let hills=[]; // {x,z,r,h} smooth bumps; ground, tanks, props, shells share this height
+let hills=[]; // {x,z,r,h,rx,rz,rot,plat,wob,seed} — ground, tanks, props, shells share this height
+let sniperSpots=[]; // {x,z,r,h,id} đỉnh đồi bắn tỉa của map hiện tại (minimap/AI/toast dùng chung)
+let terrainNoiseAmp=0,terrainSeed=1;
 let roadLines=[]; // [x1,z1,x2,z2,width] mạng đường riêng từng map, mặt đường được san phẳng
 let mapFeatures=[]; // hình vẽ minimap: biển/sông/hồ/ruộng/đường của map hiện tại
 function distToSeg(px,pz,x1,z1,x2,z2){
@@ -3034,28 +3068,65 @@ function distToSeg(px,pz,x1,z1,x2,z2){
   return Math.hypot(px-(x1+dx*t),pz-(z1+dz*t));
 }
 let mapFx={clouds:[],ambient:null,waterTex:null,spinners:[],beam:null};
-function smoothstep(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
+/* Quintic smootherstep: đạo hàm bậc 1+2 đều về 0 ở hai đầu nên mép đồi,
+   mép đường san phẳng, mép bãi đáp nối vào địa hình không còn gờ cứng
+   kiểu "cắt bánh" như smoothstep bậc 3 cũ. */
+function smoothstep(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10);}
+function hash2(ix,iz){
+  let n=Math.imul(ix,374761393)+Math.imul(iz,668265263)+Math.imul(terrainSeed,974634211);
+  n=Math.imul(n^(n>>>13),1274126177);
+  return ((n^(n>>>16))>>>0)/4294967295;
+}
+function vnoise(x,z){
+  const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;
+  const ux=fx*fx*(3-2*fx),uz=fz*fz*(3-2*fz);
+  return lerp(lerp(hash2(ix,iz),hash2(ix+1,iz),ux),
+              lerp(hash2(ix,iz+1),hash2(ix+1,iz+1),ux),uz);
+}
 function groundHeightAt(x,z){
   let h=0;
   for(const hill of hills){
-    const dx=x-hill.x,dz=z-hill.z,d2=dx*dx+dz*dz;
-    if(d2<hill.r*hill.r){
-      const t=1-Math.sqrt(d2)/hill.r;
-      h+=hill.h*t*t*(3-2*t);
+    const dx=x-hill.x,dz=z-hill.z,rr=hill.r*1.5;
+    if(dx*dx+dz*dz>rr*rr)continue;
+    let lx=dx,lz=dz;
+    if(hill.rot){
+      if(hill._c===undefined){hill._c=Math.cos(hill.rot);hill._s=Math.sin(hill.rot);}
+      lx=dx*hill._c+dz*hill._s;lz=-dx*hill._s+dz*hill._c;
     }
+    const ex=lx/(hill.rx||hill.r),ez=lz/(hill.rz||hill.r);
+    let q=Math.sqrt(ex*ex+ez*ez); // 0 = đỉnh, 1 = chân đồi
+    if(q>=1.3)continue;
+    if(hill.wob){ // chân đồi lượn sóng bất đối xứng, không còn vòng tròn hoàn hảo
+      const ang=Math.atan2(dz,dx);
+      q/=1+0.13*Math.sin(ang*3+hill.seed)+0.08*Math.sin(ang*5-hill.seed*1.7)
+          +0.045*Math.sin(ang*8+hill.seed*2.3);
+    }
+    if(q>=1)continue;
+    let t=1-q;
+    if(hill.plat)t=clamp(t/(1-hill.plat),0,1); // đỉnh phẳng đỗ pháo bắn tỉa
+    h+=hill.h*t*t*t*(t*(t*6-15)+10);
+  }
+  const dc=Math.hypot(x,z);
+  if(terrainNoiseAmp>0&&dc<440){
+    /* Gợn địa hình 2 lớp sóng: mặt đất lượn tự nhiên giữa các đồi lớn,
+       tắt dần ra vòng cảnh xa để chân trời êm. */
+    h+=terrainNoiseAmp*((vnoise(x/31+7.3,z/31-2.1)-0.5)*1.5
+      +(vnoise(x/11-3.7,z/11+5.9)-0.5)*0.62)*(1-smoothstep(300,440,dc));
   }
   if(h===0)return 0;
-  const dc=Math.hypot(x,z);
-  let f=smoothstep(17,38,dc);                       // capture plaza stays flat
-  let rd=1e9;                                       // đường của map này stays gentle
+  let f=smoothstep(19,48,dc);                        // capture plaza stays flat, mép loang rộng
+  let rd=1e9;                                        // đường của map này stays gentle
   for(const r of roadLines){
     const d=distToSeg(x,z,r[0],r[1],r[2],r[3])-(r[4]||10)/2;
     if(d<rd)rd=d;
   }
-  if(rd<1e8)f*=0.14+0.86*smoothstep(1,15,rd);
-  if(Math.abs(x)<80)f*=1-smoothstep(106,128,Math.abs(z)); // spawn pads flat
-  f=lerp(f,1,smoothstep(168,218,dc));               // outer scenery hills full height
-  return h*f;
+  if(rd<1e8)f*=0.16+0.84*smoothstep(0.5,26,rd);      // taluy đường thoai thoải, không rãnh cắt
+  const dsp=Math.min(Math.hypot(x,z-SPAWN_Z),Math.hypot(x,z+SPAWN_Z));
+  f*=0.12+0.88*smoothstep(20,54,dsp);                // bãi xuất phát phẳng, đồi nhà vẫn cao
+  f=lerp(f,1,smoothstep(205,268,dc));                // outer scenery hills full height
+  h*=f;
+  h*=1-smoothstep(470,780,dc)*0.88;                  // hạ dần về chân trời, mép đất tan vào sương
+  return h;
 }
 const decorMats={
   wood:new THREE.MeshStandardMaterial({roughness:0.9,metalness:0,envMapIntensity:0.4}),
@@ -3139,6 +3210,30 @@ function makeBillboardTex(){
   g.fillText("ĐẤU TĂNG 7 v 7",256,224);
   billboardTex=new THREE.CanvasTexture(c);billboardTex.colorSpace=THREE.SRGBColorSpace;return billboardTex;
 }
+let _edgeAlphaTex=null,_edgeAlphaSoftTex=null,_radialAlphaTex=null;
+function edgeAlphaTex(soft){ // alpha loang hai mép dải đường/đường mòn
+  if(soft&&_edgeAlphaSoftTex)return _edgeAlphaSoftTex;
+  if(!soft&&_edgeAlphaTex)return _edgeAlphaTex;
+  const c=cnv(256,4),g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,256,0);
+  const stops=soft?[[0,0],[0.3,120],[0.5,175],[0.7,120],[1,0]]
+                  :[[0,0],[0.07,150],[0.16,255],[0.84,255],[0.93,150],[1,0]];
+  for(const [t,v] of stops)gr.addColorStop(t,"rgb("+v+","+v+","+v+")");
+  g.fillStyle=gr;g.fillRect(0,0,256,4);
+  const t=new THREE.CanvasTexture(c);
+  if(soft)_edgeAlphaSoftTex=t;else _edgeAlphaTex=t;
+  return t;
+}
+function radialAlphaTex(){ // alpha loang tròn cho quảng trường/bãi đáp/vũng nước
+  if(_radialAlphaTex)return _radialAlphaTex;
+  const c=cnv(256),g=c.getContext("2d");
+  const gr=g.createRadialGradient(128,128,40,128,128,128);
+  gr.addColorStop(0,"rgb(255,255,255)");gr.addColorStop(0.78,"rgb(255,255,255)");
+  gr.addColorStop(0.94,"rgb(110,110,110)");gr.addColorStop(1,"rgb(0,0,0)");
+  g.fillStyle=gr;g.fillRect(0,0,256,256);
+  _radialAlphaTex=new THREE.CanvasTexture(c);
+  return _radialAlphaTex;
+}
 function buildMap(mapDef){
   currentMap=mapDef||MAPS[0];
   const M=currentMap;
@@ -3149,7 +3244,7 @@ function buildMap(mapDef){
   mapDisposables=[];
   colliders.length=0;
   bushZones=[];
-  hills=[];
+  hills=[];sniperSpots=[];terrainSeed=(M.seed||1)*31+7;
   roadLines=[];mapFeatures=[];
   mapFx={clouds:[],ambient:null,waterTex:null,spinners:[],beam:null};
   mapGroup=new THREE.Group();
@@ -3196,7 +3291,12 @@ function buildMap(mapDef){
     normandy:[[-164,-215,-164,215,11],[42,-215,42,215,10],[-150,62,215,62,10],
               [-150,-82,215,-82,9],[-150,0,42,0,8]]
   };
-  roadLines=ROADS[L]||ROADS.village;
+  /* Kéo dài đường ra ngoài biên đấu: đường chạy tiếp qua vòng đồi cảnh
+     rồi mất hút trong sương, không cụt đầu giữa đồng như bị cắt. */
+  roadLines=(ROADS[L]||ROADS.village).map(r=>{
+    const dx=r[2]-r[0],dz=r[3]-r[1],len=Math.hypot(dx,dz)||1,ext=76;
+    return [r[0]-dx/len*ext,r[1]-dz/len*ext,r[2]+dx/len*ext,r[3]+dz/len*ext,r[4]];
+  });
   for(const r of roadLines)mapFeatures.push({t:"line",x1:r[0],z1:r[1],x2:r[2],z2:r[3],
     w:r[4],c:"rgba(235,225,195,.34)"});
   if(SEA==="east")mapFeatures.push({t:"rect",x:196,z:0,w:44,d:430,c:"#1d6fa8"});
@@ -3207,8 +3307,12 @@ function buildMap(mapDef){
 
   /* --- hills: sống địa hình đặc trưng từng map + đồi phụ --- */
   const ridge=(x1,z1,x2,z2,r,h,step)=>{
+    /* Mỗi mắt xích là elip kéo dài dọc sống đồi và chồng lấn nhau: sống
+       đồi/cồn cát liền một dải mượt, mép không còn răng cưa từng vòng tròn. */
     const len=Math.hypot(x2-x1,z2-z1),n=Math.max(2,Math.round(len/(step||16)));
-    for(let i=0;i<=n;i++)hills.push({x:x1+(x2-x1)*i/n,z:z1+(z2-z1)*i/n,r,h});
+    const rot=Math.atan2(z2-z1,x2-x1);
+    for(let i=0;i<=n;i++)hills.push({x:x1+(x2-x1)*i/n,z:z1+(z2-z1)*i/n,r,h,
+      rx:r*1.6,rz:r*0.94,rot,seed:rng()*10});
   };
   const dip=(x1,z1,x2,z2,r,h)=>ridge(x1,z1,x2,z2,r,-Math.abs(h),14);
   if(L==="village"){
@@ -3247,7 +3351,49 @@ function buildMap(mapDef){
   }else if(L==="city"||L==="port"){
     hills.push({x:-160,z:-160,r:60,h:0.7},{x:160,z:160,r:60,h:0.7});
   }
+  /* ===== ĐỒI BẮN TỈA: đỉnh phẳng đỗ pháo, sườn thoai thoải leo được,
+     chân đồi lượn sóng + vai đồi lệch cho giống địa hình thật kiểu WoT.
+     Mỗi map 4 đỉnh (2 mỗi nửa sân, đối xứng công bằng); trận chiến lớn
+     đồi cao hơn 28%. h=0 là đỉnh có sẵn (Mamayev Kurgan) chỉ thêm mặt phẳng. */
+  {
+    const SNIPER={
+      village:[[116,84,8.6,64],[-72,134,6.8,56]],
+      kursk:[[78,62,7.6,66],[-72,158,6.2,56]],
+      desert:[[112,88,9.2,68],[-98,134,7.2,58]],
+      snow:[[-132,48,9.4,66],[106,134,7.4,58]],
+      city:[[148,50,5.4,52],[-50,148,4.8,48]],
+      forest:[[-118,90,10.2,68],[98,140,8.2,58]],
+      port:[[46,154,5.6,54],[-84,150,5.2,52]],
+      stalingrad:[[-128,120,6.4,56],[-88,8,0,52]],
+      berlin:[[-138,74,6.2,58],[52,150,5.0,50]],
+      ardennes:[[-132,58,10.0,66],[108,138,7.8,58]],
+      elalamein:[[-112,96,8.4,66],[132,16,6.8,56]],
+      normandy:[[66,134,7.8,60],[128,18,7.0,56]]
+    };
+    const gS=M.grandTerrain?1.28:1;
+    const zMirror=(L==="port"||L==="stalingrad"); // biển/sông một phía: đối xứng qua trục ngang
+    const plat=(L==="city"||L==="port")?0.46:0.4;
+    let spotId=0;
+    for(const [sx,sz,sh,sr] of (SNIPER[L]||SNIPER.village)){
+      const mirrors=zMirror?[[sx,sz],[sx,-sz]]:[[sx,sz],[-sx,-sz]];
+      for(const [x,z] of mirrors){
+        if(sniperSpots.some(sp=>Math.hypot(sp.x-x,sp.z-z)<8))continue;
+        const h=sh*gS,r=sr*(M.grandTerrain?1.07:1);
+        sniperSpots.push({x,z,r,h,id:spotId++});
+        if(h>0){
+          const rot=Math.atan2(z,x),seed=rng()*10;
+          hills.push({x,z,r,h,rx:r*1.22,rz:r*0.86,rot,plat,wob:1,seed});
+          const sa=rot+1.15; // vai đồi lệch phá thế đối xứng, để xa đỉnh phẳng
+          hills.push({x:x+Math.cos(sa)*r*0.62,z:z+Math.sin(sa)*r*0.62,
+            r:r*0.52,h:h*0.3,rx:r*0.62,rz:r*0.46,rot:sa,plat:0.15,wob:1,seed:seed+3.1});
+        }else{
+          hills.push({x,z,r:30,h:1.1,rx:36,rz:27,rot:0.4,plat:0.45,wob:1,seed:rng()*10});
+        }
+      }
+    }
+  }
   const flatMap=(L==="city"||L==="port"||L==="berlin"||L==="stalingrad");
+  terrainNoiseAmp=(flatMap?0.13:0.3)*(M.grandTerrain?1.45:1);
   const amp=(M.hillAmp!==undefined?M.hillAmp:2)*(flatMap?0.35:1.15);
   if(amp>0){
     let placedH=0,guard=0;
@@ -3256,12 +3402,16 @@ function buildMap(mapDef){
       if(Math.hypot(x,z)<52)continue;
       if(Math.abs(z)>146&&Math.abs(x)<92)continue; // giữ vùng căn cứ hai phe thoáng
       if(nearRoad(x,z,16)||seaSide(x,z))continue;
-      const r=24+rng()*18,h=amp*(0.55+rng()*0.6);
-      hills.push({x,z,r,h},{x:-x,z:-z,r,h});
+      if(sniperSpots.some(sp=>Math.hypot(sp.x-x,sp.z-z)<82))continue; // giữ đỉnh bắn tỉa sạch
+      const r=26+rng()*20,h=amp*(0.7+rng()*0.75),rot=rng()*TAU,seed=rng()*10;
+      const mk=(hx,hz)=>({x:hx,z:hz,r,h,rx:r*1.24,rz:r*0.85,rot,plat:0.16,wob:1,seed});
+      hills.push(mk(x,z),mk(-x,-z));
       // shoulder ridge: a smaller offset bump makes the hill read as a
       // real ridged landform instead of a smooth dome
       const ox=(rng()-0.5)*r*1.1,oz=(rng()-0.5)*r*1.1;
-      hills.push({x:x+ox,z:z+oz,r:r*0.55,h:h*0.5},{x:-x-ox,z:-z-oz,r:r*0.55,h:h*0.5});
+      const mkS=(hx,hz)=>({x:hx,z:hz,r:r*0.55,h:h*0.5,rx:r*0.66,rz:r*0.48,
+        rot:rot+0.7,plat:0.1,wob:1,seed:seed+2.2});
+      hills.push(mkS(x+ox,z+oz),mkS(-x-ox,-z-oz));
       placedH++;
     }
     /* Đồi nhỏ + gờ đất phụ: địa hình có lớp lang, xe leo dốc nhỏ liên tục
@@ -3273,31 +3423,37 @@ function buildMap(mapDef){
       if(Math.hypot(x,z)<46)continue;
       if(Math.abs(z)>140&&Math.abs(x)<96)continue;
       if(nearRoad(x,z,10)||seaSide(x,z))continue; // tránh đè lên đường của map
-      const r=10+rng()*9,h=amp*(0.16+rng()*0.22);
-      hills.push({x,z,r,h},{x:-x,z:-z,r,h});
+      if(sniperSpots.some(sp=>Math.hypot(sp.x-x,sp.z-z)<48))continue;
+      const r=11+rng()*10,h=amp*(0.18+rng()*0.26),rot=rng()*TAU,seed=rng()*10;
+      const mk=(hx,hz)=>({x:hx,z:hz,r,h,rx:r*1.25,rz:r*0.85,rot,wob:1,seed});
+      hills.push(mk(x,z),mk(-x,-z));
       placedS++;
     }
   }
-  const ringH=flatMap?0:SEA?6:11;
-  if(ringH>0)for(let i=0;i<15;i++){
-    const a=i/15*TAU+rng()*0.25,d=242+rng()*72;
+  const ringH=flatMap?3.4:SEA?6.5:11.5;
+  for(let i=0;i<19;i++){
+    /* Vòng đồi cảnh lùi xa ngoài biên: chân đồi chỉ vừa chạm mép sân đấu
+       thoai thoải, không còn vách đất dựng đứng ngay sau hàng cây biên. */
+    const a=i/19*TAU+rng()*0.28,d=302+rng()*92;
     if(seaSide(Math.cos(a)*d,Math.sin(a)*d))continue; // phía biển để trống cho mặt nước
-    hills.push({x:Math.cos(a)*d,z:Math.sin(a)*d,r:78+rng()*52,h:ringH*(0.55+rng()*0.7)});
+    const r=78+rng()*48;
+    hills.push({x:Math.cos(a)*d,z:Math.sin(a)*d,r,h:ringH*(0.5+rng()*0.85),
+      rx:r*1.32,rz:r*0.82,rot:a+Math.PI/2,plat:0.12,wob:1,seed:rng()*10});
   }
 
   /* --- ground: displaced, vertex-tinted, biome texture --- */
-  const gTex=procTexture(M.groundKind||"grassGround",26,26);
+  const gTex=procTexture(M.groundKind||"grassGround",44,44);
   const gMat=new THREE.MeshStandardMaterial({map:gTex,roughness:1,metalness:0,vertexColors:true});
-  if(!SOFTWARE_GL){gMat.bumpMap=gTex;gMat.bumpScale=0.22;}
-  /* Dense-centre grid: 2 m cells across the whole playable arena, widening
-     only in the scenery ring. The old 6.8 m cells let the VISUAL ground bulge
-     above the analytic height the hull rides on — tanks sank through crests
-     ("xuyên đất"). Now mesh and physics height agree to a few centimetres. */
+  if(!SOFTWARE_GL){gMat.bumpMap=gTex;gMat.bumpScale=0.3;}
+  /* Lưới đất 2m trong sân đấu rồi giãn dần đều ra tới 790m (qua khỏi tầm
+     sương): không còn bậc lưới 2m->28m tạo gờ vòng quanh sân, mép đất xa
+     tan hẳn vào sương/chân trời thay vì cạnh vuông cắt cứng. */
   const gGeo=(()=>{
+    const outer=[218,236,260,292,332,382,442,515,600,700,790];
     const coords=[];
-    for(const v of [-450,-400,-345,-300,-262,-232])coords.push(v);
+    for(let i=outer.length-1;i>=0;i--)coords.push(-outer[i]);
     for(let v=-204;v<=204;v+=2)coords.push(v);
-    for(const v of [232,262,300,345,400,450])coords.push(v);
+    for(const v of outer)coords.push(v);
     const N=coords.length;
     const posArr=new Float32Array(N*N*3),uvArr=new Float32Array(N*N*2);
     const hArr=new Float32Array(N*N);
@@ -3306,13 +3462,18 @@ function buildMap(mapDef){
       const h=groundHeightAt(x,z);
       hArr[k]=h;
       posArr[k*3]=x;posArr[k*3+1]=h;posArr[k*3+2]=z;
-      uvArr[k*2]=(x+450)/900;uvArr[k*2+1]=(z+450)/900;
+      uvArr[k*2]=(x+790)/1580;uvArr[k*2+1]=(z+790)/1580;
     }
+    const hexRGB=h=>[((h>>16)&255)/255,((h>>8)&255)/255,(h&255)/255];
+    const horC=hexRGB(M.hor||M.fog);
+    const gndC=hexRGB(parseInt(String(M.ground[0]||"#5d6e38").slice(1),16));
+    const hazeCol=horC.map((v,i)=>clamp(v/Math.max(gndC[i],0.08),0.25,2.4));
     const colors=new Float32Array(N*N*3);
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){
       const k=j*N+i,x=coords[i],z=coords[j],h=hArr[k];
-      const hx=hArr[j*N+Math.min(i+1,N-1)],hz=hArr[Math.min(j+1,N-1)*N+i];
-      const slope=Math.abs(hx-h)+Math.abs(hz-h);
+      const iL=Math.max(i-1,0),iR=Math.min(i+1,N-1),jD=Math.max(j-1,0),jU=Math.min(j+1,N-1);
+      const grad=Math.abs(hArr[j*N+iR]-hArr[j*N+iL])/(coords[iR]-coords[iL])
+                +Math.abs(hArr[jU*N+i]-hArr[jD*N+i])/(coords[jU]-coords[jD]);
       const n=0.9+0.14*Math.sin(x*0.11+z*0.07)*Math.sin(x*0.043-z*0.09)
         +0.06*Math.sin(x*0.51)*Math.sin(z*0.47)
         +0.035*Math.sin(x*1.7+z*0.6)*Math.sin(z*1.45-x*0.5)   // vân đất mịn
@@ -3320,42 +3481,98 @@ function buildMap(mapDef){
       let r=n,g=n,b=n;
       const moist=0.5+0.5*Math.sin(x*0.021+2.1)*Math.sin(z*0.017-1.3);
       r*=0.92+moist*0.1;g*=0.95+moist*0.12;b*=0.9+moist*0.08; // damp hollows vs dry rises
-      const dry=clamp(h/6,0,0.55)+clamp(slope*1.1,0,0.5); // crests & slopes go dry/rocky
-      r=lerp(r,1.14,dry*0.6);g=lerp(g,0.96,dry*0.6);b=lerp(b,0.76,dry*0.6);
-      const rock=clamp((slope-0.32)*1.7,0,0.65); // steep faces show bare rock
-      r=lerp(r,0.72,rock);g=lerp(g,0.7,rock);b=lerp(b,0.68,rock);
+      /* Sườn dốc lộ đất khô rồi đá tảng theo độ dốc liên tục (kiểu mép đồi
+         WoT: cỏ -> đất vàng -> đá xám), kèm vân lớp đá theo cao độ. */
+      const dry=clamp(h/7,0,0.55)+clamp(grad*1.5,0,0.55);
+      r=lerp(r,1.16,dry*0.62);g=lerp(g,0.97,dry*0.62);b=lerp(b,0.74,dry*0.62);
+      const rock=clamp((grad-0.17)*3.2,0,0.72);
+      if(rock>0){
+        const strata=0.5+0.5*Math.sin(h*2.7+Math.sin(x*0.14)*1.6+Math.sin(z*0.11)*1.2);
+        const rr2=lerp(0.62,0.8,strata),gg2=lerp(0.6,0.76,strata),bb2=lerp(0.58,0.72,strata);
+        r=lerp(r,rr2,rock);g=lerp(g,gg2,rock);b=lerp(b,bb2,rock);
+      }
       if(M.snowCaps&&h>3.4){const sn=clamp((h-3.4)/4,0,0.55); // snow dusting on high ground
         r=lerp(r,1.25,sn);g=lerp(g,1.28,sn);b=lerp(b,1.34,sn);}
-      /* màu đất theo vùng địa hình thật của từng map */
-      if(L==="village"||L==="normandy"){ // ruộng ô bàn cờ + hàng rào bocage sẫm màu
-        const cx=Math.floor((x+220)/54),cz=Math.floor((z+220)/46);
-        if((cx+cz)%2===0){r*=1.14;g*=1.1;b*=0.82;}else{r*=0.9;g*=1.06;b*=0.9;}
-        const bx=Math.abs(((x+220)%54)-27),bz=Math.abs(((z+220)%46)-23);
-        if(L==="normandy"&&(bx>24.5||bz>20.5)){r*=0.62;g*=0.78;b*=0.6;}
-        if(L==="village"&&x<-124&&x>-152){r*=0.82;g*=0.95;b*=1.05;} // bãi bồi ven sông
-        if(L==="normandy"&&x<-150){r=lerp(r,1.32,0.75);g=lerp(g,1.22,0.75);b=lerp(b,0.92,0.75);} // bãi biển cát
+      /* Tọa độ uốn sóng để mọi ranh giới vùng (ruộng, lúa mì, bãi biển,
+         ô phố) đều lượn + loang mềm, không còn đường thẳng cắt cứng. */
+      const wx=x+7*Math.sin(z*0.021+1.3)+4*Math.sin(z*0.053);
+      const wz=z+7*Math.sin(x*0.019-0.7)+4*Math.sin(x*0.047);
+      if(L==="village"||L==="normandy"){ // ruộng ô bàn cờ loang mềm + hàng rào bocage
+        const chk=Math.sin(Math.PI*(wx+220)/54)*Math.sin(Math.PI*(wz+220)/46);
+        const bl=smoothstep(-0.38,0.38,chk);
+        r*=lerp(0.91,1.14,bl);g*=lerp(1.06,1.1,bl);b*=lerp(0.91,0.82,bl);
+        if(L==="normandy"){
+          const fx=(wx+220)/54,fz=(wz+220)/46;
+          const line=Math.min(Math.abs(fx-Math.round(fx))*54,Math.abs(fz-Math.round(fz))*46);
+          const hedgeShade=1-smoothstep(1.2,5,line);
+          r*=1-0.34*hedgeShade;g*=1-0.2*hedgeShade;b*=1-0.36*hedgeShade;
+          const beach=smoothstep(-136,-170,x); // cát bãi đổ bộ loang vào cỏ
+          r=lerp(r,1.32,beach*0.75);g=lerp(g,1.22,beach*0.75);b=lerp(b,0.92,beach*0.75);
+        }
       }else if(L==="desert"||L==="elalamein"){
-        const dune=0.5+0.5*Math.sin((x*0.62+z)*0.075);
+        const dune=0.5+0.5*Math.sin((x*0.62+z)*0.075+Math.sin(x*0.02)*2);
         r*=0.94+dune*0.16;g*=0.94+dune*0.12;b*=0.92+dune*0.08; // vệt sáng/tối của sống cát
-        if(L==="elalamein"&&z<-172){r=lerp(r,1.3,0.7);g=lerp(g,1.2,0.7);b=lerp(b,0.9,0.7);} // bãi biển Địa Trung Hải
-        if(L==="elalamein"&&z>140){r*=0.88;g*=0.86;b*=0.9;} // lòng chảo Qattara xám muối
-      }else if(L==="kursk"){ // dải lúa mì vàng xen thảo nguyên
-        if(Math.abs(z)>58&&Math.abs(z)<150){r*=1.22;g*=1.12;b*=0.72;}
+        if(L==="elalamein"){
+          const beach=smoothstep(-148,-184,z);
+          r=lerp(r,1.3,beach*0.7);g=lerp(g,1.2,beach*0.7);b=lerp(b,0.9,beach*0.7);
+          const qat=smoothstep(126,170,z); // lòng chảo Qattara xám muối loang dần
+          r*=1-0.12*qat;g*=1-0.14*qat;b*=1-0.1*qat;
+        }
+      }else if(L==="kursk"){ // dải lúa mì vàng loang vào thảo nguyên
+        const azw=Math.abs(z+9*Math.sin(x*0.028)+5*Math.sin(x*0.011));
+        const band=smoothstep(50,76,azw)*(1-smoothstep(134,162,azw));
+        r*=1+0.22*band;g*=1+0.12*band;b*=1-0.28*band;
       }else if(L==="snow"||L==="ardennes"){
-        if(Math.abs(x)>58){r*=0.9;g*=0.98;b*=1.08;} // nền rừng thông lạnh hơn bãi trống
-        if(L==="ardennes"&&Math.abs(x)<34){r*=1.05;g*=1.03;b*=1.02;} // đường tuyết bị nén sáng
+        const side=smoothstep(44,88,Math.abs(x+6*Math.sin(z*0.03)));
+        r*=1-0.1*side;g*=1-0.02*side;b*=1+0.08*side; // nền rừng thông lạnh hơn bãi trống
+        if(L==="ardennes"){
+          const lane=1-smoothstep(16,40,Math.abs(x));
+          r*=1+0.05*lane;g*=1+0.03*lane;b*=1+0.02*lane; // đường tuyết bị nén sáng
+        }
       }else if(L==="forest"){
         const moss=0.5+0.5*Math.sin(x*0.05+1.7)*Math.sin(z*0.043-0.6);
         r*=0.82+moss*0.16;g*=0.95+moss*0.14;b*=0.84; // thảm rêu rừng sâu
       }else if(L==="city"||L==="stalingrad"||L==="berlin"){
-        const bx=Math.floor((x+220)/49),bz=Math.floor((z+220)/49);
-        if((bx*3+bz)%3===0){r*=0.82;g*=0.8;b*=0.8;} // ô phố cháy đen / đổ nát
-        if(L==="stalingrad"&&x>120){r*=0.9;g*=0.92;b*=1.0;} // bờ Volga ẩm
-        if(L==="berlin"&&x<-86&&z>18){r*=0.78;g*=1.02;b*=0.78;} // thảm cỏ Tiergarten
+        const bx=Math.floor((wx+220)/49),bz=Math.floor((wz+220)/49);
+        const burnt=((bx*7+bz*13)%3===0)?1:0;
+        const ex=Math.min((wx+220)%49,49-(wx+220)%49),ez=Math.min((wz+220)%49,49-(wz+220)%49);
+        const bf=burnt*smoothstep(0,10,Math.min(ex,ez)); // ô phố cháy đen loang ra mép phố
+        r*=1-0.18*bf;g*=1-0.2*bf;b*=1-0.2*bf;
+        if(L==="berlin"){
+          const tg=smoothstep(-62,-94,x)*smoothstep(0,28,z); // thảm cỏ Tiergarten
+          r=lerp(r,0.74,tg*0.6);g=lerp(g,1.1,tg*0.6);b=lerp(b,0.66,tg*0.6);
+        }
       }else if(L==="port"){
-        const bx=Math.floor((x+220)/44),bz=Math.floor((z+220)/44);
-        if((bx+bz)%2===0){r*=1.05;g*=1.05;b*=1.06;} // tấm bê tông sân cảng
-        if(x>164){r*=0.94;g*=0.98;b*=1.05;} // cầu cảng sát biển
+        const chk=Math.sin(Math.PI*(wx+220)/44)*Math.sin(Math.PI*(wz+220)/44);
+        const bl=smoothstep(-0.4,0.4,chk);
+        r*=lerp(0.97,1.05,bl);g*=lerp(0.97,1.05,bl);b*=lerp(0.97,1.06,bl); // tấm bê tông sân cảng
+        const quay=smoothstep(148,180,x);
+        r*=1-0.06*quay;g*=1-0.02*quay;b*=1+0.05*quay; // cầu cảng sát biển ẩm hơn
+      }
+      if(flatMap&&h>1.4){ // gò đất đô thị phủ cỏ/dại, không phải bê tông leo đồi
+        const veg=smoothstep(1.4,4.4,h)*(1-rock);
+        r=lerp(r,0.74,veg*0.55);g=lerp(g,1.1,veg*0.55);b=lerp(b,0.64,veg*0.55);
+      }
+      /* Bờ nước ẩm sẫm loang dần lên bờ khô — mép sông/biển không cắt cứng */
+      let wd=1e9;
+      if(L==="village")wd=Math.abs(x+138);
+      else if(L==="kursk")wd=Math.min(Math.abs(x-112),Math.abs(x+112));
+      else if(L==="forest")wd=distToSeg(x,z,-190,-120,190,120);
+      else if(L==="ardennes")wd=distToSeg(x,z,-128,170,-52,-166);
+      else if(L==="stalingrad")wd=Math.abs(x-156);
+      else if(L==="berlin")wd=distToSeg(x,z,96,-215,215,-96);
+      else if(L==="normandy")wd=Math.abs(x+166);
+      else if(L==="elalamein")wd=Math.abs(z+180);
+      else if(L==="port")wd=Math.abs(x-180);
+      else if(L==="snow")wd=Math.min(Math.hypot(x+72,z-92)-24,Math.hypot(x-78,z-104)-19);
+      if(wd<30){
+        const wet=1-smoothstep(3,28,wd);
+        r*=1-0.24*wet;g*=1-0.2*wet;b*=1-0.1*wet;
+      }
+      const dc2=Math.hypot(x,z);
+      if(dc2>320){ // đất xa ngả màu chân trời, hòa vào sương
+        const hz=smoothstep(320,730,dc2)*0.82;
+        r=lerp(r,hazeCol[0],hz);g=lerp(g,hazeCol[1],hz);b=lerp(b,hazeCol[2],hz);
       }
       colors[k*3]=r;colors[k*3+1]=g;colors[k*3+2]=b;
     }
@@ -3380,18 +3597,27 @@ function buildMap(mapDef){
   /* --- roads draped over the terrain --- */
   const roadTex=procTexture(M.roadKind||"dirtRoad",1,1);
   const roadMat=new THREE.MeshStandardMaterial({map:roadTex,roughness:0.97,metalness:0,
+    alphaMap:edgeAlphaTex(false),transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  track(roadMat);
-  function roadRibbon(x1,z1,x2,z2,width){
-    // dải đường ôm sát địa hình: bước 2m, 5 điểm ngang, kể cả đường chéo/ven biển
+  const shoulderMat=new THREE.MeshStandardMaterial({map:procTexture("dirtRoad",1,1),
+    color:0x9a8a70,roughness:1,metalness:0,
+    alphaMap:edgeAlphaTex(true),transparent:true,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  track(roadMat,shoulderMat);
+  function roadRibbon(x1,z1,x2,z2,width,mat,yOff,wobble,seedOff,order){
+    /* Dải đường ôm sát địa hình, mép alpha loang vào đất + bề rộng/tim đường
+       lượn nhẹ (đường đất) — không còn hai đường thẳng thước kẻ cắt cỏ. */
     const len=Math.hypot(x2-x1,z2-z1),segs=Math.max(8,Math.round(len/2));
     const ux=(x2-x1)/len,uz=(z2-z1)/len,px=-uz,pz=ux;
     const verts=[],uvs=[],idx=[];
     for(let i=0;i<=segs;i++){
-      const t=len*i/segs,cx=x1+ux*t,cz=z1+uz*t;
+      const t=len*i/segs,env=Math.sin(Math.PI*Math.min(1,t/len));
+      const lat=(wobble||0)*env*Math.sin(t*0.045+(seedOff||0));
+      const wNow=width*(1+0.05*Math.sin(t*0.09+(seedOff||0)*2.1)+0.03*Math.sin(t*0.031+(seedOff||0)));
+      const cx=x1+ux*t+px*lat,cz=z1+uz*t+pz*lat;
       for(const side of [-0.5,-0.25,0,0.25,0.5]){
-        const x=cx+px*side*width,z=cz+pz*side*width;
-        verts.push(x,groundHeightAt(x,z)+0.09,z);
+        const x=cx+px*side*wNow,z=cz+pz*side*wNow;
+        verts.push(x,groundHeightAt(x,z)+(yOff||0.09),z);
         uvs.push(side+0.5,t/width);
       }
       if(i<segs){
@@ -3404,17 +3630,37 @@ function buildMap(mapDef){
     geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
     geo.setIndex(idx);geo.computeVertexNormals();
     track(geo);
-    const mesh=new THREE.Mesh(geo,roadMat);
-    mesh.receiveShadow=true;add(mesh);
+    const mesh=new THREE.Mesh(geo,mat||roadMat);
+    mesh.receiveShadow=true;mesh.renderOrder=order||2;add(mesh);
+    return mesh;
   }
-  for(const r of roadLines)roadRibbon(r[0],r[1],r[2],r[3],r[4]||10);
+  const asphalt=(M.roadKind==="asphaltRoad");
+  roadLines.forEach((r,ri)=>{
+    roadRibbon(r[0],r[1],r[2],r[3],(r[4]||10)*1.62,shoulderMat,0.055,asphalt?0.2:0.9,ri*1.7,1);
+    roadRibbon(r[0],r[1],r[2],r[3],r[4]||10,roadMat,0.095,asphalt?0.2:0.9,ri*1.7,2);
+  });
+  /* Đường mòn leo đồi bắn tỉa: vệt đất mòn lượn từ chân đồi phía sân nhà
+     lên qua đỉnh — vừa chỉ đường kéo pháo lên, vừa là mép đất mòn kiểu WoT. */
+  {
+    const pathMat=new THREE.MeshStandardMaterial({map:procTexture("dirtRoad",1,1),
+      color:0xb09a76,roughness:1,metalness:0,
+      alphaMap:edgeAlphaTex(true),transparent:true,depthWrite:false,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    track(pathMat);
+    for(const sp of sniperSpots){
+      const dc=Math.hypot(sp.x,sp.z)||1,ux=-sp.x/dc,uz=-sp.z/dc; // hướng về giữa map
+      roadRibbon(sp.x-ux*sp.r*1.08,sp.z-uz*sp.r*1.08,
+                 sp.x+ux*12,sp.z+uz*12,7.6,pathMat,0.08,2.4,sp.id*2.3+0.7,2);
+    }
+  }
 
   /* --- capture plaza --- */
   const plazaMat=new THREE.MeshStandardMaterial({map:procTexture("plaza",1,1),
-    roughness:0.92,metalness:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+    roughness:0.92,metalness:0,alphaMap:radialAlphaTex(),transparent:true,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   const plazaGeo=new THREE.CircleGeometry(CAP_R+3,52);track(plazaMat,plazaGeo);
   const plaza=new THREE.Mesh(plazaGeo,plazaMat);
-  plaza.rotation.x=-Math.PI/2;plaza.position.y=0.09;plaza.receiveShadow=true;add(plaza);
+  plaza.rotation.x=-Math.PI/2;plaza.position.y=0.09;plaza.receiveShadow=true;plaza.renderOrder=2;add(plaza);
   const capDiscMat=new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:0.13,depthWrite:false});
   const capDiscGeo=new THREE.CircleGeometry(CAP_R,48);track(capDiscMat,capDiscGeo);
   const capDisc=new THREE.Mesh(capDiscGeo,capDiscMat);
@@ -3456,10 +3702,11 @@ function buildMap(mapDef){
   }
   // căn cứ hai phe ở hai đầu map, cách nhau 352m: vào trận chưa chạm địch ngay
   for(const [sz,col] of [[SPAWN_Z,0x8fe04a],[-SPAWN_Z,0xff5a4a]]){
-    const padMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.1,depthWrite:false});
+    const padMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.16,
+      alphaMap:radialAlphaTex(),depthWrite:false});
     const padGeo=new THREE.CircleGeometry(20,40);track(padMat,padGeo);
     const pad=new THREE.Mesh(padGeo,padMat);
-    pad.rotation.x=-Math.PI/2;pad.position.set(0,0.1,sz);add(pad);
+    pad.rotation.x=-Math.PI/2;pad.position.set(0,0.1,sz);pad.renderOrder=2;add(pad);
     const ringMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide});
     const ringGeo=new THREE.RingGeometry(19.3,20,48);track(ringMat,ringGeo);
     const ring=new THREE.Mesh(ringGeo,ringMat);
@@ -3562,10 +3809,16 @@ function buildMap(mapDef){
     return grp;
   }
   /* decor makers — FULL BLENDER GLB (assets/*.glb), JS chỉ đặt vị trí + collider */
-  const placeDecor=(type,x,z,rot,scale,tint)=>{
+  const placeDecor=(type,x,z,rot,scale,tint,pitchLen)=>{
     const tpl=decorTemplates[type];
     const grp=new THREE.Group();
-    grp.position.set(x,groundHeightAt(x,z)-0.06,z);
+    grp.rotation.order="YXZ";
+    if(pitchLen){ // hàng rào/bao cát/container dài: nghiêng theo dốc, hai đầu không hở đất
+      const ex=Math.cos(rot||0)*pitchLen/2,ez=-Math.sin(rot||0)*pitchLen/2;
+      const hR=groundHeightAt(x+ex,z+ez),hL=groundHeightAt(x-ex,z-ez);
+      grp.position.set(x,(hR+hL)/2-0.1,z);
+      grp.rotation.z=clamp(Math.atan2(hR-hL,pitchLen),-0.32,0.32);
+    }else grp.position.set(x,groundHeightAt(x,z)-0.06,z);
     grp.rotation.y=rot||0;
     if(Array.isArray(scale))grp.scale.set(scale[0],scale[1],scale[2]);
     else if(scale)grp.scale.setScalar(scale);
@@ -3586,16 +3839,16 @@ function buildMap(mapDef){
   };
   const fence=(x,z,rot,len)=>{
     len=len||9;
-    const grp=placeDecor("fence",x,z,rot,[len/9,1,1]);
+    const grp=placeDecor("fence",x,z,rot,[len/9,1,1],undefined,len);
     addCollider(x,z,0,1.2,"wall",grp,1,[len/2,0.3,rot]);
   };
   const sandbags=(x,z,rot,len)=>{
     len=len||7;
-    const grp=placeDecor("sandbag",x,z,rot,[len/7,1,1]);
+    const grp=placeDecor("sandbag",x,z,rot,[len/7,1,1],undefined,len);
     addCollider(x,z,0,1.35,"wall",grp,2,[len/2,0.72,rot]);
   };
   const barricade=(x,z,rot)=>{
-    const grp=placeDecor("barricade",x,z,rot,1);
+    const grp=placeDecor("barricade",x,z,rot,1,undefined,7.2);
     addCollider(x,z,0,1.55,"wall",grp,2,[3.6,0.62,rot]);
   };
   const lamp=(x,z,rot)=>{
@@ -3604,7 +3857,7 @@ function buildMap(mapDef){
   };
   const log=(x,z,rot,len)=>{
     len=len||8.5;
-    const grp=placeDecor("log",x,z,rot,[len/8.5,1,1]);
+    const grp=placeDecor("log",x,z,rot,[len/8.5,1,1],undefined,len);
     addCollider(x,z,0,1.15,"wall",grp,2,[len/2,0.58,rot]);
   };
   const hayBale=(x,z,rot)=>{
@@ -3645,6 +3898,9 @@ function buildMap(mapDef){
   };
   const puddle=(x,z,rx,rz,rot,mat)=>{
     const geo=new THREE.CircleGeometry(1,30);track(geo);
+    const m0=mat||decorMats.ice;
+    if(!m0.alphaMap){m0.alphaMap=radialAlphaTex();m0.transparent=true;
+      m0.depthWrite=false;m0.needsUpdate=true;} // mép vũng nước/hồ băng loang vào đất
     const mesh=new THREE.Mesh(geo,mat||decorMats.ice);
     mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rot||0;
     mesh.scale.set(rx,rz,1);
@@ -3653,9 +3909,9 @@ function buildMap(mapDef){
     return mesh;
   };
   const container=(x,z,rot,color,stack)=>{
-    const grp=placeDecor("container",x,z,rot,1,color);
+    const grp=placeDecor("container",x,z,rot,1,color,12);
     if(stack){
-      const top=placeDecor("container",x,z,rot+0.03,1,color);
+      const top=placeDecor("container",x,z,rot+0.03,1,color,12);
       top.position.y+=2.74;top.position.x+=Math.cos(rot)*0.7;top.position.z-=Math.sin(rot)*0.7;
     }
     addCollider(x,z,0,stack?5.3:2.7,"crate",grp,2,[6.05,1.38,rot]);
@@ -3690,12 +3946,16 @@ function buildMap(mapDef){
 
   /* --- helpers địa hình: mặt nước, biển, sông, biển báo, hàng rào bocage --- */
   const patch=(cx,cz,w,d,mat,yOff)=>{
-    const segX=Math.max(2,Math.round(w/9)),segZ=Math.max(2,Math.round(d/9));
-    const verts=[],uvs=[],idx=[];
+    /* Miếng phủ đất (cát biển, đồng muối, sông): alpha loang ở cả 4 mép
+       theo mét thật nên không còn hình chữ nhật cắt cứng trên mặt đất. */
+    const segX=Math.max(4,Math.round(w/6)),segZ=Math.max(4,Math.round(d/6));
+    const verts=[],uvs=[],cols=[],idx=[];
     for(let j=0;j<=segZ;j++)for(let i=0;i<=segX;i++){
       const x=cx-w/2+w*i/segX,z=cz-d/2+d*j/segZ;
       verts.push(x,groundHeightAt(x,z)+(yOff||0.06),z);
       uvs.push(i/segX*Math.max(1,w/18),j/segZ*Math.max(1,d/18));
+      const ex=Math.min(i,segX-i)*(w/segX),ez=Math.min(j,segZ-j)*(d/segZ);
+      cols.push(1,1,1,smoothstep(0,8,ex)*smoothstep(0,8,ez));
     }
     for(let j=0;j<segZ;j++)for(let i=0;i<segX;i++){
       const a=j*(segX+1)+i,b=a+1,c=a+segX+1,dd=c+1;
@@ -3704,17 +3964,19 @@ function buildMap(mapDef){
     const geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
     geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,4));
     geo.setIndex(idx);geo.computeVertexNormals();
     track(geo);
+    if(mat&&mat.userData.feather){mat.vertexColors=true;mat.transparent=true;mat.depthWrite=false;}
     const mesh=new THREE.Mesh(geo,mat);
-    mesh.receiveShadow=true;add(mesh);
+    mesh.receiveShadow=true;mesh.renderOrder=1;add(mesh);
     return mesh;
   };
   const makeWaterMat=(col,repX,repY)=>{
     const m=new THREE.MeshStandardMaterial({color:col||0x2e7ab8,roughness:0.13,metalness:0.08,
       envMapIntensity:1.5,transparent:true,opacity:0.94,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    m.map=procTexture("water",repX||2,repY||8);track(m);
+    m.map=procTexture("water",repX||2,repY||8);track(m);m.userData.feather=1;
     if(!mapFx.waterTex)mapFx.waterTex=m.map;
     return m;
   };
@@ -3733,23 +3995,51 @@ function buildMap(mapDef){
     if(!SEA)return;
     const sandMat=new THREE.MeshStandardMaterial({color:0xe0c28e,roughness:1,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-    sandMat.map=procTexture("sandGround",8,8);track(sandMat);
-    const foamMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,
-      depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+    sandMat.map=procTexture("sandGround",8,8);track(sandMat);sandMat.userData.feather=1;
+    const quayMat=new THREE.MeshStandardMaterial({color:0x8a8d86,roughness:0.95,
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    quayMat.map=procTexture("portGround",8,8);track(quayMat);quayMat.userData.feather=1;
+    const foamMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6,
+      vertexColors:true,depthWrite:false,polygonOffset:true,
+      polygonOffsetFactor:-3,polygonOffsetUnits:-3});
     track(foamMat);
+    const foamRibbon=(offset,alpha)=>{
+      /* Dải bọt sóng lượn theo bờ, bề rộng phình xẹp + alpha loang hai mép:
+         mép nước ăn vào cát tự nhiên, không còn vạch thẳng thước kẻ. */
+      const verts=[],cols=[],idx=[];
+      const N=72;
+      for(let i=0;i<=N;i++){
+        const t=-216+432*i/N;
+        const wob=Math.sin(t*0.045+offset)*2.4+Math.sin(t*0.013+2+offset)*3.2;
+        const wid=4.6+1.8*Math.sin(t*0.06+offset*2);
+        for(const side of [-0.5,0,0.5]){
+          let x,z;
+          if(SEA==="east"){x=199+offset+wob+side*wid;z=t;}
+          else if(SEA==="west"){x=-199-offset-wob+side*wid;z=t;}
+          else{x=t;z=-199-offset-wob+side*wid;}
+          verts.push(x,Math.max(0.34,groundHeightAt(x,z)+0.13),z);
+          cols.push(1,1,1,side===0?alpha:0);
+        }
+        if(i<N){const a=i*3;idx.push(a,a+3,a+1,a+1,a+3,a+4,a+1,a+4,a+2,a+2,a+4,a+5);}
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,4));
+      geo.setIndex(idx);track(geo);
+      const mesh=new THREE.Mesh(geo,foamMat);
+      mesh.renderOrder=3;add(mesh);
+    };
     if(SEA==="east"){
       waterPlane(MAP_R+262,0,524,880,0x1d6fa8);
-      patch(187,0,28,432,L==="port"?decorMats.stone:sandMat,0.07);
-      patch(199,0,5,432,foamMat,0.14);patch(193,0,2.4,432,foamMat,0.13);
+      patch(187,0,30,432,L==="port"?quayMat:sandMat,0.07);
     }else if(SEA==="west"){
       waterPlane(-MAP_R-262,0,524,880,0x256f9e);
-      patch(-185,0,32,432,sandMat,0.07);
-      patch(-199,0,5,432,foamMat,0.14);patch(-192,0,2.4,432,foamMat,0.13);
+      patch(-185,0,34,432,sandMat,0.07);
     }else if(SEA==="north"){
       waterPlane(0,-MAP_R-262,880,524,0x1d7fae);
-      patch(0,-189,432,24,sandMat,0.07);
-      patch(0,-199,432,5,foamMat,0.14);patch(0,-193,432,2.4,foamMat,0.13);
+      patch(0,-189,432,26,sandMat,0.07);
     }
+    foamRibbon(0,0.85);foamRibbon(-6.5,0.45);
     const shipAt=(x,z,rot,sc)=>{
       const ship=placeDecor("ship",x,z,rot,sc);
       ship.position.y=0.2;
@@ -3791,9 +4081,15 @@ function buildMap(mapDef){
     bCyl(decorMats.metalDark,x+dx,z+dz,0,0.24,4.6,0.24,2.3);
   };
   const hedge=(x,z,rot,len)=>{ // hàng rào bocage: bờ đất + bụi cây dày, xe tông dần mới qua
-    bBox(decorMats.trunk,x,z,rot,len,1.0,2.6,0.5);
-    bBox(decorMats.leafDark,x,z,rot,len,1.9,2.1,1.55);
-    bBox(decorMats.leaf,x,z,rot,len*0.96,1.1,1.6,2.55);
+    /* Chia đoạn 5m ôm theo địa hình: hàng rào leo qua đồi không còn thanh
+       hộp phẳng hở chân ở sườn dốc / chìm mất ở đỉnh. */
+    const dx=Math.cos(rot),dz=-Math.sin(rot),n=Math.max(2,Math.round(len/5)),seg=len/n;
+    for(let i=0;i<n;i++){
+      const t=-len/2+seg*(i+0.5),hx=x+dx*t,hz=z+dz*t;
+      bBox(decorMats.trunk,hx,hz,rot,seg+0.5,2.3,2.6,0.15);
+      bBox(decorMats.leafDark,hx,hz,rot,seg+0.5,2.7,2.1,1.25);
+      bBox(decorMats.leaf,hx,hz,rot,seg+0.4,1.7,1.6,2.3);
+    }
     addCollider(x,z,0,2.9,"wall",null,3,[len/2,1.25,rot]);
     bushZones.push({x,z,r:Math.min(11,len/2)});
   };
@@ -3979,7 +4275,7 @@ function buildMap(mapDef){
     for(const x of[-128,-76,76,128]){fence(x,-84,0,30);mineSign(x,-76,0.2);}
     const saltMat=new THREE.MeshStandardMaterial({color:0xe8e2d2,roughness:0.9,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-    track(saltMat);
+    track(saltMat);saltMat.userData.feather=1;
     patch(-96,96,110,52,saltMat,0.05);patch(104,104,96,44,saltMat,0.05); // đồng muối
     mapFeatures.push({t:"rect",x:-96,z:96,w:110,d:52,c:"rgba(240,235,220,.5)"});
     for(const [x,z,sc] of[[-170,138,2.2],[-110,146,2.5],[-46,140,2.1],[30,148,2.4],
@@ -4232,11 +4528,13 @@ function buildMap(mapDef){
     MD(crater,64,-24,0,4.4);
     // draped ground patch (wheat fields / river) following the terrain
     const patch=(cx,cz,w,d,mat,yOff)=>{
-      const segX=10,segZ=8,verts=[],uvs=[],idx=[];
+      const segX=12,segZ=10,verts=[],uvs=[],cols=[],idx=[];
       for(let j=0;j<=segZ;j++)for(let i=0;i<=segX;i++){
         const x=cx-w/2+w*i/segX,z=cz-d/2+d*j/segZ;
         verts.push(x,groundHeightAt(x,z)+(yOff||0.06),z);
         uvs.push(i/segX*4,j/segZ*4);
+        const ex=Math.min(i,segX-i)*(w/segX),ez=Math.min(j,segZ-j)*(d/segZ);
+        cols.push(1,1,1,smoothstep(0,7,ex)*smoothstep(0,7,ez));
       }
       for(let j=0;j<segZ;j++)for(let i=0;i<segX;i++){
         const a=j*(segX+1)+i,b=a+1,c=a+segX+1,dd=c+1;
@@ -4245,10 +4543,12 @@ function buildMap(mapDef){
       const geo=new THREE.BufferGeometry();
       geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
       geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,4));
       geo.setIndex(idx);geo.computeVertexNormals();
       track(geo);
+      mat.vertexColors=true;mat.transparent=true;mat.depthWrite=false;
       const mesh=new THREE.Mesh(geo,mat);
-      mesh.receiveShadow=true;add(mesh);
+      mesh.receiveShadow=true;mesh.renderOrder=1;add(mesh);
       return mesh;
     };
     const wheatMat=new THREE.MeshStandardMaterial({color:0xc9a84e,roughness:1,
@@ -4431,6 +4731,67 @@ function buildMap(mapDef){
     wreckTank("heavy",36,-116,-0.6);wreckTank("medium",-28,76,2.5);
   }
 
+  /* --- trang trí đỉnh đồi bắn tỉa + đá/cây trên sườn dốc --- */
+  for(const sp of sniperSpots){
+    const dc=Math.hypot(sp.x,sp.z)||1,ux=-sp.x/dc,uz=-sp.z/dc; // hướng về giữa map
+    const faceRot=Math.atan2(-ux,-uz);
+    /* Bao cát ở mép đỉnh phía giữa map: đỗ sau bao cát bắn hull-down,
+       thân xe khuất sau mép đồi, chỉ tháp pháo nhô lên. */
+    sandbags(sp.x+ux*11,sp.z+uz*11,faceRot,9.5);
+    for(const side of[-1,1]) // đá chắn hai bên bao cát
+      stone(sp.x+ux*8.5-uz*side*10.5,sp.z+uz*8.5+ux*side*10.5,rng()*TAU,0.85+rng()*0.35);
+    /* Đá tảng nửa chìm quanh mép sườn phía giữa map — mép đồi lộ đá kiểu WoT */
+    for(let i=0;i<6;i++){
+      const a=Math.atan2(uz,ux)+(i-2.5)*0.34+(rng()-0.5)*0.16;
+      const rr=sp.r*(0.46+rng()*0.2);
+      const rx2=sp.x+Math.cos(a)*rr,rz2=sp.z+Math.sin(a)*rr;
+      if(waterSide(rx2,rz2)||nearRoad(rx2,rz2,2))continue;
+      place("rock",rx2,rz2,rng()*TAU,1.15+rng()*0.95,0,0);
+    }
+    if(L==="desert"||L==="elalamein"){
+      cactus(sp.x-ux*15-uz*8,sp.z-uz*15+ux*8,rng()*TAU,1.15);
+      cactus(sp.x-ux*17+uz*9,sp.z-uz*17-ux*9,rng()*TAU,0.9);
+    }else if(L==="city"||L==="port"||L==="stalingrad"||L==="berlin"){
+      rubble(sp.x-ux*15-uz*8,sp.z-uz*15+ux*8,rng()*TAU,1.15);
+    }else{
+      place("tree",sp.x-ux*15-uz*8.5,sp.z-uz*15+ux*8.5,rng()*TAU,1.65,0.8,8);
+      place("tree",sp.x-ux*17+uz*9.5,sp.z-uz*17-ux*9.5,rng()*TAU,1.45,0.8,7.4);
+    }
+    bushZones.push({x:sp.x+ux*6,z:sp.z+uz*6,r:10.5}); // bụi cỏ che đỉnh đồi
+    if(sp.h>0)sign("ĐỒI BẮN TỈA","LÊN ĐỈNH · GIỮ VỊ TRÍ",
+      sp.x-ux*sp.r*0.6-uz*7.5,sp.z-uz*sp.r*0.6+ux*7.5,faceRot);
+  }
+  {
+    /* Đá tảng rải đúng chỗ sườn dốc + cây trên đất cao: địa hình có lớp
+       lang thật thay vì đồi trọc trơn như sân golf. */
+    let rocks=0,trees=0,guard=0;
+    const treeMap=!(L==="city"||L==="port"||L==="desert"||L==="elalamein");
+    while((rocks<42||(treeMap&&trees<16))&&guard++<2600){
+      const x=(rng()*2-1)*192,z=(rng()*2-1)*192;
+      if(Math.hypot(x,z)<30||nearRoad(x,z,5)||waterSide(x,z))continue;
+      if(Math.abs(z)>148&&Math.abs(x)<88)continue;
+      if(sniperSpots.some(sp=>Math.hypot(sp.x-x,sp.z-z)<17))continue;
+      const h0=groundHeightAt(x,z);
+      const grad=(Math.abs(groundHeightAt(x+3,z)-groundHeightAt(x-3,z))
+                 +Math.abs(groundHeightAt(x,z+3)-groundHeightAt(x,z-3)))/6;
+      let blocked=false;
+      for(const c of colliders){
+        if(c.dead)continue;
+        const dx=x-c.x,dz=z-c.z;
+        if(dx*dx+dz*dz<(c.r+2.6)*(c.r+2.6)){blocked=true;break;}
+      }
+      if(blocked)continue;
+      if(rocks<42&&grad>0.13){
+        const sc=Math.min(2.1,0.75+grad*2.4+rng()*0.4);
+        place("rock",x,z,rng()*TAU,sc,sc>1.3?sc*1.45:0,sc>1.3?sc*2.4:0);
+        rocks++;
+      }else if(treeMap&&trees<16&&h0>3.1&&grad<0.3){
+        place("tree",x,z,rng()*TAU,1.35+rng()*0.55,0.8,7.8);
+        trees++;
+      }
+    }
+  }
+
   /* --- instanced grass tufts + bushes --- */
   const grassCount=Math.round((M.grass!==undefined?M.grass:700)*(IS_MOBILE?0.5:1));
   if(grassCount>0){
@@ -4442,7 +4803,11 @@ function buildMap(mapDef){
     const dummy=new THREE.Object3D(),col=new THREE.Color();
     let placedG=0,guard=0;
     while(placedG<grassCount&&guard++<grassCount*14){
-      const x=(rng()*2-1)*194,z=(rng()*2-1)*194;
+      let x=(rng()*2-1)*194,z=(rng()*2-1)*194;
+      if(sniperSpots.length&&rng()<0.3){ // cỏ dày hơn quanh đồi bắn tỉa
+        const sp=sniperSpots[(rng()*sniperSpots.length)|0];
+        x=sp.x+(rng()+rng()-1)*38;z=sp.z+(rng()+rng()-1)*38;
+      }
       if(Math.hypot(x,z)<21)continue;
       if(nearRoad(x,z,3)||waterSide(x,z))continue;
       if(Math.abs(z)>150&&Math.abs(x)<86)continue;
@@ -4480,6 +4845,10 @@ function buildMap(mapDef){
     for(const [cx,cz] of [[-54,-66],[54,-66],[-104,22],[104,22],[-40,92],[40,92],
         [-124,-116],[124,-116],[-86,-24],[86,-24],[24,-132],[-24,132]])
       clusterCenters.push([cx,cz],[-cx,-cz]);
+    for(const sp of sniperSpots){ // cụm bụi che mép đỉnh đồi bắn tỉa
+      const dc=Math.hypot(sp.x,sp.z)||1,ux=-sp.x/dc,uz=-sp.z/dc;
+      clusterCenters.push([sp.x+ux*6,sp.z+uz*6],[sp.x-ux*9-uz*7,sp.z-uz*9+ux*7]);
+    }
     const sparse=(L==="city"||L==="port"||L==="berlin"||L==="stalingrad"||L==="elalamein");
     const clusters=(sparse?clusterCenters.filter((c,i)=>i%2===0):clusterCenters)
       .filter(c=>!waterSide(c[0],c[1])&&!nearRoad(c[0],c[1],6));
@@ -4529,10 +4898,11 @@ function buildMap(mapDef){
   /* --- border ring: two rows merged by material (few draw calls) --- */
   {
     const borderBuckets=new Map();
-    for(let ring=0;ring<2;ring++){
-      const n=ring?44:60;
+    for(let ring=0;ring<3;ring++){
+      const n=[64,52,40][ring];
       for(let i=0;i<n;i++){
-        const a=i/n*TAU+rng()*0.06,d=MAP_R+10+ring*15+rng()*9;
+        if(rng()<0.1)continue; // khe hở tự nhiên, không phải hàng rào vòng tròn
+        const a=i/n*TAU+rng()*0.1,d=MAP_R+12+ring*18+rng()*17;
         const x=Math.cos(a)*d,z=Math.sin(a)*d;
         if(seaSide(x,z))continue; // phía biển để trống nhìn ra mặt nước + tàu
         if(L==="stalingrad"&&x>MAP_R-2)continue; // bờ bên kia sông Volga
@@ -4542,11 +4912,11 @@ function buildMap(mapDef){
         if(L==="elalamein"||L==="desert")type="rock";
         if(L==="port")type="crate";
         const tpl=propTemplates[type];if(!tpl)continue;
-        const sc=(ring?2.3:1.7)+rng()*1.1;
+        const sc=1.55+ring*0.5+rng()*1.05;
         const scaleVec=type==="house"?new THREE.Vector3(sc*0.85,sc*1.5,sc*0.85)
           :new THREE.Vector3(sc,sc,sc);
         const borderMat4=new THREE.Matrix4().compose(
-          new THREE.Vector3(x,groundHeightAt(x,z)-0.35,z),
+          new THREE.Vector3(x,groundHeightAt(x,z)-0.6,z),
           new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rng()*TAU,0)),
           scaleVec);
         const inner=tpl.group.children[0];
@@ -4586,7 +4956,7 @@ function buildMap(mapDef){
       const dummy=new THREE.Object3D();
       for(let i=0;i<46;i++){
         const a=i/46*TAU+rng()*0.09,d=305+rng()*130,h=42+rng()*92;
-        dummy.position.set(Math.cos(a)*d,-3,Math.sin(a)*d);
+        dummy.position.set(Math.cos(a)*d,-6,Math.sin(a)*d);
         dummy.rotation.set(0,rng()*TAU,0);
         dummy.scale.set((24+rng()*26)/16,h/30,(24+rng()*26)/16);
         dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
@@ -4605,19 +4975,19 @@ function buildMap(mapDef){
       if(o.isMesh){
         o.material=o.material.clone();
         o.material.color=new THREE.Color(tint);
-        o.material.fog=false;
+        o.material.fog=true; // núi xa hòa vào sương, mép không cắt cứng trên trời
         o.castShadow=false;o.receiveShadow=false;
       }
     });
-    mtn.scale.set(0.84,yScale,0.84);
+    mtn.scale.set(0.88,yScale,0.88);
     mtn.rotation.y=M.seed*0.37;
-    mtn.position.y=-2;
+    mtn.position.y=-3.5; // chân núi chìm vào vòng đồi cảnh
     add(mtn);
   }else if(L!=="city"&&L!=="stalingrad"&&L!=="berlin"){
-    const mtnMat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true,fog:false});
+    const mtnMat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true,fog:true});
     mtnMat.color=new THREE.Color(M.mtn).lerp(new THREE.Color(M.hor||M.fog),0.38);
     mtnMat.map=procTexture("rock",3,2);
-    const snowMat=new THREE.MeshStandardMaterial({color:0xeef4f9,roughness:0.85,flatShading:true,fog:false});
+    const snowMat=new THREE.MeshStandardMaterial({color:0xeef4f9,roughness:0.85,flatShading:true,fog:true});
     track(mtnMat,snowMat);
     const mtnGeos=[],snowGeos=[];
     const layers=SEA?1:2;
@@ -4631,17 +5001,22 @@ function buildMap(mapDef){
         if(seaSide(Math.cos(a)*d,Math.sin(a)*d))continue;
         if(L==="stalingrad"&&Math.cos(a)>0.42)continue;
         let geo;
-        if(L==="desert"||L==="elalamein"){ // flat-top mesas
-          geo=new THREE.CylinderGeometry(r*0.58,r,h,8);
+        const mSeed=rng()*10;
+        if(L==="desert"||L==="elalamein"){ // flat-top mesas, mép đá lượn sóng
+          geo=new THREE.CylinderGeometry(r*0.58,r,h,11);
         }else{
-          geo=new THREE.ConeGeometry(r,h,7);
+          geo=new THREE.ConeGeometry(r,h,11);
+        }
+        { // bóp méo silhouette theo góc: núi không còn nón tròn hoàn hảo
           const p=geo.attributes.position;
           for(let v=0;v<p.count;v++){
-            const vy=p.getY(v);
-            if(vy<h*0.42){
-              p.setX(v,p.getX(v)*(1+(rng()-0.5)*0.34));
-              p.setZ(v,p.getZ(v)*(1+(rng()-0.5)*0.34));
-            }
+            const vx=p.getX(v),vy=p.getY(v),vz=p.getZ(v);
+            if(Math.hypot(vx,vz)<1)continue;
+            const ang=Math.atan2(vz,vx);
+            const f=1+0.17*Math.sin(ang*3+mSeed)+0.1*Math.sin(ang*7-mSeed*1.6)
+                     +0.05*Math.sin(ang*11+mSeed*2.4);
+            p.setX(v,vx*f);p.setZ(v,vz*f);
+            if(vy<-h*0.3)p.setY(v,vy+Math.sin(ang*5+mSeed)*h*0.035);
           }
           geo.computeVertexNormals();
         }
@@ -4652,10 +5027,27 @@ function buildMap(mapDef){
           new THREE.Vector3(1,1,1));
         geo.applyMatrix4(m4);
         mtnGeos.push(geo);
+        /* Chân núi loe rộng chìm vào đất: mép núi tan vào vòng đồi cảnh
+           thay vì đường tròn cắt ngang mặt đất phẳng. */
+        const skirt=new THREE.CylinderGeometry(r*1.02,r*1.62,h*0.24,11);
+        const sm42=new THREE.Matrix4().compose(
+          new THREE.Vector3(Math.cos(a)*d,h*0.12-7,Math.sin(a)*d),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rot+0.2,0)),
+          new THREE.Vector3(1,1,1));
+        skirt.applyMatrix4(sm42);
+        mtnGeos.push(skirt);
         if(M.snowCaps&&L!=="desert"&&L!=="elalamein"){
-          const sGeo=new THREE.ConeGeometry(r*0.33,h*0.33,7);
+          const sGeo=new THREE.ConeGeometry(r*0.34,h*0.34,11);
+          const sp2=sGeo.attributes.position;
+          for(let v=0;v<sp2.count;v++){ // mép tuyết lượn sóng, không vành tròn
+            const vx=sp2.getX(v),vy=sp2.getY(v),vz=sp2.getZ(v);
+            if(Math.hypot(vx,vz)<1)continue;
+            const ang=Math.atan2(vz,vx);
+            if(vy<0)sp2.setY(v,vy+Math.sin(ang*5+mSeed*2)*h*0.045);
+          }
+          sGeo.computeVertexNormals();
           const sm4=new THREE.Matrix4().compose(
-            new THREE.Vector3(Math.cos(a)*d,h-5-h*0.165,Math.sin(a)*d),
+            new THREE.Vector3(Math.cos(a)*d,h-5-h*0.17,Math.sin(a)*d),
             new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rot,0)),
             new THREE.Vector3(1,1,1));
           sGeo.applyMatrix4(sm4);
@@ -6224,6 +6616,13 @@ function detectionRange(a,b){
   if(cover>0)factor*=1-cover*lerp(0.52,0.66,stillness); // lướt trong bụi: 0.45 -> 0.52
   let view=a.cls.view*(a.viewMult||1)*(G.realistic?0.74:1); // tầm nhìn hạn chế
   if(a.equip&&a.equip.binoc&&a.stillT>2.5)view*=1.28; // ống nhòm: đứng yên nhìn xa hơn
+  /* Đứng trên đồi nhìn xa hơn hẳn (đỉnh 9m ≈ +18% tầm nhìn); ngược lại xe
+     lộ trên đỉnh cao hơn người quan sát cũng dễ bị phát hiện hơn — muốn
+     bắn tỉa lâu phải nấp sau bao cát/bụi cỏ ở mép đỉnh. */
+  const hA=groundHeightAt(a.group.position.x,a.group.position.z);
+  const hB=groundHeightAt(b.group.position.x,b.group.position.z);
+  view*=1+clamp(hA,0,13)*0.02;
+  if(hB>hA+2)factor*=1+clamp(hB-hA-2,0,9)*0.011;
   let range=view*factor;
   if(G.elapsed-b.lastFired<3.8)range=Math.max(range,220); // bắn là lộ vị trí (lộ ngắn hơn)
   return Math.max(range,27); // áp sát 27m thì kiểu gì cũng thấy
@@ -7505,6 +7904,23 @@ function initAI(tank,index){
       [rand(-58,58),dir*168]
     ]
   };
+  /* Bot pháo chống tăng/pháo binh kéo lên đồi bắn tỉa phía sân nhà và giữ
+     đỉnh; xe bọc sườn thỉnh thoảng vòng qua đồi. Địa hình thành điểm nóng
+     thật thay vì chỉ để ngắm. */
+  if((role==="snipe"||role==="arty"||(role==="flank"&&index%3===0))&&sniperSpots.length){
+    const own=sniperSpots.filter(sp=>sp.z*dir<-14||Math.abs(sp.z)<20);
+    const pool=own.length?own:sniperSpots;
+    const sp=pool[(index+(tank.team?1:0))%pool.length];
+    const offA=index*2.4+tank.team*1.3,offR=role==="arty"?7:5.5;
+    const hx=sp.x+Math.cos(offA)*offR;
+    const hz=sp.z+Math.sin(offA)*offR-dir*4; // đỗ hơi lùi phía sân nhà sau mép đỉnh
+    tank.ai.hillSpot=sp;tank.ai.hillPoint=[hx,hz];
+    if(role==="arty"){tank.ai.path[0]=[hx,hz-dir*28];tank.ai.path[1]=[hx,hz];}
+    else if(role==="snipe"){
+      tank.ai.path=[[hx,hz-dir*32],[hx,hz],[lane*0.55,dir*56],[-lane*0.4,dir*126],[rand(-58,58),dir*168]];
+      tank.ai.holdHill=true;
+    }else tank.ai.path[1]=[hx,hz];
+  }
   if(typeof wotInitBotBrain==="function")wotInitBotBrain(tank,index);
 }
 function aiThink(tank,dt){
@@ -7643,6 +8059,10 @@ function aiThink(tank,dt){
     }else if(ai.command&&ai.command.t>0&&ai.command.type==="move"){
       moveGoal={x:ai.command.x,z:ai.command.z};desiredSpeed=1;
       if(Math.hypot(p.x-ai.command.x,p.z-ai.command.z)<13)desiredSpeed=0; // tới điểm lệnh: giữ vị trí
+    }else if(ai.holdHill&&ai.hillPoint&&G.cap[1-tank.team]<=52){
+      // TD giữ đỉnh đồi bắn tỉa, chỉ rời đồi khi địch sắp chiếm xong cứ điểm
+      moveGoal={x:ai.hillPoint[0],z:ai.hillPoint[1]};
+      desiredSpeed=Math.hypot(p.x-moveGoal.x,p.z-moveGoal.z)>8?0.92:0;
     }else{
       const wp=ai.path[Math.min(ai.wp,ai.path.length-1)];
       moveGoal={x:wp[0],z:wp[1]};desiredSpeed=ai.role==="cap"?1:0.92;
@@ -8256,6 +8676,17 @@ function drawMinimap(){
     else if(f.t==="circle"){g.beginPath();g.arc(px(f.x),pz(f.z),f.r*scale,0,TAU);g.fill();}
     else if(f.t==="line"){g.lineWidth=Math.max(1.5,(f.w||10)*scale);g.lineCap="round";
       g.beginPath();g.moveTo(px(f.x1),pz(f.z1));g.lineTo(px(f.x2),pz(f.z2));g.stroke();}
+  }
+  /* Đồi bắn tỉa: vòng đồng mức + dấu đỉnh ▲ để fen tìm đường kéo pháo lên */
+  for(const sp of sniperSpots){
+    for(const [fr,al] of [[0.88,0.3],[0.6,0.42],[0.36,0.55]]){
+      g.strokeStyle="rgba(255,240,200,"+al+")";g.lineWidth=1.4;
+      g.beginPath();g.ellipse(px(sp.x),pz(sp.z),sp.r*fr*scale,sp.r*fr*0.82*scale,0,0,TAU);g.stroke();
+    }
+    const mx=px(sp.x),my=pz(sp.z);
+    g.fillStyle="#ffe9a8";g.strokeStyle="rgba(60,44,8,.85)";g.lineWidth=1.2;
+    g.beginPath();g.moveTo(mx,my-6);g.lineTo(mx+5.5,my+4.5);g.lineTo(mx-5.5,my+4.5);
+    g.closePath();g.fill();g.stroke();
   }
   g.fillStyle="rgba(255,255,255,.2)";
   for(const col of colliders){
@@ -8935,19 +9366,19 @@ function applyDispersion(dir){
    xuyên nhưng yếu trước xích/váy chắn và nổ khi chạm vật cản, HE/HESH không
    nảy, xuyên thấp sát thương cao, không xuyên vẫn nổ văng gây sát thương. */
 const AMMO_TYPES=[
-  {id:"AP",name:"AP · Xuyên giáp",dmgMult:1,penMult:1,speedMult:1,splash:0,glow:0xffc46a,
+  {id:"AP",icon:"assets/icons/shell-ap.png",name:"AP · Xuyên giáp",dmgMult:1,penMult:1,speedMult:1,splash:0,glow:0xffc46a,
    norm:5,ricoCos:0.342,penLossK:0.0006,penLossMin:0.86,
    desc:"Đạn chuẩn: chuẩn hoá 5° ăn giáp nghiêng tốt, xuyên qua cây/tường, nảy khi góc quá xiên."},
-  {id:"APCR",name:"APCR · Lõi cứng",dmgMult:0.94,penMult:1.38,speedMult:1.36,splash:0,glow:0x9fe0ff,
+  {id:"APCR",icon:"assets/icons/shell-apcr.png",name:"APCR · Lõi cứng",dmgMult:0.94,penMult:1.38,speedMult:1.36,splash:0,glow:0x9fe0ff,
    norm:2,ricoCos:0.342,penLossK:0.0016,penLossMin:0.66,
    desc:"Bay nhanh, xuyên cao ở gần nhưng mất xuyên mạnh theo cự ly, chuẩn hoá chỉ 2°."},
-  {id:"HEAT",name:"HEAT · Lõm",dmgMult:1,penMult:1.52,speedMult:0.82,splash:0,glow:0xff5a3e,
+  {id:"HEAT",icon:"assets/icons/shell-heat.png",name:"HEAT · Lõm",dmgMult:1,penMult:1.52,speedMult:0.82,splash:0,glow:0xff5a3e,
    norm:0,ricoCos:0.087,penLossK:0,penLossMin:1,explodeOnProp:true,spacedWeak:true,
    desc:"Xuyên cao nhất, không mất xuyên theo cự ly, gần như không nảy; yếu trước xích/váy chắn, chạm cây/tường là nổ."},
-  {id:"HE",name:"HE · Nổ phá",dmgMult:1.34,penMult:0.34,speedMult:0.8,splash:5.2,glow:0xff7a2e,
+  {id:"HE",icon:"assets/icons/shell-he.png",name:"HE · Nổ phá",dmgMult:1.34,penMult:0.34,speedMult:0.8,splash:5.2,glow:0xff7a2e,
    norm:0,ricoCos:-1,penLossK:0,penLossMin:1,he:true,explodeOnProp:true,
    desc:"Sát thương cao nhất, xuyên thấp, không nảy; không xuyên vẫn nổ văng + phá xích địch."},
-  {id:"HESH",name:"HESH · Đầu bẹp",dmgMult:1.2,penMult:0.6,speedMult:0.85,splash:5.8,glow:0xffd23e,
+  {id:"HESH",icon:"assets/icons/shell-hesh.png",name:"HESH · Đầu bẹp",dmgMult:1.2,penMult:0.6,speedMult:0.85,splash:5.8,glow:0xffd23e,
    norm:0,ricoCos:-1,penLossK:0,penLossMin:1,he:true,explodeOnProp:true,
    desc:"HE kiểu Anh: xuyên khá hơn HE thường, nổ văng mạnh, phá xích và giáp mỏng cực đau."}
 ];
@@ -8993,13 +9424,17 @@ function renderAmmoBar(){
   bar.innerHTML=G.ammoTypes.map((id,i)=>{
     const n=G.ammoStock?G.ammoStock[id]||0:0;
     return '<button class="ammoBtn'+(i===G.ammoIdx?" on":"")+(n<=0?" empty":"")+
-      '" data-ammo-slot="'+i+'">'+id+' ×'+n+'<small>PHÍM '+(i+1)+'</small></button>';
+      '" data-ammo-slot="'+i+'" aria-label="Đạn '+ammoById(id).name+' còn '+n+' viên">'+
+      '<img class="shellIcon" src="'+ammoById(id).icon+'" alt="" aria-hidden="true" draggable="false">'+
+      '<span>'+id+' ×'+n+'</span><small>PHÍM '+(i+1)+'</small></button>';
   }).join("");
   bar.querySelectorAll("[data-ammo-slot]").forEach(b=>
     b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
       selectAmmoSlot(+b.dataset.ammoSlot);}));
   const at=$("ammoType");
   if(at)at.textContent=currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0);
+  const ai=$("abAmmoIcon");
+  if(ai&&ai.getAttribute("src")!==currentAmmo().icon)ai.src=currentAmmo().icon;
 }
 function selectAmmoSlot(i){
   if(!G.ammoTypes||i<0||i>=G.ammoTypes.length)return;
@@ -9356,7 +9791,7 @@ function startBattle(){
   endSarmatCam(true);
   clearBattle();
   G.cap=[0,0];G.capContested=false;G.capInside=[0,0];
-  G.timer=G.grand?600:BATTLE_TIME;G.elapsed=0;G.shake=0;
+  G.timer=G.grand?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
   G.stats={dmg:0,kills:0,shots:0,hits:0};
   setSniper(false);
   document.body.classList.toggle("realistic",!!G.realistic);
@@ -9366,12 +9801,15 @@ function startBattle(){
   let mapDef=G.realistic?Object.assign({},mapById(battle.mapId),battle.mapOver||{}):
     G.selectedMapId==="random"?MAPS[(Math.random()*MAPS.length)|0]:mapById(G.selectedMapId);
   if(G.grand){
-    /* Trận chiến lớn: địa hình đồi núi rõ nét hơn, nhiều bụi cỏ ẩn giấu,
-       chiến trường sống động cho 24 xe hiện đại + bộ binh hai phía. */
+    /* Trận chiến lớn: địa hình đồi núi thật rõ nét — đồi bắn tỉa cao hơn
+       28%, gợn đất mạnh hơn, sương xa hơn để thấy hết lớp đồi, nhiều bụi
+       cỏ ẩn giấu cho 24 xe hiện đại + bộ binh hai phía. */
     mapDef=Object.assign({},mapDef,{
-      hillAmp:(mapDef.hillAmp!==undefined?mapDef.hillAmp:2)*1.4,
-      grass:Math.round((mapDef.grass||700)*1.25),
-      bushes:Math.round((mapDef.bushes||40)*1.35)});
+      grandTerrain:true,
+      hillAmp:(mapDef.hillAmp!==undefined?mapDef.hillAmp:2)*1.45,
+      fogFar:(mapDef.fogFar||360)*1.14,
+      grass:Math.round((mapDef.grass||700)*1.4),
+      bushes:Math.round((mapDef.bushes||40)*1.5)});
   }
   G.resolvedMapId=mapDef.id;
   buildMap(mapDef);
@@ -9518,7 +9956,8 @@ function startBattle(){
      selectedTank().twin?" Xe 2 nòng: giữ BẮN bắn luân phiên, cả 2 nòng sẵn sàng thì bấm SALVO bắn chùm cả hai!":
      selectedTank().clsType==="td"?" Pháo cố định: xoay thân xe để ngắm!":
      selectedTank().mag>1?" Xe của fen: "+magExplain(selectedTank()):
-     " Kéo joystick lái + vuốt ngắm + chạm BẮN cùng lúc, vừa chạy vừa bắn!"));
+     " Kéo joystick lái + vuốt ngắm + chạm BẮN cùng lúc, vừa chạy vừa bắn!")+
+    " Đồi bắn tỉa dấu ▲ trên minimap: kéo pháo lên đỉnh, nấp bao cát giữ vị trí, tầm nhìn xa hơn!");
   updateRotateBlock();
   if(isPortrait()){
     // Khóa ngang thường bị app chặn: chờ 1,4s cho fen xoay máy, không xoay
@@ -9626,7 +10065,8 @@ function renderTabPanel(){
         const sel=lo.types.includes(a.id);
         const pen=Math.round(d.pen*a.penMult),dmg=Math.round(d.dmg*a.dmgMult);
         h+='<div class="ammoCard'+(sel?" sel":"")+'" data-ammo-card="'+a.id+'" role="button" tabindex="0">'+
-          '<div class="an">'+a.name+(sel?" ✓":"")+'</div>'+
+          '<div class="an"><img class="shellIcon" src="'+a.icon+'" alt="" aria-hidden="true" draggable="false">'+
+            '<span>'+a.name+(sel?" ✓":"")+'</span></div>'+
           '<div class="as">Xuyên <b>'+pen+' mm</b> · Sát thương <b>'+dmg+'</b><br>'+a.desc+'</div>'+
           (sel?'<div class="aq"><button data-ammo-act="dec" data-ammo-id="'+a.id+'">−</button>'+
             '<b>'+(lo.qty[a.id]||0)+' viên</b>'+
@@ -9861,8 +10301,8 @@ function renderMapGrid(){
   }
   if(title)title.innerHTML=G.grand?'Bản đồ <span>trận chiến lớn 12v12</span>':'Chọn <span>bản đồ</span>';
   if(sub)sub.textContent=G.grand?
-    "24 xe hiện đại + bộ binh hai phía trên chiến trường đồi núi — chọn xong bấm VÀO TRẬN, fen cầm Sarmat phóng tên lửa ra vũ trụ!":
-    "7 chiến trường — có cả Kursk–Prokhorovka 1943 thật — chọn xong bấm VÀO TRẬN ở trên";
+    "24 xe hiện đại + bộ binh hai phía trên chiến trường đồi núi cao rõ nét, đồi bắn tỉa đỉnh phẳng mọi map — chọn xong bấm VÀO TRẬN, fen cầm Sarmat phóng tên lửa ra vũ trụ!":
+    "7 chiến trường đồi núi — mỗi map có đồi bắn tỉa đỉnh phẳng leo được, có cả Kursk–Prokhorovka 1943 thật — chọn xong bấm VÀO TRẬN ở trên";
   const cards=MAPS.map(m=>({id:m.id,name:m.name,desc:m.desc,sw:m.sw,tag:m.tag||"BẢN ĐỒ"}));
   cards.push({id:"random",name:"Ngẫu Nhiên",tag:"BẤT NGỜ",
     desc:"Hệ thống bốc thăm 1 trong "+MAPS.length+" bản đồ, vào trận mới biết đánh ở đâu.",
@@ -10091,6 +10531,13 @@ function updateSpotting(){
       const bulb=$("senseBulb");
       if(bulb)bulb.classList.toggle("on",!!bulbOn);
       const cover=concealmentAt(p.group.position.x,p.group.position.z);
+      for(const sp of sniperSpots){
+        if(Math.hypot(p.group.position.x-sp.x,p.group.position.z-sp.z)<16
+           &&G.hillToastSpot!==sp.id&&G.elapsed-(G.hillToastT||-99)>20){
+          G.hillToastSpot=sp.id;G.hillToastT=G.elapsed;
+          showToast("ĐỈNH ĐỒI BẮN TỈA — tầm nhìn xa hơn! Nấp sau bao cát/bụi cỏ ở mép đồi mà giữ vị trí");
+        }
+      }
       const still=Math.abs(p.speedCur)<0.6&&p.stillT>0.9;
       const inSmoke=G.smoke.some(c=>c.t>0&&
         (p.group.position.x-c.x)*(p.group.position.x-c.x)+
@@ -12261,6 +12708,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
   MAPS,TANKS,mapFx,useAbility,toggleLock,AMMO_TYPES,deploySmoke,
+  sniperSpots:()=>sniperSpots,hills:()=>hills,
   EQUIPMENT,ammoLoadout,equipLoadout,concealmentAt,detectionRange,
   infantry:()=>infantry,selectAmmoSlot,renderAmmoBar,HIST_BATTLES,battleById,renderMapGrid,
   fps:()=>G.fps,
