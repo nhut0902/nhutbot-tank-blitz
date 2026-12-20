@@ -9080,12 +9080,15 @@ function resolveTankProps(tank,dt){
          xe nhẹ mất tốc nhiều hơn), tông thùng/hàng rào vỡ vụn, xe nặng
          tốc độ cao tông sập cả tường cao và làm nứt nhà. Chỉ kích hoạt
          khi thân xe đã chạm thật vào vật (pen > -0,3m). */
-      if(tank.alive&&Math.abs(tank.speedCur)>3.2){
+      if(tank.alive&&Math.abs(tank.speedCur)>1.1){
         const spd=Math.abs(tank.speedCur);
+        /* Cây: xe tăng chạm thân cây là cây ngã (chỉ bò <1,1 m/s mới bị
+           thân cây chặn) — không còn cảnh thân xe lấn vào tán cây mà cây
+           vẫn đứng nguyên trông như xuyên qua. */
         const smash=c.hp<900&&(
           (c.type==="crate"&&c.h<3.2)||c.type==="barrel"||
           (c.type==="wall"&&(c.h<=1.25||(spd>6.2&&(tank.clsKey==="heavy"||tank.cls.prem))))||
-          (c.type==="tree"&&spd>(tank.clsKey==="light"?4.6:3.6))||
+          c.type==="tree"||
           (c.type==="pole"&&spd>4.2));
         if(smash){
           fwdOf(tank.heading,V1);
@@ -9243,23 +9246,42 @@ function alignTankGround(tank,dt){
     }
   const pitchT=clamp(Math.atan2(hF-hR,fl*2),-0.68,0.68);
   const rollT=clamp(Math.atan2(hRt-hL,side*2),-0.58,0.58);
-  const kP=1-Math.exp(-dt*12);
+  if(!isFinite(tank.pitchCur))tank.pitchCur=pitchT;
+  if(!isFinite(tank.rollCur))tank.rollCur=rollT;
+  if(!isFinite(tank.groundY))tank.groundY=groundHeightAt(p.x,p.z);
+  const kP=1-Math.exp(-dt*16);
   tank.pitchCur+=(pitchT-tank.pitchCur)*kP;
   tank.rollCur+=(rollT-tank.rollCur)*kP;
   /* Cao độ thân tối thiểu để KHÔNG mẫu xích nào chìm dưới mặt đất ở
      pitch/roll hiện tại. Đất dâng theo gần như tức thì, đất hạ thì
      treo nhún xuống êm — nhưng không bao giờ dưới mặt tiếp xúc. */
-  const sinP=Math.sin(tank.pitchCur),sinR=Math.sin(tank.rollCur);
-  let needY=-1e9;
-  for(const [lx,lz,h] of samples){
-    const req=h+lz*sinP-lx*sinR+0.015;
-    if(req>needY)needY=req;
-  }
   const avgY=(hF+hM+hR)/3;
+  const needFor=()=>{
+    const sinP=Math.sin(tank.pitchCur),sinR=Math.sin(tank.rollCur);
+    let need=-1e9;
+    for(const [lx,lz,h] of samples){
+      const req=h+lz*sinP-lx*sinR+0.015;
+      if(req>need)need=req;
+    }
+    return need;
+  };
+  let needY=needFor();
+  /* CHỐNG BAY: pitch/roll còn trễ so với sườn dốc thì mẫu góc cao nhất
+     đội cả xe lên trời. Khi độ đội quá lớn, ép thân nghiêng theo địa
+     hình ngay trong frame này rồi tính lại — xe bám sườn dốc bằng xích
+     chứ không lơ lửng trên một góc xích. Trần cứng cuối cùng: tâm xe
+     không bao giờ cao hơn mặt đất trung bình dưới thân quá 0,62m. */
+  if(needY>avgY+0.5){
+    tank.pitchCur+=(pitchT-tank.pitchCur)*0.85;
+    tank.rollCur+=(rollT-tank.rollCur)*0.85;
+    needY=needFor();
+  }
+  needY=Math.min(needY,avgY+0.62);
   const targetY=Math.max(needY,Math.min(avgY+0.03,needY+0.1));
   if(targetY>=tank.groundY)tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*30));
-  else tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*8));
+  else tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*15)); // qua đỉnh đồi là rơi xuống bám đất ngay, không bay là là
   if(tank.groundY<needY)tank.groundY=needY; // sàn cứng: không xuyên đất
+  if(tank.groundY>avgY+0.68)tank.groundY=avgY+0.68; // trần cứng: không bay lên trời
   p.y=tank.groundY;
   tank.group.rotation.x=tank.pitchCur;
   tank.group.rotation.z=tank.rollCur;
@@ -9399,7 +9421,7 @@ function moveTank(tank,throttle,turnInput,dt,responsive){
   fwdOf(tank.heading,V1);
   const fx=V1.x,fz=V1.z;
   const dist=Math.abs(tank.speedCur*dt);
-  const steps=clamp(Math.ceil(dist/(G.mega?0.42:0.28)),1,8);
+  const steps=clamp(Math.ceil(dist/(G.mega?0.3:0.22)),1,14);
   for(let i=0;i<steps;i++){
     const step=tank.speedCur*dt/steps;
     tank.group.position.x+=fx*step;
@@ -9480,11 +9502,15 @@ function resolveCollisions(dt){
       }
     }
   }
+  /* Chốt cuối cho xe người chơi: sau mọi cú đẩy xe-xe/nòng pháo, thân xe
+     vẫn phải nằm ngoài cây/nhà/đá — không xuyên vật ở frame cuối. */
+  if(G.player&&G.player.alive)resolveTankProps(G.player,0);
   for(const t of G.tanks){
-    if(!t.alive)continue;
+    /* Căn đất MỌI xe kể cả xác xe: xe chết trên sườn đồi cũng nằm trên
+       mặt đất, không lơ lửng hay chìm xuyên đất. */
     alignTankGround(t,dt||0.016);
     fwdOf(t.heading,V1);
-    t.vel.copy(V1).multiplyScalar(t.speedCur);
+    t.vel.copy(V1).multiplyScalar(t.alive?t.speedCur:0);
   }
 }
 
@@ -10651,13 +10677,26 @@ function updateHud(dt){
         $("heatLabel").textContent=p.overheated?
           "QUÁ NHIỆT "+hv+"% · KHÓA BẮN TỚI 28%":
           "NHIỆT NÒNG "+hv+"%"+(hv>72?" · ĐẠN ĐANG TẢN":"");
-        $("heatLabel").style.color=p.overheated?"#ff5a4a":hv>72?"#ff8a5a":"#ffb37a";
+        $("heatLabel").style.color=p.overheated?"#ff2e1e":hv>72?"#ff5a3a":"#ffb37a";
+        /* BÁO ĐỎ quá nhiệt: thanh nhiệt đỏ rực, quá nhiệt thì nhấp nháy đỏ */
+        const flash=Math.sin(performance.now()*0.02)>0;
+        $("heatFill").style.background=p.overheated?
+          (flash?"#ff1e12":"#8f0f08"):
+          hv>72?"linear-gradient(90deg,#ff7a2e,#ff1e12)":
+          hv>55?"linear-gradient(90deg,#c98a34,#ff5a1e 70%,#ff2e12)":
+          "linear-gradient(90deg,#c98a34,#ff7a2e 62%,#ff3b1e)";
+        $("heatBar").style.borderColor=p.overheated?"#ff2e1e":hv>72?"rgba(255,60,40,.95)":"rgba(255,150,80,.65)";
+        $("heatBar").style.boxShadow=p.overheated||hv>72?"0 0 10px rgba(255,40,20,.85)":"none";
       }
     }
     const flameDry=p.cls.sp==="flame"&&(p.flameFuel===undefined?1:p.flameFuel)<=0.02;
     $("reloadTxt").style.color=(ready&&!flameDry)?"#7d9c52":"#dfc07c";
     $("reloadArc").style.strokeDashoffset=String(188.5*(1-clamp(frac,0,1)));
-    $("reloadArc").style.stroke=ready?"#7d9c52":"#dfc07c";
+    /* Vòng quanh nút BẮN báo đỏ theo nhiệt Ares: >72% đỏ, quá nhiệt nhấp nháy đỏ */
+    const heatV=p.cls.sp==="overheat"?(p.heat||0):0;
+    const heatFlash=Math.sin(performance.now()*0.02)>0;
+    $("reloadArc").style.stroke=p.overheated?(heatFlash?"#ff1e12":"#7d0d06"):
+      heatV>72?"#ff2e1e":heatV>55?"#ff7a2e":ready?"#7d9c52":"#dfc07c";
     $("btnFire").classList.toggle("cooling",!ready);
     renderAmmoPips(p);
     if(p.cls.twin)updateAbilityBar();
@@ -10669,8 +10708,13 @@ function updateHud(dt){
     input.bloom+=(bloomTarget-input.bloom)*(1-Math.exp(-dt*bloomRate));
     const dispCircle=$("dispCircle");
     dispCircle.setAttribute("r",String(clamp(9+input.bloom*21,9,30)));
-    dispCircle.setAttribute("stroke",input.bloom>0.55?"#c98a34":
+    /* VÒNG NGẮM BÁO ĐỎ QUÁ NHIỆT ARES: nóng >55% cam đỏ, >72% đỏ rực,
+       quá nhiệt khóa bắn thì vòng đỏ nhấp nháy + dày lên cho fen thấy ngay */
+    dispCircle.setAttribute("stroke",p.overheated?(heatFlash?"#ff1e12":"#ff7a5a"):
+      heatV>72?"#ff2e1e":heatV>55?"#ff7a2e":
+      input.bloom>0.55?"#c98a34":
       input.bloom>0.25?"#e8d5a0":"rgba(140,255,140,.85)");
+    dispCircle.setAttribute("stroke-width",p.overheated?"3.2":heatV>72?"2.4":"1.4");
   }
 }
 
@@ -13041,6 +13085,9 @@ function updateBattle(dt){
     G.frameParity=((G.frameParity||0)+1)%4;
   }
   for(const t of G.tanks){
+   /* Một xe lỗi logic không được làm cả trận mất va chạm/căn đất:
+      xe đó bỏ qua frame này, các xe còn lại + resolveCollisions vẫn chạy. */
+   try{
     if(t.alive&&Math.abs(t.speedCur)<0.6&&Math.abs(t.turnVel)<0.08)t.stillT+=dt;
     else t.stillT=0;
     // ẩn giấu thích ứng: nấp chậm trong bụi/dưới tán cây thì dần hòa vào
@@ -13162,6 +13209,10 @@ function updateBattle(dt){
           rand(1.6,2.6),rand(1.4,2.2),0x2c2c2c,0.55,false,2.6,0.8);
       }
     }
+   }catch(e){
+     const nowE=performance.now();
+     if(nowE-lastFrameErr>5000){lastFrameErr=nowE;console.error(e);}
+   }
   }
   resolveCollisions(dt);
   updateSarmatControl(dt);
@@ -13293,7 +13344,10 @@ function animateFrame(){
          làm camera đứng yên không theo xe nữa. */
       try{updateBattle(dt);}catch(e){
         const nowE=performance.now();
-        if(nowE-lastFrameErr>5000){lastFrameErr=nowE;console.error(e);}}
+        if(nowE-lastFrameErr>5000){lastFrameErr=nowE;console.error(e);}
+        /* Logic trận lỗi giữa frame cũng phải gỡ va chạm + căn đất,
+           không để xe bay/xuyên đất/xuyên cây vì một lỗi phụ. */
+        try{resolveCollisions(dt);}catch(_){}}
       try{updateParticles(dt);}catch(e){}
       try{updateCamera(dt);}catch(e){snapCameraBehindPlayer();}
     }else{
@@ -15942,8 +15996,11 @@ function fxOnDamage(target,amount,attacker,hitPos,label){
       const dx=tp.x-e.group.position.x,dz=tp.z-e.group.position.z;
       const d=Math.hypot(dx,dz);
       if(d<16&&d>2){
-        e.group.position.x+=dx/d*Math.min(4.5,d*0.4);
-        e.group.position.z+=dz/d*Math.min(4.5,d*0.4);
+        /* Hút xoáy kéo từng đoạn ngắn rồi gỡ va chạm + căn đất ngay:
+           không dịch chuyển xuyên cây/nhà/đất trong một frame. */
+        e.group.position.x+=dx/d*Math.min(1.2,d*0.4);
+        e.group.position.z+=dz/d*Math.min(1.2,d*0.4);
+        resolveTankProps(e,0);alignTankGround(e,0.016);
         e.fxSlowT=Math.max(e.fxSlowT||0,2.2);e.fxSlowAmt=Math.max(e.fxSlowAmt||0,0.4);
       }
     }
