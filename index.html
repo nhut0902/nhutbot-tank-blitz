@@ -4525,9 +4525,21 @@ function buildMap(mapDef){
     if(pitchLen){ // hàng rào/bao cát/container dài: nghiêng theo dốc, hai đầu không hở đất
       const ex=Math.cos(rot||0)*pitchLen/2,ez=-Math.sin(rot||0)*pitchLen/2;
       const hR=groundHeightAt(x+ex,z+ez),hL=groundHeightAt(x-ex,z-ez);
-      grp.position.set(x,(hR+hL)/2-0.1,z);
+      /* Chìm theo điểm đất thấp nhất (hai đầu + giữa) và nghiêng cả
+         theo dốc ngang bề rộng: bao cát trên mép đồi dốc ngang mà
+         chỉ nghiêng dọc chiều dài thì cả hàng lơ lửng trên mặt đất
+         như trong ảnh fen gửi. */
+      grp.position.set(x,Math.min((hR+hL)/2,groundHeightAt(x,z))-0.14,z);
       grp.rotation.z=clamp(Math.atan2(hR-hL,pitchLen),-0.32,0.32);
-    }else grp.position.set(x,groundHeightAt(x,z)-0.06,z);
+      const px2=Math.sin(rot||0)*0.85,pz2=Math.cos(rot||0)*0.85;
+      grp.rotation.x=clamp(-Math.atan2(
+        groundHeightAt(x+px2,z+pz2)-groundHeightAt(x-px2,z-pz2),1.7),-0.3,0.3);
+    }else{ // vật đơn: chìm theo góc đất thấp nhất quanh chân, sườn dốc không hở chân
+      let gy=groundHeightAt(x,z);
+      for(const [ox,oz] of [[1.1,0],[-1.1,0],[0,1.1],[0,-1.1]])
+        gy=Math.min(gy,groundHeightAt(x+ox,z+oz));
+      grp.position.set(x,gy-0.08,z);
+    }
     grp.rotation.y=rot||0;
     if(Array.isArray(scale))grp.scale.set(scale[0],scale[1],scale[2]);
     else if(scale)grp.scale.setScalar(scale);
@@ -7931,7 +7943,27 @@ function fireShell(tank,dirOverride,opts){
   let dir=dirOverride?dirOverride.clone():gunForward(tank,new THREE.Vector3());
   if(def.rocket===3)dir.set(0,1,0);
   if(opts.aimPoint){ // 2 nòng chụm đạn về đúng điểm ngắm thay vì bắn song song lệch tâm
-    dir.copy(opts.aimPoint).sub(V1).normalize();
+    /* BÙ RƠI ĐẠN THEO CỰ LY (zeroing như WoT): trước đây đạn bay thẳng
+       tới điểm ngắm rồi trọng lực kéo tụt xuống 1,5–4m ở 150–250m
+       (chế độ thực tế còn tụt hơn chục mét) nên ngắm đúng tháp pháo
+       địch sau bao cát/gờ đất là đạn cắm vào vật che phía trước,
+       bắn kính ngắm không trúng viên nào. Nay nâng góc bắn đúng
+       lượng đạn sẽ rơi trong thời gian bay để quỹ đạo đi qua đúng
+       điểm tâm kính — ngắm đâu trúng đó, vật che thật ở giữa vẫn
+       chặn đạn như thường. */
+    const dx=opts.aimPoint.x-V1.x,dy=opts.aimPoint.y-V1.y,dz=opts.aimPoint.z-V1.z;
+    const horiz=Math.hypot(dx,dz);
+    if(!def.rocket&&horiz>6){
+      const spd=(def.shellSpeed||158)*(opts.speedMult||1);
+      const grav=def.sp==="rail"?0.25:
+        (opts.grav||(def.clsType==="spg"?def.shellGrav:(G.ballGrav||3.4)));
+      let t=horiz/spd,raise=0;
+      for(let i=0;i<3;i++){
+        raise=Math.min(0.5*grav*t*t,96);
+        t=Math.hypot(horiz,dy+raise)/spd; // góc nâng làm đạn bay lâu hơn một chút
+      }
+      dir.set(dx,dy+raise,dz).normalize();
+    }else dir.set(dx,dy,dz).normalize();
     if(opts.disperse)applyDispersion(dir);
   }
   if(def.rocket!==3)suspImpulse(tank,-dir.x,-dir.z,def.rocket?0.55:0.35+def.caliber*0.3); // hull rocks from the shot
@@ -8024,7 +8056,7 @@ function fireShell(tank,dirOverride,opts){
   }
   if(tank.antenna)tank.antVX=(tank.antVX||0)+2.6; // ăng-ten giật theo phát bắn (wiggle)
   if(tank.isPlayer){G.stats.shots++;G.shake=Math.min(G.shake+(def.rocket===3?0.4:0.14),0.55);
-    G.scopeKick=Math.min(0.022,(G.scopeKick||0)+0.006+def.caliber*0.007);}
+    G.scopeKick=Math.min(0.009,(G.scopeKick||0)+0.003+def.caliber*0.0035);}
   if(def.rocket===3){
     if(def.sp==="satan"){
       if(tank.isPlayer)announce("R-36M SATAN VIP ĐÃ PHÓNG! 112 đầu đạn sắp tách, khóa diệt từng xe địch!");
@@ -8743,7 +8775,12 @@ function updateShells(dt){
         s.vel.lerp(V2,clamp(dt*1.5,0,1));
       }
     }
-    const steps=(G.mega&&!(s.owner&&s.owner.isPlayer))?2:4,sdt=dt/steps;
+    /* Bước va chạm theo tốc độ đạn: mỗi bước đạn đi tối đa ~0,9m
+       (đạn của fen) nên FPS thấp / đạn nhanh (APCR, điện từ 340m/s)
+       không còn nhảy xuyên qua thân xe địch giữa hai frame. */
+    const steps=(G.mega&&!(s.owner&&s.owner.isPlayer))?2:
+      clamp(Math.ceil(s.vel.length()*dt/(s.owner&&s.owner.isPlayer?0.9:1.4)),4,16),
+      sdt=dt/steps;
     if(s.rocket&&s.burn>0){
       s.burn-=dt;
       const sp=s.vel.length()||1;
@@ -8778,12 +8815,20 @@ function updateShells(dt){
       for(const t of (G.mega?tankQuery(s.pos.x,s.pos.z,8):G.tanks)){
         if(!t.alive||t.team===s.team||s.bouncedFrom.has(t.id))continue;
         const dx=s.pos.x-t.group.position.x,dz=s.pos.z-t.group.position.z;
-        const rr=t.cls.radius+0.35;
-        if(dx*dx+dz*dz<rr*rr&&s.pos.y>t.groundY+0.08&&s.pos.y<t.groundY+t.heightTop+0.3){
+        const rr=t.cls.radius+0.35,diag=t.halfL+1.2;
+        if(dx*dx+dz*dz>diag*diag)continue;
+        /* Trúng đạn theo hộp thân xe thật (OBB nửa-dài ~3,4m) chứ
+           không chỉ vòng tròn bán kính ~2,5m: bắn vào mũi/đuôi xe
+           nằm ngang, đạn chạm hình xe là phải tính trúng. Pháp
+           tuyến lấy từ mặt hộp gần nhất để góc nảy giáp đúng mặt
+           sườn/trước thay vì hướng tâm xe. */
+        pointTankDist(s.pos.x,s.pos.z,t);
+        const obbPen=OP.pen,obNx=OP.nx,obNz=OP.nz;
+        if((dx*dx+dz*dz<rr*rr||obbPen>-0.3)&&s.pos.y>t.groundY+0.08&&s.pos.y<t.groundY+t.heightTop+0.3){
           if(s.splash>0&&!s.he){explodeSplash(s.pos.clone(),s);dead=true;break;}
-          // radial armor normal at the entry point; cosInc ~1 head-on, ~0 grazing
+          // armor normal at the entry point; cosInc ~1 head-on, ~0 grazing
           const nl=Math.hypot(dx,dz)||1;
-          const nx=dx/nl,nz=dz/nl;
+          const nx=obbPen>-1.2?obNx:dx/nl,nz=obbPen>-1.2?obNz:dz/nl;
           const cosInc=-(dirN.x*nx+dirN.z*nz);
           const hitPos=s.pos.clone();
           fwdOf(t.heading,V1);
@@ -9249,7 +9294,7 @@ function alignTankGround(tank,dt){
   if(!isFinite(tank.pitchCur))tank.pitchCur=pitchT;
   if(!isFinite(tank.rollCur))tank.rollCur=rollT;
   if(!isFinite(tank.groundY))tank.groundY=groundHeightAt(p.x,p.z);
-  const kP=1-Math.exp(-dt*16);
+  const kP=1-Math.exp(-dt*24);
   tank.pitchCur+=(pitchT-tank.pitchCur)*kP;
   tank.rollCur+=(rollT-tank.rollCur)*kP;
   /* Cao độ thân tối thiểu để KHÔNG mẫu xích nào chìm dưới mặt đất ở
@@ -9266,22 +9311,24 @@ function alignTankGround(tank,dt){
     return need;
   };
   let needY=needFor();
-  /* CHỐNG BAY: pitch/roll còn trễ so với sườn dốc thì mẫu góc cao nhất
-     đội cả xe lên trời. Khi độ đội quá lớn, ép thân nghiêng theo địa
-     hình ngay trong frame này rồi tính lại — xe bám sườn dốc bằng xích
-     chứ không lơ lửng trên một góc xích. Trần cứng cuối cùng: tâm xe
-     không bao giờ cao hơn mặt đất trung bình dưới thân quá 0,62m. */
-  if(needY>avgY+0.5){
-    tank.pitchCur+=(pitchT-tank.pitchCur)*0.85;
-    tank.rollCur+=(rollT-tank.rollCur)*0.85;
+  /* CHỐNG BAY/XUYÊN ĐẤT: pitch/roll còn trễ so với sườn dốc thì mẫu
+     góc cao nhất đội cả xe lên trời, ngược lại mũi/đuôi cắm xuyên
+     đất. Độ đội chỉ cần vượt 0,26m là ép thân nghiêng theo địa hình
+     ngay trong frame này rồi tính lại — xe bám sườn dốc bằng xích
+     chứ không lơ lửng trên một góc xích. Trần cứng cuối cùng: tâm
+     xe không bao giờ cao hơn mặt đất trung bình dưới thân quá
+     0,36m (bản cũ 0,62m nhìn rõ xe bay trên gờ đồi/bao cát). */
+  if(needY>avgY+0.26){
+    tank.pitchCur+=(pitchT-tank.pitchCur)*0.92;
+    tank.rollCur+=(rollT-tank.rollCur)*0.92;
     needY=needFor();
   }
-  needY=Math.min(needY,avgY+0.62);
+  needY=Math.min(needY,avgY+0.36);
   const targetY=Math.max(needY,Math.min(avgY+0.03,needY+0.1));
-  if(targetY>=tank.groundY)tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*30));
-  else tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*15)); // qua đỉnh đồi là rơi xuống bám đất ngay, không bay là là
+  if(targetY>=tank.groundY)tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*42));
+  else tank.groundY+=(targetY-tank.groundY)*(1-Math.exp(-dt*28)); // qua đỉnh đồi là rơi xuống bám đất ngay, không bay là là
   if(tank.groundY<needY)tank.groundY=needY; // sàn cứng: không xuyên đất
-  if(tank.groundY>avgY+0.68)tank.groundY=avgY+0.68; // trần cứng: không bay lên trời
+  if(tank.groundY>avgY+0.42)tank.groundY=avgY+0.42; // trần cứng: không bay lên trời
   p.y=tank.groundY;
   tank.group.rotation.x=tank.pitchCur;
   tank.group.rotation.z=tank.rollCur;
@@ -9296,7 +9343,7 @@ function suspImpulse(tank,dirX,dirZ,power){
   const r=dirX*Math.cos(tank.heading)-dirZ*Math.sin(tank.heading);
   tank.suspVP-=f*power*0.75;
   tank.suspVR-=r*power;
-  tank.suspVY+=power*0.32;
+  tank.suspVY+=power*0.16; // nhún thân nhẹ, không nảy cả xe lên trời khi bắn/trúng đạn
 }
 function updateSuspension(tank,dt){
   const accel=dt>0?(tank.speedCur-tank.prevSpeed)/dt:0;
@@ -9313,7 +9360,7 @@ function updateSuspension(tank,dt){
   const sub=Math.max(1,Math.ceil(dt/0.0167)),sdt=dt/sub; // stable springs even at 20 fps
   for(let i=0;i<sub;i++){
     tank.suspVY+=((chatter-tank.suspY)*K-tank.suspVY*C)*sdt;
-    tank.suspY=clamp(tank.suspY+tank.suspVY*sdt,-0.025,0.3); // nhún xuống tối đa 2,5cm: xích không chìm xuyên đất
+    tank.suspY=clamp(tank.suspY+tank.suspVY*sdt,-0.025,0.14); // nhún xuống tối đa 2,5cm, nảy lên tối đa 14cm: xích không chìm xuyên đất, thân không bay
     tank.suspVP+=((pitchT-tank.suspPitch)*K*0.8-tank.suspVP*C)*sdt;
     tank.suspPitch=clamp(tank.suspPitch+tank.suspVP*sdt,-0.16,0.16);
     tank.suspVR+=((rollT-tank.suspRoll)*K*0.8-tank.suspVR*C)*sdt;
@@ -10537,7 +10584,7 @@ function updatePenIndicator(dt){
   const hide=()=>{if(txt)txt.className="";if(lines)lines.setAttribute("stroke","#fff");
     if(dot)dot.setAttribute("fill","#dfc07c");G.penInfo=null;};
   if(!p||!p.alive||G.state!=="battle"||G.artyMode||G.sarmatCam||p.cls.rocket||p.cls.sp==="flame"){hide();return;}
-  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+  const dir=aimRayDir(new THREE.Vector3());
   const o=camera.position;
   let hitTank=null,hitPoint=null;
   for(let t=3;t<=320&&!hitTank;t+=2.1){
@@ -10545,8 +10592,10 @@ function updatePenIndicator(dt){
     for(const tk of G.tanks){
       if(!tk.alive||tk.isPlayer||tk.team===0)continue;
       const dx=x-tk.group.position.x,dz=z-tk.group.position.z;
-      const rr=tk.cls.radius+0.45;
-      if(dx*dx+dz*dz<rr*rr&&y>tk.group.position.y-0.2&&
+      const rr=tk.cls.radius+0.45,diag=tk.halfL+1.2;
+      if(dx*dx+dz*dz>diag*diag)continue;
+      if((dx*dx+dz*dz<rr*rr||pointTankDist(x,z,tk).pen>-0.35)&&
+         y>tk.group.position.y-0.2&&
          y<tk.group.position.y+tk.heightTop+0.35){
         hitTank=tk;hitPoint=new THREE.Vector3(x,y,z);break;
       }
@@ -10554,7 +10603,7 @@ function updatePenIndicator(dt){
     if(hitTank)break;
     if(y<=groundHeightAt(x,z)+0.05)break; // tâm ngắm chạm đất trước khi tới địch
     for(const c of colliders){
-      if(c.dead||c.h<1.1)continue;
+      if(c.dead||c.h<1.7||c.type==="tree"||c.type==="pole")continue; // bao cát thấp/cây không che chỉ báo xuyên giáp
       const dx=x-c.x,dz=z-c.z,reach=c.r+0.3;
       if(dx*dx+dz*dz>reach*reach)continue;
       if(y<colliderTop(c)&&y>groundHeightAt(c.x,c.z)-0.5&&shapeContains(c,x,z,0.05)){
@@ -11058,12 +11107,25 @@ function setSniper(on){
   $("scope").classList.toggle("hidden",!on);
   syncScopeHiddenModel();
 }
+/* Hướng tâm kính thật: camera kính ngắm nảy lên theo phát bắn
+   (scopeKick) chỉ là hiệu ứng giật hình ảnh — nếu lấy nguyên hướng
+   camera lúc đang giật làm hướng đạn, bắn liên tục (Ares) tâm đạn
+   trôi lên trên đầu địch mấy mét. Trừ độ giật ra để đạn luôn đi
+   đúng chỗ fen đang ngắm. */
+function aimRayDir(out){
+  out.set(0,0,-1).applyQuaternion(camera.quaternion);
+  if(G.sniper&&G.scopeKick){
+    const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+    out.applyAxisAngle(right,-G.scopeKick).normalize();
+  }
+  return out;
+}
 function playerAimPoint(out){
   /* Ray from the camera through the exact screen centre, marched against
      the real height field, prop tops and hulls. The old version solved
      against a flat y=1.1 plane, so on any hill the shell converged to a
      point metres away from the reticle — the "ống ngắm lỗi" on every tank. */
-  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+  const dir=aimRayDir(new THREE.Vector3());
   const o=camera.position;
   const maxT=360,step=1.15;
   let prevT=2,prevClear=o.y+dir.y*prevT-groundHeightAt(o.x+dir.x*prevT,o.z+dir.z*prevT);
@@ -11073,14 +11135,25 @@ function playerAimPoint(out){
     for(const tk of G.tanks){
       if(!tk.alive||tk.isPlayer)continue;
       const dx=x-tk.group.position.x,dz=z-tk.group.position.z;
-      const rr=tk.cls.radius+0.45;
-      if(dx*dx+dz*dz<rr*rr&&y>tk.group.position.y-0.2&&y<tk.group.position.y+tk.heightTop+0.35){
+      const rr=tk.cls.radius+0.45,diag=tk.halfL+1.2;
+      if(dx*dx+dz*dz>diag*diag)continue;
+      /* hộp thân xe thật (OBB) + vòng tròn tháp pháo: ngắm vào mũi/
+         đuôi xe nằm ngang vẫn nhận đúng mục tiêu, không chụm đạn
+         vào điểm đất phía sau xe như vòng tròn cũ */
+      if((dx*dx+dz*dz<rr*rr||pointTankDist(x,z,tk).pen>-0.35)&&
+         y>tk.group.position.y-0.2&&y<tk.group.position.y+tk.heightTop+0.35){
         out.set(x,y,z);return out;
       }
     }
     // house / wall / rock in the way (top includes terrain elevation)
     for(const c of colliders){
-      if(c.dead||c.h<1.1)continue;
+      /* Bao cát/hàng rào/gỗ chắn thấp (h<1,7), thân cây, cột điện:
+         đạn AP xuyên qua được nên KHÔNG lấy làm điểm chụm đạn —
+         trước đây tia ngắm sượt đỉnh collider bao cát trước mặt là
+         điểm ngắm bị kéo về bao cát cách vài mét, đạn chụm xuống
+         đó rồi cắm đất trước địch. Vật che thật vẫn chặn đạn ở
+         bước va chạm của viên đạn. */
+      if(c.dead||c.h<1.7||c.type==="tree"||c.type==="pole")continue;
       const dx=x-c.x,dz=z-c.z,reach=c.r+0.3;
       if(dx*dx+dz*dz>reach*reach)continue;
       if(y<colliderTop(c)&&y>groundHeightAt(c.x,c.z)-0.5&&shapeContains(c,x,z,0.05)){
@@ -11153,8 +11226,8 @@ const _dispT1=new THREE.Vector3(),_dispT2=new THREE.Vector3();
 function applyDispersion(dir){
   // đạn tản trong vòng ngắm: đứng yên gần như trúng tâm, chạy nhanh tản rộng
   const heatSpread=(G.player&&G.player.cls.sp==="overheat")?
-    Math.pow((G.player.heat||0)/100,1.4)*0.021:0; // nòng càng nóng đạn càng tản
-  const a=(0.0016+heatSpread+input.bloom*0.011*(G.player&&G.player.equip&&G.player.equip.stab?0.72:1))*(G.sniper?0.45:1)*
+    Math.pow((G.player.heat||0)/100,1.4)*0.013:0; // nòng càng nóng đạn càng tản
+  const a=(0.0016+heatSpread+input.bloom*0.011*(G.player&&G.player.equip&&G.player.equip.stab?0.72:1))*(G.sniper?0.32:1)*
     (typeof wotDispFactor==="function"?wotDispFactor():1);
   const th=Math.random()*TAU,rr=a*Math.sqrt(Math.random());
   _dispT1.set(0,1,0);if(Math.abs(dir.y)>0.9)_dispT1.set(1,0,0);
