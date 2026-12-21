@@ -1,6 +1,46 @@
 <!doctype html>
 <html lang="vi">
 <head>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<script id="device-profile">
+    (() => {
+      const root = document.documentElement;
+      const ua = navigator.userAgent || "";
+      const tvUA = /SmartTV|SMART-TV|Android TV|GoogleTV|AppleTV|HbbTV|NetCast|Web0S|Tizen|BRAVIA|VIERA|PhilipsTV|Roku|FireTV|AFT/i.test(ua);
+      const coarse = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
+      const fine = !!(window.matchMedia && matchMedia("(pointer:fine)").matches);
+      const hover = !!(window.matchMedia && matchMedia("(hover:hover)").matches);
+      const minSide = Math.min(innerWidth || 0, innerHeight || 0);
+      const maxSide = Math.max(innerWidth || 0, innerHeight || 0);
+      let device = "laptop";
+      if (root.dataset.hatchTarget === "tv" || tvUA) device = "tv";
+      else if ((minSide <= 500 && maxSide <= 920) ||
+        (coarse && !fine && (minSide <= 700 || maxSide <= 1180 || /Android|iPhone|iPad|Mobile/i.test(ua)))) device = "phone";
+      else if (coarse && !hover && minSide <= 900) device = "phone";
+      root.dataset.autoDevice = device;
+      root.dataset.device = device;
+      root.classList.add("device-" + device);
+      if (device === "tv") root.classList.add("tv-mode");
+    })();
+  </script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -1471,6 +1511,369 @@
     #ammoTaskbar{transition:none}
     #ammoTaskHandle .atChev{animation:none}
   }
+
+
+  /* ---------- Chế độ TV: remote D-pad + tay cầm, lề overscan 5% ---------- */
+  .tv-focus{outline:4px solid #ffd34d!important;outline-offset:2px;
+    box-shadow:0 0 0 7px rgba(255,211,77,.28),0 14px 34px rgba(0,0,0,.55)!important;
+    position:relative;z-index:9}
+  #tvHint{position:fixed;left:50%;transform:translateX(-50%);
+    top:calc(5vh + clamp(148px,30vh,215px));z-index:95;pointer-events:none;display:none;
+    width:max-content;max-width:min(760px,86vw);text-align:center;
+    background:rgba(10,13,6,.9);border:1.5px solid rgba(223,192,124,.55);border-radius:14px;
+    padding:9px 16px;font-size:clamp(12.5px,2.5vh,16px);font-weight:700;line-height:1.45;
+    color:#eef2e2;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:opacity .6s}
+  #tvHint b{color:#ffd34d}
+  html.tv-mode #tvHint{display:block}
+  #tvPerf{position:fixed;left:5vw;bottom:calc(5vh + 64px);z-index:94;
+    display:none;pointer-events:none;padding:5px 10px;border-radius:999px;
+    background:rgba(10,13,6,.78);border:1px solid rgba(223,192,124,.45);
+    color:#e8eed2;font-size:12px;font-weight:800;letter-spacing:.02em}
+  #tvPerf b{color:#ffd34d}
+  html.tv-mode body[data-state="battle"] #tvPerf,
+  html.tv-mode body[data-state="countdown"] #tvPerf{display:block}
+  html.tv-mode #garage,html.tv-mode #hud{inset:5vh 5vw}
+  html.tv-mode #joyZone,html.tv-mode #drivePad,html.tv-mode #btnFire,
+  html.tv-mode #btnSniper,html.tv-mode #btnRotateHud,html.tv-mode #btnRotateGarage,
+  html.tv-mode #btnInstallApp,html.tv-mode #ammoTaskbar{display:none!important}
+  html.tv-mode .gTop{padding:0}
+  html.tv-mode .battleRow{gap:clamp(10px,1.6vw,18px)}
+  html.tv-mode #btnBattleMain{width:clamp(230px,26vw,380px);
+    padding:clamp(10px,2.2vh,20px) 24px;font-size:clamp(21px,4.6vh,32px)}
+  html.tv-mode #btnMode,html.tv-mode #btnToMap{font-size:clamp(11px,2.2vh,15px);
+    padding:6px 14px;max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.tv-mode .battleRow #btnMode{width:152px;max-width:152px;padding:6px 8px;
+    font-size:13px;letter-spacing:0}
+  html.tv-mode .battleRow #btnMode .btnIcon{width:20px;height:20px}
+  html.tv-mode #btnSheetToggle{display:flex;margin-left:auto}
+  html.tv-mode #sideMenu{left:0;top:clamp(84px,17vh,120px);bottom:0;gap:clamp(3px,.8vh,7px)}
+  html.tv-mode .menuBtn{width:clamp(58px,8.6vh,82px);height:clamp(40px,8vh,66px);
+    font-size:clamp(9.5px,1.9vh,12.5px);border-radius:14px}
+  html.tv-mode .menuBtn svg,html.tv-mode .menuBtn .btnIcon{
+    width:clamp(19px,3.6vh,28px);height:clamp(19px,3.6vh,28px)}
+  html.tv-mode .res{font-size:clamp(12px,2.4vh,16px);padding:7px 13px 7px 9px}
+  html.tv-mode .res small{display:none}
+  html.tv-mode .playerPlate{padding:5px 12px 5px 5px}
+  html.tv-mode .playerPlate .avatar{width:clamp(32px,6vh,44px);height:clamp(32px,6vh,44px)}
+  html.tv-mode .playerPlate .pName{font-size:clamp(14px,2.8vh,19px)}
+  html.tv-mode .playerPlate .pSub{font-size:clamp(10.5px,2vh,13px)}
+  html.tv-mode #tankHead{left:clamp(70px,11vh,104px);top:clamp(84px,17vh,120px);max-width:40vw}
+  html.tv-mode #statPanel,html.tv-mode #tabPanel{display:none}
+  html.tv-mode .sheet{max-height:50vh;overflow-y:auto;scrollbar-width:thin}
+  html.tv-mode .filterRow{flex-wrap:wrap;overflow:visible}
+  html.tv-mode .chips{flex:1 1 100%;flex-wrap:wrap;overflow:visible}
+  html.tv-mode #tankGrid{display:grid;overflow:visible;
+    grid-template-columns:repeat(auto-fill,minmax(clamp(138px,17vw,190px),1fr))}
+  html.tv-mode .tcard{flex:none}
+  html.tv-mode .tcard .nm{font-size:clamp(14px,2.8vh,18px)}
+  html.tv-mode .chip{font-size:clamp(11.5px,2.2vh,14px);padding:7px 13px}
+  html.tv-mode .sheetTitle{font-size:clamp(18px,3.6vh,26px)}
+  html.tv-mode .sheetSub{font-size:clamp(11.5px,2.2vh,14px)}
+  html.tv-mode #score{font-size:clamp(21px,4.4vh,30px)}
+  html.tv-mode .roster{width:clamp(140px,19vw,200px)}
+  html.tv-mode .rrow .rn{font-size:clamp(11px,2.2vh,13.5px)}
+  html.tv-mode #minimap{width:clamp(112px,24vh,180px);height:clamp(112px,24vh,180px)}
+  html.tv-mode #playerHpTxt{font-size:clamp(15px,3vh,19px)}
+  html.tv-mode .abtn{width:clamp(56px,10vh,80px);height:clamp(48px,9vh,70px);
+    font-size:clamp(11px,2.2vh,14px)}
+  html.tv-mode .bigbtn,html.tv-mode .ghostbtn{font-size:clamp(15px,3vh,19px);
+    padding:clamp(11px,2.4vh,16px) 24px;min-height:clamp(48px,9vh,60px)}
+  html.tv-mode #announce{font-size:clamp(28px,7vh,54px)}
+  html.tv-mode #killfeed{font-size:clamp(12.5px,2.6vh,16px)}
+  html.tv-mode #toast{font-size:clamp(13px,2.8vh,17px)}
+  /* menu gara màn dọc: 10 nút chia đều một hàng, không tràn mép */
+  @media (orientation:portrait){
+    #sideMenu .menuBtn{flex:1 1 0;width:auto;min-width:0}
+    #sideMenu .menuBtn span{max-width:100%;overflow:hidden;
+      text-overflow:ellipsis;white-space:nowrap}
+    #btnBattleMain{font-size:15.5px;letter-spacing:.02em}
+    #btnBattleMain .btnIcon{width:20px;height:20px}
+  }
+
+  /* ============================================================
+     HỒ SƠ THIẾT BỊ: điện thoại / laptop / TV dùng ba bố cục riêng.
+     Tự nhận diện lúc mở game; nút ĐT/LAPTOP/TV trong gara đổi tay.
+     ============================================================ */
+  #laptopHint{display:none}
+  html.device-phone #drivePad,html.device-laptop #drivePad{display:none!important}
+  button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+
+  /* ---------- ĐIỆN THOẠI: joystick là chính, HUD ôm mép ---------- */
+  html.device-phone #joyZone{width:min(43vw,190px);height:64%}
+  html.device-phone #joyBase{width:96px;height:96px}
+  html.device-phone #joyKnob{width:46px;height:46px}
+  html.device-phone #joyLabel{left:76px;font-size:9px;letter-spacing:.14em}
+  html.device-phone .menuBtn .btnIcon{width:22px;height:22px}
+  html.device-phone .sheet{max-height:35dvh}
+  html.device-phone .tcard{flex-basis:112px}
+  html.device-phone .tcard .nm{font-size:12.5px}
+  @media (orientation:portrait){
+    html.device-phone #sideMenu{left:7px;right:7px;top:calc(env(safe-area-inset-top,0px) + 96px);
+      display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0}
+    html.device-phone #sideMenu .menuBtn{width:auto;height:42px;min-height:42px;
+      font-size:8px;letter-spacing:0}
+    html.device-phone #tankHead{top:calc(env(safe-area-inset-top,0px) + 190px)}
+    html.device-phone #helpCard{top:calc(env(safe-area-inset-top,0px) + 190px);
+      max-height:calc(100dvh - 430px)}
+    html.device-phone #garage .bottom{
+      padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 54px)}
+    html.device-phone #tankTabs{width:100%;min-width:0}
+    html.device-phone .gtabRow{max-width:63%;overflow-x:auto;scrollbar-width:none;
+      touch-action:pan-x}
+    html.device-phone .gtabRow::-webkit-scrollbar{display:none}
+    html.device-phone .gtab{padding:5px 6px;font-size:10.5px}
+    html.device-phone #tabPanel{min-width:0}
+    html.device-phone #hud #topbar{width:calc(100vw - 84px)}
+    html.device-phone #hud #score{font-size:16px}
+    html.device-phone #hud #minimap{width:70px;height:70px}
+    html.device-phone #wotBar{top:calc(env(safe-area-inset-top,0px) + 128px)}
+    html.device-phone #abilityBar{top:calc(env(safe-area-inset-top,0px) + 86px)}
+    html.device-phone .wbtn,html.device-phone .abtn{width:42px;height:42px}
+    html.device-phone #hud #btnFire{width:88px;height:88px;right:12px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
+    html.device-phone #hud #btnSniper{width:54px;height:54px;right:110px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px)}
+    html.device-phone #hud #btnArty{width:54px;height:54px;right:110px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 82px)}
+    html.device-phone #hud #playerBar{width:min(212px,56vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 146px)!important}
+    html.device-phone #ammoTaskbar{top:calc(50% + 46px)}
+  }
+  @media (orientation:landscape){
+    html.device-phone #sideMenu{left:7px;top:calc(env(safe-area-inset-top,0px) + 62px);
+      bottom:auto;display:grid;grid-template-columns:repeat(2,50px);gap:4px;
+      justify-content:start}
+    html.device-phone #sideMenu .menuBtn{width:50px;height:min(42px,11dvh);
+      min-height:34px;font-size:7.5px;letter-spacing:0}
+    html.device-phone #sideMenu .menuBtn .btnIcon{width:20px;height:20px}
+    html.device-phone #tankHead{left:120px;top:calc(env(safe-area-inset-top,0px) + 62px);
+      max-width:36vw}
+    html.device-phone #helpCard{left:120px;top:calc(env(safe-area-inset-top,0px) + 62px)}
+    html.device-phone #garage .bottom{padding-left:116px}
+    html.device-phone .sheet{max-height:42dvh}
+    html.device-phone .tcard{flex-basis:118px}
+    html.device-phone #hud .roster{width:104px;top:calc(env(safe-area-inset-top,0px) + 46px)}
+    html.device-phone #hud .rrow{padding:1px 5px 2px;margin-bottom:2px}
+    html.device-phone #hud .rrow .rn{font-size:9px;line-height:1.22}
+    html.device-phone #hud #topbar{width:min(390px,39vw)}
+    html.device-phone #hud #score{font-size:18px}
+    html.device-phone #hud #minimap{width:88px;height:88px}
+    html.device-phone #abilityBar{right:102px;top:calc(env(safe-area-inset-top,0px) + 7px);
+      bottom:auto;flex-direction:column;gap:3px}
+    html.device-phone #wotBar{right:154px;top:calc(env(safe-area-inset-top,0px) + 7px);
+      bottom:auto;flex-direction:column;gap:3px}
+    html.device-phone .abtn{width:48px;height:36px;font-size:9.5px}
+    html.device-phone .wbtn{width:48px;height:30px;font-size:7.5px}
+    html.device-phone .abtn .btnIcon{width:18px;height:18px}
+    html.device-phone .wbtn .btnIcon{width:14px;height:14px}
+    html.device-phone #hud #joyZone{width:min(38vw,300px);height:72%}
+    html.device-phone #hud #joyBase{width:88px;height:88px}
+    html.device-phone #hud #joyKnob{width:42px;height:42px}
+    html.device-phone #hud #joyLabel{left:68px}
+    html.device-phone #hud #btnFire{width:82px;height:82px;right:14px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 13px)}
+    html.device-phone #hud #btnSniper{width:52px;height:52px;right:106px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 15px)}
+    html.device-phone #hud #btnArty{width:52px;height:52px;right:106px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 75px)}
+    html.device-phone #hud #playerBar{width:min(292px,34vw);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 5px)}
+    html.device-phone #ammoTaskbar{top:158px}
+    html.device-phone #hud #btnPause{left:8px;top:calc(env(safe-area-inset-top,0px) + 7px);
+      bottom:auto;width:40px;height:40px}
+    html.device-phone #hud #btnRotateHud{left:54px;top:calc(env(safe-area-inset-top,0px) + 7px);
+      bottom:auto;width:40px;height:40px}
+  }
+
+  /* ---------- LAPTOP: chuột + bàn phím, không nút cảm ứng ---------- */
+  html.device-laptop #joyZone,html.device-laptop #btnFire,html.device-laptop #btnSniper,
+  html.device-laptop #btnRotateHud,html.device-laptop #btnRotateGarage{display:none!important}
+  html.device-laptop .gTop{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
+  html.device-laptop #btnBattleMain{width:clamp(280px,25vw,340px);padding:12px 26px;
+    font-size:clamp(23px,2.4vw,29px)}
+  html.device-laptop .battleRow #btnMode{width:142px;font-size:11.5px}
+  html.device-laptop .battleSub #btnToMap{padding:5px 16px;font-size:12px}
+  html.device-laptop #sideMenu{left:12px;top:calc(env(safe-area-inset-top,0px) + 88px);
+    bottom:12px;gap:5px;justify-content:flex-start}
+  html.device-laptop .menuBtn{width:64px;height:min(52px,8.6dvh);min-height:40px;
+    font-size:9.5px}
+  html.device-laptop .menuBtn .btnIcon{width:25px;height:25px}
+  html.device-laptop #tankHead{left:94px;top:calc(env(safe-area-inset-top,0px) + 94px);
+    max-width:min(520px,42vw)}
+  html.device-laptop #tankHead .tankName{font-size:clamp(30px,3.2vw,42px)}
+  html.device-laptop #tankHead .tankDesc{font-size:12.5px;max-width:430px;-webkit-line-clamp:3}
+  html.device-laptop #statPanel{right:16px;top:calc(env(safe-area-inset-top,0px) + 94px);
+    width:248px;padding:12px 14px}
+  html.device-laptop #helpCard{left:94px;top:calc(env(safe-area-inset-top,0px) + 94px);
+    width:min(460px,calc(100vw - 390px));max-height:calc(100dvh - 300px)}
+  html.device-laptop #garage .bottom{padding:0 16px 12px 90px}
+  html.device-laptop .sheet{max-height:38dvh;padding:9px 12px 10px}
+  html.device-laptop .tcard{flex-basis:148px}
+  html.device-laptop .tcard .nm{font-size:14.5px}
+  html.device-laptop .filterRow{scrollbar-width:thin}
+  html.device-laptop .menuBtn:hover,html.device-laptop .chip:hover,
+  html.device-laptop .gtab:hover,html.device-laptop .mapcard:hover,
+  html.device-laptop .abtn:hover,html.device-laptop .wbtn:hover,
+  html.device-laptop .ammoBtn:hover{border-color:#dfc07c;filter:brightness(1.14)}
+  html.device-laptop .tcard:hover{transform:translateY(-3px);border-color:rgba(223,192,124,.75)}
+  html.device-laptop #gl{cursor:grab}
+  html.device-laptop body[data-state="battle"] #gl{cursor:none}
+  html.device-laptop #hud #topbar{width:min(470px,42vw)}
+  html.device-laptop #hud #score{font-size:27px}
+  html.device-laptop .roster{width:166px}
+  html.device-laptop #rosterAlly{left:14px;top:66px}
+  html.device-laptop #rosterEnemy{right:14px}
+  html.device-laptop #minimapWrap{right:14px}
+  html.device-laptop #hud #minimap{width:148px;height:148px}
+  html.device-laptop #hud #btnPause{left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);
+    bottom:auto;width:46px;height:46px}
+  html.device-laptop #hud #playerBar{width:min(392px,36vw);
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+    background:rgba(10,13,5,.62);border:1px solid rgba(223,192,124,.3);
+    border-radius:6px 16px 6px 16px;padding:6px 12px 7px}
+  html.device-laptop #hud #ammoPips{display:flex}
+  html.device-laptop #hud #ammoLabel{display:block}
+  html.device-laptop #ammoTaskbar{right:16px;top:auto;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+    transform:none!important;filter:none}
+  html.device-laptop #ammoTaskHandle{display:none}
+  html.device-laptop #ammoTaskPanel{visibility:visible!important;transition:none;
+    border-right:1.5px solid rgba(223,192,124,.55);border-radius:6px 16px 6px 16px;
+    padding:7px 9px 8px}
+  html.device-laptop #ammoTaskPanel .atTitle span{display:none}
+  html.device-laptop #ammoTaskbar .ammoBtn{min-width:70px;min-height:56px}
+  html.device-laptop #abilityBar{right:16px;top:auto;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 112px);
+    flex-direction:row;gap:6px}
+  html.device-laptop .abtn{width:57px;height:52px;font-size:11px}
+  html.device-laptop .abtn small{display:block;font-size:8px}
+  html.device-laptop #wotBar{right:16px;top:auto;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 172px);
+    flex-direction:row;gap:6px}
+  html.device-laptop .wbtn{width:57px;height:48px;font-size:9.5px}
+  html.device-laptop .wbtn small{display:block;font-size:8px}
+  html.device-laptop #hud #btnArty{right:16px;width:96px;height:48px;border-radius:8px;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 228px)}
+  html.device-laptop #laptopHint{position:absolute;left:16px;z-index:6;display:block;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+    width:min(318px,30vw);padding:9px 11px;border-radius:6px 16px 6px 16px;
+    background:rgba(10,13,5,.66);border:1px solid rgba(223,192,124,.32);
+    color:#e6edcb;font-size:11.5px;font-weight:700;line-height:2;pointer-events:none}
+  html.device-laptop #laptopHint kbd{display:inline-block;min-width:24px;text-align:center;
+    padding:1px 6px;margin-right:3px;border-radius:5px;background:#232b15;
+    border:1px solid rgba(255,255,255,.28);border-bottom-width:3px;color:#fff;
+    font-family:inherit;font-size:10.5px;font-weight:900;line-height:1.5}
+  html.device-laptop #settingsPanel{width:min(980px,96vw)}
+  html.device-laptop .overlay .panel{width:min(580px,94vw)}
+  @media (max-width:1100px){
+    html.device-laptop #laptopHint{width:238px;font-size:10.5px;line-height:1.9}
+    html.device-laptop #hud #playerBar{width:min(330px,34vw)}
+    html.device-laptop .abtn,html.device-laptop .wbtn{width:50px}
+    html.device-laptop #statPanel{width:218px}
+  }
+  @media (max-height:700px){
+    html.device-laptop #tankHead .tankDesc{display:none}
+    html.device-laptop .sheet{max-height:42dvh}
+    html.device-laptop #laptopHint{display:none}
+  }
+
+  /* ---------- TV: giao diện 10-foot cho remote / tay cầm ---------- */
+  html.tv-mode .tv-focus{outline:5px solid #ffd34d!important;outline-offset:3px;
+    box-shadow:0 0 0 9px rgba(255,211,77,.3),0 16px 38px rgba(0,0,0,.6)!important;
+    filter:brightness(1.16);position:relative;z-index:12}
+  html.tv-mode #sideMenu{left:0;top:clamp(158px,30vh,196px);bottom:auto;
+    display:grid;grid-template-columns:repeat(2,66px);gap:6px;justify-content:start}
+  html.tv-mode .menuBtn{width:66px;height:clamp(46px,9vh,58px);min-height:46px;
+    font-size:10.5px;border-radius:12px}
+  html.tv-mode #tankHead{left:150px;top:clamp(158px,30vh,196px);max-width:38vw}
+  html.tv-mode #tankHead .tankName{font-size:clamp(27px,5.6vh,38px)}
+  html.tv-mode #tankHead .tankDesc{display:-webkit-box;font-size:13px;max-width:390px}
+  html.tv-mode #statPanel{display:block;right:0;top:clamp(158px,30vh,196px);
+    width:clamp(196px,22vw,248px);padding:10px 12px}
+  html.tv-mode #helpCard{left:150px;top:clamp(158px,30vh,196px);
+    width:min(620px,58vw);max-height:48vh;overflow-y:auto;font-size:15px;line-height:1.6}
+  html.tv-mode #garage .bottom{padding:0 0 0 150px}
+  html.tv-mode .sheet{max-height:44vh;overflow:hidden;padding:9px 12px}
+  html.tv-mode #tankTabs{flex-wrap:wrap;row-gap:5px}
+  html.tv-mode #tabPanel{display:flex;flex:1 1 100%;flex-wrap:wrap;
+    overflow:visible;max-height:58px;gap:5px}
+  html.tv-mode .tabItem{padding:4px 8px;font-size:11px}
+  .tvFilterBar{display:none}
+  html.tv-mode .filterRow{display:none}
+  html.tv-mode .tvFilterBar{display:flex;align-items:center;gap:8px;margin-top:5px}
+  html.tv-mode .tvFilterBar label{display:flex;align-items:center;gap:5px;white-space:nowrap;
+    font-size:11px;font-weight:800;color:#cfe0ae;text-transform:uppercase}
+  html.tv-mode .tvFilterBar select{background:#232b15;color:#eef3d8;
+    border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:5px 6px;
+    font:700 12.5px "Be Vietnam Pro",sans-serif;max-width:138px}
+  html.tv-mode #tvTankCount{margin-left:auto;font-size:11.5px;font-weight:800;color:#cfe0ae;white-space:nowrap}
+  html.tv-mode .tvFilterBar>button{background:#232b15;color:#ffd34d;
+    border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:4px 8px;
+    font:800 14px "Be Vietnam Pro",sans-serif;cursor:pointer}
+  html.tv-mode .tvFilterBar>button:disabled{opacity:.35}
+  html.tv-mode #tvPageLabel{font-size:13px;font-weight:800;color:#eef3d8;white-space:nowrap}
+  html.tv-mode #tankGrid{display:flex;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x proximity;padding:4px 3px 8px}
+  html.tv-mode .tcard{flex:0 0 clamp(142px,16vw,176px)}
+  html.tv-mode .tcard .nat,html.tv-mode .tcard .mini{display:block}
+  html.tv-mode #mapGrid{grid-template-columns:repeat(3,1fr);max-height:27vh}
+  html.tv-mode #tvHint{top:calc(5vh + 94px);max-width:min(760px,82vw);
+    padding:6px 14px;font-size:clamp(12px,2.3vh,15px);line-height:1.35}
+  html.tv-mode body[data-state="battle"] #tvHint,
+  html.tv-mode body[data-state="countdown"] #tvHint{top:auto;bottom:24vh}
+  html.tv-mode #hud #topbar{width:min(480px,46vw)}
+  html.tv-mode #hud .roster{width:clamp(150px,18vw,196px)}
+  html.tv-mode #rosterAlly{left:0}html.tv-mode #rosterEnemy{right:0}
+  html.tv-mode #minimapWrap{right:0}
+  html.tv-mode #hud #minimap{width:clamp(124px,25vh,168px);height:clamp(124px,25vh,168px)}
+  html.tv-mode #hud #btnPause{left:0;top:0;bottom:auto;width:52px;height:52px}
+  html.tv-mode #abilityBar{left:0;right:auto;top:auto;bottom:0;
+    flex-direction:row;gap:5px}
+  html.tv-mode .abtn{width:clamp(48px,5.6vw,58px);height:54px;font-size:10.5px}
+  html.tv-mode .abtn small{display:block;font-size:8.5px;color:#ffd34d}
+  html.tv-mode #wotBar{right:0;top:auto;bottom:0;flex-direction:row;gap:5px}
+  html.tv-mode .wbtn{width:clamp(46px,5.2vw,54px);height:54px;font-size:9.5px}
+  html.tv-mode .wbtn small{display:block;font-size:8.5px;color:#ffd34d}
+  html.tv-mode #hud #playerBar{width:min(300px,32vw);bottom:62px;
+    background:rgba(10,13,5,.66);border:1px solid rgba(223,192,124,.34);
+    border-radius:8px 18px 8px 18px;padding:6px 12px 7px}
+  html.tv-mode #ammoTaskbar{display:flex!important;left:50%;right:auto;top:auto;
+    bottom:clamp(196px,34vh,236px);transform:translateX(-50%)!important;filter:none}
+  html.tv-mode #ammoTaskHandle{display:none}
+  html.tv-mode #ammoTaskPanel{visibility:visible!important;transition:none;
+    border-right:1.5px solid rgba(223,192,124,.55);border-radius:8px 18px 8px 18px;
+    padding:7px 10px 8px}
+  html.tv-mode #ammoTaskPanel .atTitle span{display:none}
+  html.tv-mode #ammoTaskbar .ammoBtn{min-width:68px;min-height:54px}
+  html.tv-mode #hud #btnArty{right:0;width:104px;height:52px;border-radius:10px;
+    bottom:64px}
+  html.tv-mode .overlay,html.tv-mode #settingsOverlay,html.tv-mode #installOverlay{
+    padding:5vh 5vw}
+  html.tv-mode #settingsPanel{width:min(1040px,90vw);max-height:90vh}
+  html.tv-mode .setTab{min-height:58px;font-size:16px}
+  html.tv-mode .overlay .panel{width:min(640px,90vw);max-height:90vh;padding:30px 34px}
+  html.tv-mode .shopGrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  html.tv-mode #loading .logoImg{width:min(620px,76vw)}
+  /* TV yếu: bỏ blur kính và lớp film toàn màn hình, hai thứ ngốn GPU
+     compositing nhưng không đổi cơ chế/độ rõ chữ. */
+  html.tv-mode .menuBtn,html.tv-mode .playerPlate,html.tv-mode .res,
+  html.tv-mode #statPanel,html.tv-mode .sheet,html.tv-mode .tcard,
+  html.tv-mode .chip,html.tv-mode .gtab{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html.tv-mode #film{display:none}
+  html.tv-mode #senseBulb.on svg{filter:drop-shadow(0 0 10px rgba(255,190,40,.8));animation:none}
+  @media (max-height:620px){
+    html.tv-mode #tankHead .tankDesc{display:none}
+    html.tv-mode #statPanel{display:none}
+    html.tv-mode .sheet{max-height:43vh}
+    html.tv-mode #tabPanel{max-height:48px;flex-wrap:nowrap;gap:4px}
+    html.tv-mode .tabItem{padding:2px 4px;font-size:10px;white-space:nowrap}
+    html.tv-mode .filterRow{margin-top:4px;max-height:56px}
+    html.tv-mode .chip{padding:4px 9px}
+    html.tv-mode #tankGrid{margin-top:4px;padding-bottom:4px}
+    html.tv-mode .tcard .body{padding:3px 8px 0}
+    html.tv-mode .tcard .mini,html.tv-mode .tcard .nat{display:none}
+  }
 </style>
 </head>
 <body>
@@ -1512,7 +1915,7 @@
     <div class="battleCol">
       <div class="battleRow">
         <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
-        <button id="btnMode" aria-label="Chọn chế độ chơi: thường, thực tế hoặc trận chiến lớn"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
+        <button id="btnMode" aria-label="Chọn chế độ chơi: thường, thực tế hoặc trận chiến lớn"><img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
       <div class="battleSub">
         <button id="btnToMap"><img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
@@ -1542,10 +1945,10 @@
       <img class="btnIcon" src="assets/icons/settings.png" alt="" aria-hidden="true" draggable="false">CÀI ĐẶT
     </button>
     <button class="menuBtn" id="menuMissions">
-      <img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false">NHIỆM VỤ
+      <img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false">NHIỆM VỤ
     </button>
     <button class="menuBtn" id="menuLeague">
-      <img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false">GIẢI ĐẤU
+      <img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false">GIẢI ĐẤU
     </button>
     <button class="menuBtn" id="btnRotateGarage" aria-label="Xoay ngang / toàn màn hình">
       <img class="btnIcon" src="assets/icons/fullscreen.png" alt="" aria-hidden="true" draggable="false">TOÀN MÀN
@@ -1559,12 +1962,19 @@
   <div id="statPanel"></div>
   <div id="helpCard" class="hidden">
     <h3>CÁCH CHƠI — ĐA CHẠM 3 NGÓN</h3>
-    <div><b>Ngón trái</b> kéo <b>joystick ảo</b> góc dưới-trái để lái xe (chạm đâu bên trái núm hiện ở đó), hoặc giữ hàng mũi tên ngay trên joystick · <b>Ngón phải</b> vuốt ngắm tháp pháo ·
+    <div><b>Điện thoại:</b> ngón trái kéo <b>joystick ảo</b> góc dưới-trái để lái xe (chạm đâu bên trái núm hiện ở đó) · <b>Ngón phải</b> vuốt ngắm tháp pháo ·
     <b>Ngón thứ ba</b> chạm/giữ nút <b>BẮN</b> — cả ba cùng lúc, xe đang chạy vẫn ngắm bắn được,
-    vòng ngắm nở ra khi di chuyển nên đạn tản hơn.</div>
+    vòng ngắm nở ra khi di chuyển nên đạn tản hơn. Giao diện điện thoại tự thu gọn quanh mép màn hình.</div>
     <div style="margin-top:6px">Kéo trên nhà chứa để xoay quanh xe, cuộn chuột để zoom.
-    Máy tính: <b>WASD</b> lái · kéo chuột ngắm · <b>Space</b>/click bắn · <b>Shift</b> kính ngắm.
+    <b>Laptop:</b> <b>WASD</b>/mũi tên lái · di chuột ngắm trực tiếp · click/<b>Space</b> bắn ·
+    giữ chuột phải hoặc <b>Shift</b> kính ngắm · <b>1–3</b> đạn · <b>Q/R/E/T/X/V</b> kỹ năng · <b>Z</b> lệnh.
     Đạn xuyên cây/tường, giáp nghiêng có thể <b>nảy giáp</b>. Diệt sạch địch hoặc chiếm cứ điểm giữa để thắng!</div>
+    <div style="margin-top:6px"><b>Chơi trên TV:</b> mở game trên TV là tự vào giao diện TV chữ lớn, lề an toàn 5%.
+    Remote: <b>mũi tên</b> di chuyển/lái xe · giữ <b>OK</b> bắn (tháp tự bám địch đã lộ diện) · <b>Back</b> quay lại/tạm dừng ·
+    phím số <b>1–3</b> đổi đạn, <b>4–9</b> vật phẩm, <b>0</b> pháo binh · phím màu <b>Đỏ/Xanh lá/Vàng/Xanh dương</b> = Khói/Sửa/Tốc/Khóa.
+    Tay cầm Bluetooth/USB: cần trái lái · cần phải ngắm · <b>RT/A</b> bắn · <b>LT</b> kính ngắm · <b>LB/RB</b> đổi đạn ·
+    <b>Y</b> khóa mục tiêu · <b>X</b> Salvo/Khói · <b>L3</b> tăng tốc · <b>R3</b> sửa · <b>View</b> lệnh · <b>Start/B</b> tạm dừng.
+    Nút <b>ĐT/LAPTOP/TV</b> trong menu gara chuyển giao diện thủ công nếu máy nhận diện sai.</div>
     <div style="margin-top:6px"><b>Kỹ năng</b> (nút bên phải / phím): <b>KHÓI</b> Q ngụy trang cắt tầm nhìn địch ·
     <b>SỬA</b> R hồi máu 5 giây · <b>TỐC</b> E tăng tốc 4 giây · <b>KHÓA</b> T khóa mục tiêu tự bám ngắm ·
     <b>ĐẠN</b> X đổi AP / HE nổ diện rộng / APCR xuyên giáp, hoặc <b>kéo thanh ĐẠN ở mép phải</b> ra chọn loại đạn (chọn xong thanh tự thu vào, không che nút PHÁO BINH của xe pháo tự hành). Xe <b>Katyusha/MLRS</b> bấm BẮN <b>một lần</b> là rocket tự xả hết cả dàn (Katyusha 16 quả),
@@ -1632,7 +2042,7 @@
   </div>
 
   <div class="bottom" id="garageBottom">
-    <button id="btnSheetToggle" type="button" aria-label="Ẩn hoặc hiện panel chọn xe"><img class="btnIcon" src="assets/icons/tank-top.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ẨN PANEL ▾</span></button>
+    <button id="btnSheetToggle" type="button" aria-label="Ẩn hoặc hiện panel chọn xe"><img class="btnIcon" src="assets/icons/armor.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ẨN PANEL ▾</span></button>
     <div class="sheet">
       <div id="stepTank">
         <div id="tankTabs">
@@ -1646,6 +2056,18 @@
           <span class="filterLabel">Loại xe</span>
           <div class="chips" id="typeChips"></div>
           <span id="tankCount"></span>
+        </div>
+        <div class="tvFilterBar" aria-label="Lọc xe bằng remote">
+          <label>Quốc gia
+            <select id="tvNationSel" aria-label="Lọc theo quốc gia"></select>
+          </label>
+          <label>Loại xe
+            <select id="tvTypeSel" aria-label="Lọc theo loại xe"></select>
+          </label>
+          <span id="tvTankCount"></span>
+          <button type="button" id="tvPagePrev" aria-label="Trang xe trước">◀</button>
+          <span id="tvPageLabel"></span>
+          <button type="button" id="tvPageNext" aria-label="Trang xe sau">▶</button>
         </div>
         <div id="tankGrid"></div>
       </div>
@@ -1682,9 +2104,9 @@
       <button class="setTab" data-set-tab="sound"><img class="btnIcon" src="assets/icons/sound.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ÂM THANH</span></button>
       <button class="setTab" data-set-tab="graphics"><img class="btnIcon" src="assets/icons/graphics.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐỒ HỌA</span></button>
       <button class="setTab" data-set-tab="crew"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">KÍP LÁI</span></button>
-      <button class="setTab" data-set-tab="missions"><img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">NHIỆM VỤ</span></button>
-      <button class="setTab" data-set-tab="stats"><img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HỒ SƠ</span></button>
-      <button class="setTab" data-set-tab="league"><img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">GIẢI ĐẤU</span></button>
+      <button class="setTab" data-set-tab="missions"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">NHIỆM VỤ</span></button>
+      <button class="setTab" data-set-tab="stats"><img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HỒ SƠ</span></button>
+      <button class="setTab" data-set-tab="league"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">GIẢI ĐẤU</span></button>
     </div>
     <div id="settingsBody"></div>
   </div>
@@ -1758,7 +2180,7 @@
     <div class="sHint">Mũi tên lái / WASD lái điểm rơi đầu đạn · tự động khóa mục tiêu đang bật</div>
     <div class="sBtns">
       <button id="btnSarmatAuto" class="on" type="button"><img class="btnIcon" src="assets/icons/radar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TỰ ĐỘNG KHÓA: BẬT</span></button>
-      <button id="btnSarmatCam" type="button"><img class="btnIcon" src="assets/icons/armor.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VỀ XE</span></button>
+      <button id="btnSarmatCam" type="button"><img class="btnIcon" src="assets/icons/tank-top.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VỀ XE</span></button>
     </div>
   </div>
   <div id="hitmark"></div>
@@ -1781,6 +2203,12 @@
     <div id="stealthTxt"></div>
     <div id="wotLog"></div>
     <div id="modPanel"></div>
+  </div>
+
+  <div id="laptopHint" aria-hidden="true">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> lái · <b>chuột</b> ngắm</div>
+    <div><kbd>Click</kbd>/<kbd>Space</kbd> bắn · <b>chuột phải</b>/<kbd>Shift</kbd> kính ngắm</div>
+    <div><kbd>1</kbd>–<kbd>3</kbd> đạn · <kbd>Q</kbd><kbd>R</kbd><kbd>E</kbd><kbd>T</kbd> kỹ năng · <kbd>Z</kbd> lệnh</div>
   </div>
 
   <!-- thanh đạn riêng dạng taskbar: thu gọn ở mép phải, kéo tay cầm
@@ -2387,8 +2815,12 @@ try{
   const probeName=probeExt?String(probeGl.getParameter(probeExt.UNMASKED_RENDERER_WEBGL)):"";
   SOFTWARE_GL=/swiftshader|llvmpipe|software/i.test(probeName);
 }catch(e){}
+function isTvDevice(){return document.documentElement.dataset.device==="tv";}
 try{
-  renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL,powerPreference:"high-performance"});
+  // GPU TV thường yếu hơn laptop nhiều: tắt MSAA và render dưới độ phân
+  // giải gốc rồi upscale, đổi lấy FPS ổn định khi ngồi xa xem.
+  renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL&&!isTvDevice(),
+    powerPreference:"high-performance"});
 }catch(e){
   $("loadtxt").textContent="Máy không hỗ trợ WebGL nên không chơi được rồi fen ơi.";
   throw e;
@@ -2401,12 +2833,15 @@ try{
   const rname=ext0?String(gl0.getParameter(ext0.UNMASKED_RENDERER_WEBGL)):"";
   if(/swiftshader|llvmpipe|software/i.test(rname))SOFTWARE_GL=true;
 }catch(e){}
-let PR_CAP=SOFTWARE_GL?0.55:Math.min(window.devicePixelRatio||1,IS_MOBILE?1.65:2.25); // nét hơn, vẫn tự hạ khi fps thấp
+let PR_CAP=SOFTWARE_GL?0.55:isTvDevice()?
+  (Math.max(innerWidth,innerHeight)>1600?0.82:0.92):
+  Math.min(window.devicePixelRatio||1,IS_MOBILE?1.65:2.25);
 let dynPR=PR_CAP;
 renderer.setPixelRatio(dynPR);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=SOFTWARE_GL?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+renderer.shadowMap.type=(SOFTWARE_GL||isTvDevice())?
+  THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.02;
 if(THREE.SRGBColorSpace!==undefined)renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -2426,7 +2861,8 @@ garageCam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,300);
    Every surface gets a canvas-painted texture (paint wear, camo, brick,
    wood, rock, ground biomes...) so the Blender models read as real
    materials instead of flat colours. Textures are cached and shared. */
-const MAX_ANISO=SOFTWARE_GL?1:Math.min(16,renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():16);
+const MAX_ANISO=SOFTWARE_GL?1:Math.min(isTvDevice()?4:16,
+  renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():16);
 function cnv(s,h){const c=document.createElement("canvas");c.width=s;c.height=h||s;return c;}
 function speckle(g,w,h,n,cols,r0,r1,a0,a1){
   for(let i=0;i<n;i++){
@@ -3080,13 +3516,15 @@ function addLights(sc,sunIntensity,isBattle){
   if(isBattle)sceneHemi=hemi;
   const sun=new THREE.DirectionalLight(0xfff2d8,sunIntensity);
   sun.position.copy(SUN_DIR).multiplyScalar(135);sun.castShadow=!SOFTWARE_GL;
-  const sm=SOFTWARE_GL?1024:(IS_MOBILE?1792:2560);sun.shadow.mapSize.set(sm,sm);
+  const sm=SOFTWARE_GL||isTvDevice()?1024:(IS_MOBILE?1792:2560);
+  sun.shadow.mapSize.set(sm,sm);
   // khung bóng ôm sát quanh xe (mặt trời bám theo người chơi): texel nhỏ
   // hơn ~40% nên bóng xích/tháp pháo sắc nét thay vì mờ nhòe
   sun.shadow.camera.left=-50;sun.shadow.camera.right=50;
   sun.shadow.camera.top=50;sun.shadow.camera.bottom=-50;
   sun.shadow.camera.near=10;sun.shadow.camera.far=320;
-  sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;sun.shadow.radius=2;
+  sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;
+  sun.shadow.radius=isTvDevice()?1:2;
   sc.add(sun);sc.add(sun.target);
   return sun;
 }
@@ -5546,7 +5984,8 @@ function buildMap(mapDef){
   }
 
   /* --- instanced grass tufts + bushes --- */
-  const grassCount=Math.round((M.grass!==undefined?M.grass:700)*(IS_MOBILE?0.5:1));
+  const grassCount=Math.round((M.grass!==undefined?M.grass:700)*
+    (isTvDevice()?0.42:IS_MOBILE?0.5:1));
   if(grassCount>0){
     const tuftGeo=decorGeometry("grass")||new THREE.ConeGeometry(0.6,1.1,7);
     const tuftMat=addWindSway(new THREE.MeshStandardMaterial({vertexColors:true,
@@ -5587,7 +6026,8 @@ function buildMap(mapDef){
     inst.receiveShadow=true;
     add(inst);
   }
-  const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*(IS_MOBILE?0.65:1))*1.4|0;
+  const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*
+    (isTvDevice()?0.58:IS_MOBILE?0.65:1))*1.4|0;
   if(bushCount>0){
     const bushGeo=decorGeometry("bush")||new THREE.IcosahedronGeometry(0.85,1);
     const bushMat=addWindSway(new THREE.MeshStandardMaterial({vertexColors:true,
@@ -5863,7 +6303,7 @@ function buildMap(mapDef){
       puffGeos.push(geoAt(UGeo.sph,px,py,pz,ps*2,ps*1.25,ps*1.5,0,0,0));
     const cloudGeo=mergeGeos(puffGeos);
     track(cloudGeo);
-    for(let i=0;i<(IS_MOBILE?7:11);i++){
+    for(let i=0;i<(isTvDevice()?6:IS_MOBILE?7:11);i++){
       const cm=new THREE.MeshStandardMaterial({color:0xd6dde2,roughness:1,metalness:0,
         transparent:true,opacity:0.34+M.cloud*0.34,depthWrite:false,fog:false,
         emissive:0x8a9aa8,emissiveIntensity:0.14});
@@ -5879,7 +6319,7 @@ function buildMap(mapDef){
     }
   }
   if(M.ambient){
-    const N=IS_MOBILE?130:380;
+    const N=isTvDevice()?150:IS_MOBILE?130:380;
     const pos=new Float32Array(N*3),vel=new Float32Array(N*3);
     for(let i=0;i<N;i++){
       pos[i*3]=(rng()*2-1)*152;pos[i*3+1]=1+rng()*42;pos[i*3+2]=(rng()*2-1)*152;
@@ -6903,10 +7343,30 @@ function decorateTank(hull,turret,gun,def,team,tpl){
 
 
 /* ---------------- particles & effects ---------------- */
-let FX_Q=SOFTWARE_GL?0.4:(IS_MOBILE?0.74:1.18); // hiệu ứng dày hơn, vẫn theo lớp máy
+let FX_BASE=SOFTWARE_GL?0.4:isTvDevice()?0.58:(IS_MOBILE?0.74:1.18);
+let FX_Q=FX_BASE;
+let perfTier=0,perfGoodSamples=0;
+function applyPerfTier(tier){
+  // Chỉ TV dùng thang tự hạ này; laptop/điện thoại giữ đúng cài đặt đã chọn.
+  perfTier=isTvDevice()?clamp(tier|0,0,3):0;
+  FX_Q=FX_BASE*[1,0.78,0.55,0.38][perfTier]*(G.mega?0.68:1);
+  document.documentElement.dataset.perfTier=String(perfTier);
+  if(sunLight&&sunLight.shadow){
+    const shadowsOn=typeof SETTINGS==="undefined"||SETTINGS.shadows;
+    sunLight.castShadow=!SOFTWARE_GL&&shadowsOn&&perfTier<2;
+    const wantSm=perfTier===0?1024:768;
+    if(isTvDevice()&&sunLight.shadow.mapSize.x!==wantSm){
+      sunLight.shadow.mapSize.set(wantSm,wantSm);
+      if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
+    }
+  }
+  return perfTier;
+}
 const particlePool=[];
 function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opts){
-  const cap=SOFTWARE_GL?220:G.mega?(IS_MOBILE?380:620):(IS_MOBILE?540:820);
+  const baseCap=SOFTWARE_GL?220:isTvDevice()?(G.mega?280:360):
+    G.mega?(IS_MOBILE?380:620):(IS_MOBILE?540:820);
+  const cap=Math.round(baseCap*[1,0.82,0.62,0.45][perfTier]);
   if(G.particles.length>cap)return;
   opts=opts||{};
   const tex=opts.tex==="flare"?TEX_FLARE:opts.tex==="soft"?TEX_SOFT:
@@ -6938,7 +7398,7 @@ function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opt
 
 const shockRings=[];
 function shockwaveFX(pos,big){
-  if(shockRings.length>10)return;
+  if(shockRings.length>(isTvDevice()?6:10))return;
   const mat=new THREE.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:0.75,
     blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
   const mesh=new THREE.Mesh(new THREE.RingGeometry(0.82,1,40),mat);
@@ -7134,12 +7594,14 @@ function explosionFX(posIn,big){
 }
 const flashLights=[];
 function flashLight(pos,intensity){
+  if(isTvDevice()&&perfTier>=2)return; // TV yếu: bỏ đèn điểm chớp nổ
   let L=flashLights.find(l=>l.intensity<=0);
   if(!L){
-    if(flashLights.length>=4)L=flashLights[0];
+    if(flashLights.length>=(isTvDevice()?2:4))L=flashLights[0];
     else{L=new THREE.PointLight(0xffb35a,0,42,1.8);scene.add(L);flashLights.push(L);}
   }
-  L.position.copy(pos);L.position.y+=1.2;L.intensity=intensity;
+  L.position.copy(pos);L.position.y+=1.2;
+  L.intensity=intensity*(isTvDevice()?0.72:1);
 }
 function sparkFX(pos,dir,n){
   for(let i=0;i<(n||12);i++){
@@ -7153,7 +7615,9 @@ function sparkFX(pos,dir,n){
 const debrisGeo=new THREE.BoxGeometry(0.34,0.2,0.26);
 const debrisMats=new Map();
 function spawnDebris(pos,color,n,dir,power){
-  if(G.debris.length>160)return;
+  const cap=isTvDevice()?Math.round(90*[1,0.8,0.6,0.45][perfTier]):160;
+  if(G.debris.length>cap)return;
+  if(isTvDevice())n=Math.max(1,Math.round(n*0.65));
   if(!debrisMats.has(color))
     debrisMats.set(color,new THREE.MeshStandardMaterial({color,roughness:0.95}));
   for(let i=0;i<n;i++){
@@ -10487,8 +10951,9 @@ function buildRosters(){
 }
 function layoutHud(){
   // minimap under enemy roster when roster visible, else top-right corner.
-  // Portrait phones: topbar is shifted left in CSS so minimap never covers score/cap.
-  const wide=innerWidth>900||(innerWidth>560&&innerHeight>560);
+  // Phone keeps one compact roster; laptop/TV have room for both teams.
+  const device=document.documentElement.dataset.device||"laptop";
+  const wide=device!=="phone"&&innerWidth>=900;
   $("rosterEnemy").classList.toggle("hidden",!wide);
   const mm=$("minimapWrap");
   if(wide){
@@ -10916,9 +11381,9 @@ function joyRestPos(){
   const pad=parseFloat(getComputedStyle(document.documentElement)
     .getPropertyValue("--bottom-padding"))||0;
   const portrait=innerHeight>innerWidth;
-  const smallLand=!portrait&&innerHeight<=560;
-  joyCX=portrait?84:(smallLand?72:80);
-  joyCY=innerHeight-(portrait?100:(smallLand?76:92))-pad;
+  const radius=(base.offsetWidth||96)/2;
+  joyCX=radius+28;
+  joyCY=innerHeight-radius-(portrait?34:22)-pad;
   base.style.left=joyCX+"px";base.style.top=joyCY+"px";
   base.classList.remove("active");
   base.querySelectorAll(".jArr.on").forEach(a=>a.classList.remove("on"));
@@ -11012,9 +11477,10 @@ function setupInput(){
   function startJoy(e){
     input.joyId=e.pointerId;
     try{joyZone.setPointerCapture(e.pointerId);}catch(err){}
-    // joystick spawns under the thumb, clamped to the left driving area
-    joyCX=clamp(e.clientX,52,Math.max(120,innerWidth*0.46));
-    joyCY=clamp(e.clientY,innerHeight*0.34,innerHeight-52);
+    // joystick spawns under the thumb, clamped fully inside the left driving area
+    const radius=(joyBase.offsetWidth||96)/2;
+    joyCX=clamp(e.clientX,radius+8,Math.max(radius+24,innerWidth*0.44));
+    joyCY=clamp(e.clientY,Math.max(radius+8,innerHeight*0.34),innerHeight-radius-8);
     joyBase.classList.add("active");
     joyZone.classList.add("driving");
     joyMove(e);
@@ -11039,6 +11505,10 @@ function setupInput(){
     if(G.state!=="battle"&&G.state!=="countdown")return;
     if(e.pointerId===input.joyId||e.pointerId===input.aimId||input.fireIds.has(e.pointerId))return;
     const t=e.target;
+    if(document.documentElement.dataset.device==="laptop"&&e.pointerType==="mouse"&&
+       e.button===2&&!(t.closest&&t.closest("button"))){
+      e.preventDefault();setSniper(true);return; // laptop: giữ chuột phải = kính ngắm
+    }
     if(t.closest&&t.closest("#btnFire")){
       // ngón bắn riêng: chạm là bắn ngay, giữ là bắn liên tục khi nạp xong,
       // kể cả xe đang chạy và ngón kia đang vuốt ngắm
@@ -11087,10 +11557,42 @@ function setupInput(){
       input.garageLastX=e.clientX;input.garageLastY=e.clientY;
     }
   });
+  /* Laptop: di chuột là tháp pháo quay theo ngay, không cần giữ kéo.
+     Kéo chuột vẫn ngắm được như cũ; click nhanh vẫn bắn. */
+  addEventListener("mousemove",e=>{
+    if(document.documentElement.dataset.device!=="laptop"||G.state!=="battle"||
+       input.aimId!==null||(e.buttons&1))return;
+    if(e.target.closest&&e.target.closest("button,#ammoTaskbar,#cmdMenu,#minimap"))return;
+    const dx=e.movementX||0,dy=e.movementY||0;
+    if(!dx&&!dy)return;
+    if(G.lockTarget){
+      input.mouseAimMoved=(input.mouseAimMoved||0)+Math.abs(dx)+Math.abs(dy);
+      if(input.mouseAimMoved>130){
+        G.lockTarget=null;lockRing.visible=false;input.mouseAimMoved=0;
+      }
+    }else input.mouseAimMoved=0;
+    if(G.artyMode){
+      fwdOf(G.aimYaw,V1);
+      const rx=Math.cos(G.aimYaw),rz=-Math.sin(G.aimYaw),sc=0.14;
+      G.artyX+=(rx*dx-V1.x*dy)*sc;
+      G.artyZ+=(rz*dx-V1.z*dy)*sc;
+      clampArtyPoint();
+    }else{
+      const sens=G.sniper?0.00115:0.00275;
+      G.aimYaw-=dx*sens;
+      G.aimPitch=clamp(G.aimPitch-dy*sens*0.8,-0.16,0.38);
+    }
+    input.aimMoving=1;
+  });
+  document.addEventListener("contextmenu",e=>{
+    if(document.documentElement.dataset.device==="laptop"&&
+       (G.state==="battle"||G.state==="countdown"))e.preventDefault();
+  });
   /* Thả/hủy ngón nào chỉ tắt đúng vai trò của ngón đó — hai ngón còn lại
      vẫn lái/ngắm/bắn tiếp. (Bản cũ: pointerleave của nút BẮN tắt fireHeld
      bất kể ngón nào, và không theo dõi pointerId cho nút bắn.) */
   const endPointer=e=>{
+    if(e.pointerType==="mouse"&&e.button===2)setSniper(false);
     if(e.pointerId===input.joyId){
       input.joyId=null;input.joyX=0;input.joyY=0;joyRestPos();
     }
@@ -11111,8 +11613,14 @@ function setupInput(){
   document.addEventListener("visibilitychange",()=>{if(document.hidden)resetInputs();});
   addEventListener("wheel",e=>{
     if(G.state!=="garage")return;
+    const list=e.target.closest&&e.target.closest("#tankGrid,.filterRow,#tabPanel");
+    if(document.documentElement.dataset.device==="laptop"&&list){
+      e.preventDefault();
+      list.scrollLeft+=(e.deltaY||0)+(e.deltaX||0);
+      return;
+    }
     G.garageZoom=clamp(G.garageZoom*(e.deltaY>0?1.09:0.92),0.62,1.55);
-  },{passive:true});
+  },{passive:false});
   // kính ngắm / pháo binh: pointerdown để ngón thứ ba bấm được ngay khi
   // hai ngón kia đang giữ lái + ngắm (click phải chờ thả ngón, dễ bị hủy)
   $("btnSniper").addEventListener("pointerdown",e=>{e.preventDefault();setSniper(!G.sniper);});
@@ -11453,7 +11961,9 @@ function currentAmmo(){
    chọn xong tự thu vào — panel máu không còn đè nút PHÁO BINH nữa. */
 let ammoTaskOpen=false,ammoTaskDrag=null,ammoTaskCloseTimer=null;
 function setAmmoTaskbar(open){
-  ammoTaskOpen=!!open;
+  const device=document.documentElement.dataset.device;
+  // Laptop/TV ghim thanh đạn cố định; điện thoại mới thu gọn kéo ra.
+  ammoTaskOpen=(device==="laptop"||device==="tv")?true:!!open;
   clearTimeout(ammoTaskCloseTimer);ammoTaskCloseTimer=null;
   const bar=$("ammoTaskbar"),handle=$("ammoTaskHandle"),panel=$("ammoTaskPanel");
   if(!bar||!handle||!panel)return;
@@ -11529,7 +12039,7 @@ function renderAmmoBar(){
       selectAmmoSlot(slot);
       // chọn được đạn thì thanh tự thu vào trả màn hình; hết đạn thì giữ
       // thanh mở để fen chọn loại khác
-      if(ok&&ammoTaskOpen){
+      if(ok&&ammoTaskOpen&&document.documentElement.dataset.device==="phone"){
         clearTimeout(ammoTaskCloseTimer);
         ammoTaskCloseTimer=setTimeout(()=>setAmmoTaskbar(false),240);
       }}));
@@ -11941,12 +12451,12 @@ function startBattle(){
      phục đúng cài đặt đồ họa fen đã chọn. */
   if(typeof applySettings==="function")applySettings(false);
   if(G.mega){
-    dynPR=Math.min(dynPR,IS_MOBILE?1.15:1.5);
+    dynPR=Math.min(dynPR,isTvDevice()?0.78:IS_MOBILE?1.15:1.5);
     renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
-    FX_Q*=0.68;
   }
   if(sunLight&&sunLight.shadow){
-    const wantSm=SOFTWARE_GL?1024:G.mega?(IS_MOBILE?1024:1536):(IS_MOBILE?1792:2560);
+    const wantSm=SOFTWARE_GL?1024:isTvDevice()?(G.mega||perfTier>0?768:1024):
+      G.mega?(IS_MOBILE?1024:1536):(IS_MOBILE?1792:2560);
     if(sunLight.shadow.mapSize.x!==wantSm){
       sunLight.shadow.mapSize.set(wantSm,wantSm);
       if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
@@ -12041,7 +12551,7 @@ function startBattle(){
       (lay==="city"||lay==="stalingrad"||lay==="berlin"||lay==="port")?
         [0x5c6258,0x474e44,0x6a6050,0x524a3c]:
         [0x4a5a3c,0x35422c,0x6a5c40,0x4e4430];
-    spawnInfantry({inf:infCols},{perSide:IS_MOBILE?12:18,dmgMult:0.55});
+    spawnInfantry({inf:infCols},{perSide:(IS_MOBILE||isTvDevice())?12:18,dmgMult:0.55});
   }
   const teamSize=allyDefs.length;
   const allyNames=shuffledNames(ALLY_NAMES),enemyNames=shuffledNames(ENEMY_NAMES);
@@ -12524,6 +13034,28 @@ function renderChips(){
         if(key==="flamecat"||key==="overheat")G.filterNation="all";
         renderChips();renderTankGrid();});
   }
+  /* TV: 2 ô chọn gọn thay hàng chip dài, đồng bộ 1-1 với chip */
+  const syncTvSel=(selId,wrap)=>{
+    const sel=$(selId);if(!sel)return;
+    const chips=Array.from(wrap.querySelectorAll(".chip"));
+    sel.innerHTML="";
+    chips.forEach((c,i)=>{
+      const o=document.createElement("option");
+      o.value=String(i);o.textContent=c.textContent.trim();
+      if(c.classList.contains("sel"))o.selected=true;
+      sel.appendChild(o);
+    });
+    sel.onchange=()=>{const c=chips[Number(sel.value)];if(c)c.click();};
+    sel.onkeydown=e=>{
+      if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+      e.preventDefault();e.stopPropagation();
+      const n=chips.length;if(!n)return;
+      sel.value=String((Number(sel.value)+(e.key==="ArrowRight"?1:-1)+n)%n);
+      sel.dispatchEvent(new Event("change"));
+    };
+  };
+  syncTvSel("tvNationSel",nw);
+  syncTvSel("tvTypeSel",tw);
 }
 function renderTankGrid(){
   const grid=$("tankGrid");grid.innerHTML="";
@@ -12533,13 +13065,32 @@ function renderTankGrid(){
      ((G.filterType==="flamecat"||G.filterType==="overheat")?tankInCategory(t,G.filterType):
       (G.filterType==="clip"||G.filterType==="auto"||G.filterType==="twin")?t.magType===G.filterType:t.baseKey===G.filterType)));
   $("tankCount").textContent=list.length+" / "+TANKS.length+" xe · vuốt ngang để chọn";
+  const ttc=$("tvTankCount");if(ttc)ttc.textContent=list.length+" / "+TANKS.length+" xe";
   if(!list.length){
     grid.innerHTML='<div style="grid-column:1/-1;color:#cfd8b4;font-weight:700;padding:14px 4px">'+
       'Không có xe nào khớp bộ lọc này fen ơi, thử bỏ bớt một lọc nha.</div>';
     return;
   }
   const ordered=list.slice().sort((a,b)=>(b.prem?1:0)-(a.prem?1:0));
-  for(const d of ordered){
+  /* TV: phân trang 4 xe/trang, mọi thẻ nằm trong vùng an toàn overscan */
+  const isTv=document.documentElement.classList.contains("tv-mode");
+  let shown=ordered;
+  if(isTv){
+    const key=G.filterNation+"|"+G.filterType;
+    if(G._tvFilterKey!==key){G._tvFilterKey=key;G.tvTankPage=0;}
+    const pages=Math.max(1,Math.ceil(ordered.length/4));
+    G.tvTankPage=Math.min(Math.max(0,G.tvTankPage||0),pages-1);
+    shown=ordered.slice(G.tvTankPage*4,G.tvTankPage*4+4);
+    const lab=$("tvPageLabel"),pv=$("tvPagePrev"),nx=$("tvPageNext");
+    if(lab)lab.textContent=(G.tvTankPage+1)+"/"+pages;
+    if(pv){pv.disabled=G.tvTankPage<=0;
+      pv.onclick=()=>{G.tvTankPage--;renderTankGrid();
+        const b=$("tvPagePrev");if(b&&!b.disabled)b.focus();};}
+    if(nx){nx.disabled=G.tvTankPage>=pages-1;
+      nx.onclick=()=>{G.tvTankPage++;renderTankGrid();
+        const b=$("tvPageNext");if(b&&!b.disabled)b.focus();};}
+  }
+  for(const d of shown){
     const card=document.createElement("button");
     card.className="tcard"+(d.prem?" prem":"")+(d.id===G.selectedTankId?" sel":"");
     card.dataset.tankId=d.id;
@@ -13107,7 +13658,7 @@ function clearInfantry(){
 function spawnInfantry(battle,opts){
   clearInfantry();
   opts=opts||{};
-  const perSide=opts.perSide||(IS_MOBILE?16:24),total=perSide*2;
+  const perSide=opts.perSide||((IS_MOBILE||isTvDevice())?16:24),total=perSide*2;
   /* lính Blender: thân/mũ/ba lô, hai chân riêng vung ngược pha, súng riêng */
   const bodyGeo=decorGeometry("soldier-body");
   const legGeoL=decorGeometry("soldier-leg-l");
@@ -13478,7 +14029,7 @@ function updateBattle(dt){
     safeStep(()=>updateDmgNumbers(dt));
   }finally{
     hudT-=dt;
-    if(hudT<=0){hudT=IS_MOBILE?0.066:0.033;
+    if(hudT<=0){hudT=(IS_MOBILE||isTvDevice())?0.066:0.033;
       safeStep(()=>{updateHud(0.066);updateAbilityBar();});}
   }
 }
@@ -13513,24 +14064,35 @@ function animateFrame(){
   lastFrameNow=nowMs;
   let dt=Math.min(rawDt,0.25);
   if(G.slowT>0){G.slowT-=rawDt;dt*=0.3;} // hit-stop on a player kill/death
-  // dynamic resolution: hold frame rate on weak phones, sharpen on strong ones
+  // Dynamic resolution + TV quality tiers: TV samples faster and drops
+  // resolution/particles/shadows before lag becomes obvious.
   fpsAcc+=rawDt;fpsFrames++;
-  if(fpsAcc>=(G.mega?0.7:1.1)){
+  const tvPerf=isTvDevice();
+  if(fpsAcc>=(tvPerf?0.7:G.mega?0.7:1.1)){
     const avg=fpsFrames/fpsAcc;
     G.fps=Math.round(avg);
-    /* 100v100: hạ độ phân giải nhanh + sâu hơn (sàn 0,6) để giữ FPS,
-       chỉ nâng lại khi thật mượt và không vượt trần riêng của đại chiến */
-    /* Sàn độ phân giải động: renderer phần mềm (test trình duyệt) phải
-       hạ sâu mới chạy nổi — sàn cũ 0,75 gần trần 0,8 nên không hạ được,
-       frame vài giây, đồng hồ như đứng. Máy thật giữ sàn cũ. */
-    const prFloor=SOFTWARE_GL?0.38:(G.mega?0.6:0.75);
-    const prCeil=G.mega?Math.min(PR_CAP,IS_MOBILE?1.15:1.5):PR_CAP;
+    const prFloor=SOFTWARE_GL?0.38:tvPerf?(G.mega?0.5:0.55):(G.mega?0.6:0.75);
+    const prCeil=G.mega?Math.min(PR_CAP,tvPerf?0.78:IS_MOBILE?1.15:1.5):PR_CAP;
     let wantPR=dynPR;
-    if(avg<28)wantPR=Math.max(prFloor,dynPR-0.25);
-    else if(avg<42)wantPR=Math.max(prFloor,dynPR-0.15);
-    else if(avg<50)wantPR=Math.max(prFloor,dynPR-0.08);
-    else if(avg>58&&dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.05);
-    if(Math.abs(wantPR-dynPR)>=0.04){
+    if(tvPerf){
+      if(avg<24){wantPR=Math.max(prFloor,dynPR-0.18);applyPerfTier(3);perfGoodSamples=0;}
+      else if(avg<34){wantPR=Math.max(prFloor,dynPR-0.12);applyPerfTier(Math.max(perfTier,2));perfGoodSamples=0;}
+      else if(avg<45){wantPR=Math.max(prFloor,dynPR-0.07);applyPerfTier(Math.max(perfTier,1));perfGoodSamples=0;}
+      else if(avg>57){
+        perfGoodSamples++;
+        if(perfGoodSamples>=4){
+          perfGoodSamples=0;
+          if(perfTier>0)applyPerfTier(perfTier-1);
+          else if(dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.03);
+        }
+      }else perfGoodSamples=0;
+    }else{
+      if(avg<28)wantPR=Math.max(prFloor,dynPR-0.25);
+      else if(avg<42)wantPR=Math.max(prFloor,dynPR-0.15);
+      else if(avg<50)wantPR=Math.max(prFloor,dynPR-0.08);
+      else if(avg>58&&dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.05);
+    }
+    if(Math.abs(wantPR-dynPR)>=0.03){
       dynPR=wantPR;
       renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
     }
@@ -13674,21 +14236,28 @@ function applySettings(raisePR){
   G.crewVoice=SETTINGS.crew;
   if(AudioSys.master)AudioSys.master.gain.value=0.9*SETTINGS.volume;
   if(SETTINGS.muted){AudioSys.setEngine(0,false);if(typeof stopCrewVoice==="function")stopCrewVoice();}
-  const presets={
+  const tv=isTvDevice();
+  const presets=tv?{
+    low:{pr:0.68,fx:0.4},medium:{pr:0.8,fx:0.5},
+    high:{pr:Math.max(innerWidth,innerHeight)>1600?0.82:0.92,fx:0.58},
+    ultra:{pr:1.0,fx:0.72}}:{
     low:{pr:0.75,fx:0.45},medium:{pr:1.15,fx:0.78},
     high:{pr:IS_MOBILE?1.65:2.25,fx:1.18},ultra:{pr:2.5,fx:1.45}};
   const q=presets[SETTINGS.quality]||presets.high;
-  PR_CAP=SOFTWARE_GL?0.55:Math.min(q.pr,(window.devicePixelRatio||1)*1.6);
+  PR_CAP=SOFTWARE_GL?0.55:tv?q.pr:Math.min(q.pr,(window.devicePixelRatio||1)*1.6);
   dynPR=Math.min(dynPR,PR_CAP);
   if(raisePR)dynPR=PR_CAP;
   renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
-  FX_Q=SOFTWARE_GL?Math.min(0.4,q.fx):q.fx;
+  FX_BASE=SOFTWARE_GL?Math.min(0.4,q.fx):q.fx;
+  if(typeof applyPerfTier==="function")applyPerfTier(perfTier);
+  else FX_Q=FX_BASE;
   const wantShadow=SETTINGS.shadows&&!SOFTWARE_GL;
   if(renderer.shadowMap.enabled!==wantShadow){
     renderer.shadowMap.enabled=wantShadow;
     for(const sc of [scene,garageScene])sc.traverse(o=>{
       if(o.isMesh&&o.material)o.material.needsUpdate=true;});
   }
+  if(sunLight)sunLight.castShadow=wantShadow&&perfTier<2;
   renderer.toneMappingExposure=1.0*SETTINGS.brightness;
   document.body.classList.toggle("compactHud",SETTINGS.compactHud);
 }
@@ -13807,7 +14376,9 @@ function renderSettings(){
     body.innerHTML=
       '<div class="setSectionTitle">ĐỒ HỌA — MODEL BLENDER, ÁP DỤNG NGAY</div>'+
       '<div class="setRow"><div class="rTxt"><div class="rName">Chất lượng hình ảnh</div>'+
-        '<div class="rDesc">Thấp cho máy yếu, Siêu nét cho máy mạnh. Tự hạ độ phân giải nếu tụt FPS.</div></div>'+
+        '<div class="rDesc">'+(isTvDevice()?
+          'Hồ sơ TV chống lag: render 0,68–1,0×, bóng 1024, ít particle; tự hạ thêm theo FPS.':
+          'Thấp cho máy yếu, Siêu nét cho máy mạnh. Tự hạ độ phân giải nếu tụt FPS.')+'</div></div>'+
         '<div class="segRow">'+qBtn("low","THẤP")+qBtn("medium","TRUNG")+
         qBtn("high","CAO")+qBtn("ultra","SIÊU NÉT")+'</div></div>'+
       '<div class="setRow"><div class="rTxt"><div class="rName">Bóng đổ</div>'+
@@ -15226,8 +15797,8 @@ const FX_LEAGUES=[
 const FX_AVATARS=[
   {id:"commander",name:"Chỉ Huy",icon:"assets/icons/commander.png",how:"Mặc định"},
   {id:"tank",name:"Lái Tăng",icon:"assets/icons/tank.png",how:"Mặc định"},
-  {id:"shield",name:"Khiên Thép",icon:"assets/icons/flag.png",how:"Mặc định"},
-  {id:"trophy",name:"Nhà Vô Địch",icon:"assets/icons/shield.png",how:"Mở container hoặc lên hạng VÀNG"},
+  {id:"shield",name:"Khiên Thép",icon:"assets/icons/shield.png",how:"Mặc định"},
+  {id:"trophy",name:"Nhà Vô Địch",icon:"assets/icons/trophy.png",how:"Mở container hoặc lên hạng VÀNG"},
   {id:"medal",name:"Huy Chương",icon:"assets/icons/medal.png",how:"Mở container"},
   {id:"sniper",name:"Bắn Tỉa",icon:"assets/icons/sniper.png",how:"Mở container hoặc thắng 3 trận Mad Games"},
   {id:"explosion",name:"Hỏa Lực",icon:"assets/icons/explosion.png",how:"Mở container"},
@@ -15802,7 +16373,7 @@ function fxApplyEnvironment(mapDef){
   }
   // hạt mưa/tuyết/cát quanh người chơi
   if(env.weather!=="clear"){
-    const N=IS_MOBILE?520:900;
+    const N=isTvDevice()?420:IS_MOBILE?520:900;
     const pos=new Float32Array(N*3);
     for(let i=0;i<N;i++){
       pos[i*3]=rand(-55,55);pos[i*3+1]=rand(0,34);pos[i*3+2]=rand(-55,55);
@@ -16893,6 +17464,12 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   drawCalls:()=>renderer.info.render.calls,
   triangles:()=>renderer.info.render.triangles,
   pixelRatio:()=>dynPR,
+  perf:()=>({device:document.documentElement.dataset.device,fps:G.fps,
+    tier:perfTier,fx:+FX_Q.toFixed(3),pixelRatio:+dynPR.toFixed(3),
+    prCap:+PR_CAP.toFixed(3),particles:G.particles.length,
+    shadow:!!(sunLight&&sunLight.castShadow),
+    shadowMap:sunLight&&sunLight.shadow?sunLight.shadow.mapSize.x:0,
+    drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
   /* Tự test 209 xe ngay trong trình duyệt: mô phỏng quỹ đạo bắn thẳng
      mọi xe ở 60/120/200m bằng chính bộ giải góc nâng của game, trả về
      độ lệch tệ nhất. Chạy NTB.selfTest209() trong console. */
@@ -16946,6 +17523,432 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
     }
     return worst; // <= 0 means the hull touches nothing
   }};
+
+/* ============================================================
+   CHẾ ĐỘ TV — chơi bằng remote / tay cầm trên màn hình lớn
+   - Tự bật khi mở trên TV (hatch_target=tv) hoặc cắm tay cầm;
+     bật/tắt tay bằng nút TV trong menu gara.
+   - Menu: phím mũi tên (D-pad remote) di chuyển vòng sáng,
+     OK/Enter chọn, Back/Escape đóng lớp trên cùng.
+   - Trong trận: mũi tên lái xe, giữ OK/Enter bắn, Back tạm dừng,
+     tháp pháo tự bám mục tiêu đã lộ diện (remote không vuốt ngắm
+     được); tay cầm: cần trái lái, cần phải ngắm, RT/A bắn,
+     LT kính ngắm, LB/RB đổi đạn, Y khóa, Start/B tạm dừng.
+   ============================================================ */
+(function(){
+  const root=document.documentElement;
+  const TV={on:root.dataset.device==="tv",manualDevice:null,lastNavAt:0,
+    padPrev:{},padNavAt:0,padNavDir:"",stickAimAt:0,layerSig:"",lastT:performance.now()};
+  const hint=document.createElement("div");hint.id="tvHint";document.body.appendChild(hint);
+  const perfBadge=document.createElement("div");perfBadge.id="tvPerf";
+  perfBadge.setAttribute("aria-hidden","true");document.body.appendChild(perfBadge);
+  const tvBtn=document.createElement("button");
+  tvBtn.className="menuBtn";tvBtn.id="menuTv";tvBtn.type="button";
+  tvBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg><span>TV</span>';
+  const side=$("sideMenu");if(side)side.appendChild(tvBtn);
+  tvBtn.addEventListener("click",()=>{
+    const order=["phone","laptop","tv"];
+    const next=order[(order.indexOf(root.dataset.device)+1)%order.length];
+    TV.manualDevice=next;
+    applyDevice(next,true);
+  });
+
+  function hintText(){
+    if(G.state==="battle"||G.state==="countdown")
+      return "<b>Mũi tên</b> lái xe · giữ <b>OK</b> bắn (tháp tự bám địch đã lộ) · <b>Back</b> tạm dừng · <b>1–3</b> đạn · <b>4–9</b> vật phẩm · <b>0</b> pháo binh/Salvo · phím màu <b>Đỏ/Xanh lá/Vàng/Xanh dương</b> = Khói/Sửa/Tốc/Khóa";
+    if(G.state==="paused")return "<b>Mũi tên</b> chọn · <b>OK</b> xác nhận · <b>Back</b> chiến tiếp";
+    if(G.state==="ended")return "<b>Mũi tên</b> chọn · <b>OK</b> xác nhận · <b>Back</b> về gara";
+    return "<b>Mũi tên</b> di chuyển vòng sáng · <b>OK</b> chọn xe / vào trận · <b>Back</b> quay lại · cắm <b>tay cầm</b> chơi sướng hơn";
+  }
+  let hintTimer=null;
+  function refreshHint(){
+    hint.innerHTML=hintText();hint.style.opacity=1;
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(()=>{hint.style.opacity=0;},6500);
+  }
+  const ABILITY_LABELS={
+    abSmoke:["Q · NGỤY TRANG","ĐỎ · KHÓI"],
+    abRepair:["R · HỒI MÁU","XANH LÁ · SỬA"],
+    abBoost:["E · TĂNG TỐC","VÀNG · TỐC"],
+    abLock:["T · MỤC TIÊU","XANH DƯƠNG · KHÓA"],
+    abAmmo:["X · ĐỔI ĐẠN","1–3 · ĐỔI ĐẠN"],
+    abSalvo:["V · BẮN CẢ 2 NÒNG","0/X · SALVO"]
+  };
+  function syncAbilityLabels(){
+    for(const id in ABILITY_LABELS){
+      const el=$(id),small=el&&el.querySelector("small");
+      if(small)small.textContent=ABILITY_LABELS[id][TV.on?1:0];
+    }
+  }
+  function syncDeviceButton(){
+    const device=root.dataset.device||"laptop";
+    const label={phone:"ĐT",laptop:"LAPTOP",tv:"TV"}[device];
+    const span=tvBtn.querySelector("span");
+    if(span)span.textContent=label;
+    tvBtn.classList.toggle("active",TV.on);
+    tvBtn.setAttribute("aria-label",
+      "Giao diện hiện tại: "+label+". Bấm để chuyển điện thoại, laptop hoặc TV");
+    tvBtn.title="Chuyển giao diện ĐT / LAPTOP / TV";
+  }
+  function applyDevice(device,announce){
+    if(!["phone","laptop","tv"].includes(device))device="laptop";
+    root.dataset.device=device;
+    root.classList.remove("device-phone","device-laptop","device-tv");
+    root.classList.add("device-"+device);
+    TV.on=device==="tv";
+    root.classList.toggle("tv-mode",TV.on);
+    syncDeviceButton();
+    syncAbilityLabels();
+    refreshHint();
+    if(typeof setAmmoTaskbar==="function")setAmmoTaskbar(device!=="phone");
+    if(typeof applySettings==="function")applySettings(false);
+    if(typeof layoutHud==="function")layoutHud();
+    if(typeof renderTankGrid==="function")renderTankGrid();
+    if(device==="phone"&&input.joyId===null&&typeof joyRestPos==="function")joyRestPos();
+    if(announce)showToast(device==="phone"?
+      "Giao diện điện thoại: joystick lái, HUD gọn quanh mép":
+      device==="laptop"?
+      "Giao diện laptop: WASD lái, chuột ngắm, click bắn, chuột phải kính ngắm":
+      "Giao diện TV: mũi tên di chuyển, OK chọn/bắn, Back quay lại");
+    if(TV.on&&G.state!=="battle")setTimeout(()=>focusPrimary(),60);
+    else document.querySelectorAll(".tv-focus").forEach(e=>e.classList.remove("tv-focus"));
+  }
+  function setTvMode(on,announce){
+    const fallback=root.dataset.autoDevice==="tv"?"laptop":
+      (root.dataset.autoDevice||"laptop");
+    TV.manualDevice=on?"tv":fallback;
+    applyDevice(on?"tv":fallback,announce);
+  }
+  function autoClassify(force){
+    const ua=navigator.userAgent||"";
+    const tvUA=/SmartTV|SMART-TV|Android TV|GoogleTV|AppleTV|HbbTV|NetCast|Web0S|Tizen|BRAVIA|VIERA|PhilipsTV|Roku|FireTV|AFT/i.test(ua);
+    const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+    const fine=!!(window.matchMedia&&matchMedia("(pointer:fine)").matches);
+    const hover=!!(window.matchMedia&&matchMedia("(hover:hover)").matches);
+    const minSide=Math.min(innerWidth,innerHeight),maxSide=Math.max(innerWidth,innerHeight);
+    let device="laptop";
+    if(root.dataset.hatchTarget==="tv"||tvUA)device="tv";
+    else if((minSide<=500&&maxSide<=920)||
+      (coarse&&!fine&&(minSide<=700||maxSide<=1180||/Android|iPhone|iPad|Mobile/i.test(ua))))device="phone";
+    else if(coarse&&!hover&&minSide<=900)device="phone";
+    root.dataset.autoDevice=device;
+    if(force)TV.manualDevice=null;
+    if(!TV.manualDevice&&root.dataset.device!==device)applyDevice(device,false);
+    else syncDeviceButton();
+  }
+  let classifyTimer=null;
+  addEventListener("resize",()=>{
+    clearTimeout(classifyTimer);
+    classifyTimer=setTimeout(()=>autoClassify(false),180);
+  });
+  addEventListener("orientationchange",()=>{
+    clearTimeout(classifyTimer);
+    classifyTimer=setTimeout(()=>autoClassify(false),320);
+  });
+
+  /* ---- lớp trên cùng đang hiện: chỉ điều hướng trong lớp đó ---- */
+  function shown(id){const el=$(id);return el&&!el.classList.contains("hidden");}
+  function topLayer(){
+    for(const id of ["pauseOverlay","endOverlay","settingsOverlay","installOverlay",
+        "cmdMenu","rotateBlock","spectate"])
+      if(shown(id))return $(id);
+    if(shown("loading"))return $("loading");
+    if(shown("garage"))return $("garage");
+    return document.body;
+  }
+  function candidates(){
+    const root=topLayer();
+    return Array.from(root.querySelectorAll("button,a[href],select,input,[role='button']"))
+      .filter(el=>{
+        if(el.disabled||el.closest(".hidden,[inert]"))return false;
+        const r=el.getBoundingClientRect();
+        if(r.width<4||r.height<4)return false;
+        const cs=getComputedStyle(el);
+        return cs.display!=="none"&&cs.visibility!=="hidden";
+      });
+  }
+  function setFocus(el){
+    document.querySelectorAll(".tv-focus").forEach(e=>e.classList.remove("tv-focus"));
+    if(!el)return;
+    el.classList.add("tv-focus");
+    try{el.focus({preventScroll:true});}catch(_){el.focus();}
+    el.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
+  }
+  function currentFocus(){
+    const list=candidates();
+    const cur=document.querySelector(".tv-focus");
+    if(cur&&list.includes(cur))return cur;
+    if(list.includes(document.activeElement))return document.activeElement;
+    return null;
+  }
+  function focusPrimary(){
+    const root=topLayer();
+    const prefer={pauseOverlay:"btnResume",endOverlay:"btnRematch",
+      installOverlay:"btnDoInstall",rotateBlock:"btnPlayPortrait",
+      garage:"btnBattleMain",loading:"loadRetry",spectate:"btnLeaveBattle"};
+    const list=candidates();
+    const el=(prefer[root.id]&&list.includes($(prefer[root.id])))?$(prefer[root.id]):list[0];
+    setFocus(el||null);
+  }
+  function moveFocus(dir){
+    const list=candidates();if(!list.length)return;
+    const cur=currentFocus();
+    if(!cur){focusPrimary();return;}
+    const r=cur.getBoundingClientRect();
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let best=null,bestScore=1e18;
+    for(const el of list){
+      if(el===cur)continue;
+      const q=el.getBoundingClientRect();
+      const dx=(q.left+q.width/2)-cx,dy=(q.top+q.height/2)-cy;
+      let along,across;
+      if(dir==="right"){along=dx;across=Math.abs(dy);}
+      else if(dir==="left"){along=-dx;across=Math.abs(dy);}
+      else if(dir==="down"){along=dy;across=Math.abs(dx);}
+      else{along=-dy;across=Math.abs(dx);}
+      if(along<6)continue;
+      const score=along+across*2.6;
+      if(score<bestScore){bestScore=score;best=el;}
+    }
+    if(best)setFocus(best);
+  }
+  function activateFocused(){
+    const el=currentFocus();
+    if(!el){focusPrimary();return;}
+    el.click();
+  }
+  function goBack(){
+    if(G.state==="battle"){pauseBattle();return;}
+    if(shown("cmdMenu")){$("cmdMenu").classList.add("hidden");return;}
+    if(shown("settingsOverlay")){$("btnCloseSettings").click();return;}
+    if(shown("installOverlay")){$("btnCloseInstall").click();return;}
+    if(G.state==="paused"){$("btnResume").click();return;}
+    if(G.state==="ended"){$("btnEndGarage").click();return;}
+    if(shown("helpCard")){$("helpCard").classList.add("hidden");return;}
+    if(shown("stepMap")){$("btnBackTank").click();return;}
+  }
+  function pauseBattle(){
+    if(G.state!=="battle")return;
+    G.state="paused";$("pauseOverlay").classList.remove("hidden");
+    if(typeof AudioSys!=="undefined")AudioSys.setEngine(0,false);
+    input.fireIds.delete("tv-ok");input.fireIds.delete("pad");setFireHeld();
+    if(TV.on)setTimeout(()=>focusPrimary(),60);
+  }
+  function toggleCmdMenu(){
+    const menu=$("cmdMenu");if(!menu)return;
+    const open=menu.classList.toggle("hidden")===false;
+    if(open&&TV.on)setTimeout(()=>focusPrimary(),40);
+  }
+  function fireDown(id){
+    if(G.state!=="battle")return;
+    input.fireIds.add(id);setFireHeld();tryPlayerFire();
+  }
+  function fireUp(id){if(input.fireIds.delete(id))setFireHeld();}
+
+  const DIRS={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+  function isBack(e){
+    return e.code==="Escape"||e.code==="Backspace"||e.code==="BrowserBack"||
+      e.code==="GoBack"||e.keyCode===461||e.keyCode===10009;
+  }
+  function isEnter(e){return e.code==="Enter"||e.code==="NumpadEnter"||
+    e.key==="Enter"||e.key==="Select"||e.keyCode===13;}
+  addEventListener("keydown",e=>{
+    const tag=e.target&&e.target.tagName;
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+    if(e.code==="MediaPlayPause"||e.code==="MediaPlay"||e.code==="MediaPause"){
+      e.preventDefault();
+      if(G.state==="battle")pauseBattle();
+      else if(G.state==="paused")$("btnResume").click();
+      return;
+    }
+    if(isBack(e)){
+      if(G.state==="battle"||shown("pauseOverlay")||shown("endOverlay")||
+         shown("settingsOverlay")||shown("installOverlay")||shown("cmdMenu")||
+         shown("helpCard")||shown("stepMap")){
+        e.preventDefault();if(!e.repeat)goBack();
+      }
+      return;
+    }
+    if(G.state==="battle"){
+      if(isEnter(e)){
+        e.preventDefault();if(!e.repeat)fireDown("tv-ok");
+      }else if((e.code==="Digit0"||e.code==="KeyC")&&!e.repeat){
+        if(!$("btnArty").classList.contains("hidden")&&typeof setArty==="function")
+          setArty(!G.artyMode);
+        else useAbility("salvo");
+      }else if(TV.on&&!e.repeat){
+        const colorKey={
+          F1:"smoke",ColorF0Red:"smoke",MediaRewind:"smoke",
+          F2:"repair",ColorF1Green:"repair",
+          F3:"boost",ColorF2Yellow:"boost",MediaFastForward:"boost",
+          F4:"lock",ColorF3Blue:"lock"
+        }[e.code];
+        if(colorKey){e.preventDefault();useAbility(colorKey);}
+        else if(e.code==="Guide"||e.code==="Info"){
+          e.preventDefault();toggleCmdMenu();
+        }
+      }
+      return; // mũi tên lái xe: handler gốc đã lo
+    }
+    if(G.state==="countdown")return;
+    const dir=DIRS[e.code]||{37:"left",38:"up",39:"right",40:"down"}[e.keyCode];
+    if(dir){
+      e.preventDefault();
+      const now=performance.now();
+      if(e.repeat&&now-TV.lastNavAt<95)return;
+      TV.lastNavAt=now;
+      moveFocus(dir);return;
+    }
+    if(isEnter(e)){
+      e.preventDefault();if(!e.repeat)activateFocused();return;
+    }
+    if(e.code==="PageDown"||e.code==="ChannelDown"||e.code==="PageUp"||e.code==="ChannelUp"){
+      const grid=shown("stepMap")?$("mapGrid"):$("tankGrid");
+      if(grid){e.preventDefault();
+        grid.scrollBy({left:(e.code==="PageDown"||e.code==="ChannelDown"?1:-1)*grid.clientWidth*0.8,
+          behavior:"smooth"});}
+    }
+  });
+  addEventListener("keyup",e=>{
+    if(isEnter(e))fireUp("tv-ok");
+  });
+
+  /* ---- hỗ trợ ngắm cho remote: tháp tự bám địch đã lộ diện ---- */
+  function aimAssist(dt){
+    const p=G.player;
+    if(!TV.on||G.state!=="battle"||!p||!p.alive||G.artyMode||G.sarmatCam)return;
+    if(input.aimId!==null||performance.now()-TV.stickAimAt<1200)return;
+    let target=(G.lockTarget&&G.lockTarget.alive)?G.lockTarget:null;
+    if(!target){
+      let bestD=240*240;
+      for(const t of G.tanks){
+        if(t.team!==1||!t.alive||!t.spotted)continue;
+        const dx=t.group.position.x-p.group.position.x;
+        const dz=t.group.position.z-p.group.position.z;
+        const d2=dx*dx+dz*dz;
+        if(d2<bestD){bestD=d2;target=t;}
+      }
+    }
+    let want;
+    if(target){
+      const dx0=target.group.position.x-p.group.position.x;
+      const dz0=target.group.position.z-p.group.position.z;
+      const dist=Math.hypot(dx0,dz0);
+      const lead=clamp(dist/Math.max(60,p.def.shellSpeed||300),0,1.6)*0.85;
+      const tvx=-Math.sin(target.heading)*(target.speedCur||0);
+      const tvz=-Math.cos(target.heading)*(target.speedCur||0);
+      want=headingOf(dx0+tvx*lead,dz0+tvz*lead);
+    }else want=p.heading; // không thấy địch: tháp theo hướng lái
+    const diff=angNorm(want-G.aimYaw);
+    const step=clamp(diff*Math.min(1,dt*5),-2.4*dt,2.4*dt);
+    G.aimYaw+=step;
+    G.aimPitch+=(0.02-G.aimPitch)*Math.min(1,dt*4);
+  }
+
+  /* ---- tay cầm (Bluetooth/USB nối TV) ---- */
+  addEventListener("gamepadconnected",e=>{
+    // Cắm tay cầm vào laptop/điện thoại vẫn giữ giao diện của máy đó;
+    // chỉ TV mới dùng giao diện remote 10-foot.
+    showToast("Đã nối tay cầm "+(e.gamepad.id||"").slice(0,34)+
+      " — cần trái lái, cần phải ngắm, RT bắn, Y khóa, X Salvo/Khói");
+  });
+  function padButton(gp,i){const b=gp.buttons[i];return !!(b&&(b.pressed||b.value>0.45));}
+  function pollPad(now){
+    if(!navigator.getGamepads)return;
+    let gp=null;
+    for(const g of navigator.getGamepads())if(g&&g.connected){gp=g;break;}
+    if(!gp)return;
+    const dz=v=>Math.abs(v)<0.18?0:v;
+    const lx=dz(gp.axes[0]||0),ly=dz(gp.axes[1]||0);
+    const rx=dz(gp.axes[2]||0),ry=dz(gp.axes[3]||0);
+    const edge=i=>{const v=padButton(gp,i),was=!!TV.padPrev[i];TV.padPrev[i]=v;return v&&!was;};
+    const held=i=>padButton(gp,i);
+    const dpad={up:held(12),down:held(13),left:held(14),right:held(15)};
+    const eA=edge(0),eB=edge(1),eX=edge(2),eY=edge(3),eLB=edge(4),eRB=edge(5),
+          eBack=edge(8),eStart=edge(9),eL3=edge(10),eR3=edge(11),
+          eUp=edge(12),eDown=edge(13),eLeft=edge(14),eRight=edge(15);
+    if(G.state==="battle"){
+      if(input.joyId===null){input.joyX=lx;input.joyY=ly;}
+      const dpSig=[dpad.up,dpad.down,dpad.left,dpad.right].join(",");
+      if(dpSig!==TV.dpadSig){TV.dpadSig=dpSig;
+        input.keys.ArrowUp=dpad.up;input.keys.ArrowDown=dpad.down;
+        input.keys.ArrowLeft=dpad.left;input.keys.ArrowRight=dpad.right;}
+      if(rx||ry){
+        TV.stickAimAt=now;
+        const sens=G.sniper?0.9:2.3;
+        G.aimYaw-=rx*sens*0.016;
+        G.aimPitch=clamp(G.aimPitch-ry*sens*0.016*0.8,-0.16,0.38);
+      }
+      if(held(7)||held(0)){if(!input.fireIds.has("pad"))fireDown("pad");}
+      else fireUp("pad");
+      const lt=held(6);
+      if(lt!==TV.ltPrev){TV.ltPrev=lt;
+        if(typeof setSniper==="function")setSniper(lt);}
+      if(eLB||eRB){
+        const n=(typeof AMMO_TYPES!=="undefined")?AMMO_TYPES.length:3;
+        selectAmmoSlot(((G.ammoIdx+(eRB?1:-1))%n+n)%n);
+      }
+      if(eY)useAbility("lock");
+      if(eX)useAbility(G.player&&G.player.cls.twin?"salvo":"smoke");
+      if(eL3)useAbility("boost");
+      if(eR3)useAbility("repair");
+      if(eBack)toggleCmdMenu();
+      if(eB||eStart)pauseBattle();
+    }else{
+      fireUp("pad");
+      if(eUp)moveFocus("up");if(eDown)moveFocus("down");
+      if(eLeft)moveFocus("left");if(eRight)moveFocus("right");
+      const dir=Math.abs(lx)>Math.abs(ly)?(lx>0.5?"right":lx<-0.5?"left":""):
+        (ly>0.5?"down":ly<-0.5?"up":"");
+      if(dir){
+        if(dir!==TV.padNavDir||now-TV.padNavAt>380){
+          moveFocus(dir);TV.padNavDir=dir;TV.padNavAt=now;
+        }else if(now-TV.padNavAt>150){moveFocus(dir);TV.padNavAt=now;}
+      }else TV.padNavDir="";
+      if(eA)activateFocused();
+      if(eB||eBack)goBack();
+      if(eStart&&G.state==="garage")$("btnBattleMain").click();
+    }
+  }
+
+  /* ---- vòng lặp nhẹ: tay cầm + ngắm hộ + đồng bộ gợi ý/focus ---- */
+  function tvLoop(now){
+    requestAnimationFrame(tvLoop);
+    const dt=clamp((now-TV.lastT)/1000,0,0.05);TV.lastT=now;
+    pollPad(now);
+    aimAssist(dt);
+    if(document.body.dataset.state!==G.state)document.body.dataset.state=G.state;
+    if(TV.on&&(G.state==="battle"||G.state==="countdown")&&
+       now-(TV.perfBadgeAt||0)>500){
+      TV.perfBadgeAt=now;
+      const perf=window.NTB&&window.NTB.perf?window.NTB.perf():null;
+      if(perf)perfBadge.innerHTML="TV <b>"+perf.fps+" FPS</b> · render "+
+        perf.pixelRatio.toFixed(2)+"× · FX "+perf.fx.toFixed(2)+
+        " · bóng "+(perf.shadow?perf.shadowMap:"tắt")+" · bậc "+perf.tier;
+    }
+    const sig=G.state+"|"+(topLayer().id||"");
+    if(sig!==TV.layerSig){
+      TV.layerSig=sig;refreshHint();
+      if(TV.on){
+        if(G.state==="battle"||G.state==="countdown")setFocus(null);
+        else setTimeout(()=>focusPrimary(),80);
+      }
+    }
+  }
+  requestAnimationFrame(tvLoop);
+  autoClassify(false); // viewport meta có thể áp dụng sau script đầu trang
+  applyDevice(root.dataset.device||"laptop",false);
+  if(window.NTB){
+    window.NTB.tv={set:setTvMode,isOn:()=>TV.on,moveFocus,focusPrimary};
+    window.NTB.device={
+      get:()=>root.dataset.device,
+      auto:()=>root.dataset.autoDevice,
+      set:device=>{TV.manualDevice=device;applyDevice(device,true);},
+      resetAuto:()=>autoClassify(true)
+    };
+  }
+})();
+
 animate();
 boot();
 </script>
