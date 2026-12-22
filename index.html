@@ -24,21 +24,58 @@
     (() => {
       const root = document.documentElement;
       const ua = navigator.userAgent || "";
-      const tvUA = /SmartTV|SMART-TV|Android TV|GoogleTV|AppleTV|HbbTV|NetCast|Web0S|Tizen|BRAVIA|VIERA|PhilipsTV|Roku|FireTV|AFT/i.test(ua);
+      const q = new URLSearchParams(location.search || "");
       const coarse = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
       const fine = !!(window.matchMedia && matchMedia("(pointer:fine)").matches);
       const hover = !!(window.matchMedia && matchMedia("(hover:hover)").matches);
       const minSide = Math.min(innerWidth || 0, innerHeight || 0);
       const maxSide = Math.max(innerWidth || 0, innerHeight || 0);
+      const touch = navigator.maxTouchPoints || 0;
+      /* Box TV trình duyệt hay báo UA Android thường, màn 1280x720/1920x1080,
+         không cảm ứng. Nhận diện rộng ngay từ đầu để vào hồ sơ siêu nhẹ,
+         không chờ lag rồi mới hạ. Laptop có hover/chuột nên không bị nhầm. */
+      const tvUA = /SmartTV|SMART-TV|Android TV|Google ?TV|Chromecast|AppleTV|HbbTV|NetCast|Web0S|webOS|Tizen|BRAVIA|VIERA|PhilipsTV|Roku|Fire ?TV|AFT|MiTV|MIBOX|Xiaomi.*TV|TCL.*TV|Hisense|Vizio|TV Box|OTT Box|Leanback|SHIELD Android TV/i.test(ua);
+      const androidBox = /Android/i.test(ua) && maxSide >= 1200 && minSide >= 680 && touch === 0;
+      const largeNoHover = maxSide >= 1500 && minSide >= 850 && touch === 0 && !hover;
       let device = "laptop";
-      if (root.dataset.hatchTarget === "tv" || tvUA) device = "tv";
+      if (root.dataset.hatchTarget === "tv" || tvUA || androidBox || largeNoHover) device = "tv";
       else if ((minSide <= 500 && maxSide <= 920) ||
         (coarse && !fine && (minSide <= 700 || maxSide <= 1180 || /Android|iPhone|iPad|Mobile/i.test(ua)))) device = "phone";
       else if (coarse && !hover && minSide <= 900) device = "phone";
       root.dataset.autoDevice = device;
+      const forcedDevice = q.get("device");
+      if (["phone", "laptop", "tv"].includes(forcedDevice)) {
+        device = forcedDevice;
+        root.dataset.deviceOverride = forcedDevice;
+      }
       root.dataset.device = device;
       root.classList.add("device-" + device);
       if (device === "tv") root.classList.add("tv-mode");
+
+      /* Gợi ý sức máy cho điện thoại: iPhone cũ/iOS cũ/RAM thấp = yếu;
+         iPhone/iOS mới, màn DPR cao, RAM/lõi cao = mạnh. GPU thật được
+         kiểm tra thêm ở script chính; FPS thấp kéo dài cũng tự hạ tier. */
+      const ios = /OS (\d+)[_.]/i.exec(ua);
+      const iosVer = ios ? parseInt(ios[1], 10) : 0;
+      const dpr = window.devicePixelRatio || 1;
+      const mem = navigator.deviceMemory || 0;
+      const cores = navigator.hardwareConcurrency || 0;
+      let tier = device === "tv" ? "tv" : "normal";
+      if (device === "phone") {
+        if ((/iPhone|iPad/i.test(ua) && iosVer && iosVer <= 15) ||
+            (mem && mem <= 3) || (cores && cores <= 4 && maxSide <= 900) ||
+            (dpr <= 2 && maxSide <= 736 && /iPhone|Android/i.test(ua))) tier = "weak";
+        else if ((/iPhone/i.test(ua) && iosVer >= 17 && dpr >= 3 && maxSide >= 844) ||
+            (mem >= 6 && cores >= 8) || (mem >= 8 && dpr >= 2.5)) tier = "strong";
+      }
+      const forcedTier = q.get("tier");
+      if (["weak", "normal", "strong"].includes(forcedTier) && device !== "tv") {
+        tier = forcedTier;
+        root.dataset.tierOverride = forcedTier;
+      }
+      root.dataset.tierHint = tier;
+      root.dataset.tier = tier;
+      root.classList.add("tier-" + tier);
     })();
   </script>
 <meta charset="utf-8" />
@@ -1861,6 +1898,19 @@
   html.tv-mode .chip,html.tv-mode .gtab{
     backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   html.tv-mode #film{display:none}
+  /* Box TV + điện thoại yếu: bỏ blur/film/bóng DOM/transition nặng khi
+     compositing. Điện thoại mạnh và laptop không dính các rule này. */
+  html.tv-mode *,html.tier-weak *{transition:none!important;animation-duration:.001s!important}
+  html.tv-mode .menuBtn,html.tv-mode .playerPlate,html.tv-mode .res,
+  html.tv-mode #statPanel,html.tv-mode .sheet,html.tv-mode .tcard,
+  html.tv-mode .chip,html.tv-mode .gtab,html.tv-mode .overlay .panel,
+  html.tv-mode #settingsPanel,html.tier-weak .menuBtn,html.tier-weak .playerPlate,
+  html.tier-weak .res,html.tier-weak #statPanel,html.tier-weak .sheet,
+  html.tier-weak .tcard,html.tier-weak .chip,html.tier-weak .gtab{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:none!important}
+  html.tier-weak #film,html.tier-weak #vignette{display:none}
+  html.tv-mode #vignette{display:none}
   html.tv-mode #senseBulb.on svg{filter:drop-shadow(0 0 10px rgba(255,190,40,.8));animation:none}
   @media (max-height:620px){
     html.tv-mode #tankHead .tankDesc{display:none}
@@ -2808,19 +2858,51 @@ let renderer,scene,camera,garageScene,garageCam,sunLight;
    test trình duyệt treo luồng chính, đồng hồ như đứng. Máy thật
    có GPU vẫn giữ nguyên antialias. */
 let SOFTWARE_GL=false;
+let GPU_NAME="",GPU_MAX_TEX=0;
 try{
   const probeC=document.createElement("canvas");
   const probeGl=probeC.getContext("webgl2")||probeC.getContext("webgl");
   const probeExt=probeGl&&probeGl.getExtension("WEBGL_debug_renderer_info");
-  const probeName=probeExt?String(probeGl.getParameter(probeExt.UNMASKED_RENDERER_WEBGL)):"";
-  SOFTWARE_GL=/swiftshader|llvmpipe|software/i.test(probeName);
+  GPU_NAME=probeExt?String(probeGl.getParameter(probeExt.UNMASKED_RENDERER_WEBGL)):"";
+  if(probeGl)GPU_MAX_TEX=probeGl.getParameter(probeGl.MAX_TEXTURE_SIZE)||0;
+  SOFTWARE_GL=/swiftshader|llvmpipe|software/i.test(GPU_NAME);
 }catch(e){}
 function isTvDevice(){return document.documentElement.dataset.device==="tv";}
+/* Tier theo sức máy:
+   - tv: box TV/TV yếu, siêu nhẹ ngay từ frame đầu, khóa ~30 FPS.
+   - weak: iPhone cũ/điện thoại yếu hoặc máy tụt FPS kéo dài, siêu nhẹ.
+   - strong: điện thoại đời mới, giữ/nâng nét + FPS cao, không khóa khung.
+   - normal/laptop: giữ nguyên hồ sơ cũ. */
+let weakMode=false,strongPhone=false;
+function isWeakDevice(){return weakMode;}
+function isLiteDevice(){return isTvDevice()||weakMode;}
+function isStrongPhone(){return strongPhone&&!weakMode&&!isTvDevice();}
+function syncTierDataset(){
+  const root=document.documentElement;
+  const tier=isTvDevice()?"tv":weakMode?"weak":strongPhone?"strong":"normal";
+  root.dataset.tier=tier;
+  root.classList.remove("tier-tv","tier-weak","tier-strong","tier-normal");
+  root.classList.add("tier-"+tier);
+  return tier;
+}
+(function classifyPerfTier(){
+  const root=document.documentElement;
+  const hint=root.dataset.tierHint||"normal";
+  const gpu=GPU_NAME||"";
+  const weakGpu=/Mali-[GT]?(4\d\d|5\d\d|G31|G51|G52|G57|G68)|Adreno \(TM\) (3\d\d|4\d\d|5\d\d|6[0-3]\d)|PowerVR|Apple A(8|9|10|11) GPU/i.test(gpu);
+  const strongGpu=/Adreno \(TM\) (7\d\d|8\d\d)|Mali-G(7[0-9]|8[0-9]|9[0-9])|Immortalis|Apple A(1[5-9]|2\d) GPU/i.test(gpu);
+  if(root.dataset.device==="phone"){
+    weakMode=hint==="weak"||weakGpu||(GPU_MAX_TEX>0&&GPU_MAX_TEX<=4096&&hint!=="strong");
+    strongPhone=!weakMode&&(hint==="strong"||strongGpu);
+  }
+  syncTierDataset();
+})();
 try{
-  // GPU TV thường yếu hơn laptop nhiều: tắt MSAA và render dưới độ phân
-  // giải gốc rồi upscale, đổi lấy FPS ổn định khi ngồi xa xem.
-  renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL&&!isTvDevice(),
-    powerPreference:"high-performance"});
+  // Box TV/điện thoại yếu: tắt MSAA ngay từ đầu, render thấp rồi upscale.
+  // Điện thoại mạnh/laptop giữ nguyên antialias.
+  renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL&&!isLiteDevice(),
+    powerPreference:"high-performance",stencil:false,alpha:false,
+    depth:true,preserveDrawingBuffer:false});
 }catch(e){
   $("loadtxt").textContent="Máy không hỗ trợ WebGL nên không chơi được rồi fen ơi.";
   throw e;
@@ -2831,16 +2913,17 @@ try{
   const gl0=renderer.getContext();
   const ext0=gl0.getExtension("WEBGL_debug_renderer_info");
   const rname=ext0?String(gl0.getParameter(ext0.UNMASKED_RENDERER_WEBGL)):"";
+  if(rname)GPU_NAME=rname;
   if(/swiftshader|llvmpipe|software/i.test(rname))SOFTWARE_GL=true;
 }catch(e){}
-let PR_CAP=SOFTWARE_GL?0.55:isTvDevice()?
-  (Math.max(innerWidth,innerHeight)>1600?0.82:0.92):
+let PR_CAP=isTvDevice()?0.42:isWeakDevice()?0.75:SOFTWARE_GL?0.55:
+  isStrongPhone()?Math.min(window.devicePixelRatio||1,2.0):
   Math.min(window.devicePixelRatio||1,IS_MOBILE?1.65:2.25);
 let dynPR=PR_CAP;
 renderer.setPixelRatio(dynPR);
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=(SOFTWARE_GL||isTvDevice())?
+renderer.shadowMap.enabled=!SOFTWARE_GL&&!isLiteDevice();
+renderer.shadowMap.type=SOFTWARE_GL?
   THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.02;
@@ -2850,7 +2933,7 @@ $("gl").appendChild(renderer.domElement);
 scene=new THREE.Scene();
 scene.background=new THREE.Color(0x7d97ac);
 scene.fog=new THREE.Fog(0xa9b6b2,150,420);
-camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,900);
+camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,isTvDevice()?560:isWeakDevice()?520:900);
 
 garageScene=new THREE.Scene();
 garageScene.background=new THREE.Color(0x11150e);
@@ -2861,7 +2944,7 @@ garageCam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,300);
    Every surface gets a canvas-painted texture (paint wear, camo, brick,
    wood, rock, ground biomes...) so the Blender models read as real
    materials instead of flat colours. Textures are cached and shared. */
-const MAX_ANISO=SOFTWARE_GL?1:Math.min(isTvDevice()?4:16,
+const MAX_ANISO=SOFTWARE_GL||isLiteDevice()?1:Math.min(16,
   renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():16);
 function cnv(s,h){const c=document.createElement("canvas");c.width=s;c.height=h||s;return c;}
 function speckle(g,w,h,n,cols,r0,r1,a0,a1){
@@ -3330,7 +3413,16 @@ function procTexture(kind,rx,ry){
   if(BLENDER_TEX.has(kind)){
     const key=kind+"|"+(rx||1)+"|"+(ry||1);
     if(!texCache.has(key)){
-      const t=new THREE.TextureLoader().load("assets/tex-"+kind+".jpg");
+      const t=new THREE.TextureLoader().load("assets/tex-"+kind+".jpg",tex=>{
+        /* Box TV/iPhone cũ: thu texture 1024 xuống 256 trước khi GPU giữ
+           trong VRAM. Máy mạnh/laptop giữ nguyên texture gốc. */
+        if(!isLiteDevice()||!tex.image)return;
+        try{
+          const c=cnv(256),g=c.getContext("2d");
+          g.drawImage(tex.image,0,0,256,256);
+          tex.image=c;tex.needsUpdate=true;
+        }catch(e){}
+      });
       t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;
       t.repeat.set(rx||1,ry||1);
       t.colorSpace=THREE.SRGBColorSpace;
@@ -3341,7 +3433,8 @@ function procTexture(kind,rx,ry){
   }
   if(!texCache.has(kind)){
     const big=/Ground|Road|plaza|brick|building/.test(kind);
-    const s=SOFTWARE_GL?(big?512:256):(big?768:384); // texture nét hơn khi nhìn gần
+    const s=isLiteDevice()?(big?256:128):SOFTWARE_GL?(big?512:256):
+      isStrongPhone()?(big?1024:512):(big?768:384); // máy mạnh nét hơn, máy yếu nhẹ VRAM
     const c=cnv(s),g=c.getContext("2d");
     TEX_DRAW[kind](g,s);
     const t=new THREE.CanvasTexture(c);
@@ -3406,7 +3499,7 @@ function enhanceMaterial(mat){
   if(TEX_DRAW[kind]){
     const tex=procTexture(kind,p.rx,p.ry);
     mat.map=tex;
-    if(p.bump&&!SOFTWARE_GL){mat.bumpMap=tex;mat.bumpScale=p.bump;}
+    if(p.bump&&!SOFTWARE_GL&&!isLiteDevice()){mat.bumpMap=tex;mat.bumpScale=p.bump;}
   }
   if(p.white&&mat.color)mat.color.setHex(0xffffff);
   else if(mat.color&&kind!=="optics"&&kind!=="headlight"){ // grade màu trầm kiểu WoT
@@ -3425,7 +3518,7 @@ function enhanceMaterial(mat){
 const SUN_DIR=new THREE.Vector3(0.52,0.78,0.3).normalize();
 const skyVert="varying vec3 vDir;void main(){vDir=normalize(position);"+
   "vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_Position.z=gl_Position.w;}";
-const skyFrag="varying vec3 vDir;uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSunDir;uniform vec3 uSunCol;uniform float uSpace;"+
+const skyFrag="varying vec3 vDir;uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSunDir;uniform vec3 uSunCol;uniform float uSpace;uniform float uLite;"+
   "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
   "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);"+
   "return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}"+
@@ -3435,7 +3528,7 @@ const skyFrag="varying vec3 vDir;uniform vec3 uZen;uniform vec3 uHor;uniform vec
   "col=mix(col,uHor*1.05,exp(-abs(d.y)*8.5)*0.5);"+ // haze hugging the horizon
   "col=mix(col,uHor*0.8,smoothstep(0.0,-0.24,d.y));"+
   // wispy cirrus bands high in the sky, lit warm near the sun
-  "if(d.y>0.04){vec2 cp=d.xz/(d.y+0.24);"+
+  "if(uLite<0.5&&d.y>0.04){vec2 cp=d.xz/(d.y+0.24);"+
   "float cir=fbm(cp*vec2(1.15,3.4)+vec2(2.7,0.6));"+
   "cir=smoothstep(0.58,0.92,cir)*smoothstep(0.04,0.3,d.y)*0.26;"+
   "float sunAmt=pow(max(dot(d,uSunDir),0.0),3.0);"+
@@ -3444,7 +3537,7 @@ const skyFrag="varying vec3 vDir;uniform vec3 uZen;uniform vec3 uHor;uniform vec
   "col+=uSunCol*(smoothstep(0.9992,0.99975,s)*1.35+s8*s8*s8*0.3+s4*0.15+pow(s,3.0)*0.055);"+
   // ngoài khí quyển (camera theo Sarmat bay lên cao): trời đen dần, sao hiện,
   // chỉ còn viền khí quyển xanh mỏng ở chân trời
-  "if(uSpace>0.003){vec3 space=mix(vec3(0.012,0.02,0.05),uHor*0.55,exp(-abs(d.y)*7.0));"+
+  "if(uLite<0.5&&uSpace>0.003){vec3 space=mix(vec3(0.012,0.02,0.05),uHor*0.55,exp(-abs(d.y)*7.0));"+
   "space+=vec3(0.25,0.45,0.9)*exp(-abs(d.y-0.015)*26.0)*0.85;"+
   "vec3 sd=floor(d*160.0);float sh=hash(sd.xy+sd.z*17.0);"+
   "space+=vec3(0.9,0.95,1.0)*step(0.9975,sh)*(0.35+0.65*hash(sd.yz+3.1))*smoothstep(0.02,0.22,d.y);"+
@@ -3459,9 +3552,9 @@ function makeSkyMesh(zen,hor,sunDir,sunCol,radius){
     depthWrite:false,fog:false,
     uniforms:{uZen:{value:new THREE.Color(zen)},uHor:{value:new THREE.Color(hor)},
       uSunDir:{value:sunDir.clone()},uSunCol:{value:new THREE.Color(sunCol)},
-      uSpace:{value:0}}
+      uSpace:{value:0},uLite:{value:isLiteDevice()?1:0}}
   });
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius||760,28,14),mat);
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius||760,isLiteDevice()?16:28,isLiteDevice()?8:14),mat);
   mesh.renderOrder=-10;mesh.frustumCulled=false;
   return mesh;
 }
@@ -3474,9 +3567,10 @@ const skyDome=makeSkyMesh(0x4a7fb8,0xcfe0e2,SUN_DIR,0xfff2d8);
 scene.add(skyDome);
 const garageSky=makeSkyMesh(0x141a12,0x2a3324,new THREE.Vector3(0.4,0.8,0.4).normalize(),0xffe6b0,300);
 garageScene.add(garageSky);
-let pmremGen=null;const envRTs={};
+let pmremGen=null;const envRTs={},envArgs={};
 function setEnvironment(target,key,zen,hor,sunCol,groundCol){
-  if(SOFTWARE_GL)return; // PMREM + env sampling is brutal on CPU renderers
+  envArgs[key]=[target,key,zen,hor,sunCol,groundCol];
+  if(SOFTWARE_GL||isLiteDevice()){target.environment=null;return;} // PMREM ngốn GPU box TV/iPhone cũ
   if(!pmremGen)pmremGen=new THREE.PMREMGenerator(renderer);
   const es=new THREE.Scene();
   es.add(makeSkyMesh(zen,hor,SUN_DIR,sunCol,50));
@@ -3512,11 +3606,13 @@ const TEX_CLOUD=cloudTexture();
 
 let sceneHemi=null;
 function addLights(sc,sunIntensity,isBattle){
-  const hemi=new THREE.HemisphereLight(0xaebfcc,0x4c5638,0.45);sc.add(hemi);
-  if(isBattle)sceneHemi=hemi;
+  const hemi=new THREE.HemisphereLight(0xaebfcc,0x4c5638,
+    !isBattle&&isLiteDevice()?1.35:0.45);sc.add(hemi);
+  if(isBattle)sceneHemi=hemi;else hemi.userData.liteHemi=true;
   const sun=new THREE.DirectionalLight(0xfff2d8,sunIntensity);
-  sun.position.copy(SUN_DIR).multiplyScalar(135);sun.castShadow=!SOFTWARE_GL;
-  const sm=SOFTWARE_GL||isTvDevice()?1024:(IS_MOBILE?1792:2560);
+  sun.position.copy(SUN_DIR).multiplyScalar(135);
+  sun.castShadow=!SOFTWARE_GL&&!isLiteDevice();
+  const sm=isStrongPhone()?2048:(IS_MOBILE?1792:2560);
   sun.shadow.mapSize.set(sm,sm);
   // khung bóng ôm sát quanh xe (mặt trời bám theo người chơi): texel nhỏ
   // hơn ~40% nên bóng xích/tháp pháo sắc nét thay vì mờ nhòe
@@ -3524,7 +3620,7 @@ function addLights(sc,sunIntensity,isBattle){
   sun.shadow.camera.top=50;sun.shadow.camera.bottom=-50;
   sun.shadow.camera.near=10;sun.shadow.camera.far=320;
   sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;
-  sun.shadow.radius=isTvDevice()?1:2;
+  sun.shadow.radius=2;
   sc.add(sun);sc.add(sun.target);
   return sun;
 }
@@ -4351,7 +4447,7 @@ function buildMap(mapDef){
   bushZones=[];
   hills=[];sniperSpots=[];terrainSeed=(M.seed||1)*31+7;
   roadLines=[];mapFeatures=[];
-  mapFx={clouds:[],ambient:null,waterTex:null,spinners:[],beam:null};
+  mapFx={clouds:[],ambient:null,waterTex:null,spinners:[],beam:null,liteHide:[]};
   mapGroup=new THREE.Group();
   scene.add(mapGroup);
   const add=o=>{mapGroup.add(o);return o;};
@@ -4363,13 +4459,15 @@ function buildMap(mapDef){
     :{noise:[300,440],outer:[205,268],horizon:[470,780]};
 
   scene.background.set(M.hor||M.sky);
-  scene.fog.color.set(M.fog);scene.fog.near=M.fogNear*1.0;scene.fog.far=M.fogFar*1.12;
+  scene.fog.color.set(M.fog);scene.fog.near=M.fogNear*1.0;
+  scene.fog.far=isLiteDevice()?Math.min(M.fogFar*1.12,M.megaTerrain?430:340):M.fogFar*1.12;
   sunLight.color.set(M.sun);sunLight.intensity=M.sunI*1.12;
   if(M.sunOff)sunLight.position.set(M.sunOff[0],M.sunOff[1],M.sunOff[2]);
   if(sceneHemi){sceneHemi.color.set(M.hemiSky);sceneHemi.groundColor.set(M.hemiGnd);sceneHemi.intensity=0.62;}
   renderer.toneMappingExposure=(M.exposure||1.0)*(typeof SETTINGS!=="undefined"?SETTINGS.brightness:1);
   setSky(skyDome,M.zen||M.sky,M.hor||M.fog,M.sun);
   skyDome.material.uniforms.uSpace.value=0; // trận mới luôn trời ngày, không dính sao đêm trận trước
+  if(skyDome.material.uniforms.uLite)skyDome.material.uniforms.uLite.value=isLiteDevice()?1:0;
   if(M.sunOff)skyDome.material.uniforms.uSunDir.value
     .set(M.sunOff[0],M.sunOff[1],M.sunOff[2]).normalize();
   else skyDome.material.uniforms.uSunDir.value.copy(SUN_DIR);
@@ -4556,11 +4654,11 @@ function buildMap(mapDef){
   /* --- ground: displaced, vertex-tinted, biome texture --- */
   const gTex=procTexture(M.groundKind||"grassGround",160,160);
   const gMat=new THREE.MeshStandardMaterial({map:gTex,roughness:1,metalness:0,vertexColors:true});
-  if(!SOFTWARE_GL){gMat.bumpMap=gTex;gMat.bumpScale=0.35;}
+  if(!SOFTWARE_GL&&!isLiteDevice()){gMat.bumpMap=gTex;gMat.bumpScale=0.35;}
   /* SPLAT ĐỊA HÌNH THẬT: trộn texture đất + đá thật lên nền cỏ/cát/tuyết
      theo độ dốc và mảng noise — sườn dốc lộ đá, vùng loang lộ đất,
      mặt đất không còn một lớp texture lặp phẳng. */
-  {
+  if(!isLiteDevice()){
     const dirtTex=procTexture("dirtRoad",170,170);
     const rockTex=procTexture("rock",190,190);
     gMat.onBeforeCompile=sh=>{
@@ -4598,8 +4696,9 @@ function buildMap(mapDef){
       :[218,236,260,292,332,382,442,515,600,700,790];
     const coords=[];
     for(let i=outer.length-1;i>=0;i--)coords.push(-outer[i]);
-    if(M.megaTerrain){for(let v=-366;v<=366;v+=3)coords.push(v);}
-    else for(let v=-204;v<=204;v+=2)coords.push(v);
+    const gStep=isLiteDevice()?(M.megaTerrain?6:4):(M.megaTerrain?3:2);
+    if(M.megaTerrain){for(let v=-366;v<=366;v+=gStep)coords.push(v);}
+    else for(let v=-204;v<=204;v+=gStep)coords.push(v);
     for(const v of outer)coords.push(v);
     const N=coords.length;
     const posArr=new Float32Array(N*N*3),uvArr=new Float32Array(N*N*2);
@@ -4768,7 +4867,9 @@ function buildMap(mapDef){
   function roadRibbon(x1,z1,x2,z2,width,mat,yOff,wobble,seedOff,order){
     /* Dải đường ôm sát địa hình, mép alpha loang vào đất + bề rộng/tim đường
        lượn nhẹ (đường đất) — không còn hai đường thẳng thước kẻ cắt cỏ. */
-    const len=Math.hypot(x2-x1,z2-z1),segs=Math.max(8,Math.round(len/2));
+    const len=Math.hypot(x2-x1,z2-z1),
+      segs=Math.max(8,Math.round(len/(isLiteDevice()?5:2))),
+      sides=isLiteDevice()?[-0.5,0,0.5]:[-0.5,-0.25,0,0.25,0.5];
     const ux=(x2-x1)/len,uz=(z2-z1)/len,px=-uz,pz=ux;
     const verts=[],uvs=[],idx=[];
     for(let i=0;i<=segs;i++){
@@ -4776,14 +4877,15 @@ function buildMap(mapDef){
       const lat=(wobble||0)*env*Math.sin(t*0.045+(seedOff||0));
       const wNow=width*(1+0.05*Math.sin(t*0.09+(seedOff||0)*2.1)+0.03*Math.sin(t*0.031+(seedOff||0)));
       const cx=x1+ux*t+px*lat,cz=z1+uz*t+pz*lat;
-      for(const side of [-0.5,-0.25,0,0.25,0.5]){
+      for(const side of sides){
         const x=cx+px*side*wNow,z=cz+pz*side*wNow;
         verts.push(x,groundHeightAt(x,z)+(yOff||0.09),z);
         uvs.push(side+0.5,t/width);
       }
       if(i<segs){
-        const a=i*5;
-        for(let k=0;k<4;k++)idx.push(a+k,a+k+5,a+k+1,a+k+1,a+k+5,a+k+6);
+        const a=i*sides.length;
+        for(let k=0;k<sides.length-1;k++)
+          idx.push(a+k,a+k+sides.length,a+k+1,a+k+1,a+k+sides.length,a+k+sides.length+1);
       }
     }
     const geo=new THREE.BufferGeometry();
@@ -5957,7 +6059,9 @@ function buildMap(mapDef){
        lang thật thay vì đồi trọc trơn như sân golf. */
     let rocks=0,trees=0,guard=0;
     const treeMap=!(L==="city"||L==="port"||L==="desert"||L==="elalamein");
-    while((rocks<(M.megaTerrain?86:42)||(treeMap&&trees<(M.megaTerrain?34:16)))&&guard++<(M.megaTerrain?5200:2600)){
+    const rockTarget=isLiteDevice()?(M.megaTerrain?34:16):(M.megaTerrain?86:42);
+    const treeTarget=isLiteDevice()?(M.megaTerrain?14:7):(M.megaTerrain?34:16);
+    while((rocks<rockTarget||(treeMap&&trees<treeTarget))&&guard++<(M.megaTerrain?5200:2600)){
       const x=(rng()*2-1)*(MAP_R-8),z=(rng()*2-1)*(MAP_R-8);
       if(Math.hypot(x,z)<30||nearRoad(x,z,5)||waterSide(x,z))continue;
       if(Math.abs(z)>(M.megaTerrain?SPAWN_Z-42:148)&&Math.abs(x)<(M.megaTerrain?MAP_R-22:88))continue;
@@ -5972,11 +6076,11 @@ function buildMap(mapDef){
         if(dx*dx+dz*dz<(c.r+2.6)*(c.r+2.6)){blocked=true;break;}
       }
       if(blocked)continue;
-      if(rocks<(M.megaTerrain?86:42)&&grad>0.13){
+      if(rocks<rockTarget&&grad>0.13){
         const sc=Math.min(2.1,0.75+grad*2.4+rng()*0.4);
         place("rock",x,z,rng()*TAU,sc,sc>1.3?sc*1.45:0,sc>1.3?sc*2.4:0);
         rocks++;
-      }else if(treeMap&&trees<(M.megaTerrain?34:16)&&h0>3.1&&grad<0.3){
+      }else if(treeMap&&trees<treeTarget&&h0>3.1&&grad<0.3){
         place("tree",x,z,rng()*TAU,1.35+rng()*0.55,0.8,7.8);
         trees++;
       }
@@ -5985,9 +6089,15 @@ function buildMap(mapDef){
 
   /* --- instanced grass tufts + bushes --- */
   const grassCount=Math.round((M.grass!==undefined?M.grass:700)*
-    (isTvDevice()?0.42:IS_MOBILE?0.5:1));
+    (isTvDevice()?0.05:isWeakDevice()?0.1:isStrongPhone()?0.85:IS_MOBILE?0.5:1));
   if(grassCount>0){
-    const tuftGeo=decorGeometry("grass")||new THREE.ConeGeometry(0.6,1.1,7);
+    const tuftGeo=isLiteDevice()?new THREE.ConeGeometry(0.65,1.15,6):
+      (decorGeometry("grass")||new THREE.ConeGeometry(0.6,1.1,7));
+    if(isLiteDevice()&&!tuftGeo.attributes.color){
+      const n=tuftGeo.attributes.position.count,c=new Float32Array(n*3);
+      for(let i=0;i<n;i++){c[i*3]=0.42;c[i*3+1]=0.55;c[i*3+2]=0.28;}
+      tuftGeo.setAttribute("color",new THREE.BufferAttribute(c,3));
+    }
     const tuftMat=addWindSway(new THREE.MeshStandardMaterial({vertexColors:true,
       roughness:0.95,metalness:0,envMapIntensity:0.3,flatShading:true}),"0.085");
     track(tuftGeo,tuftMat);
@@ -6023,13 +6133,21 @@ function buildMap(mapDef){
       placedG++;
     }
     inst.count=placedG;
-    inst.receiveShadow=true;
+    inst.receiveShadow=!isLiteDevice();
+    mapFx.liteHide.push(inst);
     add(inst);
   }
   const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*
-    (isTvDevice()?0.58:IS_MOBILE?0.65:1))*1.4|0;
+    (isTvDevice()?0.12:isWeakDevice()?0.2:isStrongPhone()?0.9:IS_MOBILE?0.65:1))*1.4|0;
+  const bushPerCluster=isLiteDevice()?2:6;
   if(bushCount>0){
-    const bushGeo=decorGeometry("bush")||new THREE.IcosahedronGeometry(0.85,1);
+    const bushGeo=isLiteDevice()?new THREE.IcosahedronGeometry(1.15,0):
+      (decorGeometry("bush")||new THREE.IcosahedronGeometry(0.85,1));
+    if(isLiteDevice()&&!bushGeo.attributes.color){
+      const n=bushGeo.attributes.position.count,c=new Float32Array(n*3);
+      for(let i=0;i<n;i++){c[i*3]=0.3;c[i*3+1]=0.45;c[i*3+2]=0.22;}
+      bushGeo.setAttribute("color",new THREE.BufferAttribute(c,3));
+    }
     const bushMat=addWindSway(new THREE.MeshStandardMaterial({vertexColors:true,
       roughness:0.95,metalness:0,envMapIntensity:0.35,flatShading:true}),"0.032");
     track(bushGeo,bushMat);
@@ -6045,7 +6163,7 @@ function buildMap(mapDef){
     const sparse=(L==="city"||L==="port"||L==="berlin"||L==="stalingrad"||L==="elalamein");
     const clusters=(sparse?clusterCenters.filter((c,i)=>i%2===0):clusterCenters)
       .filter(c=>!waterSide(c[0],c[1])&&!nearRoad(c[0],c[1],6));
-    const inst=new THREE.InstancedMesh(bushGeo,bushMat,bushCount+clusters.length*6);
+    const inst=new THREE.InstancedMesh(bushGeo,bushMat,bushCount+clusters.length*bushPerCluster);
     const dummy=new THREE.Object3D(),col=new THREE.Color();
     let placedB=0,guard=0;
     const putBush=(x,z,sc)=>{
@@ -6062,12 +6180,12 @@ function buildMap(mapDef){
     };
     for(const [cx,cz] of clusters){
       bushZones.push({x:cx,z:cz,r:8.5});
-      for(let i=0;i<6;i++){
+      for(let i=0;i<bushPerCluster;i++){
         const a=rng()*TAU,d=rng()*5.2;
-        putBush(cx+Math.cos(a)*d,cz+Math.sin(a)*d,1.5+rng()*1.3);
+        putBush(cx+Math.cos(a)*d,cz+Math.sin(a)*d,(isLiteDevice()?2.1:1.5)+rng()*1.3);
       }
     }
-    while(placedB<bushCount+clusters.length*6&&guard++<bushCount*20){
+    while(placedB<bushCount+clusters.length*bushPerCluster&&guard++<bushCount*20){
       const x=(rng()*2-1)*(MAP_R-8),z=(rng()*2-1)*(MAP_R-8);
       if(Math.hypot(x,z)<23)continue;
       if(nearRoad(x,z,4)||waterSide(x,z))continue;
@@ -6084,7 +6202,7 @@ function buildMap(mapDef){
       bushZones.push({x,z,r:2.4+sc*1.1});
     }
     inst.count=placedB;
-    inst.castShadow=true;inst.receiveShadow=true;
+    inst.castShadow=!isLiteDevice();inst.receiveShadow=!isLiteDevice();
     add(inst);
   }
 
@@ -6095,7 +6213,7 @@ function buildMap(mapDef){
     const cityLike=(L==="city"||L==="port"||L==="stalingrad"||L==="berlin");
     const dryLike=(L==="desert"||L==="elalamein");
     let placedO=0,guardO=0;
-    while(placedO<46&&guardO++<900){
+    while(placedO<(isLiteDevice()?18:46)&&guardO++<900){
       const x=(rng()*2-1)*338,z=(rng()*2-1)*338;
       if(Math.max(Math.abs(x),Math.abs(z))<208)continue;
       if(Math.abs(z)>SPAWN_Z-46)continue; // giữ bãi xuất phát hai đầu thoáng
@@ -6127,10 +6245,10 @@ function buildMap(mapDef){
   /* --- border ring: two rows merged by material (few draw calls) --- */
   {
     const borderBuckets=new Map();
-    for(let ring=0;ring<3;ring++){
-      const n=[64,52,40][ring];
+    for(let ring=0;ring<(isLiteDevice()?1:3);ring++){
+      const n=isLiteDevice()?36:[64,52,40][ring];
       for(let i=0;i<n;i++){
-        if(rng()<0.1)continue; // khe hở tự nhiên, không phải hàng rào vòng tròn
+        if(rng()<(isLiteDevice()?0.28:0.1))continue; // khe hở tự nhiên, không phải hàng rào vòng tròn
         const a=i/n*TAU+rng()*0.1,d=MAP_R+12+ring*18+rng()*17;
         const x=Math.cos(a)*d,z=Math.sin(a)*d;
         if(seaSide(x,z))continue; // phía biển để trống nhìn ra mặt nước + tàu
@@ -6168,7 +6286,8 @@ function buildMap(mapDef){
       for(const g of list){
         track(g);
         const mesh=new THREE.Mesh(g,mat);
-        mesh.castShadow=false;mesh.receiveShadow=true;
+        mesh.castShadow=false;mesh.receiveShadow=!isLiteDevice();
+        mapFx.liteHide.push(mesh);
         add(mesh);
       }
     }
@@ -6181,15 +6300,17 @@ function buildMap(mapDef){
       const bMat=new THREE.MeshStandardMaterial({vertexColors:true,
         roughness:0.92,metalness:0.05,envMapIntensity:0.4});
       track(bMat);
-      const inst=new THREE.InstancedMesh(bGeo,bMat,46);
+      const bCount=isLiteDevice()?14:isStrongPhone()?54:46;
+      const inst=new THREE.InstancedMesh(bGeo,bMat,bCount);
       const dummy=new THREE.Object3D();
-      for(let i=0;i<46;i++){
-        const a=i/46*TAU+rng()*0.09,d=305+(MAP_R-200)*1.15+rng()*130,h=42+rng()*92;
+      for(let i=0;i<bCount;i++){
+        const a=i/bCount*TAU+rng()*0.09,d=305+(MAP_R-200)*1.15+rng()*130,h=42+rng()*92;
         dummy.position.set(Math.cos(a)*d,-6,Math.sin(a)*d);
         dummy.rotation.set(0,rng()*TAU,0);
         dummy.scale.set((24+rng()*26)/16,h/30,(24+rng()*26)/16);
         dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
       }
+      mapFx.liteHide.push(inst);
       add(inst);
     }
   }
@@ -6303,7 +6424,7 @@ function buildMap(mapDef){
       puffGeos.push(geoAt(UGeo.sph,px,py,pz,ps*2,ps*1.25,ps*1.5,0,0,0));
     const cloudGeo=mergeGeos(puffGeos);
     track(cloudGeo);
-    for(let i=0;i<(isTvDevice()?6:IS_MOBILE?7:11);i++){
+    for(let i=0;i<(isTvDevice()?2:isWeakDevice()?3:isStrongPhone()?10:IS_MOBILE?7:11);i++){
       const cm=new THREE.MeshStandardMaterial({color:0xd6dde2,roughness:1,metalness:0,
         transparent:true,opacity:0.34+M.cloud*0.34,depthWrite:false,fog:false,
         emissive:0x8a9aa8,emissiveIntensity:0.14});
@@ -6314,12 +6435,13 @@ function buildMap(mapDef){
       sp.scale.set(sc,sc*0.62,sc*0.8);
       sp.rotation.y=rng()*TAU;
       sp.castShadow=false;sp.receiveShadow=false;
+      mapFx.liteHide.push(sp);
       add(sp);
       mapFx.clouds.push({sp,vx:1.1+rng()*1.6,y0:sp.position.y,ph:rng()*TAU});
     }
   }
   if(M.ambient){
-    const N=isTvDevice()?150:IS_MOBILE?130:380;
+    const N=isTvDevice()?36:isWeakDevice()?60:isStrongPhone()?320:IS_MOBILE?130:380;
     const pos=new Float32Array(N*3),vel=new Float32Array(N*3);
     for(let i=0;i<N;i++){
       pos[i*3]=(rng()*2-1)*152;pos[i*3+1]=1+rng()*42;pos[i*3+2]=(rng()*2-1)*152;
@@ -6338,6 +6460,7 @@ function buildMap(mapDef){
     track(geo,mat);
     const points=new THREE.Points(geo,mat);
     points.frustumCulled=false;
+    mapFx.liteHide.push(points);
     add(points);
     mapFx.ambient={points,vel,type:M.ambient};
   }
@@ -6355,8 +6478,14 @@ function buildMap(mapDef){
     }
   }
 }
+let mapFxLiteAcc=0;
 function updateMapFx(dt,t){
   WIND_TIME.value=t*0.001;
+  if(isLiteDevice()){
+    mapFxLiteAcc+=dt;
+    if(mapFxLiteAcc<0.066)return; // mây/nước/hạt môi trường 15 Hz là đủ trên máy yếu
+    dt=mapFxLiteAcc;mapFxLiteAcc=0;
+  }
   for(const c of mapFx.clouds){
     c.sp.position.x+=c.vx*dt;
     if(c.y0!==undefined)c.sp.position.y=c.y0+Math.sin(t*0.00022+c.ph)*2.2;
@@ -6654,7 +6783,7 @@ function buildGarage(){
     garageScene.add(sign);
   }
   // floating dust in the light (hiệu ứng hạt, không phải model)
-  const N=220,pos=new Float32Array(N*3);
+  const N=isTvDevice()?0:isWeakDevice()?40:isStrongPhone()?260:220,pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){
     pos[i*3]=rand(-22,22);pos[i*3+1]=rand(0.4,15);pos[i*3+2]=rand(-20,12);
   }
@@ -6662,20 +6791,21 @@ function buildGarage(){
   dustGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe6b8,size:0.14,
     map:TEX_SOFT,transparent:true,opacity:0.28,depthWrite:false}));
-  dust.frustumCulled=false;garageScene.add(dust);
+  dust.frustumCulled=false;dust.userData.liteOff=true;dust.visible=!isLiteDevice();garageScene.add(dust);
   window.__garageDust=dust;
   const spot=new THREE.SpotLight(0xf2ddba,1150,95,0.44,0.6,1.7);
-  spot.position.set(11,21,9);spot.castShadow=!SOFTWARE_GL;
+  spot.position.set(11,21,9);spot.castShadow=!SOFTWARE_GL&&!isLiteDevice();
+  spot.userData.liteOff=true;spot.visible=!isLiteDevice();
   spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-0.0004;
   garageScene.add(spot);garageScene.add(spot.target);
   const rimWarm=new THREE.PointLight(0xd88a4a,150,62,1.8);
-  rimWarm.position.set(-17,7,-13);garageScene.add(rimWarm);
+  rimWarm.position.set(-17,7,-13);rimWarm.userData.liteOff=true;rimWarm.visible=!isLiteDevice();garageScene.add(rimWarm);
   const rimCool=new THREE.PointLight(0x7a94b8,120,62,1.8);
-  rimCool.position.set(17,6,-12);garageScene.add(rimCool);
+  rimCool.position.set(17,6,-12);rimCool.userData.liteOff=true;rimCool.visible=!isLiteDevice();garageScene.add(rimCool);
   const fill=new THREE.PointLight(0xf2e8d2,115,58,1.8);
-  fill.position.set(0,5,17);garageScene.add(fill);
-  const key=new THREE.DirectionalLight(0xf2e4c8,0.85);
-  key.position.set(14,20,16);garageScene.add(key);
+  fill.position.set(0,5,17);fill.userData.liteOff=true;fill.visible=!isLiteDevice();garageScene.add(fill);
+  const key=new THREE.DirectionalLight(0xf2e4c8,isLiteDevice()?3.6:0.85);
+  key.position.set(14,20,16);key.userData.liteKey=true;garageScene.add(key);
 }
 
 /* ---------------- game state ---------------- */
@@ -7343,30 +7473,29 @@ function decorateTank(hull,turret,gun,def,team,tpl){
 
 
 /* ---------------- particles & effects ---------------- */
-let FX_BASE=SOFTWARE_GL?0.4:isTvDevice()?0.58:(IS_MOBILE?0.74:1.18);
+let FX_BASE=isTvDevice()?0.12:isWeakDevice()?0.24:SOFTWARE_GL?0.4:
+  isStrongPhone()?1.3:(IS_MOBILE?0.74:1.18);
 let FX_Q=FX_BASE;
-let perfTier=0,perfGoodSamples=0;
+let perfTier=isLiteDevice()?2:0,perfGoodSamples=0;
 function applyPerfTier(tier){
-  // Chỉ TV dùng thang tự hạ này; laptop/điện thoại giữ đúng cài đặt đã chọn.
-  perfTier=isTvDevice()?clamp(tier|0,0,3):0;
-  FX_Q=FX_BASE*[1,0.78,0.55,0.38][perfTier]*(G.mega?0.68:1);
+  // Chỉ box TV/điện thoại yếu dùng thang tự hạ; máy mạnh/laptop giữ cài đặt.
+  perfTier=isLiteDevice()?clamp(tier|0,0,3):0;
+  FX_Q=FX_BASE*[1,0.65,0.4,0.22][perfTier]*(G.mega?0.68:1);
   document.documentElement.dataset.perfTier=String(perfTier);
-  if(sunLight&&sunLight.shadow){
-    const shadowsOn=typeof SETTINGS==="undefined"||SETTINGS.shadows;
-    sunLight.castShadow=!SOFTWARE_GL&&shadowsOn&&perfTier<2;
-    const wantSm=perfTier===0?1024:768;
-    if(isTvDevice()&&sunLight.shadow.mapSize.x!==wantSm){
-      sunLight.shadow.mapSize.set(wantSm,wantSm);
-      if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
-    }
-  }
+  if(sunLight)sunLight.castShadow=!SOFTWARE_GL&&!isLiteDevice()&&
+    (typeof SETTINGS==="undefined"||SETTINGS.shadows);
   return perfTier;
 }
 const particlePool=[];
+function particleCap(){
+  const baseCap=isTvDevice()?(G.mega?55:75):
+    isWeakDevice()?(G.mega?80:120):SOFTWARE_GL?220:
+    G.mega?(isStrongPhone()?520:IS_MOBILE?380:620):
+    (isStrongPhone()?760:IS_MOBILE?540:820);
+  return Math.round(baseCap*[1,0.75,0.55,0.35][perfTier]);
+}
 function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opts){
-  const baseCap=SOFTWARE_GL?220:isTvDevice()?(G.mega?280:360):
-    G.mega?(IS_MOBILE?380:620):(IS_MOBILE?540:820);
-  const cap=Math.round(baseCap*[1,0.82,0.62,0.45][perfTier]);
+  const cap=particleCap();
   if(G.particles.length>cap)return;
   opts=opts||{};
   const tex=opts.tex==="flare"?TEX_FLARE:opts.tex==="soft"?TEX_SOFT:
@@ -7398,10 +7527,10 @@ function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opt
 
 const shockRings=[];
 function shockwaveFX(pos,big){
-  if(shockRings.length>(isTvDevice()?6:10))return;
+  if(shockRings.length>(isLiteDevice()?2:10))return;
   const mat=new THREE.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:0.75,
     blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-  const mesh=new THREE.Mesh(new THREE.RingGeometry(0.82,1,40),mat);
+  const mesh=new THREE.Mesh(new THREE.RingGeometry(0.82,1,isLiteDevice()?18:40),mat);
   mesh.rotation.x=-Math.PI/2;
   mesh.position.copy(pos);
   mesh.position.y=groundHeightAt(pos.x,pos.z)+0.35;
@@ -7425,9 +7554,9 @@ const craterPool=[];
 function spawnCraterFX(pos,r){
   let mesh=craterPool.find(c=>!c.visible);
   if(!mesh){
-    if(craterPool.length>=36)mesh=craterPool[0];
+    if(craterPool.length>=(isLiteDevice()?12:36))mesh=craterPool[0];
     else{
-      mesh=new THREE.Mesh(new THREE.CircleGeometry(1,26),
+      mesh=new THREE.Mesh(new THREE.CircleGeometry(1,isLiteDevice()?14:26),
         new THREE.MeshBasicMaterial({map:makeCraterTex(),transparent:true,depthWrite:false,
           polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
       mesh.rotation.x=-Math.PI/2;mesh.renderOrder=1;
@@ -7442,7 +7571,7 @@ function spawnCraterFX(pos,r){
 }
 /* Track marks left in the soil: a ring buffer of ground quads with per-vertex
    alpha, one draw call for the whole battlefield, fading over ~18 seconds. */
-const TRACK_MAX=SOFTWARE_GL?160:340;
+const TRACK_MAX=SOFTWARE_GL||isLiteDevice()?90:isStrongPhone()?420:340;
 const trackMarks={head:0,mesh:null,pos:null,alpha:null,life:new Float32Array(TRACK_MAX)};
 function trackTexture(){
   const c=cnv(128);const g=c.getContext("2d");
@@ -7560,7 +7689,7 @@ function explosionFX(posIn,big){
     spawnParticle(pos,V1,rand(1.3,big?3.8:2.2),rand(1.7,3.2),
       [0x3a3a3a,0x4c4a44,0x2c2c2c][(Math.random()*3)|0],0.52,false,2.7,1.1,{drag:0.85});
   }
-  if(big)for(let i=0;i<6;i++){ // dark column punching up through the fireball
+  if(big&&!isLiteDevice())for(let i=0;i<6;i++){ // dark column punching up through the fireball
     V1.set(rand(-0.5,0.5),rand(6.5,10.5),rand(-0.5,0.5));
     spawnParticle(pos,V1,rand(1.8,3.2),rand(1.6,2.6),0x33302c,0.6,false,3,0.9,{drag:1.1});
   }
@@ -7578,7 +7707,7 @@ function explosionFX(posIn,big){
   }
   // dirt fountain in the map's soil colour
   const dirt=currentMap.dust||0x8a7a55;
-  for(let i=0;i<(big?16:8);i++){
+  for(let i=0;i<Math.round((big?16:8)*(isLiteDevice()?0.25:1));i++){
     V1.set(rand(-1,1),rand(1.6,3.6),rand(-1,1)).multiplyScalar(rand(2,5.5));
     spawnParticle(pos,V1,rand(0.6,1.3),rand(0.9,1.9),dirt,0.8,false,1.7,-6);
   }
@@ -7594,17 +7723,18 @@ function explosionFX(posIn,big){
 }
 const flashLights=[];
 function flashLight(pos,intensity){
-  if(isTvDevice()&&perfTier>=2)return; // TV yếu: bỏ đèn điểm chớp nổ
+  if(isLiteDevice())return; // box TV/iPhone cũ: bỏ hẳn đèn điểm chớp nổ
   let L=flashLights.find(l=>l.intensity<=0);
   if(!L){
-    if(flashLights.length>=(isTvDevice()?2:4))L=flashLights[0];
+    if(flashLights.length>=4)L=flashLights[0];
     else{L=new THREE.PointLight(0xffb35a,0,42,1.8);scene.add(L);flashLights.push(L);}
   }
   L.position.copy(pos);L.position.y+=1.2;
-  L.intensity=intensity*(isTvDevice()?0.72:1);
+  L.intensity=intensity;
 }
 function sparkFX(pos,dir,n){
-  for(let i=0;i<(n||12);i++){
+  n=isLiteDevice()?Math.max(1,Math.round((n||12)*0.25)):(n||12);
+  for(let i=0;i<n;i++){
     V1.set(rand(-1,1),rand(-0.3,1.1),rand(-1,1)).normalize().multiplyScalar(rand(4,13));
     if(dir)V1.addScaledVector(dir,rand(1,5));
     spawnParticle(pos,V1,rand(0.18,0.45),rand(0.35,0.8),
@@ -7615,9 +7745,9 @@ function sparkFX(pos,dir,n){
 const debrisGeo=new THREE.BoxGeometry(0.34,0.2,0.26);
 const debrisMats=new Map();
 function spawnDebris(pos,color,n,dir,power){
-  const cap=isTvDevice()?Math.round(90*[1,0.8,0.6,0.45][perfTier]):160;
+  const cap=isLiteDevice()?Math.round(28*[1,0.75,0.55,0.35][perfTier]):160;
   if(G.debris.length>cap)return;
-  if(isTvDevice())n=Math.max(1,Math.round(n*0.65));
+  if(isLiteDevice())n=Math.max(1,Math.round(n*0.3));
   if(!debrisMats.has(color))
     debrisMats.set(color,new THREE.MeshStandardMaterial({color,roughness:0.95}));
   for(let i=0;i<n;i++){
@@ -7851,6 +7981,14 @@ function muzzleFX(tank,barrel){
   if(G.mega&&!tank.isPlayer&&camera&&
      tank.group.position.distanceToSquared(camera.position)>40000)return;
   muzzleWorld(tank,V1,barrel);gunForward(tank,V2);
+  if(isLiteDevice()){
+    // Máy yếu: 2 hạt lõi đủ thấy chớp lửa/khói, không xả 15-40 sprite/phát.
+    spawnParticle(V1,V2.clone().multiplyScalar(7),0.16,tank.cls.rocket?5.5:4.6,
+      0xffe2b0,0.95,true,1.4,0,{tex:"flare",sx:1.35,sy:0.75});
+    spawnParticle(V1,V2.clone().multiplyScalar(tank.cls.rocket?-2:2.4),0.75,
+      tank.cls.rocket?3.4:1.7,0xa8a498,0.38,false,2.2,0.6);
+    return;
+  }
   if(tank.cls.rocket){
     const big=tank.cls.rocket===2;
     V1.y+=1.15;
@@ -11173,7 +11311,7 @@ let penTickT=0;
 function updatePenIndicator(dt){
   penTickT-=dt;
   if(penTickT>0)return;
-  penTickT=0.11;
+  penTickT=isLiteDevice()?0.25:0.11;
   const txt=$("penTxt"),lines=$("crossLines"),dot=$("crossDot");
   const p=G.player;
   const hide=()=>{if(txt)txt.className="";if(lines)lines.setAttribute("stroke","#fff");
@@ -12451,12 +12589,13 @@ function startBattle(){
      phục đúng cài đặt đồ họa fen đã chọn. */
   if(typeof applySettings==="function")applySettings(false);
   if(G.mega){
-    dynPR=Math.min(dynPR,isTvDevice()?0.78:IS_MOBILE?1.15:1.5);
+    dynPR=Math.min(dynPR,isTvDevice()?0.36:isWeakDevice()?0.62:
+      isStrongPhone()?1.45:IS_MOBILE?1.15:1.5);
     renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
   }
-  if(sunLight&&sunLight.shadow){
-    const wantSm=SOFTWARE_GL?1024:isTvDevice()?(G.mega||perfTier>0?768:1024):
-      G.mega?(IS_MOBILE?1024:1536):(IS_MOBILE?1792:2560);
+  if(sunLight&&sunLight.shadow&&!isLiteDevice()){
+    const wantSm=G.mega?(isStrongPhone()?1536:IS_MOBILE?1024:1536):
+      (isStrongPhone()?2048:IS_MOBILE?1792:2560);
     if(sunLight.shadow.mapSize.x!==wantSm){
       sunLight.shadow.mapSize.set(wantSm,wantSm);
       if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
@@ -12551,7 +12690,7 @@ function startBattle(){
       (lay==="city"||lay==="stalingrad"||lay==="berlin"||lay==="port")?
         [0x5c6258,0x474e44,0x6a6050,0x524a3c]:
         [0x4a5a3c,0x35422c,0x6a5c40,0x4e4430];
-    spawnInfantry({inf:infCols},{perSide:(IS_MOBILE||isTvDevice())?12:18,dmgMult:0.55});
+    spawnInfantry({inf:infCols},{perSide:isLiteDevice()?7:isStrongPhone()?16:IS_MOBILE?12:18,dmgMult:0.55});
   }
   const teamSize=allyDefs.length;
   const allyNames=shuffledNames(ALLY_NAMES),enemyNames=shuffledNames(ENEMY_NAMES);
@@ -13264,8 +13403,10 @@ function showGarageTank(def){
   if(def.prem){
     premRing=addPremRing(group,def,0);
     premRing.scale.set(def.radius*1.8,def.len*0.82,1);
-    premLight=new THREE.PointLight(0xffc46a,90,34,1.8);
-    premLight.position.set(0,7.5,2.5);group.add(premLight);
+    if(!isLiteDevice()){
+      premLight=new THREE.PointLight(0xffc46a,90,34,1.8);
+      premLight.position.set(0,7.5,2.5);group.add(premLight);
+    }
   }
   const drone=def.drone?attachDrone(group):null;
   garageScene.add(group);
@@ -13362,7 +13503,7 @@ function updateSpotting(){
     if(e.plate){
       let plateOn=e.spotted&&!G.realistic;
       if(plateOn&&G.mega){ /* bảng tên chỉ hiện gần camera, tránh 100 nhãn chồng nhau */
-        const plateR=(G.fps||60)>=40?230:165;
+        const plateR=isLiteDevice()?150:((G.fps||60)>=40?230:165);
         const dx=e.group.position.x-camera.position.x;
         const dz=e.group.position.z-camera.position.z;
         plateOn=dx*dx+dz*dz<plateR*plateR;
@@ -13375,10 +13516,11 @@ function updateSpotting(){
     for(const a of G.tanks){
       if(a.team===0&&a.plate){
         let plateOn=a.alive&&!G.realistic;
-        if(plateOn&&G.mega&&!a.isPlayer){
+        if(plateOn&&(G.mega||isLiteDevice())&&!a.isPlayer){
           const dx=a.group.position.x-camera.position.x;
           const dz=a.group.position.z-camera.position.z;
-          plateOn=dx*dx+dz*dz<165*165;
+          const pr=isLiteDevice()?150:165;
+          plateOn=dx*dx+dz*dz<pr*pr;
         }
         a.plate.visible=plateOn;
       }
@@ -13658,7 +13800,7 @@ function clearInfantry(){
 function spawnInfantry(battle,opts){
   clearInfantry();
   opts=opts||{};
-  const perSide=opts.perSide||((IS_MOBILE||isTvDevice())?16:24),total=perSide*2;
+  const perSide=opts.perSide||(isLiteDevice()?10:isStrongPhone()?20:IS_MOBILE?16:24),total=perSide*2;
   /* lính Blender: thân/mũ/ba lô, hai chân riêng vung ngược pha, súng riêng */
   const bodyGeo=decorGeometry("soldier-body");
   const legGeoL=decorGeometry("soldier-leg-l");
@@ -13855,6 +13997,25 @@ function updateBattle(dt){
     return;
   }
   updatePlayer(dt);
+  if(isLiteDevice()&&!G.mega){
+    /* Máy yếu: model xe xa quá tầm đọc chi tiết thì ẩn hull (vẫn còn
+       minimap/bảng tên/cơ chế), cắt hàng chục nghìn tam giác mỗi xe. */
+    G.lodT=(G.lodT||0)-dt;
+    if(G.lodT<=0){
+      G.lodT=0.3;
+      const cp=camera.position;
+      const lodR=isTvDevice()?(perfTier>=3?175:perfTier>=2?205:235):
+        (perfTier>=3?155:perfTier>=2?185:215);
+      for(const t of G.tanks){
+        if(t.isPlayer){t.hull.visible=true;continue;}
+        const dx=t.group.position.x-cp.x,dz=t.group.position.z-cp.z;
+        const d2=dx*dx+dz*dz;
+        t.hull.visible=d2<lodR*lodR;
+        if(t.premRing)t.premRing.visible=t.alive&&d2<100*100;
+        if(t.drone)t.drone.group.visible=t.alive&&t.hull.visible;
+      }
+    }
+  }
   if(G.mega){
     buildTankGrid();
     /* LOD đại chiến: xe xa hơn 285m ẩn model chi tiết (vẫn hiện trên
@@ -13868,9 +14029,10 @@ function updateBattle(dt){
         if(t.isPlayer)continue;
         const dx=t.group.position.x-cp.x,dz=t.group.position.z-cp.z;
         const d2=dx*dx+dz*dz;
-        const lodR=(G.fps||60)>=45?215:(G.fps||60)>=32?178:148;
+        const lodR=isLiteDevice()?(perfTier>=3?125:perfTier>=2?150:175):
+          ((G.fps||60)>=45?215:(G.fps||60)>=32?178:148);
         t.hull.visible=d2<lodR*lodR;
-        if(t.premRing)t.premRing.visible=t.alive&&d2<115*115;
+        if(t.premRing)t.premRing.visible=t.alive&&d2<(isLiteDevice()?85:115)**2;
       }
     }
     G.frameParity=((G.frameParity||0)+1)%4;
@@ -13885,7 +14047,7 @@ function updateBattle(dt){
     // cảnh (tối đa sau ~3,5s), chạy nhanh hoặc rời bụi thì mất dần
     if(t.alive){
       let cv;
-      if(G.mega){ /* mẫu ẩn giấu theo nhịp so le từng xe */
+      if(G.mega||isLiteDevice()){ /* mẫu ẩn giấu theo nhịp so le từng xe */
         t.concealT=(t.concealT||0)-dt;
         if(t.concealT<=0){t.concealT=0.4+((t.id*29)%10)*0.03;
           t.concealV=concealmentAt(t.group.position.x,t.group.position.z);}
@@ -13909,7 +14071,7 @@ function updateBattle(dt){
       t.fireT-=dt;
       const burnDps=t.equip&&t.equip.extinguisher?2.5:9;
       t.hp-=burnDps*dt;
-      if(Math.random()<dt*22){
+      if(Math.random()<dt*(isLiteDevice()?5:22)){
         V1.copy(t.group.position);V1.y+=1.7;
         V1.x+=rand(-1,1);V1.z+=rand(-1,1);
         spawnParticle(V1,V2.set(rand(-0.4,0.4),rand(1.6,3),rand(-0.4,0.4)),
@@ -13919,7 +14081,7 @@ function updateBattle(dt){
       if(t.hp<=0){t.fireT=0;killTank(t,t.lastHitBy);}
     }
     updateTankReload(t,dt);
-    if(!G.mega||t.isPlayer||t.hull.visible)updateSuspension(t,dt);
+    if(t.isPlayer||t.hull.visible)updateSuspension(t,dt);
     if(t.premRing){
       if(!G.mega)t.premRing.visible=t.alive;
       if(t.alive)t.premRing.material.opacity=0.42+Math.sin(G.elapsed*4+t.id)*0.18;
@@ -13988,13 +14150,13 @@ function updateBattle(dt){
           sparkFX(V1,null,9);flashLight(t.group.position,170);
         }
       }
-      if(Math.random()<dt*16){
+      if(Math.random()<dt*(isLiteDevice()?4:16)){
         V1.copy(t.group.position);V1.x+=rand(-1.2,1.2);V1.z+=rand(-1.2,1.2);V1.y+=1.8;
         spawnParticle(V1,V2.set(rand(-0.5,0.5),rand(2,4),rand(-0.5,0.5)),
           rand(0.4,0.8),rand(1,1.9),[0xff9a2e,0xff5a2e,0xdfc07c][(Math.random()*3)|0],0.9,true,1.4,1.5,{col2:0x5e1a06,turb:0.8});
       }
       if(Math.random()<dt*7)flashLight(t.group.position,rand(60,150));
-      if(Math.random()<dt*6){
+      if(Math.random()<dt*(isLiteDevice()?1.5:6)){
         V1.copy(t.group.position);V1.y+=2.6;
         spawnParticle(V1,V2.set(rand(-0.4,0.4),rand(2.4,3.6),rand(-0.4,0.4)),
           rand(1.6,2.6),rand(1.4,2.2),0x2c2c2c,0.55,false,2.6,0.8);
@@ -14019,9 +14181,11 @@ function updateBattle(dt){
     safeStep(()=>{updateTrackMarks(dt);updateDebris(dt);updateFalling(dt);});
     safeStep(()=>updateCapture(dt));
     spotT-=dt;
-    if(spotT<=0){spotT=G.mega?0.15:0.22;safeStep(()=>updateSpotting());}
+    if(spotT<=0){spotT=isLiteDevice()?(G.mega?0.25:0.32):(G.mega?0.15:0.22);
+      safeStep(()=>updateSpotting());}
     minimapT-=dt;
-    if(minimapT<=0){minimapT=G.mega?0.2:0.12;safeStep(()=>drawMinimap());}
+    if(minimapT<=0){minimapT=isLiteDevice()?(G.mega?0.4:0.3):(G.mega?0.2:0.12);
+      safeStep(()=>drawMinimap());}
     input.aimMoving=Math.max(0,input.aimMoving-dt*3);
     safeStep(()=>updateAbilities(dt));
     if(typeof wotUpdate==="function")safeStep(()=>wotUpdate(dt));
@@ -14029,8 +14193,8 @@ function updateBattle(dt){
     safeStep(()=>updateDmgNumbers(dt));
   }finally{
     hudT-=dt;
-    if(hudT<=0){hudT=(IS_MOBILE||isTvDevice())?0.066:0.033;
-      safeStep(()=>{updateHud(0.066);updateAbilityBar();});}
+    if(hudT<=0){hudT=isLiteDevice()?0.125:IS_MOBILE?0.066:0.033;
+      safeStep(()=>{updateHud(hudT);updateAbilityBar();});}
   }
 }
 
@@ -14042,10 +14206,22 @@ function updateBattle(dt){
    đứng yên, nạp đạn mãi không xong. */
 let lastFrameNow=performance.now();
 let fpsAcc=0,fpsFrames=0;
-G.fps=60;
+let lastRafMs=0,rafIntervalMs=16.7,lastLiteFrameMs=0,weakLowSamples=0;
+G.fps=isLiteDevice()?30:60;
 let lastFrameErr=0;
+function liteTargetFps(){return rafIntervalMs>18.5?25:30;}
 function animate(){
   requestAnimationFrame(animate);
+  const rafNow=performance.now();
+  if(lastRafMs){
+    const iv=rafNow-lastRafMs;
+    if(iv>4&&iv<30)rafIntervalMs=rafIntervalMs*0.85+iv*0.15;
+  }
+  lastRafMs=rafNow;
+  /* Box TV/iPhone cũ: khóa nhịp ~30 FPS (25 FPS trên màn 50Hz) cho khung
+     đều, thay vì 60->18->45 giật cục. Máy mạnh/laptop không qua cổng này. */
+  if(isLiteDevice()&&rafNow-lastLiteFrameMs<29.5)return;
+  lastLiteFrameMs=rafNow;
   try{animateFrame();}
   catch(e){
     /* An update error must never leave a black canvas: keep drawing the
@@ -14064,26 +14240,34 @@ function animateFrame(){
   lastFrameNow=nowMs;
   let dt=Math.min(rawDt,0.25);
   if(G.slowT>0){G.slowT-=rawDt;dt*=0.3;} // hit-stop on a player kill/death
-  // Dynamic resolution + TV quality tiers: TV samples faster and drops
-  // resolution/particles/shadows before lag becomes obvious.
+  // Dynamic resolution theo tier: máy yếu mẫu nhanh và hạ sâu; máy mạnh
+  // chỉ hạ nhẹ khi thật sự tụt, không khóa FPS và không vào tier yếu oan.
   fpsAcc+=rawDt;fpsFrames++;
-  const tvPerf=isTvDevice();
-  if(fpsAcc>=(tvPerf?0.7:G.mega?0.7:1.1)){
+  const litePerf=isLiteDevice();
+  if(fpsAcc>=(litePerf?0.55:G.mega?0.7:1.0)){
     const avg=fpsFrames/fpsAcc;
     G.fps=Math.round(avg);
-    const prFloor=SOFTWARE_GL?0.38:tvPerf?(G.mega?0.5:0.55):(G.mega?0.6:0.75);
-    const prCeil=G.mega?Math.min(PR_CAP,tvPerf?0.78:IS_MOBILE?1.15:1.5):PR_CAP;
+    const prFloor=isTvDevice()?0.22:isWeakDevice()?0.45:SOFTWARE_GL?0.38:
+      (G.mega?0.6:0.75);
+    const megaCap=isTvDevice()?0.36:isWeakDevice()?0.62:
+      isStrongPhone()?1.45:IS_MOBILE?1.15:1.5;
+    const prCeil=G.mega?Math.min(PR_CAP,megaCap):PR_CAP;
     let wantPR=dynPR;
-    if(tvPerf){
-      if(avg<24){wantPR=Math.max(prFloor,dynPR-0.18);applyPerfTier(3);perfGoodSamples=0;}
-      else if(avg<34){wantPR=Math.max(prFloor,dynPR-0.12);applyPerfTier(Math.max(perfTier,2));perfGoodSamples=0;}
-      else if(avg<45){wantPR=Math.max(prFloor,dynPR-0.07);applyPerfTier(Math.max(perfTier,1));perfGoodSamples=0;}
-      else if(avg>57){
+    if(litePerf){
+      const target=liteTargetFps();
+      if(avg<target*0.67){wantPR=prFloor;applyPerfTier(3);perfGoodSamples=0;}
+      else if(avg<target*0.84){
+        wantPR=Math.max(prFloor,dynPR-(isTvDevice()?0.08:0.12));
+        applyPerfTier(Math.max(perfTier,2));perfGoodSamples=0;
+      }else if(avg<target*0.95){
+        wantPR=Math.max(prFloor,dynPR-(isTvDevice()?0.04:0.07));
+        applyPerfTier(Math.max(perfTier,1));perfGoodSamples=0;
+      }else if(avg>=target-0.7){
         perfGoodSamples++;
-        if(perfGoodSamples>=4){
+        if(perfGoodSamples>=8){ // ~4,4s ổn định mới nới một nấc, tránh nhảy chất lượng
           perfGoodSamples=0;
           if(perfTier>0)applyPerfTier(perfTier-1);
-          else if(dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.03);
+          else if(dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.02);
         }
       }else perfGoodSamples=0;
     }else{
@@ -14091,8 +14275,19 @@ function animateFrame(){
       else if(avg<42)wantPR=Math.max(prFloor,dynPR-0.15);
       else if(avg<50)wantPR=Math.max(prFloor,dynPR-0.08);
       else if(avg>58&&dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.05);
+      /* Điện thoại chưa nhận diện yếu nhưng FPS thấp kéo dài trong trận:
+         tự vào tier yếu. Máy mạnh chỉ vào khi tụt sâu nhiều mẫu liên tiếp. */
+      if(document.documentElement.dataset.device==="phone"&&
+         (G.state==="battle"||G.state==="countdown")&&G.elapsed>3){
+        const weakLine=isStrongPhone()?27:34;
+        if(avg<weakLine)weakLowSamples++;else weakLowSamples=0;
+        if(weakLowSamples>=(isStrongPhone()?4:3)){
+          weakLowSamples=0;
+          if(typeof enterWeakMode==="function")enterWeakMode("fps");
+        }
+      }
     }
-    if(Math.abs(wantPR-dynPR)>=0.03){
+    if(Math.abs(wantPR-dynPR)>=0.02){
       dynPR=wantPR;
       renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
     }
@@ -14185,7 +14380,7 @@ function animateFrame(){
     }
     // flag wave + cap ring pulse + living map (clouds, water, windmill, ambient)
     updateMapFx(dt,performance.now());
-    if(window.__flag){
+    if(window.__flag&&!isLiteDevice()){
       const fl=window.__flag,fpos=fl.geometry.attributes.position;
       const fbase=fl.userData.base,tF=performance.now()*0.001;
       const gust=0.72+0.5*Math.max(0,Math.sin(tF*0.9)+0.4*Math.sin(tF*2.3)); // gió giật từng cơn
@@ -14236,30 +14431,78 @@ function applySettings(raisePR){
   G.crewVoice=SETTINGS.crew;
   if(AudioSys.master)AudioSys.master.gain.value=0.9*SETTINGS.volume;
   if(SETTINGS.muted){AudioSys.setEngine(0,false);if(typeof stopCrewVoice==="function")stopCrewVoice();}
-  const tv=isTvDevice();
+  const tv=isTvDevice(),weak=isWeakDevice(),strong=isStrongPhone();
   const presets=tv?{
-    low:{pr:0.68,fx:0.4},medium:{pr:0.8,fx:0.5},
-    high:{pr:Math.max(innerWidth,innerHeight)>1600?0.82:0.92,fx:0.58},
-    ultra:{pr:1.0,fx:0.72}}:{
+    low:{pr:0.3,fx:0.06},medium:{pr:0.36,fx:0.09},
+    high:{pr:0.42,fx:0.12},ultra:{pr:0.5,fx:0.16}}:weak?{
+    low:{pr:0.55,fx:0.14},medium:{pr:0.65,fx:0.18},
+    high:{pr:0.75,fx:0.24},ultra:{pr:0.9,fx:0.32}}:strong?{
+    low:{pr:0.9,fx:0.6},medium:{pr:1.3,fx:0.95},
+    high:{pr:2.0,fx:1.3},ultra:{pr:2.6,fx:1.55}}:{
     low:{pr:0.75,fx:0.45},medium:{pr:1.15,fx:0.78},
     high:{pr:IS_MOBILE?1.65:2.25,fx:1.18},ultra:{pr:2.5,fx:1.45}};
   const q=presets[SETTINGS.quality]||presets.high;
-  PR_CAP=SOFTWARE_GL?0.55:tv?q.pr:Math.min(q.pr,(window.devicePixelRatio||1)*1.6);
+  PR_CAP=(tv||weak)?q.pr:SOFTWARE_GL?0.55:
+    Math.min(q.pr,(window.devicePixelRatio||1)*(strong?1.0:1.6));
   dynPR=Math.min(dynPR,PR_CAP);
   if(raisePR)dynPR=PR_CAP;
   renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
   FX_BASE=SOFTWARE_GL?Math.min(0.4,q.fx):q.fx;
   if(typeof applyPerfTier==="function")applyPerfTier(perfTier);
   else FX_Q=FX_BASE;
-  const wantShadow=SETTINGS.shadows&&!SOFTWARE_GL;
+  const wantShadow=SETTINGS.shadows&&!SOFTWARE_GL&&!isLiteDevice();
   if(renderer.shadowMap.enabled!==wantShadow){
     renderer.shadowMap.enabled=wantShadow;
     for(const sc of [scene,garageScene])sc.traverse(o=>{
       if(o.isMesh&&o.material)o.material.needsUpdate=true;});
   }
-  if(sunLight)sunLight.castShadow=wantShadow&&perfTier<2;
+  if(sunLight)sunLight.castShadow=wantShadow;
+  /* Môi trường PMREM + đèn phụ gara chỉ máy mạnh/laptop; máy yếu tắt hẳn.
+     Chuyển ngược lại thì khôi phục từ thông số đã lưu. */
+  if(isLiteDevice()){scene.environment=null;garageScene.environment=null;}
+  else{
+    if(!scene.environment&&envArgs.battle)setEnvironment.apply(null,envArgs.battle);
+    if(!garageScene.environment&&envArgs.garage)setEnvironment.apply(null,envArgs.garage);
+  }
+  for(const sc of [scene,garageScene])sc.traverse(o=>{
+    if(o.userData&&o.userData.liteOff)o.visible=!isLiteDevice();
+    if(o.userData&&o.userData.liteKey)o.intensity=isLiteDevice()?3.6:0.85;
+    if(o.userData&&o.userData.liteHemi)o.intensity=isLiteDevice()?1.35:0.45;
+    if(o.isMesh&&o.material&&o.material.uniforms&&o.material.uniforms.uLite)
+      o.material.uniforms.uLite.value=isLiteDevice()?1:0;
+  });
+  camera.far=isTvDevice()?560:isWeakDevice()?520:900;
+  camera.updateProjectionMatrix();
   renderer.toneMappingExposure=1.0*SETTINGS.brightness;
   document.body.classList.toggle("compactHud",SETTINGS.compactHud);
+  syncTierDataset();
+}
+function enterWeakMode(reason){
+  if(isTvDevice()||weakMode)return false;
+  weakMode=true;strongPhone=false;
+  syncTierDataset();
+  applyPerfTier(Math.max(perfTier,2));
+  applySettings(false);
+  dynPR=Math.min(dynPR,0.72);
+  renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
+  if(typeof mapFx!=="undefined"&&mapFx.liteHide)
+    for(const o of mapFx.liteHide)o.visible=false;
+  for(const L of flashLights)L.intensity=0;
+  if(typeof showToast==="function")
+    showToast("Đã bật chế độ máy yếu siêu nhẹ: khóa 30 FPS, tắt bóng/cỏ/hiệu ứng nặng để hết lag");
+  return true;
+}
+function setPerfTierMode(tier){
+  if(isTvDevice())return "tv";
+  if(tier==="weak")return enterWeakMode("manual")?"weak":"weak";
+  if(tier==="strong"||tier==="normal"){
+    weakMode=false;strongPhone=tier==="strong";
+    syncTierDataset();applyPerfTier(0);applySettings(true);
+    if(typeof mapFx!=="undefined"&&mapFx.liteHide)
+      for(const o of mapFx.liteHide)o.visible=true;
+    return tier;
+  }
+  return document.documentElement.dataset.tier;
 }
 let settingsTab="shop";
 function renderSettings(){
@@ -14377,14 +14620,20 @@ function renderSettings(){
       '<div class="setSectionTitle">ĐỒ HỌA — MODEL BLENDER, ÁP DỤNG NGAY</div>'+
       '<div class="setRow"><div class="rTxt"><div class="rName">Chất lượng hình ảnh</div>'+
         '<div class="rDesc">'+(isTvDevice()?
-          'Hồ sơ TV chống lag: render 0,68–1,0×, bóng 1024, ít particle; tự hạ thêm theo FPS.':
+          'Box TV siêu nhẹ: render 0,30–0,50×, khóa 30 FPS, tắt bóng/cỏ/particle nặng; tự hạ tới 0,22× nếu còn lag.':
+          isWeakDevice()?
+          'Điện thoại yếu siêu nhẹ: render 0,55–0,90×, khóa 30 FPS, tắt bóng/cỏ/hiệu ứng nặng; tự hạ thêm nếu tụt FPS.':
+          isStrongPhone()?
+          'Điện thoại mạnh: render nét cao, bóng 2048, nhiều cỏ/hiệu ứng, không khóa FPS.':
           'Thấp cho máy yếu, Siêu nét cho máy mạnh. Tự hạ độ phân giải nếu tụt FPS.')+'</div></div>'+
         '<div class="segRow">'+qBtn("low","THẤP")+qBtn("medium","TRUNG")+
         qBtn("high","CAO")+qBtn("ultra","SIÊU NÉT")+'</div></div>'+
       '<div class="setRow"><div class="rTxt"><div class="rName">Bóng đổ</div>'+
-        '<div class="rDesc">Bóng xe, nhà, cây dưới nắng. Tắt để máy yếu chạy mượt hơn.</div></div>'+
-        '<button class="toggleBtn'+(SETTINGS.shadows?" on":"")+'" id="setShadowToggle">'+
-        (SETTINGS.shadows?"ĐANG BẬT":"ĐANG TẮT")+'</button></div>'+
+        '<div class="rDesc">'+(isLiteDevice()?
+          'Tắt cố định trong chế độ box TV/máy yếu để giữ FPS.':
+          'Bóng xe, nhà, cây dưới nắng. Tắt để máy yếu chạy mượt hơn.')+'</div></div>'+
+        '<button class="toggleBtn'+((SETTINGS.shadows&&!isLiteDevice())?" on":"")+'" id="setShadowToggle">'+
+        ((SETTINGS.shadows&&!isLiteDevice())?"ĐANG BẬT":"ĐANG TẮT")+'</button></div>'+
       '<div class="setRow"><div class="rTxt"><div class="rName">Độ sáng</div>'+
         '<div class="rDesc">Tăng/giảm sáng toàn cảnh gara và chiến trường</div></div>'+
         '<input type="range" id="setBright" min="70" max="135" value="'+Math.round(SETTINGS.brightness*100)+'">'+
@@ -14401,6 +14650,7 @@ function renderSettings(){
       showToast("Đồ họa: "+b.textContent);
     }));
     $("setShadowToggle").addEventListener("click",()=>{
+      if(isLiteDevice()){showToast("Chế độ máy yếu/box TV tắt bóng để hết lag nha fen");return;}
       SETTINGS.shadows=!SETTINGS.shadows;applySettings();renderSettings();
     });
     $("setBright").addEventListener("input",e=>{
@@ -14981,7 +15231,7 @@ function wotUpdate(dt){
       dmgMult:(isAir?270:185)/Math.max(p.cls.dmg,1)});
   }
   G.wot.hudT-=dt;
-  if(G.wot.hudT<=0){G.wot.hudT=0.25;wotUpdateHud();}
+  if(G.wot.hudT<=0){G.wot.hudT=isLiteDevice()?0.5:0.25;wotUpdateHud();}
 }
 function wotUpdateHud(force){
   const bar=$("wotBar");
@@ -16373,7 +16623,7 @@ function fxApplyEnvironment(mapDef){
   }
   // hạt mưa/tuyết/cát quanh người chơi
   if(env.weather!=="clear"){
-    const N=isTvDevice()?420:IS_MOBILE?520:900;
+    const N=isTvDevice()?80:isWeakDevice()?120:isStrongPhone()?760:IS_MOBILE?520:900;
     const pos=new Float32Array(N*3);
     for(let i=0;i<N;i++){
       pos[i*3]=rand(-55,55);pos[i*3+1]=rand(0,34);pos[i*3+2]=rand(-55,55);
@@ -16393,8 +16643,10 @@ function fxApplyEnvironment(mapDef){
     scene.add(spot);scene.add(spot.target);
     st.headlight=spot;
     // đèn hắt ấm quanh xe mình: thân xe không chìm đen vào nền đêm
-    const fill=new THREE.PointLight(0xffd9a0,55,27,1.6);
-    scene.add(fill);st.nightFill=fill;
+    if(!isLiteDevice()){
+      const fill=new THREE.PointLight(0xffd9a0,55,27,1.6);
+      scene.add(fill);st.nightFill=fill;
+    }
   }
   return env;
 }
@@ -17464,12 +17716,19 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   drawCalls:()=>renderer.info.render.calls,
   triangles:()=>renderer.info.render.triangles,
   pixelRatio:()=>dynPR,
-  perf:()=>({device:document.documentElement.dataset.device,fps:G.fps,
-    tier:perfTier,fx:+FX_Q.toFixed(3),pixelRatio:+dynPR.toFixed(3),
-    prCap:+PR_CAP.toFixed(3),particles:G.particles.length,
+  perf:()=>({device:document.documentElement.dataset.device,
+    tierKind:isTvDevice()?"tv":isWeakDevice()?"weak":isStrongPhone()?"strong":"normal",
+    weak:isWeakDevice(),strong:isStrongPhone(),lite:isLiteDevice(),
+    fps:G.fps,fpsCap:isLiteDevice()?liteTargetFps():0,
+    tier:perfTier,fx:+FX_Q.toFixed(3),fxBase:+FX_BASE.toFixed(3),
+    pixelRatio:+dynPR.toFixed(3),prCap:+PR_CAP.toFixed(3),
+    renderW:Math.round(innerWidth*dynPR),renderH:Math.round(innerHeight*dynPR),
+    particles:G.particles.length,particleCap:particleCap(),
     shadow:!!(sunLight&&sunLight.castShadow),
     shadowMap:sunLight&&sunLight.shadow?sunLight.shadow.mapSize.x:0,
+    env:!!scene.environment,gpu:GPU_NAME,
     drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
+  setTier:tier=>setPerfTierMode(tier),
   /* Tự test 209 xe ngay trong trình duyệt: mô phỏng quỹ đạo bắn thẳng
      mọi xe ở 60/120/200m bằng chính bộ giải góc nâng của game, trả về
      độ lệch tệ nhất. Chạy NTB.selfTest209() trong console. */
@@ -17600,6 +17859,11 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
     syncDeviceButton();
     syncAbilityLabels();
     refreshHint();
+    if(typeof syncTierDataset==="function")syncTierDataset();
+    if(typeof applyPerfTier==="function")
+      applyPerfTier(isLiteDevice()?Math.max(perfTier,2):0);
+    if(typeof mapFx!=="undefined"&&mapFx.liteHide)
+      for(const o of mapFx.liteHide)o.visible=!isLiteDevice();
     if(typeof setAmmoTaskbar==="function")setAmmoTaskbar(device!=="phone");
     if(typeof applySettings==="function")applySettings(false);
     if(typeof layoutHud==="function")layoutHud();
@@ -17621,18 +17885,22 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   }
   function autoClassify(force){
     const ua=navigator.userAgent||"";
-    const tvUA=/SmartTV|SMART-TV|Android TV|GoogleTV|AppleTV|HbbTV|NetCast|Web0S|Tizen|BRAVIA|VIERA|PhilipsTV|Roku|FireTV|AFT/i.test(ua);
+    const tvUA=/SmartTV|SMART-TV|Android TV|Google TV|GoogleTV|Chromecast|AppleTV|HbbTV|NetCast|Web0S|webOS|Tizen|BRAVIA|VIERA|PhilipsTV|Roku|Fire TV|FireTV|AFT|MiTV|MIBOX|Xiaomi TV|TCL TV|Hisense|Vizio|TV Box|OTT Box|Leanback|SHIELD Android TV/i.test(ua);
     const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
     const fine=!!(window.matchMedia&&matchMedia("(pointer:fine)").matches);
     const hover=!!(window.matchMedia&&matchMedia("(hover:hover)").matches);
     const minSide=Math.min(innerWidth,innerHeight),maxSide=Math.max(innerWidth,innerHeight);
+    const touchPts=navigator.maxTouchPoints||0;
+    const boxHeuristic=(/Android/i.test(ua)&&maxSide>=1200&&minSide>=680&&touchPts===0)||
+      (maxSide>=1500&&minSide>=850&&touchPts===0&&!hover);
     let device="laptop";
-    if(root.dataset.hatchTarget==="tv"||tvUA)device="tv";
+    if(root.dataset.hatchTarget==="tv"||tvUA||boxHeuristic)device="tv";
     else if((minSide<=500&&maxSide<=920)||
       (coarse&&!fine&&(minSide<=700||maxSide<=1180||/Android|iPhone|iPad|Mobile/i.test(ua))))device="phone";
     else if(coarse&&!hover&&minSide<=900)device="phone";
     root.dataset.autoDevice=device;
-    if(force)TV.manualDevice=null;
+    if(root.dataset.deviceOverride&&!force)TV.manualDevice=root.dataset.deviceOverride;
+    if(force){TV.manualDevice=null;delete root.dataset.deviceOverride;}
     if(!TV.manualDevice&&root.dataset.device!==device)applyDevice(device,false);
     else syncDeviceButton();
   }
@@ -17914,6 +18182,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   /* ---- vòng lặp nhẹ: tay cầm + ngắm hộ + đồng bộ gợi ý/focus ---- */
   function tvLoop(now){
     requestAnimationFrame(tvLoop);
+    if(now-TV.lastT<29)return; // remote/gamepad 30 Hz đủ mượt, nhường CPU cho trận
     const dt=clamp((now-TV.lastT)/1000,0,0.05);TV.lastT=now;
     pollPad(now);
     aimAssist(dt);
@@ -17922,8 +18191,8 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
        now-(TV.perfBadgeAt||0)>500){
       TV.perfBadgeAt=now;
       const perf=window.NTB&&window.NTB.perf?window.NTB.perf():null;
-      if(perf)perfBadge.innerHTML="TV <b>"+perf.fps+" FPS</b> · render "+
-        perf.pixelRatio.toFixed(2)+"× · FX "+perf.fx.toFixed(2)+
+      if(perf)perfBadge.innerHTML="TV siêu nhẹ <b>"+perf.fps+"/"+perf.fpsCap+" FPS</b> · render "+
+        perf.pixelRatio.toFixed(2)+"× · FX "+perf.fx.toFixed(3)+
         " · bóng "+(perf.shadow?perf.shadowMap:"tắt")+" · bậc "+perf.tier;
     }
     const sig=G.state+"|"+(topLayer().id||"");
@@ -17944,6 +18213,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
       get:()=>root.dataset.device,
       auto:()=>root.dataset.autoDevice,
       set:device=>{TV.manualDevice=device;applyDevice(device,true);},
+      setTier:tier=>window.NTB.setTier(tier),
       resetAuto:()=>autoClassify(true)
     };
   }
