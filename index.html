@@ -52,24 +52,35 @@
       root.classList.add("device-" + device);
       if (device === "tv") root.classList.add("tv-mode");
 
-      /* Gợi ý sức máy cho điện thoại: iPhone cũ/iOS cũ/RAM thấp = yếu;
-         iPhone/iOS mới, màn DPR cao, RAM/lõi cao = mạnh. GPU thật được
-         kiểm tra thêm ở script chính; FPS thấp kéo dài cũng tự hạ tier. */
+      /* Gợi ý sức máy: điện thoại MẶC ĐỊNH trung-cao (mid) render gần
+         native; chỉ máy rất cũ (iPhone 6s/7/8/SE đời đầu, Android RAM
+         <=2GB hoặc màn nhỏ DPR thấp) mới yếu siêu nhẹ. iPhone đời mới
+         (màn >=852pt hẹp hoặc >=926pt, iOS>=17: 15/16/17 series) và
+         Android RAM/lõi cao = mạnh. iPhone 11/XR/XS, Galaxy A16 5G và
+         tầm trung đời mới nằm ở mid: bóng/texture/hiệu ứng đẹp, không
+         khóa FPS. GPU thật kiểm tra thêm ở script chính; trong trận
+         chỉ hạ từng bậc khi FPS thấp kéo dài đo thật, rồi nâng lại. */
       const ios = /OS (\d+)[_.]/i.exec(ua);
       const iosVer = ios ? parseInt(ios[1], 10) : 0;
       const dpr = window.devicePixelRatio || 1;
       const mem = navigator.deviceMemory || 0;
       const cores = navigator.hardwareConcurrency || 0;
-      let tier = device === "tv" ? "tv" : "normal";
+      let tier = device === "tv" ? "tv" : device === "phone" ? "mid" : "normal";
       if (device === "phone") {
-        if ((/iPhone|iPad/i.test(ua) && iosVer && iosVer <= 15) ||
-            (mem && mem <= 3) || (cores && cores <= 4 && maxSide <= 900) ||
-            (dpr <= 2 && maxSide <= 736 && /iPhone|Android/i.test(ua))) tier = "weak";
-        else if ((/iPhone/i.test(ua) && iosVer >= 17 && dpr >= 3 && maxSide >= 844) ||
-            (mem >= 6 && cores >= 8) || (mem >= 8 && dpr >= 2.5)) tier = "strong";
+        const knownMid = /SM-A16[56]|SM-A26|SM-A36|Galaxy A16|Galaxy A26/i.test(ua);
+        const tinyOld = dpr <= 2 && maxSide <= 736 && /iPhone|Android/i.test(ua);
+        const oldIos = /iPhone|iPad/i.test(ua) && iosVer && iosVer <= 14 &&
+          !(dpr >= 3 && maxSide >= 844);
+        const lowRamOld = mem && mem <= 2;
+        const lowRamSmall = mem && mem <= 3 && cores && cores <= 6 && maxSide <= 820;
+        if (!knownMid && (tinyOld || oldIos || lowRamOld || lowRamSmall)) tier = "weak";
+        else if ((/iPhone/i.test(ua) && iosVer >= 17 && dpr >= 3 &&
+              ((maxSide >= 852 && minSide <= 402) || maxSide >= 926)) ||
+            (mem >= 8 && cores >= 8) ||
+            (mem >= 6 && cores >= 8 && dpr >= 2.75 && maxSide >= 800)) tier = "strong";
       }
       const forcedTier = q.get("tier");
-      if (["weak", "normal", "strong"].includes(forcedTier) && device !== "tv") {
+      if (["weak", "mid", "normal", "strong"].includes(forcedTier) && device !== "tv") {
         tier = forcedTier;
         root.dataset.tierOverride = forcedTier;
       }
@@ -2870,18 +2881,25 @@ try{
 function isTvDevice(){return document.documentElement.dataset.device==="tv";}
 /* Tier theo sức máy:
    - tv: box TV/TV yếu, siêu nhẹ ngay từ frame đầu, khóa ~30 FPS.
-   - weak: iPhone cũ/điện thoại yếu hoặc máy tụt FPS kéo dài, siêu nhẹ.
-   - strong: điện thoại đời mới, giữ/nâng nét + FPS cao, không khóa khung.
-   - normal/laptop: giữ nguyên hồ sơ cũ. */
-let weakMode=false,strongPhone=false;
+   - weak: chỉ điện thoại rất cũ nhận diện ngay từ đầu, siêu nhẹ.
+   - mid: tầm trung đời mới (Galaxy A16 5G, iPhone 11...), render gần
+     native, bóng/texture/hiệu ứng đẹp, không khóa FPS.
+   - strong: điện thoại đời mới (iPhone 17...), nét cao nhất, FPS cao.
+   - normal/laptop: giữ nguyên hồ sơ cũ.
+   Trong trận FPS thấp kéo dài chỉ hạ độ phân giải/hiệu ứng từng bậc
+   nhẹ (sàn >=1,0x trên điện thoại) và tự nâng lại khi FPS ổn; không
+   còn rơi thẳng xuống siêu nhẹ làm vỡ pixel gara + trận. */
+let weakMode=false,strongPhone=false,midPhone=false;
 function isWeakDevice(){return weakMode;}
 function isLiteDevice(){return isTvDevice()||weakMode;}
 function isStrongPhone(){return strongPhone&&!weakMode&&!isTvDevice();}
+function isMidPhone(){return midPhone&&!weakMode&&!strongPhone&&!isTvDevice();}
 function syncTierDataset(){
   const root=document.documentElement;
-  const tier=isTvDevice()?"tv":weakMode?"weak":strongPhone?"strong":"normal";
+  const tier=isTvDevice()?"tv":weakMode?"weak":strongPhone?"strong":
+    midPhone?"mid":"normal";
   root.dataset.tier=tier;
-  root.classList.remove("tier-tv","tier-weak","tier-strong","tier-normal");
+  root.classList.remove("tier-tv","tier-weak","tier-strong","tier-mid","tier-normal");
   root.classList.add("tier-"+tier);
   return tier;
 }
@@ -2889,11 +2907,21 @@ function syncTierDataset(){
   const root=document.documentElement;
   const hint=root.dataset.tierHint||"normal";
   const gpu=GPU_NAME||"";
-  const weakGpu=/Mali-[GT]?(4\d\d|5\d\d|G31|G51|G52|G57|G68)|Adreno \(TM\) (3\d\d|4\d\d|5\d\d|6[0-3]\d)|PowerVR|Apple A(8|9|10|11) GPU/i.test(gpu);
-  const strongGpu=/Adreno \(TM\) (7\d\d|8\d\d)|Mali-G(7[0-9]|8[0-9]|9[0-9])|Immortalis|Apple A(1[5-9]|2\d) GPU/i.test(gpu);
+  /* GPU tầm trung đời mới KHÔNG phải GPU yếu: Mali-G57 (Dimensity 6300/
+     Helio G99 trong Galaxy A16 5G/A16), Mali-G68 (Exynos 1330 bản A16
+     5G khác), Adreno 6xx, Xclipse 5xx, Apple A12-A14 (iPhone XR/11/12)
+     đều đủ sức render gần native + bóng. Chỉ GPU rất cũ mới yếu. */
+  const weakGpu=/Mali-[GT]?(4\d\d|5\d\d|G31|G51|G52)\b|Adreno \(TM\) (3\d\d|4\d\d|5\d\d)\b|PowerVR (GE|GT|GX)|Apple A(8|9|10|11) GPU/i.test(gpu);
+  const midGpu=/Mali-G(57|68)\b|Adreno \(TM\) 6\d\d|Xclipse 5\d\d|Apple A(12|13|14) GPU/i.test(gpu);
+  const strongGpu=/Adreno \(TM\) (7\d\d|8\d\d)|Mali-G(61[05]|7\d\d|8\d\d|9\d\d)|Immortalis|Xclipse 9\d\d|Apple A(1[5-9]|2\d) GPU/i.test(gpu);
   if(root.dataset.device==="phone"){
-    weakMode=hint==="weak"||weakGpu||(GPU_MAX_TEX>0&&GPU_MAX_TEX<=4096&&hint!=="strong");
-    strongPhone=!weakMode&&(hint==="strong"||strongGpu);
+    if(strongGpu){strongPhone=true;}
+    else if(midGpu){midPhone=true;} // GPU tầm trung chốt mid, RAM cao không đẩy lên strong gây quá tải
+    else if(weakGpu||hint==="weak"||(GPU_MAX_TEX>0&&GPU_MAX_TEX<=2048)){
+      weakMode=true;
+    }else if(hint==="strong"){strongPhone=true;}
+    else{midPhone=true;} // mặc định điện thoại trung-cao, không hạ oan
+    if(strongPhone)midPhone=false;
   }
   syncTierDataset();
 })();
@@ -2918,6 +2946,7 @@ try{
 }catch(e){}
 let PR_CAP=isTvDevice()?0.42:isWeakDevice()?0.75:SOFTWARE_GL?0.55:
   isStrongPhone()?Math.min(window.devicePixelRatio||1,2.0):
+  isMidPhone()?Math.min(window.devicePixelRatio||1,1.75):
   Math.min(window.devicePixelRatio||1,IS_MOBILE?1.65:2.25);
 let dynPR=PR_CAP;
 renderer.setPixelRatio(dynPR);
@@ -6089,7 +6118,7 @@ function buildMap(mapDef){
 
   /* --- instanced grass tufts + bushes --- */
   const grassCount=Math.round((M.grass!==undefined?M.grass:700)*
-    (isTvDevice()?0.05:isWeakDevice()?0.1:isStrongPhone()?0.85:IS_MOBILE?0.5:1));
+    (isTvDevice()?0.05:isWeakDevice()?0.1:isStrongPhone()?0.85:isMidPhone()?0.75:IS_MOBILE?0.5:1));
   if(grassCount>0){
     const tuftGeo=isLiteDevice()?new THREE.ConeGeometry(0.65,1.15,6):
       (decorGeometry("grass")||new THREE.ConeGeometry(0.6,1.1,7));
@@ -6138,7 +6167,7 @@ function buildMap(mapDef){
     add(inst);
   }
   const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*
-    (isTvDevice()?0.12:isWeakDevice()?0.2:isStrongPhone()?0.9:IS_MOBILE?0.65:1))*1.4|0;
+    (isTvDevice()?0.12:isWeakDevice()?0.2:isStrongPhone()?0.9:isMidPhone()?0.8:IS_MOBILE?0.65:1))*1.4|0;
   const bushPerCluster=isLiteDevice()?2:6;
   if(bushCount>0){
     const bushGeo=isLiteDevice()?new THREE.IcosahedronGeometry(1.15,0):
@@ -6424,7 +6453,7 @@ function buildMap(mapDef){
       puffGeos.push(geoAt(UGeo.sph,px,py,pz,ps*2,ps*1.25,ps*1.5,0,0,0));
     const cloudGeo=mergeGeos(puffGeos);
     track(cloudGeo);
-    for(let i=0;i<(isTvDevice()?2:isWeakDevice()?3:isStrongPhone()?10:IS_MOBILE?7:11);i++){
+    for(let i=0;i<(isTvDevice()?2:isWeakDevice()?3:isStrongPhone()?10:isMidPhone()?9:IS_MOBILE?7:11);i++){
       const cm=new THREE.MeshStandardMaterial({color:0xd6dde2,roughness:1,metalness:0,
         transparent:true,opacity:0.34+M.cloud*0.34,depthWrite:false,fog:false,
         emissive:0x8a9aa8,emissiveIntensity:0.14});
@@ -6441,7 +6470,7 @@ function buildMap(mapDef){
     }
   }
   if(M.ambient){
-    const N=isTvDevice()?36:isWeakDevice()?60:isStrongPhone()?320:IS_MOBILE?130:380;
+    const N=isTvDevice()?36:isWeakDevice()?60:isStrongPhone()?320:isMidPhone()?240:IS_MOBILE?130:380;
     const pos=new Float32Array(N*3),vel=new Float32Array(N*3);
     for(let i=0;i<N;i++){
       pos[i*3]=(rng()*2-1)*152;pos[i*3+1]=1+rng()*42;pos[i*3+2]=(rng()*2-1)*152;
@@ -6783,7 +6812,7 @@ function buildGarage(){
     garageScene.add(sign);
   }
   // floating dust in the light (hiệu ứng hạt, không phải model)
-  const N=isTvDevice()?0:isWeakDevice()?40:isStrongPhone()?260:220,pos=new Float32Array(N*3);
+  const N=isTvDevice()?0:isWeakDevice()?40:isStrongPhone()?260:isMidPhone()?240:220,pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){
     pos[i*3]=rand(-22,22);pos[i*3+1]=rand(0.4,15);pos[i*3+2]=rand(-20,12);
   }
@@ -7474,13 +7503,14 @@ function decorateTank(hull,turret,gun,def,team,tpl){
 
 /* ---------------- particles & effects ---------------- */
 let FX_BASE=isTvDevice()?0.12:isWeakDevice()?0.24:SOFTWARE_GL?0.4:
-  isStrongPhone()?1.3:(IS_MOBILE?0.74:1.18);
+  isStrongPhone()?1.3:isMidPhone()?1.05:(IS_MOBILE?0.74:1.18);
 let FX_Q=FX_BASE;
+let adaptFx=1; // bậc hiệu ứng tự hạ/nâng theo FPS thật, không khóa cứng
 let perfTier=isLiteDevice()?2:0,perfGoodSamples=0;
 function applyPerfTier(tier){
   // Chỉ box TV/điện thoại yếu dùng thang tự hạ; máy mạnh/laptop giữ cài đặt.
   perfTier=isLiteDevice()?clamp(tier|0,0,3):0;
-  FX_Q=FX_BASE*[1,0.65,0.4,0.22][perfTier]*(G.mega?0.68:1);
+  FX_Q=FX_BASE*[1,0.65,0.4,0.22][perfTier]*adaptFx*(G.mega?0.68:1);
   document.documentElement.dataset.perfTier=String(perfTier);
   if(sunLight)sunLight.castShadow=!SOFTWARE_GL&&!isLiteDevice()&&
     (typeof SETTINGS==="undefined"||SETTINGS.shadows);
@@ -7490,8 +7520,8 @@ const particlePool=[];
 function particleCap(){
   const baseCap=isTvDevice()?(G.mega?55:75):
     isWeakDevice()?(G.mega?80:120):SOFTWARE_GL?220:
-    G.mega?(isStrongPhone()?520:IS_MOBILE?380:620):
-    (isStrongPhone()?760:IS_MOBILE?540:820);
+    G.mega?(isStrongPhone()?520:isMidPhone()?460:IS_MOBILE?380:620):
+    (isStrongPhone()?760:isMidPhone()?680:IS_MOBILE?540:820);
   return Math.round(baseCap*[1,0.75,0.55,0.35][perfTier]);
 }
 function spawnParticle(pos,vel,life,size,color,opacity,additive,grow,gravity,opts){
@@ -12590,11 +12620,11 @@ function startBattle(){
   if(typeof applySettings==="function")applySettings(false);
   if(G.mega){
     dynPR=Math.min(dynPR,isTvDevice()?0.36:isWeakDevice()?0.62:
-      isStrongPhone()?1.45:IS_MOBILE?1.15:1.5);
+      isStrongPhone()?1.45:isMidPhone()?1.3:IS_MOBILE?1.15:1.5);
     renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
   }
   if(sunLight&&sunLight.shadow&&!isLiteDevice()){
-    const wantSm=G.mega?(isStrongPhone()?1536:IS_MOBILE?1024:1536):
+    const wantSm=G.mega?(isStrongPhone()?1536:isMidPhone()?1280:IS_MOBILE?1024:1536):
       (isStrongPhone()?2048:IS_MOBILE?1792:2560);
     if(sunLight.shadow.mapSize.x!==wantSm){
       sunLight.shadow.mapSize.set(wantSm,wantSm);
@@ -14206,7 +14236,7 @@ function updateBattle(dt){
    đứng yên, nạp đạn mãi không xong. */
 let lastFrameNow=performance.now();
 let fpsAcc=0,fpsFrames=0;
-let lastRafMs=0,rafIntervalMs=16.7,lastLiteFrameMs=0,weakLowSamples=0;
+let lastRafMs=0,rafIntervalMs=16.7,lastLiteFrameMs=0,adaptLowSamples=0,adaptWarmT=0;
 G.fps=isLiteDevice()?30:60;
 let lastFrameErr=0;
 function liteTargetFps(){return rafIntervalMs>18.5?25:30;}
@@ -14240,17 +14270,23 @@ function animateFrame(){
   lastFrameNow=nowMs;
   let dt=Math.min(rawDt,0.25);
   if(G.slowT>0){G.slowT-=rawDt;dt*=0.3;} // hit-stop on a player kill/death
-  // Dynamic resolution theo tier: máy yếu mẫu nhanh và hạ sâu; máy mạnh
-  // chỉ hạ nhẹ khi thật sự tụt, không khóa FPS và không vào tier yếu oan.
-  fpsAcc+=rawDt;fpsFrames++;
+  // Dynamic resolution theo tier: box TV/máy rất cũ mẫu nhanh, hạ sâu.
+  // Điện thoại thường/mid/mạnh: chỉ hạ TỪNG BẬC NHẸ khi FPS thấp kéo
+  // dài đo thật trong trận, sàn render >=1,0x, tự nâng lại khi ổn, và
+  // KHÔNG bao giờ tự rơi xuống tier yếu siêu nhẹ (lỗi cũ làm iPhone
+  // 17/11 + Galaxy A16 vỡ pixel cả gara lẫn trận). Khựng do tải model/
+  // chuyển app (rawDt lớn) không tính vào mẫu FPS.
+  if(rawDt>0.25){fpsAcc=0;fpsFrames=0;}
+  else{fpsAcc+=rawDt;fpsFrames++;}
   const litePerf=isLiteDevice();
   if(fpsAcc>=(litePerf?0.55:G.mega?0.7:1.0)){
     const avg=fpsFrames/fpsAcc;
     G.fps=Math.round(avg);
     const prFloor=isTvDevice()?0.22:isWeakDevice()?0.45:SOFTWARE_GL?0.38:
-      (G.mega?0.6:0.75);
+      isStrongPhone()?(G.mega?1.1:1.25):isMidPhone()?(G.mega?1.0:1.1):
+      IS_MOBILE?(G.mega?0.9:1.0):(G.mega?0.75:0.85);
     const megaCap=isTvDevice()?0.36:isWeakDevice()?0.62:
-      isStrongPhone()?1.45:IS_MOBILE?1.15:1.5;
+      isStrongPhone()?1.45:isMidPhone()?1.3:IS_MOBILE?1.15:1.5;
     const prCeil=G.mega?Math.min(PR_CAP,megaCap):PR_CAP;
     let wantPR=dynPR;
     if(litePerf){
@@ -14271,19 +14307,28 @@ function animateFrame(){
         }
       }else perfGoodSamples=0;
     }else{
-      if(avg<28)wantPR=Math.max(prFloor,dynPR-0.25);
-      else if(avg<42)wantPR=Math.max(prFloor,dynPR-0.15);
-      else if(avg<50)wantPR=Math.max(prFloor,dynPR-0.08);
-      else if(avg>58&&dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+0.05);
-      /* Điện thoại chưa nhận diện yếu nhưng FPS thấp kéo dài trong trận:
-         tự vào tier yếu. Máy mạnh chỉ vào khi tụt sâu nhiều mẫu liên tiếp. */
-      if(document.documentElement.dataset.device==="phone"&&
-         (G.state==="battle"||G.state==="countdown")&&G.elapsed>3){
-        const weakLine=isStrongPhone()?27:34;
-        if(avg<weakLine)weakLowSamples++;else weakLowSamples=0;
-        if(weakLowSamples>=(isStrongPhone()?4:3)){
-          weakLowSamples=0;
-          if(typeof enterWeakMode==="function")enterWeakMode("fps");
+      /* Hạ bậc chỉ trong trận sau 6s khởi động (dựng map/nạp model gây
+         khựng đầu trận không phải FPS thật), cần 2 mẫu thấp liên tiếp
+         (~2s) mới hạ một bậc nhẹ; tụt rất sâu (<18) hạ ngay một bậc.
+         Ngoài trận (gara) chỉ nâng lại về trần cho sắc nét. */
+      const inBattle=(G.state==="battle"||G.state==="countdown")&&G.elapsed>6;
+      if(inBattle&&avg<45){
+        adaptLowSamples++;
+        if(avg<18||adaptLowSamples>=2){
+          const step=avg<22?0.15:avg<32?0.1:0.06;
+          if(dynPR>prFloor+0.01)wantPR=Math.max(prFloor,dynPR-step);
+          else if(adaptFx>0.45){adaptFx=Math.max(0.45,adaptFx-0.2);
+            if(typeof applyPerfTier==="function")applyPerfTier(perfTier);}
+          adaptLowSamples=0;
+        }
+      }else{
+        adaptLowSamples=0;
+        if(avg>=55){
+          if(adaptFx<1){adaptFx=Math.min(1,adaptFx+0.2);
+            if(typeof applyPerfTier==="function")applyPerfTier(perfTier);}
+          else if(dynPR<prCeil)wantPR=Math.min(prCeil,dynPR+(inBattle?0.05:0.1));
+        }else if(!inBattle&&avg>=45&&dynPR<prCeil){
+          wantPR=Math.min(prCeil,dynPR+0.08); // gara: hồi nét nhanh
         }
       }
     }
@@ -14431,19 +14476,21 @@ function applySettings(raisePR){
   G.crewVoice=SETTINGS.crew;
   if(AudioSys.master)AudioSys.master.gain.value=0.9*SETTINGS.volume;
   if(SETTINGS.muted){AudioSys.setEngine(0,false);if(typeof stopCrewVoice==="function")stopCrewVoice();}
-  const tv=isTvDevice(),weak=isWeakDevice(),strong=isStrongPhone();
+  const tv=isTvDevice(),weak=isWeakDevice(),strong=isStrongPhone(),mid=isMidPhone();
   const presets=tv?{
     low:{pr:0.3,fx:0.06},medium:{pr:0.36,fx:0.09},
     high:{pr:0.42,fx:0.12},ultra:{pr:0.5,fx:0.16}}:weak?{
     low:{pr:0.55,fx:0.14},medium:{pr:0.65,fx:0.18},
     high:{pr:0.75,fx:0.24},ultra:{pr:0.9,fx:0.32}}:strong?{
     low:{pr:0.9,fx:0.6},medium:{pr:1.3,fx:0.95},
-    high:{pr:2.0,fx:1.3},ultra:{pr:2.6,fx:1.55}}:{
+    high:{pr:2.0,fx:1.3},ultra:{pr:2.6,fx:1.55}}:mid?{
+    low:{pr:1.0,fx:0.55},medium:{pr:1.35,fx:0.85},
+    high:{pr:1.75,fx:1.05},ultra:{pr:2.2,fx:1.25}}:{
     low:{pr:0.75,fx:0.45},medium:{pr:1.15,fx:0.78},
     high:{pr:IS_MOBILE?1.65:2.25,fx:1.18},ultra:{pr:2.5,fx:1.45}};
   const q=presets[SETTINGS.quality]||presets.high;
   PR_CAP=(tv||weak)?q.pr:SOFTWARE_GL?0.55:
-    Math.min(q.pr,(window.devicePixelRatio||1)*(strong?1.0:1.6));
+    Math.min(q.pr,(window.devicePixelRatio||1)*((strong||mid)?1.0:1.6));
   dynPR=Math.min(dynPR,PR_CAP);
   if(raisePR)dynPR=PR_CAP;
   renderer.setPixelRatio(dynPR);renderer.setSize(innerWidth,innerHeight);
@@ -14479,7 +14526,7 @@ function applySettings(raisePR){
 }
 function enterWeakMode(reason){
   if(isTvDevice()||weakMode)return false;
-  weakMode=true;strongPhone=false;
+  weakMode=true;strongPhone=false;midPhone=false;
   syncTierDataset();
   applyPerfTier(Math.max(perfTier,2));
   applySettings(false);
@@ -14495,8 +14542,8 @@ function enterWeakMode(reason){
 function setPerfTierMode(tier){
   if(isTvDevice())return "tv";
   if(tier==="weak")return enterWeakMode("manual")?"weak":"weak";
-  if(tier==="strong"||tier==="normal"){
-    weakMode=false;strongPhone=tier==="strong";
+  if(tier==="strong"||tier==="mid"||tier==="normal"){
+    weakMode=false;strongPhone=tier==="strong";midPhone=tier==="mid";
     syncTierDataset();applyPerfTier(0);applySettings(true);
     if(typeof mapFx!=="undefined"&&mapFx.liteHide)
       for(const o of mapFx.liteHide)o.visible=true;
@@ -14624,8 +14671,10 @@ function renderSettings(){
           isWeakDevice()?
           'Điện thoại yếu siêu nhẹ: render 0,55–0,90×, khóa 30 FPS, tắt bóng/cỏ/hiệu ứng nặng; tự hạ thêm nếu tụt FPS.':
           isStrongPhone()?
-          'Điện thoại mạnh: render nét cao, bóng 2048, nhiều cỏ/hiệu ứng, không khóa FPS.':
-          'Thấp cho máy yếu, Siêu nét cho máy mạnh. Tự hạ độ phân giải nếu tụt FPS.')+'</div></div>'+
+          'Điện thoại mạnh: render nét cao gần native, bóng 2048, nhiều cỏ/hiệu ứng, không khóa FPS (60/90/120).':
+          isMidPhone()?
+          'Điện thoại tầm trung đời mới: render gần native, bóng 1792, texture đầy đủ, không khóa FPS; chỉ hạ từng bậc nhẹ nếu FPS thấp kéo dài rồi tự nâng lại.':
+          'Thấp cho máy yếu, Siêu nét cho máy mạnh. Tự hạ độ phân giải từng bậc nếu tụt FPS kéo dài.')+'</div></div>'+
         '<div class="segRow">'+qBtn("low","THẤP")+qBtn("medium","TRUNG")+
         qBtn("high","CAO")+qBtn("ultra","SIÊU NÉT")+'</div></div>'+
       '<div class="setRow"><div class="rTxt"><div class="rName">Bóng đổ</div>'+
@@ -17717,8 +17766,10 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   triangles:()=>renderer.info.render.triangles,
   pixelRatio:()=>dynPR,
   perf:()=>({device:document.documentElement.dataset.device,
-    tierKind:isTvDevice()?"tv":isWeakDevice()?"weak":isStrongPhone()?"strong":"normal",
-    weak:isWeakDevice(),strong:isStrongPhone(),lite:isLiteDevice(),
+    tierKind:isTvDevice()?"tv":isWeakDevice()?"weak":isStrongPhone()?"strong":
+      isMidPhone()?"mid":"normal",
+    weak:isWeakDevice(),strong:isStrongPhone(),mid:isMidPhone(),lite:isLiteDevice(),
+    adaptFx:+adaptFx.toFixed(2),
     fps:G.fps,fpsCap:isLiteDevice()?liteTargetFps():0,
     tier:perfTier,fx:+FX_Q.toFixed(3),fxBase:+FX_BASE.toFixed(3),
     pixelRatio:+dynPR.toFixed(3),prCap:+PR_CAP.toFixed(3),
@@ -18195,6 +18246,12 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
         perf.pixelRatio.toFixed(2)+"× · FX "+perf.fx.toFixed(3)+
         " · bóng "+(perf.shadow?perf.shadowMap:"tắt")+" · bậc "+perf.tier;
     }
+    /* TV: luôn giữ một nút được focus cho remote, kể cả khi trình
+       duyệt tự blur sau lúc tải trang. */
+    if(TV.on&&G.state!=="battle"&&G.state!=="countdown"&&
+       !document.querySelector(".tv-focus")&&
+       !(document.activeElement&&document.activeElement.tagName==="BUTTON"))
+      focusPrimary();
     const sig=G.state+"|"+(topLayer().id||"");
     if(sig!==TV.layerSig){
       TV.layerSig=sig;refreshHint();
