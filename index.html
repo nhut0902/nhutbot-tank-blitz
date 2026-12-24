@@ -3510,11 +3510,16 @@ function matKindOf(name){
   return null;
 }
 const KIND_PBR={
-  paint:{rx:2,ry:2,rough:0.62,metal:0.18,env:0.55,bump:0.12},
-  camo:{rx:2,ry:2,rough:0.68,metal:0.15,env:0.5,bump:0.15},
-  track:{rx:5,ry:2,rough:0.8,metal:0.55,env:0.7,bump:0.5},
-  rubber:{rx:2,ry:2,rough:0.96,metal:0,env:0.35,bump:0.2},
-  steel:{rx:2,ry:2,rough:0.44,metal:0.85,env:0.8,bump:0.08},
+  /* Sơn tank là dielectric (metal ~0.05, không phải kim loại trần); steel/track
+     giữ kim loại. rough = hệ số nhân roughnessMap (texture proc dùng chung):
+     texture sơn/camo/xích tối nên texel G (đã decode sRGB) rất thấp, base phải
+     0.9-1.0 và shader remap về [rFloor,rCeil] kẻo bóng gương. roughPlain dùng
+     khi máy lite tắt roughnessMap. vc = vertexColors (AO bake COLOR_0). */
+  paint:{rx:2,ry:2,rough:0.95,roughPlain:0.62,metal:0.05,env:0.55,bump:0.12,roughMap:true,vc:true,grime:1,rFloor:0.42,rCeil:0.86,rGamma:0.6},
+  camo:{rx:2,ry:2,rough:0.95,roughPlain:0.68,metal:0.05,env:0.5,bump:0.15,roughMap:true,vc:true,grime:1,rFloor:0.5,rCeil:0.9,rGamma:0.45},
+  track:{rx:5,ry:2,rough:1.0,roughPlain:0.8,metal:0.55,env:0.7,bump:0.5,roughMap:true,vc:true,grime:0,rFloor:0.6,rCeil:1.0,rGamma:0.4},
+  rubber:{rx:2,ry:2,rough:0.96,metal:0,env:0.35,bump:0.2,vc:true},
+  steel:{rx:2,ry:2,rough:0.9,roughPlain:0.44,metal:0.85,env:0.8,bump:0.08,roughMap:true,vc:true,grime:0,rFloor:0.26,rCeil:0.66,rGamma:0.7},
   optics:{rough:0.1,metal:0.92,env:1.9,emissive:0x14506e,ei:1.05},
   headlight:{rough:0.22,metal:0.2,env:1.35,emissive:0xffc46a,ei:1.6},
   brick:{rx:3,ry:2,rough:0.95,metal:0,env:0.4,bump:0.55,white:true},
@@ -3529,6 +3534,51 @@ const KIND_PBR={
   barrel:{rx:2,ry:1,rough:0.48,metal:0.62,env:0.9,bump:0.28},
   window:{rx:1,ry:1,rough:0.1,metal:0.85,env:1.6,white:true}
 };
+/* Detail bề mặt nhẹ cho paint/camo/steel/track: remap roughnessMap (texture
+   proc tối -> roughness thô gần 0) về dải vật lý theo kind, cộng grime/dust
+   tối dần phía dưới thân + noise albedo nhỏ cho sơn/camo. Tọa độ object-space
+   của part đã merge (hull Y 0..~1.5, turret/gun quanh pivot) nên grime bám
+   theo xe, không trôi theo cao độ địa hình như world Y. Material.clone()
+   không copy onBeforeCompile nên mọi chỗ clone phải gọi lại hàm này —
+   detailKind nằm trong userData (clone copy qua JSON) để biết kind. */
+function applySurfaceDetail(mat){
+  const kind=mat&&mat.userData&&mat.userData.detailKind;
+  if(!kind||!mat.roughnessMap||isLiteDevice())return mat;
+  const p=KIND_PBR[kind];if(!p)return mat;
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uSurfGrime={value:p.grime||0};
+    sh.uniforms.uSurfRFloor={value:p.rFloor};
+    sh.uniforms.uSurfRCeil={value:p.rCeil};
+    sh.uniforms.uSurfRGamma={value:p.rGamma};
+    sh.vertexShader="varying vec3 vSurfPos;\n"+sh.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n vSurfPos=position;");
+    sh.fragmentShader=("varying vec3 vSurfPos;\n"+
+      "uniform float uSurfGrime;\nuniform float uSurfRFloor;\n"+
+      "uniform float uSurfRCeil;\nuniform float uSurfRGamma;\n"+
+      "float surfHash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}\n"+
+      "float surfNoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);"+
+      "return mix(mix(surfHash(i),surfHash(i+vec2(1,0)),f.x),"+
+      "mix(surfHash(i+vec2(0,1)),surfHash(i+vec2(1,1)),f.x),f.y);}\n"
+      )+sh.fragmentShader
+      .replace("#include <map_fragment>",`#include <map_fragment>
+        if(uSurfGrime>0.001){
+          float surfN=surfNoise(vSurfPos.xz*1.7+vSurfPos.y*0.9)*0.65
+                     +surfNoise(vSurfPos.xz*5.3-vSurfPos.y*1.7)*0.35;
+          float surfLow=1.0-smoothstep(-0.25,1.45,vSurfPos.y);
+          float surfAmt=clamp(surfLow*(0.55+0.7*surfN),0.0,1.0)*uSurfGrime;
+          diffuseColor.rgb*=1.0-0.30*surfAmt;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.16,0.13,0.09),surfAmt*0.16);
+          diffuseColor.rgb*=1.0+(surfN-0.5)*0.10*uSurfGrime;
+        }`)
+      .replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+        roughnessFactor=mix(uSurfRFloor,uSurfRCeil,
+          pow(clamp(roughnessFactor,0.0,1.0),uSurfRGamma));`);
+  };
+  mat.customProgramCacheKey=()=>"surfDetail-"+kind;
+  mat.needsUpdate=true;
+  return mat;
+}
 function enhanceMaterial(mat){
   if(!mat||mat.userData.enhanced)return mat;
   mat.userData.enhanced=true;
@@ -3539,16 +3589,25 @@ function enhanceMaterial(mat){
     const tex=procTexture(kind,p.rx,p.ry);
     mat.map=tex;
     if(p.bump&&!SOFTWARE_GL&&!isLiteDevice()){mat.bumpMap=tex;mat.bumpScale=p.bump;}
+    /* roughness variation từ chính texture proc (vết mòn/đinh tán/mắt xích
+       bóng khác nhau); máy lite bỏ qua để nhẹ, giữ roughness phẳng cũ. */
+    if(p.roughMap&&!isLiteDevice()){mat.roughnessMap=tex;mat.userData.detailKind=kind;}
   }
+  /* AO bake COLOR_0 từ Blender: collectMeshes luôn bổ sung color (trắng nếu
+     model chưa bake) nên bật vertexColors cho kind tank là an toàn, kể cả
+     prop/decor đi qua mergePart. */
+  if(p.vc)mat.vertexColors=true;
   if(p.white&&mat.color)mat.color.setHex(0xffffff);
   else if(mat.color&&kind!=="optics"&&kind!=="headlight"){ // grade màu trầm kiểu WoT
     const c=mat.color,l=c.r*0.299+c.g*0.587+c.b*0.114;
     c.setRGB((l+(c.r-l)*0.7)*0.94,(l+(c.g-l)*0.7)*0.94,(l+(c.b-l)*0.7)*0.94);
   }
-  if(p.rough!==undefined)mat.roughness=p.rough;
+  if(p.rough!==undefined)mat.roughness=mat.roughnessMap?p.rough:
+    (p.roughPlain!==undefined?p.roughPlain:p.rough);
   if(p.metal!==undefined)mat.metalness=p.metal;
   mat.envMapIntensity=p.env!==undefined?p.env:0.35;
   if(p.emissive&&mat.emissive){mat.emissive.setHex(p.emissive);mat.emissiveIntensity=p.ei||0.6;}
+  if(mat.userData.detailKind)applySurfaceDetail(mat);
   mat.needsUpdate=true;
   return mat;
 }
@@ -3730,12 +3789,22 @@ function collectMeshes(node,exclude,inv,byMat){
   if(node.isMesh){
     const g=node.geometry.clone();
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,node.matrixWorld));
-    // keep position/normal/uv (uv feeds the PBR textures); add uv if a part lacks it
-    for(const k of Object.keys(g.attributes)) if(k!=="position"&&k!=="normal"&&k!=="uv")g.deleteAttribute(k);
-    if(!g.attributes.uv){
-      const n=g.attributes.position.count;
-      g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(n*2),2));
-    }
+    // keep position/normal/uv/color (uv feeds PBR textures, color = AO bake
+    // COLOR_0 từ Blender); bổ sung uv/color trắng nếu part thiếu để mọi geo
+    // trong một nhóm material có attribute đồng nhất cho mergeGeometries.
+    for(const k of Object.keys(g.attributes)) if(k!=="position"&&k!=="normal"&&k!=="uv"&&k!=="color")g.deleteAttribute(k);
+    const nv=g.attributes.position.count;
+    if(!g.attributes.uv)
+      g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(nv*2),2));
+    // Chuẩn hoá color về uint8 normalized 3 kênh (COLOR_0 có thể là vec4/
+    // float/uint tuỳ exporter; trộn kiểu trong một merge sẽ vỡ) — AO 8-bit đủ.
+    const srcCol=g.attributes.color,colArr=new Uint8Array(nv*3);
+    if(srcCol)for(let i=0;i<nv;i++){
+      colArr[i*3]=Math.round(clamp(srcCol.getX(i),0,1)*255);
+      colArr[i*3+1]=Math.round(clamp(srcCol.getY(i),0,1)*255);
+      colArr[i*3+2]=Math.round(clamp(srcCol.getZ(i),0,1)*255);
+    }else colArr.fill(255);
+    g.setAttribute("color",new THREE.BufferAttribute(colArr,3,true));
     const key=matGroupKey(node.material);
     if(!byMat.has(key))byMat.set(key,{mat:node.material,geos:[]});
     byMat.get(key).geos.push(g);
@@ -3790,13 +3859,13 @@ function buildTankTemplate(gltfScene,cls){
   /* Vật liệu Blender + texture bề mặt (sơn mòn, đinh tán, camo, mắt xích). */
   hull.traverse(o=>{if(o.isMesh){
     const n=(o.material.name||"").toLowerCase();
-    o.material.envMapIntensity=/optics|headlight/.test(n)?1.4:/accent|steel/.test(n)?0.8:0.5;
+    o.material.envMapIntensity=/optics|headlight/.test(n)?1.4:/accent|steel/.test(n)?0.8:0.65;
   }});
   // enemy-tinted material variants
   const enemyMats=new Map();
   hull.traverse(o=>{
     if(o.isMesh&&!enemyMats.has(o.material)){
-      const m=o.material.clone();
+      const m=o.material.clone();applySurfaceDetail(m); // clone mất onBeforeCompile
       if(m.color){m.color=new THREE.Color(
         clamp(m.color.r*1.35+0.03,0,1),clamp(m.color.g*0.62,0,1),clamp(m.color.b*0.55,0,1));}
       enemyMats.set(o.material,m);
@@ -5160,7 +5229,8 @@ function buildMap(mapDef){
         if(o.isMesh){
           o.castShadow=true;o.receiveShadow=true;
           if(tint!==undefined&&/container_body|concrete/.test(o.material.name||"")){
-            o.material=o.material.clone();o.material.color.setHex(tint);
+            o.material=o.material.clone();applySurfaceDetail(o.material);
+            o.material.color.setHex(tint);
           }
         }
       });
@@ -6988,6 +7058,8 @@ function cloneTrackMats(hull){
       const m=o.material.clone();
       if(m.map){m.map=m.map.clone();m.map.needsUpdate=true;}
       if(m.bumpMap){m.bumpMap=m.bumpMap.clone();m.bumpMap.needsUpdate=true;}
+      if(m.roughnessMap){m.roughnessMap=m.roughnessMap.clone();m.roughnessMap.needsUpdate=true;}
+      applySurfaceDetail(m); // clone mất onBeforeCompile, không thì xích bóng gương
       o.material=m;mats.push(m);
     }});
   return mats;
@@ -6998,6 +7070,7 @@ function scrollTracks(mats,dist){
     const off=(m.map?m.map.offset.y:0)+dist;
     if(m.map)m.map.offset.y=off;
     if(m.bumpMap)m.bumpMap.offset.y=off;
+    if(m.roughnessMap)m.roughnessMap.offset.y=off;
   }
 }
 let premRingGeo=null;
@@ -7077,7 +7150,7 @@ function createTank(team,def,name,isPlayer,x,z,heading){
     heatMats=[];
     parts.gun.traverse(o=>{
       if(o.isMesh&&o.material){
-        o.material=o.material.clone();
+        o.material=o.material.clone();applySurfaceDetail(o.material);
         if(o.material.emissive){o.material.emissive.setHex(0xff4400);
           o.material.emissiveIntensity=0;}
         heatMats.push(o.material);
@@ -16278,7 +16351,8 @@ function fxApplyCamoHull(hull,camo){
     if(!o.isMesh||!o.material||!o.material.name)return;
     const n=o.material.name;
     if(!/(body|camo|accent)/.test(n))return;
-    if(!o.userData.fxCamoMat){o.material=o.material.clone();o.userData.fxCamoMat=true;}
+    if(!o.userData.fxCamoMat){o.material=o.material.clone();
+      applySurfaceDetail(o.material);o.userData.fxCamoMat=true;}
     if(/accent/.test(n))o.material.color.setHex(camo.col2);
     else if(/camo/.test(n))o.material.color.setHex(camo.col).multiplyScalar(0.66);
     else o.material.color.setHex(camo.col);
