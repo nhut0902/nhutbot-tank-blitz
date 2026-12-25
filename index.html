@@ -1936,7 +1936,17 @@
     html.tv-mode .tcard .mini,html.tv-mode .tcard .nat{display:none}
   }
 </style>
-</head>
+<style>
+#hud #minimap{border-radius:50%!important;border:3px solid rgba(240,220,170,.85)!important;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#compass{position:absolute;top:calc(env(safe-area-inset-top,0px) + 122px);left:50%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none;z-index:5}
+#compassStrip{font-size:13px;letter-spacing:2px;opacity:.92;white-space:nowrap;overflow:hidden;max-width:46vw}
+#mapTitle{font-family:Georgia,serif;font-size:clamp(18px,3.4vw,30px);font-weight:600;color:#fff8ea}
+#storyBar{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:12px;transform:none;display:flex;gap:2px;background:rgba(28,24,18,.72);border:1.5px solid rgba(223,192,124,.8);border-radius:14px;padding:5px 8px;color:#e8dcc0;font-size:12.5px;z-index:5;pointer-events:none;white-space:nowrap}
+#storyBar span{padding:3px 9px;border-radius:9px}
+#storyBar .sbOn{background:rgba(223,192,124,.28);color:#ffe9b8}
+html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
+@media(max-width:640px){#storyBar{display:none}#mapTitle{font-size:17px}}
+</style></head>
 <body>
 <div id="gl"></div>
 <div id="film"></div>
@@ -2203,7 +2213,7 @@
     </div>
     <div id="envBar" class="hidden"></div>
   </div>
-  <div id="announce"></div>
+  <div id="compass"><div id="compassStrip">W&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;NW&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;<b>N</b>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;NE&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;E&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;SE&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;S&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;SW</div><div id="mapTitle">Hazara Highlands</div></div><div id="announce"></div>
   <div id="killfeed"></div>
   <div class="roster" id="rosterAlly"><h3>ĐỘI TA</h3><div id="rowsAlly"></div></div>
   <div id="minimapWrap"><canvas id="minimap" width="264" height="264"></canvas></div>
@@ -2253,7 +2263,7 @@
     <button class="ghostbtn" id="btnLeaveBattle"><img class="btnIcon" src="assets/icons/hangar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">Về garage</span></button>
   </div>
 
-  <div id="playerBar">
+  <div id="storyBar"><span class="sbOn">Story Mode</span><span>Today</span><span>Plant</span><span>Airbnb</span><span>Unmute</span></div><div id="playerBar">
     <div id="playerHpTxt">— / —</div>
     <div id="playerHpBar"><div id="playerHpFill"></div></div>
     <div id="reloadTxt">SẴN SÀNG BẮN</div>
@@ -2746,6 +2756,13 @@ const MAPS=[
   propTint:null,propTintAmt:0,mtn:0x6a7a72,snowCaps:false,cloud:0.35,minimap:"rgba(74,82,84,.94)",seed:2026,
   counts:{wall:3,rock:3,crate:4,barrel:4,tree:2},border:"house",
   sw:"linear-gradient(180deg,#8fb4cc 0 34%,#b8c4c2 34% 55%,#6f7268 55% 100%)"},
+ {id:"hazara",name:"Hazara Highlands",tag:"THÁC NƯỚC · NÚI TUYẾT · ADDON",
+  desc:"Cao nguyên Hazara như ảnh mẫu: thác nước hai tầng đổ xuống hồ, núi tuyết, cây thu cam + thông xanh, cỏ hoa, nhà nhỏ mái xanh. Tank thay nhân vật, vẫn lái/bắn thật.",
+  sky:0x9fc8e8,fog:0xcfe0e2,fogNear:140,fogFar:520,sun:0xfff3d8,sunI:2.9,hemiSky:0xcfe4f2,hemiGnd:0x5f7a3e,
+  ground:["#5d8a3e","#54803a","#679447","#4d7534","#71a04e","#628a42"],road:0x8a7a56,accent:0xe07a2e,
+  propTint:null,propTintAmt:0,mtn:0x7a8a96,snowCaps:true,cloud:0.45,minimap:"rgba(52,96,52,.94)",seed:777,
+  counts:{house:3,wall:3,rock:8,crate:2,barrel:2,tree:18},border:"tree",
+  sw:"linear-gradient(180deg,#9fc8e8 0 34%,#eef4f6 34% 48%,#5d8a3e 48% 100%)"},
  {id:"forest",name:"Rừng Sâu Đồi Xanh",desc:"Đồi rừng dày đặc, suối cắt chéo, đường mòn ngoằn ngoèo, sương mù giăng. Tăng nhẹ luồn lách, phục kích khắp nơi.",
   sky:0x6d8a96,fog:0x8ba294,fogNear:70,fogFar:270,sun:0xeaf2d0,sunI:2.2,hemiSky:0xa4bcb0,hemiGnd:0x3c5230,
   ground:["#3d4b30","#35422a","#455337","#2f3c25","#4c5a3d","#414b33"],road:0x5c4c36,accent:0x7d9c52,
@@ -2772,6 +2789,8 @@ const MAP_FX={
  citypro:{zen:0x4a86c0,hor:0xd8e4e2,exposure:1.1,dust:0xa8a294,ambient:"dust",
    groundKind:"asphaltGround",roadKind:"asphaltRoad",hillAmp:0.35,grass:80,bushes:12,
    sunOff:[80,110,45]},
+ hazara:{zen:0x5f9fd0,hor:0xe8f0e8,exposure:1.16,dust:0xb8c888,ambient:"pollen",
+   groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:2.4,grass:2200,bushes:120,sunOff:[70,120,50]},
  forest:{zen:0x4d84a8,hor:0xc2d8c4,exposure:1.1,dust:0x6d7f4a,ambient:"leaves",
    groundKind:"forestGround",roadKind:"dirtRoad",hillAmp:2.5,grass:1200,bushes:92,sunOff:[55,106,35]},
  port:{zen:0x4784bc,hor:0xcfe2e4,exposure:1.1,dust:0x9aa096,ambient:"spray",sea:"east",
@@ -4596,6 +4615,7 @@ function buildMap(mapDef){
           [-215,-98,215,-98,11],[-215,0,215,0,12],[-215,98,215,98,11]],
     citypro:[[-98,-215,-98,215,11],[0,-215,0,215,13],[98,-215,98,215,11],
           [-215,-98,215,-98,11],[-215,0,215,0,13],[-215,98,215,98,11]],
+    hazara:[[0,-215,0,215,11],[-215,30,215,30,9],[-160,170,60,40,8]],
     forest:[[-42,215,-74,82,9],[-74,82,18,2,9],[18,2,72,-92,9],[72,-92,28,-215,9],
             [-215,44,215,-34,8]],
     port:[[152,-215,152,215,13],[0,-215,0,215,11],[-122,-215,-122,215,9],
@@ -4658,6 +4678,9 @@ function buildMap(mapDef){
   }else if(L==="berlin"){
     hills.push({x:-128,z:64,r:52,h:1.5});      // vườn Tiergarten hơi cao
     dip(96,-215,215,-96,24,1.4);               // sông Spree góc đông-bắc
+  }else if(L==="hazara"){
+    ridge(-170,-190,-120,190,46,5.6,28);ridge(170,-190,120,190,46,5.6,28);
+    dip(-215,92,215,92,20,1.2);
   }else if(L==="forest"){
     ridge(-190,120,-40,-60,48,5.4,30);ridge(60,190,190,-40,48,5.8,30);
     ridge(-60,-190,140,-150,42,4.6,30);
@@ -4681,6 +4704,7 @@ function buildMap(mapDef){
       snow:[[-132,48,9.4,66],[106,134,7.4,58]],
       city:[[148,50,5.4,52],[-50,148,4.8,48]],
       citypro:[[160,60,5.0,50],[-60,160,4.6,48]],
+      hazara:[[-118,90,9.6,66],[98,140,7.8,58]],
       forest:[[-118,90,10.2,68],[98,140,8.2,58]],
       port:[[46,154,5.6,54],[-84,150,5.2,52]],
       stalingrad:[[-128,120,6.4,56],[-88,8,0,52]],
@@ -5820,6 +5844,72 @@ function buildMap(mapDef){
     MD(lamp,9,-24,Math.PI);
     MD(lamp,-24,9,-Math.PI/2);
     MD(billboard,68,-12,-0.35);
+  }else if(L==="hazara"){
+    sign("Hazara","HIGHLANDS",13,-26,Math.PI);
+    const hz=placeDecor("hazara",-55,-95,0,2.6); if(hz)hz.position.y=0.1;
+    const ap=placeDecor("addon-props",55,70,0.6,1.6); if(ap&&isLiteDevice())ap.visible=false;
+    // hồ phản chiếu + thác động (plane trong suốt cuộn UV qua mapFx.spinners)
+    puddle(-70,92,90,34,0,makeWaterMat(0x2e7fa8,3,2));
+    puddle(70,-92,80,30,0,makeWaterMat(0x2e7fa8,3,2));
+    for(const [wx,wz,wr] of [[-38,-118,0],[38,118,Math.PI]]){
+      const wm=new THREE.Mesh(new THREE.PlaneGeometry(16,34,1,8),
+        new THREE.MeshBasicMaterial({color:0xdff4ff,transparent:true,opacity:0.72,side:THREE.DoubleSide,depthWrite:false}));
+      wm.position.set(wx,17,wz);wm.rotation.y=wr;add(wm);track(wm.geometry,wm.material);
+      wm.userData.waterfall=true;mapFx.spinners.push(wm);
+      const foam=new THREE.Mesh(new THREE.CircleGeometry(11,20),
+        new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false}));
+      foam.rotation.x=-Math.PI/2;foam.position.set(wx,0.35,wz+(wr?10:-10));add(foam);track(foam.geometry,foam.material);
+    }
+    // cây thu cam + thông xanh chi tiết (instanced tán icosahedron nhiều lớp màu)
+    {
+      const lite=isLiteDevice(),N=lite?40:(isStrongPhone()?220:140);
+      const trunkG=new THREE.CylinderGeometry(0.22,0.38,3.4,6);
+      const canG=new THREE.IcosahedronGeometry(2.2,2);
+      const trunkM=new THREE.MeshStandardMaterial({color:0x5a4030,roughness:1});
+      const canM=new THREE.MeshStandardMaterial({roughness:1,flatShading:false});
+      const trunks=new THREE.InstancedMesh(trunkG,trunkM,N);
+      const cans=new THREE.InstancedMesh(canG,canM,N*2);
+      const d=new THREE.Object3D(),col=new THREE.Color();let ci=0;
+      for(let i=0;i<N;i++){
+        const x=(rng()*2-1)*190,z=(rng()*2-1)*190;
+        if(Math.abs(x)<16||Math.abs(z-30)<12)continue;
+        const sc=0.9+rng()*1.1,gy=groundHeightAt(x,z);
+        d.position.set(x,gy+1.7*sc,z);d.scale.setScalar(sc);d.rotation.set(0,rng()*6.28,0);d.updateMatrix();
+        trunks.setMatrixAt(i,d.matrix);
+        const autumn=rng()<0.55;
+        for(let k=0;k<2;k++){
+          d.position.set(x+(rng()-0.5)*1.6,gy+(4.2+k*1.7)*sc,z+(rng()-0.5)*1.6);
+          d.scale.setScalar(sc*(1-k*0.28));d.updateMatrix();
+          cans.setMatrixAt(ci,d.matrix);
+          col.set(autumn?[0xe08a4a,0xeda05a,0xd97a52,0xf0bc72][i%4]:[0x4a8a52,0x5a9a5e,0x3e7a4a][i%3]);
+          cans.setColorAt(ci,col);ci++;
+        }
+      }
+      cans.count=ci;trunks.castShadow=cans.castShadow=!lite;
+      add(trunks);add(cans);track(trunkG,canG,trunkM,canM);
+      if(lite)mapFx.liteHide.push(cans);
+    }
+    // cỏ + hoa instanced
+    {
+      const lite=isLiteDevice(),N=lite?300:(isStrongPhone()?2600:1500);
+      const gGeo=new THREE.ConeGeometry(0.32,1.1,5);
+      const gMat=new THREE.MeshStandardMaterial({roughness:1,flatShading:false});
+      const grass=new THREE.InstancedMesh(gGeo,gMat,N);
+      const d=new THREE.Object3D(),col=new THREE.Color();
+      for(let i=0;i<N;i++){
+        const x=(rng()*2-1)*200,z=(rng()*2-1)*200;
+        d.position.set(x,groundHeightAt(x,z)+0.5,z);
+        d.scale.setScalar(0.7+rng()*1.3);d.rotation.set((rng()-0.5)*0.3,rng()*6.28,(rng()-0.5)*0.3);d.updateMatrix();
+        grass.setMatrixAt(i,d.matrix);
+        col.set(rng()<0.16?[0xffffff,0xf2c84a,0xe88ab0,0xb088e0][i%4]:[0x5d9440,0x6da34a,0x4d8438][i%3]);
+        grass.setColorAt(i,col);
+      }
+      add(grass);track(gGeo,gMat);mapFx.liteHide.push(grass);
+    }
+    for(const [x,z,r] of [[-60,-60,0.4],[64,-74,-0.3],[-64,74,2.8],[60,62,3.4]])
+      MP("house",x,z,r,1,7.4,7.2,0x2e7a72,0.3);
+    for(const [x,z,s] of [[-30,-40,1.7],[34,-52,1.9],[-36,48,1.8],[28,66,1.5],[90,10,2],[-92,-8,2]])
+      MP("rock",x,z,rng()*TAU,s,4.2,4,0x8a9296,0.25);
   }else if(L==="forest"){
     sign("RỪNG SÂU","SUỐI · SƯƠNG MÙ",13,-26,Math.PI);
     for(let i=0;i<11;i++){ // suối cắt chéo rừng
@@ -6625,7 +6715,8 @@ function updateMapFx(dt,t){
     if(s.userData&&s.userData.ship){
       s.position.y=0.2+Math.sin(t*0.00055)*0.22;
       s.rotation.z=Math.sin(t*0.00042)*0.008;
-    }else s.rotation.z+=dt*0.55;
+    }else if(s.userData&&s.userData.waterfall){s.material.opacity=0.62+Math.sin(t*0.007+s.position.x)*0.12;s.scale.y=1+Math.sin(t*0.0031)*0.02;}
+    else s.rotation.z+=dt*0.55;
   }
   if(mapFx.beam)mapFx.beam.material.opacity=0.1+Math.sin(t*0.0032)*0.045;
   const amb=mapFx.ambient;
@@ -13895,7 +13986,7 @@ function updateCamera(dt){
   camera.position.copy(camPos);
   if(G.shake>0.001){
     // trauma shake: smooth high-frequency sway, amplitude squared
-    const tS=performance.now()*0.001,amp=G.shake*G.shake*3.4;
+    const tS=performance.now()*0.001,amp=G.shake*G.shake*3.4+(isLiteDevice()?0:0.012);
     camera.position.x+=Math.sin(tS*61.7)*amp;
     camera.position.y+=Math.sin(tS*53.3+1.7)*amp*0.8;
     camera.position.z+=Math.cos(tS*47.9)*amp*0.6;
@@ -15977,7 +16068,7 @@ async function boot(){
     const DECOR_FILES=["fence","sandbag","barricade","lamp","log","haybale","cactus","palm",
       "container","windmill","windmill-blades","crane","billboard","snowman","bush","grass",
       "church","ship","building","city-pro","soldier-body","soldier-leg-l","soldier-leg-r",
-      "soldier-rifle","rocket","bridge","bridge-broken","mine","depot"];
+      "soldier-rifle","addon-props","hazara","rocket","bridge","bridge-broken","mine","depot"];
     for(const key of DECOR_FILES){
       if(decorTemplates[key])continue;
       jobs.push(async()=>{
@@ -17382,6 +17473,7 @@ function fxArtyStrike(x,z,owner){
   }
 }
 function fxUpdate(dt){
+  try{const pl=G.player;if(pl){const hd=((pl.heading*180/Math.PI)%360+360)%360;const cs=document.getElementById("compassStrip");if(cs)cs.style.transform="translateX("+(-hd*0.55)+"px)";const mt=document.getElementById("mapTitle");if(mt&&currentMap)mt.textContent=currentMap.name;}}catch(e){}
   const st=G.fx;if(!st||G.state!=="battle")return;
   // mưa/tuyết/cát bám theo người chơi
   if(st.precip&&G.player){
