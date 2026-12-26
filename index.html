@@ -23151,5 +23151,161 @@ window.__customEditor={open:openEditor,store:()=>store,curMap:()=>curMap,
 animate();
 boot();
 </script>
+
+<style id="menuDragFix">
+/* Vuốt thanh menu trên điện thoại (27/12): #garage pointer-events:none nên
+   #sideMenu phải bật lại auto; kéo tay thủ công bằng JS, không dựa cuộn native */
+@media (max-width:760px){
+ #sideMenu{pointer-events:auto!important;touch-action:none!important;
+   padding:4px 46px!important;scroll-behavior:auto!important;cursor:grab}
+ #sideMenu .menuBtn{touch-action:none!important;white-space:nowrap!important}
+ #sideMenu .menuBtn img,#sideMenu .menuBtn span{pointer-events:none!important}
+ #sideMenu.dragging{cursor:grabbing}
+ #sideMenu.dragging .menuBtn{pointer-events:none!important}
+ .menuArrow{position:absolute;top:calc(env(safe-area-inset-top,0px) + 104px);
+   width:38px;height:48px;z-index:8;pointer-events:auto;touch-action:none;
+   border:1px solid var(--line);border-radius:12px;background:rgba(13,18,25,.92);
+   color:#ffd23e;display:flex;align-items:center;justify-content:center;
+   box-shadow:0 6px 18px rgba(0,0,0,.5);padding:0}
+ .menuArrow:before{content:"";width:11px;height:11px;
+   border-top:3.5px solid currentColor;border-right:3.5px solid currentColor}
+ #menuArrowL{left:4px}#menuArrowL:before{transform:rotate(-135deg);margin-left:5px}
+ #menuArrowR{right:4px}#menuArrowR:before{transform:rotate(45deg);margin-right:5px}
+ .menuArrow.dim{opacity:.28}
+ .menuArrow.hiddenArrow{display:none!important}
+}
+@media (min-width:761px){.menuArrow{display:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+var menu=document.getElementById("sideMenu");
+var garage=document.getElementById("garage");
+if(!menu||!garage)return;
+function mkArrow(id,label){
+  var b=document.createElement("button");
+  b.id=id;b.className="menuArrow";b.type="button";
+  b.setAttribute("aria-label",label);garage.appendChild(b);return b;
+}
+var arrowL=mkArrow("menuArrowL","Cuộn menu sang trái");
+var arrowR=mkArrow("menuArrowR","Cuộn menu sang phải");
+function maxScroll(){return Math.max(0,menu.scrollWidth-menu.clientWidth);}
+function refreshArrows(){
+  var m=maxScroll(),x=menu.scrollLeft;
+  var noOverflow=m<=4;
+  arrowL.classList.toggle("hiddenArrow",noOverflow);
+  arrowR.classList.toggle("hiddenArrow",noOverflow);
+  arrowL.classList.toggle("dim",x<=2);
+  arrowR.classList.toggle("dim",x>=m-2);
+}
+menu.addEventListener("scroll",refreshArrows,{passive:true});
+window.addEventListener("resize",refreshArrows);
+setInterval(refreshArrows,1200);refreshArrows();
+
+/* mũi tên: chạm = cuộn 1 đoạn, giữ = cuộn liên tục */
+function bindArrow(btn,dir){
+  var timer=null,raf=null;
+  function step(){menu.scrollLeft+=dir*14;raf=requestAnimationFrame(step);}
+  function stop(){if(timer){clearTimeout(timer);timer=null;}
+    if(raf){cancelAnimationFrame(raf);raf=null;}}
+  btn.addEventListener("pointerdown",function(e){
+    e.preventDefault();e.stopPropagation();
+    var from=menu.scrollLeft,to=Math.max(0,Math.min(maxScroll(),from+dir*230)),t0=performance.now();
+    (function tween(){var k=Math.min(1,(performance.now()-t0)/220);
+      menu.scrollLeft=from+(to-from)*(1-Math.pow(1-k,3));
+      if(k<1)requestAnimationFrame(tween);refreshArrows();})();
+    timer=setTimeout(step,380);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(t){
+    btn.addEventListener(t,stop);});
+  btn.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();});
+}
+bindArrow(arrowL,-1);bindArrow(arrowR,1);
+
+/* kéo vuốt thủ công: pointer + touch fallback, quán tính, chặn click sau kéo */
+var drag=null,momentumRaf=null,suppressClickUntil=0;
+function stopMomentum(){if(momentumRaf){cancelAnimationFrame(momentumRaf);momentumRaf=null;}}
+function startDrag(x,id){
+  stopMomentum();
+  drag={id:id,startX:x,lastX:x,lastT:performance.now(),
+        startScroll:menu.scrollLeft,vel:0,moved:false};
+}
+function moveDrag(x){
+  if(!drag)return;
+  var dx=x-drag.startX;
+  if(!drag.moved&&Math.abs(dx)>7){
+    drag.moved=true;menu.classList.add("dragging");
+  }
+  if(drag.moved){
+    menu.scrollLeft=drag.startScroll-dx;
+    var now=performance.now(),dt=Math.max(1,now-drag.lastT);
+    drag.vel=(drag.lastX-x)/dt*16; /* px/frame, dương = cuộn phải */
+    drag.lastX=x;drag.lastT=now;
+  }
+}
+function endDrag(){
+  if(!drag)return;
+  var wasMoved=drag.moved,vel=drag.vel;
+  drag=null;menu.classList.remove("dragging");
+  if(wasMoved){
+    suppressClickUntil=Date.now()+350;
+    if(Math.abs(vel)>1.2){
+      var v=Math.max(-42,Math.min(42,vel));
+      var tick=function(){
+        menu.scrollLeft+=v;v*=0.94;
+        if(Math.abs(v)>0.4&&menu.scrollLeft>0&&menu.scrollLeft<maxScroll())
+          momentumRaf=requestAnimationFrame(tick);
+        else momentumRaf=null;
+        refreshArrows();
+      };
+      momentumRaf=requestAnimationFrame(tick);
+    }
+  }
+  refreshArrows();
+}
+menu.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  startDrag(e.clientX,e.pointerId);
+});
+menu.addEventListener("pointermove",function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.moved||Math.abs(e.clientX-drag.startX)>7){
+    e.preventDefault();
+    try{menu.setPointerCapture(e.pointerId);}catch(err){}
+  }
+  moveDrag(e.clientX);
+});
+["pointerup","pointercancel"].forEach(function(t){
+  menu.addEventListener(t,function(e){
+    if(drag&&e.pointerId===drag.id)endDrag();
+  });
+});
+/* fallback cảm ứng cho trình duyệt không có Pointer Events */
+if(!window.PointerEvent){
+  menu.addEventListener("touchstart",function(e){
+    startDrag(e.touches[0].clientX,"touch");
+  },{passive:true});
+  menu.addEventListener("touchmove",function(e){
+    if(drag&&Math.abs(e.touches[0].clientX-drag.startX)>7)e.preventDefault();
+    moveDrag(e.touches[0].clientX);
+  },{passive:false});
+  menu.addEventListener("touchend",endDrag);
+  menu.addEventListener("touchcancel",endDrag);
+}
+/* chặn click nút menu ngay sau khi kéo vuốt */
+menu.addEventListener("click",function(e){
+  if(Date.now()<suppressClickUntil){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  }
+},true);
+/* cuộn chuột ngang trên laptop hẹp */
+menu.addEventListener("wheel",function(e){
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&maxScroll()>0){
+    e.preventDefault();menu.scrollLeft+=e.deltaY;
+  }
+},{passive:false});
+window.__menuDrag={menu:menu,refreshArrows:refreshArrows,maxScroll:maxScroll};
+})();
+</script>
 </body>
 </html>
