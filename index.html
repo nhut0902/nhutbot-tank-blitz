@@ -2912,64 +2912,64 @@ function randomTankOfClass(cls,excludeIds){
 const MAPS=[
  {id:"village",name:"Làng Quê",desc:"Làng quê ruộng ô bàn cờ, sông nhỏ bờ tây có cầu gỗ, nhà thờ + cối xay gió. Đánh vòng qua ruộng hay giữ ngã ba đều được.",
   sky:0x8fc3e8,fog:0xd4e4dc,fogNear:140,fogFar:500,sun:0xffeec9,sunI:2.65,hemiSky:0xd2e6f2,hemiGnd:0x6d8a48,
-  ground:["#63904a","#578443","#6f9c52","#4f7a3c","#7aa85c","#6d9450"],road:0x6b5d45,accent:0xc98a34,
-  propTint:null,propTintAmt:0,mtn:0x5d7263,snowCaps:true,cloud:0.5,minimap:"rgba(38,48,24,.92)",seed:11,
+  ground:["#4e9c38","#8fbf3a","#d8b84a","#3f8a44","#a8cc54","#6aa83e"],road:0x8a6a42,accent:0xe08a28,
+  propTint:0x7ab84a,propTintAmt:0.28,mtn:0x4a7a58,snowCaps:false,cloud:0.35,minimap:"rgba(38,80,24,.92)",seed:11,
   sw:"linear-gradient(180deg,#85afcc 0 42%,#505a3c 42% 100%)"},
  {id:"kursk",name:"Kursk – Prokhorovka 1943",tag:"MAP THẬT · 12/7/1943",
   desc:"Chiến trường thật 12/7/1943: thảo nguyên lúa mì, đường sắt Prokhorovka, sông Psel, hào chống tăng, xác xe cháy. Tiger đấu T-34 ở đây!",
   sky:0x93c2e4,fog:0xd8e2d2,fogNear:135,fogFar:510,sun:0xffeabd,sunI:2.7,hemiSky:0xd4e4ee,hemiGnd:0x7d8a4c,
-  ground:["#74904e","#688646","#809a58","#5e7c40","#8aa260","#7d9454"],road:0x77684a,accent:0xc98a34,
-  propTint:null,propTintAmt:0,mtn:0x5d7263,snowCaps:false,cloud:0.42,minimap:"rgba(66,72,34,.94)",seed:1943,
+  ground:["#c8a83e","#b89434","#dcc05a","#a8842e","#e4cc72","#c09c3c"],road:0x6e5a3a,accent:0xb85a28,
+  propTint:0xc8a84a,propTintAmt:0.32,mtn:0x7a7a52,snowCaps:false,cloud:0.25,minimap:"rgba(120,96,28,.94)",seed:1943,
   border:"tree",
   sw:"linear-gradient(180deg,#92b3ce 0 34%,#a79154 34% 62%,#505a3c 62% 100%)"},
  {id:"desert",name:"Sa Mạc Nắng Gắt",desc:"Cồn cát chạy chéo thành sống dune, hẻm đá, ốc đảo có hồ nước + chà là. Ít chỗ nấp, tầm nhìn xa — pháo dài lên ngôi.",
   sky:0x9fd0ee,fog:0xe8d9b4,fogNear:120,fogFar:460,sun:0xfff0cc,sunI:2.9,hemiSky:0xf0e2c2,hemiGnd:0xa8895c,
-  ground:["#c9ab76","#bfa06e","#d4b884","#b08f5e","#cdb07e","#a98a5c"],road:0xa8895a,accent:0xc46a28,
+  ground:["#e0a84e","#d1943a","#eec06a","#c07c2e","#e8b45c","#b8722c"],road:0xa8895a,accent:0xc46a28,
   propTint:0xa8905e,propTintAmt:0.45,mtn:0xb08a5e,snowCaps:false,cloud:0.22,minimap:"rgba(120,92,48,.94)",seed:23,
   counts:{house:3,wall:5,rock:9,crate:3,barrel:3,tree:2},dunes:14,border:"rock",
   sw:"linear-gradient(180deg,#b9cad0 0 40%,#b7a074 40% 100%)"},
  {id:"snow",name:"Đồng Tuyết Trắng",desc:"Đồng tuyết, hồ băng lớn, rừng thông phủ tuyết, nhà gỗ. Sương lạnh làm tầm nhìn ngắn lại.",
   sky:0xa8cfee,fog:0xe2ecf2,fogNear:95,fogFar:420,sun:0xfff3da,sunI:2.5,hemiSky:0xdcecf6,hemiGnd:0x9db4c2,
-  ground:["#c6d2db","#bbcad4","#cedbe3","#b2c1cc","#c8d5de","#a7b8c3"],road:0x9fb4c2,accent:0x5d84a6,
+  ground:["#eef4fa","#dceaf4","#f6fafc","#c8dcec","#e4f0f8","#bcd4e8"],road:0x9fb4c2,accent:0x5d84a6,
   propTint:0xc8d2d8,propTintAmt:0.38,mtn:0x8fa8ba,snowCaps:true,cloud:0.65,minimap:"rgba(120,145,165,.94)",seed:37,
   counts:{house:4,wall:4,rock:6,crate:3,barrel:2,tree:11},border:"tree",
   sw:"linear-gradient(180deg,#b7ccdd 0 42%,#d1dce6 42% 100%)"},
  {id:"city",name:"Thành Phố Đổ Nát",desc:"Lưới phố vuông vức, nhà cao tầng, đống đổ nát chắn đại lộ. Cận chiến góc phố, tăng nặng là vua.",
   sky:0x9fc6e6,fog:0xe0d2ba,fogNear:105,fogFar:450,sun:0xffe4ba,sunI:2.55,hemiSky:0xdccdb2,hemiGnd:0x7a6e5c,
-  ground:["#7d7a72","#726f68","#88847c","#66635c","#8f8b82","#76726a"],road:0x3e3c38,accent:0xc98a34,
-  propTint:0x8a7a68,propTintAmt:0.35,mtn:0x6a6258,snowCaps:false,cloud:0.4,minimap:"rgba(70,66,58,.94)",seed:41,
+  ground:["#6a5a4a","#5c4c3e","#7a6852","#4e4034","#86745e","#635244"],road:0x35302c,accent:0xd86a28,
+  propTint:0x9a6a4a,propTintAmt:0.45,mtn:0x6a6258,snowCaps:false,cloud:0.4,minimap:"rgba(70,66,58,.94)",seed:41,
   counts:{wall:7,rock:7,crate:5,barrel:5,tree:2},cityBlocks:true,extraRoads:true,border:"rock",
   sw:"linear-gradient(180deg,#bda083 0 42%,#53504c 42% 100%)"},
  {id:"citypro",name:"Thành Phố Hiện Đại",tag:"CITY_PRO · BLENDER",
   desc:"Thành phố thật dựng bằng CITY_PRO trong Blender: nhà chọc trời kính, chung cư, phố cổ, nhà nhỏ, đèn đường, cây xanh. Cận chiến từng góc phố, quảng trường giữa map là cứ điểm.",
   sky:0x84bfe9,fog:0xdceae6,fogNear:130,fogFar:520,sun:0xffeec9,sunI:2.7,hemiSky:0xd6e8f2,hemiGnd:0x7d8a66,
-  ground:["#7a7d74","#6f7268","#85887c","#66685f","#8d8f82","#75776c"],road:0x3a3c3e,accent:0x2e7fa8,
-  propTint:null,propTintAmt:0,mtn:0x6a7a72,snowCaps:false,cloud:0.35,minimap:"rgba(74,82,84,.94)",seed:2026,
+  ground:["#5a6e7a","#4c606c","#687e8a","#40525e","#748a96","#546a76"],road:0x2c343a,accent:0x28b8e0,
+  propTint:0x6ab8d8,propTintAmt:0.22,mtn:0x6a7a72,snowCaps:false,cloud:0.35,minimap:"rgba(74,82,84,.94)",seed:2026,
   counts:{wall:3,rock:3,crate:4,barrel:4,tree:2},border:"house",
   sw:"linear-gradient(180deg,#8fb4cc 0 34%,#b8c4c2 34% 55%,#6f7268 55% 100%)"},
  {id:"hazara",name:"Hazara Highlands",tag:"THÁC NƯỚC · NÚI TUYẾT · ADDON",
   desc:"Cao nguyên Hazara như ảnh mẫu: thác nước hai tầng đổ xuống hồ, núi tuyết, cây thu cam + thông xanh, cỏ hoa, nhà nhỏ mái xanh. Tank thay nhân vật, vẫn lái/bắn thật.",
   sky:0x8fc7ee,fog:0xd9e9e4,fogNear:105,fogFar:600,sun:0xffe9c4,sunI:2.75,hemiSky:0xd8ecf7,hemiGnd:0x6f9450,
-  ground:["#6da34a","#619544","#7ab154","#578a3e","#86ba5e","#6a9c4c"],road:0x9a8a64,accent:0xe07a2e,
-  propTint:null,propTintAmt:0,mtn:0x8aa2b2,snowCaps:true,cloud:0.5,minimap:"rgba(52,96,52,.94)",seed:777,
+  ground:["#3e9c6a","#e07a2e","#54b478","#c85a28","#6ac48a","#d88a3a"],road:0x8a7a5c,accent:0xff7a28,
+  propTint:0xe08a3a,propTintAmt:0.3,mtn:0x8aa2b2,snowCaps:true,cloud:0.5,minimap:"rgba(52,96,52,.94)",seed:777,
   counts:{house:2,wall:2,rock:5,crate:1,barrel:1,tree:8},border:"tree",
   sw:"linear-gradient(180deg,#9fc8e8 0 34%,#eef4f6 34% 48%,#5d8a3e 48% 100%)"},
  {id:"forest",name:"Rừng Sâu Đồi Xanh",desc:"Đồi rừng dày đặc, suối cắt chéo, đường mòn ngoằn ngoèo, sương mù giăng. Tăng nhẹ luồn lách, phục kích khắp nơi.",
   sky:0x8ab8d4,fog:0xc4dcc8,fogNear:85,fogFar:400,sun:0xfff0c2,sunI:2.5,hemiSky:0xc8e0cc,hemiGnd:0x4f7040,
-  ground:["#527a42","#486e3a","#5c864c","#406334","#689254","#567e46"],road:0x5c4c36,accent:0x7d9c52,
+  ground:["#1e5c34","#174a2a","#286a3e","#123e22","#32784a","#1c5430"],road:0x5c4c36,accent:0x7d9c52,
   propTint:0x3c5a2c,propTintAmt:0.3,mtn:0x4a6a52,snowCaps:false,cloud:0.55,minimap:"rgba(30,48,26,.94)",seed:53,
   counts:{house:2,wall:3,rock:8,crate:2,barrel:2,tree:26},border:"tree",
   sw:"linear-gradient(180deg,#85a4b1 0 40%,#35422a 40% 100%)"},
  {id:"port",name:"Cảng Biển",desc:"Cảng biển thật: biển + tàu lớn + hải đăng bờ đông, cầu cảng, container xếp chồng, cần cẩu. Đường thẳng dài, bắn tỉa cực đã.",
   sky:0x84bce8,fog:0xd8e8e6,fogNear:130,fogFar:510,sun:0xffeec9,sunI:2.65,hemiSky:0xd2e6f0,hemiGnd:0x74826c,
-  ground:["#6e706d","#636662","#797b76","#5a5c57","#71746f","#646761"],road:0x4a4c48,accent:0x4d7d99,
-  propTint:0x9aa4a8,propTintAmt:0.25,mtn:0x5d7263,snowCaps:false,cloud:0.45,minimap:"rgba(62,74,78,.94)",seed:67,
+  ground:["#3e6e8a","#346078","#4a7e9a","#2c546c","#548aa6","#38667e"],road:0x2e3c44,accent:0xe04a3a,
+  propTint:0x3a9cc8,propTintAmt:0.3,mtn:0x5d7263,snowCaps:false,cloud:0.45,minimap:"rgba(62,74,78,.94)",seed:67,
   counts:{wall:4,rock:3,crate:10,barrel:8,tree:1},port:true,extraRoads:true,border:"crate",
   sw:"linear-gradient(180deg,#92bace 0 38%,#416b8e 38% 58%,#6e706d 58% 100%)"},
  {id:"mine",name:"Khu Mỏ Sắt",tag:"MỎ LỘ THIÊN · 1944",
   desc:"Mỏ sắt lộ thiên Krivoy Rog: hố mỏ terraces bậc thang sâu 13m, đường dốc switchback, băng chuyền chạy quặng, máy xúc bánh gầu, đống quặng đỏ, làng thợ mỏ + sông cầu ở vành mỏ. Cứ điểm ở đáy mỏ!",
   sky:0x8fc3e8,fog:0xd8dcc8,fogNear:125,fogFar:490,sun:0xffe9c2,sunI:2.7,hemiSky:0xd2e6f2,hemiGnd:0x8a6f4e,
-  ground:["#7d6244","#6f563c","#86684a","#634c34","#8f7350","#6b543a"],road:0x6b563c,accent:0xc46a28,
+  ground:["#a84a28","#8f3c20","#bc5c34","#7a3018","#c86a3e","#96421f"],road:0x6b563c,accent:0xc46a28,
   propTint:0x9a7a56,propTintAmt:0.3,mtn:0x77604a,snowCaps:false,cloud:0.45,minimap:"rgba(84,64,40,.94)",seed:1944,
   counts:{wall:4,rock:8,crate:4,barrel:5,tree:2},border:"rock",
   sw:"linear-gradient(180deg,#92b3ce 0 30%,#a85f34 30% 52%,#77604a 52% 76%,#4c3a28 76% 100%)"},
@@ -4935,7 +4935,7 @@ function buildMap(mapDef){
   };
   /* Kéo dài đường ra ngoài biên đấu: đường chạy tiếp qua vòng đồi cảnh
      rồi mất hút trong sương, không cụt đầu giữa đồng như bị cắt. */
-  roadLines=(ROADS[L]||ROADS.village).map(r=>{
+  roadLines=(L==="custom"?[]:(ROADS[L]||ROADS.village)).map(r=>{
     const dx=r[2]-r[0],dz=r[3]-r[1],len=Math.hypot(dx,dz)||1,ext=M.megaTerrain?238:76;
     return [r[0]-dx/len*ext,r[1]-dz/len*ext,r[2]+dx/len*ext,r[3]+dz/len*ext,r[4]];
   });
@@ -7741,6 +7741,33 @@ function buildMap(mapDef){
     mapFx.ambient={points,vel,type:M.ambient};
   }
 
+  /* --- DẤU ẤN RIÊNG TỪNG MAP: mảng màu/ sông/ hồ/ ruộng khác rõ --- */
+  {
+    const SIG={village:[0x8fbf3a,0xd8b84a,0x3a9cc8],kursk:[0xdcc05a,0xc8a83e,0x8a6a3a],
+      desert:[0xeec06a,0xc07c2e,0x2e9cc8],snow:[0xffffff,0xbcd4e8,0x7ab8e0],
+      city:[0x8a6a52,0x5c4c3e,0xd86a28],citypro:[0x3a9cc8,0x8ad4f0,0x54b478],
+      hazara:[0xe07a2e,0x2e9cc8,0x54b478],forest:[0x123e22,0x2e7a8a,0x32784a],
+      port:[0x1d6fa8,0xe04a3a,0x2e8ab8],mine:[0xc86a3e,0x7a3018,0xe09a4a],
+      combined:[0x54b478,0x3a9cc8,0xd8b84a]};
+    const cols=M.custom?null:(SIG[M.id]||SIG[L]||SIG.village);
+    const srng=seededRand((M.seed||1)*104729+7);
+    for(let i=0;cols&&i<26;i++){
+      const x=(srng()*2-1)*(MAP_R-30),z=(srng()*2-1)*(MAP_R-30);
+      if(Math.abs(x)<26&&Math.abs(z)>MAP_R-70)continue;
+      const w=34+srng()*70,d=26+srng()*54;
+      const geo=new THREE.PlaneGeometry(w,d,6,6);geo.rotateX(-Math.PI/2);
+      const pos=geo.attributes.position;
+      for(let j=0;j<pos.count;j++)
+        pos.setY(j,groundHeightAt(x+pos.getX(j),z+pos.getZ(j))+0.14);
+      geo.computeVertexNormals();
+      const mat=new THREE.MeshStandardMaterial({color:cols[i%3],roughness:1,
+        transparent:true,opacity:i%3===2?0.82:0.5,polygonOffset:true,polygonOffsetFactor:-2});
+      track(geo,mat);
+      const mesh=new THREE.Mesh(geo,mat);
+      mesh.position.set(x,0,z);mesh.rotation.y=srng()*Math.PI;
+      mesh.receiveShadow=true;add(mesh);
+    }
+  }
   /* --- flush merged decor buckets --- */
   for(const [mat,geos] of buckets){
     let merged=null;
@@ -10069,6 +10096,15 @@ function fireShell(tank,dirOverride,opts){
 }
 function damageTank(target,amount,attacker,hitPos,label){
   if(!target.alive)return;
+  /* KHÁNG CỰ tank tự tạo: đạn/nổ/lửa/EMP giảm theo % đã chỉnh */
+  if(target.cls&&target.cls.resist&&amount>0){
+    const L=String(label||"").toUpperCase(),R=target.cls.resist;
+    const kind=/EMP/.test(L)?"emp":/LỬA|CHÁY|THIÊU|PHUN/.test(L)?"fire":
+      /NỔ|VĂNG|BOM|ROCKET|MÌN|PHÁO BINH|DRONE|ATGM|TÊN LỬA/.test(L)?"expl":"bullet";
+    const pct=Math.min(90,R[kind]||0);
+    if(pct>0){amount*=1-pct/100;
+      if(target.isPlayer&&hitPos)spawnDmgNumber(hitPos,"KHÁNG "+pct+"%","bounce");}
+  }
   if(target.equip&&target.equip.spall&&label&&/NỔ|VĂNG/.test(label))amount*=0.72;
   /* KHIÊN NĂNG LƯỢNG premium: hấp thụ 38% mọi sát thương, lóe sáng xanh */
   if(target.cls.sp==="shield"&&!G.realistic&&amount>1){
@@ -10102,7 +10138,8 @@ function damageTank(target,amount,attacker,hitPos,label){
       target.fireT=Math.max(target.fireT||0,4.5); // đạn cháy: đốt xe địch
       if(target.isPlayer)showToast("XE BỊ ĐẠN CHÁY PREMIUM ĐỐT!");
     }else if(asp==="emp"){
-      target.trackT=Math.max(target.trackT||0,3.2); // EMP: liệt xích
+      const empRes=target.cls&&target.cls.resist?Math.min(90,target.cls.resist.emp||0)/100:0;
+      target.trackT=Math.max(target.trackT||0,3.2*(1-empRes)); // EMP: liệt xích (kháng EMP rút ngắn)
       if(target.reloadT>0)target.reloadT+=1.4; // kẹt nạp đạn
       if(target.clipReloadT>0)target.clipReloadT+=1.4;
       if(attacker.isPlayer&&hitPos)spawnDmgNumber(hitPos,"EMP LIỆT XE!","bounce");
@@ -15744,8 +15781,8 @@ function updateBattle(dt){
     }
     if(t.trackT>0)t.trackT-=dt*(t.equip&&t.equip.toolbox?2:1);
     /* TỰ SỬA NANO premium: hồi 7 máu/giây liên tục */
-    if(t.alive&&t.hp<t.maxHp&&((t.cls.sp==="regen"&&!G.realistic)||(t.isPlayer&&G.shop&&G.shop.nano>0))){
-      t.hp=Math.min(t.maxHp,t.hp+(t.cls.sp==="regen"&&!G.realistic?7:0)*dt+(t.isPlayer&&G.shop?2*G.shop.nano*dt:0));
+    if(t.alive&&t.hp<t.maxHp&&((t.cls.sp==="regen"&&!G.realistic)||(t.isPlayer&&G.shop&&G.shop.nano>0)||(t.cls.hpRegen>0))){
+      t.hp=Math.min(t.maxHp,t.hp+(t.cls.sp==="regen"&&!G.realistic?7:0)*dt+(t.isPlayer&&G.shop?2*G.shop.nano*dt:0)+(t.cls.hpRegen||0)*dt);
       if(t.plate&&Math.random()<dt*1.5)drawPlate(t);
       if(t.isPlayer&&Math.random()<dt*3){
         V1.copy(t.group.position);V1.x+=rand(-1.6,1.6);V1.z+=rand(-1.6,1.6);V1.y+=rand(0.8,2.2);
@@ -15754,7 +15791,8 @@ function updateBattle(dt){
     }
     if(t.alive&&t.fireT>0){
       t.fireT-=dt;
-      const burnDps=t.equip&&t.equip.extinguisher?2.5:9;
+      const burnDps=(t.equip&&t.equip.extinguisher?2.5:9)*
+        (1-(t.cls&&t.cls.resist?Math.min(90,t.cls.resist.fire||0)/100:0));
       t.hp-=burnDps*dt;
       if(Math.random()<dt*(isLiteDevice()?5:22)){
         V1.copy(t.group.position);V1.y+=1.7;
@@ -18271,10 +18309,13 @@ function fxWeatherFor(mapDef){
     const r=Math.random();
     // mặc định trời quang ban ngày là chính (~80-85%); mưa/sương/bão cát/
     // tuyết chỉ thỉnh thoảng mới gặp, muốn cố định thì chọn trong GIẢI ĐẤU
-    if(lay==="desert"||lay==="elalamein")weather=r<0.12?"sand":r<0.18?"fog":"clear";
-    else if(lay==="snow"||lay==="ardennes")weather=r<0.16?"snow":r<0.22?"fog":"clear";
-    else if(lay==="forest")weather=r<0.12?"rain":r<0.2?"fog":"clear";
-    else if(lay==="port")weather=r<0.1?"rain":r<0.17?"fog":"clear";
+    if(lay==="desert"||lay==="elalamein")weather=r<0.45?"sand":r<0.55?"fog":"clear";
+    else if(lay==="snow"||lay==="ardennes")weather=r<0.55?"snow":r<0.68?"fog":"clear";
+    else if(lay==="forest")weather=r<0.4?"rain":r<0.62?"fog":"clear";
+    else if(lay==="port")weather=r<0.32?"rain":r<0.45?"fog":"clear";
+    else if(lay==="city")weather=r<0.3?"fog":r<0.42?"rain":"clear";
+    else if(lay==="hazara")weather=r<0.22?"fog":"clear";
+    else if(lay==="mine")weather=r<0.3?"sand":"clear";
     else weather=r<0.09?"rain":r<0.15?"fog":"clear";
   }
   const night=f.night==="on"||(f.night==="auto"&&Math.random()<0.1);
@@ -22385,9 +22426,21 @@ const assetName=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t])[1];
 const assetCol=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t,"#888"])[2];
 function customMapDef(m){
   const base=MAPS.find(x=>x.id===m.theme)||MAPS[0];
+  const TH={village:{ground:["#57b83e","#8fbf3a","#d8b84a","#46a848","#a8cc54","#6ab84a"],ambient:"pollen",grass:3400},
+    forest:{ground:["#14532e","#1e6a3c","#0f4023","#2a7a46","#185c34","#226e40"],ambient:"leaves",grass:4200},
+    desert:{ground:["#eda83e","#e0952e","#f6c25e","#d17f24","#f0b44c","#c9741f"],ambient:"sand",grass:300},
+    snow:{ground:["#f2f8fc","#e2eff8","#ffffff","#d2e6f4","#eaf4fa","#c4ddef"],ambient:"snow",grass:500},
+    city:{ground:["#5a6e7a","#485c68","#687e8a","#3c4e5a","#748a96","#506470"],ambient:"dust",grass:400},
+    kursk:{ground:["#d8b84a","#c8a83e","#e4cc72","#b89434","#dcc05a","#c09c3c"],ambient:"pollen",grass:3600},
+    hazara:{ground:["#3e9c6a","#e07a2e","#54b478","#c85a28","#6ac48a","#d88a3a"],ambient:"pollen",grass:3600},
+    port:{ground:["#3e6e8a","#346078","#4a7e9a","#2c546c","#548aa6","#38667e"],ambient:"spray",grass:400},
+    mine:{ground:["#a84a28","#8f3c20","#bc5c34","#7a3018","#c86a3e","#96421f"],ambient:"dust",grass:300},
+    citypro:{ground:["#5a7e8a","#4c6c7a","#688e9a","#405e6c","#749aa6","#546e7e"],ambient:"dust",grass:600}};
+  const th=TH[m.theme]||TH.village;
   const d=Object.assign({},base,{id:m.id,name:m.name,tag:"MAP TỰ TẠO",
     desc:"Map tự tạo "+m.size+"x"+m.size+"m, "+m.items.length+" vật thể Blender. Do fen tự dựng trong trình tạo map.",
-    layout:m.theme==="city"?"city":m.theme,seed:m.seed||4242,
+    layout:"custom",customTheme:m.theme,ground:th.ground,ambient:th.ambient,grass:th.grass,
+    cityBlocks:false,extraRoads:false,port:false,dunes:0,border:null,seed:m.seed||4242,
     custom:true,customSize:m.size,customItems:m.items,customTerrain:m.terrain||[],
     sw:"linear-gradient(180deg,#7fb2d8 0 40%,#5d8a48 40% 100%)"});
   return d;
@@ -22400,7 +22453,8 @@ function customTankDef(t){
     gun:"Pháo tự tạo "+Math.round(t.cal*100)+" mm",
     desc:"Tank tự tạo: thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank.",
     spName:"TANK TỰ TẠO",spDesc:"Xe do fen tự dựng: đổi thân, tháp, nòng, xích, phụ kiện, màu và thông số rồi lưu/chơi."});
-  d.custom=true;d.customParts=t.parts||[];d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
+  d.custom=true;d.customParts=t.parts||[];d.hpRegen=t.hpRegen||0;
+  d.resist={bullet:t.resBullet||0,expl:t.resExpl||0,fire:t.resFire||0,emp:t.resEmp||0};d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
   return d;
 }
 function registerCustom(){
@@ -22627,7 +22681,9 @@ ed.innerHTML=`
     <label>Nền <select class="ceSel" id="ceMapTheme">
       <option value="village">Làng quê cỏ</option><option value="forest">Rừng sâu</option>
       <option value="desert">Sa mạc</option><option value="snow">Đồng tuyết</option>
-      <option value="city">Thành phố</option></select></label>
+      <option value="city">Thành phố</option><option value="kursk">Kursk lúa mì</option>
+      <option value="hazara">Hazara thác</option><option value="port">Cảng biển</option>
+      <option value="mine">Khu mỏ</option><option value="citypro">Thành phố hiện đại</option></select></label>
    </div>
    <p class="ceHint">Chạm asset bên dưới rồi chạm lên bản đồ để đặt. Kéo vật để di chuyển, chạm vật để chọn rồi xoay/phóng to/xóa. Vật đặt trong map là model Blender thật, vào trận có va chạm thật. Hai vòng xanh/đỏ là căn cứ, vòng vàng giữa là cứ điểm.</p>
    <canvas id="ceCanvas" width="720" height="720"></canvas>
@@ -22659,6 +22715,10 @@ ed.innerHTML=`
   <div class="ceCard"><h3>THƯ VIỆN ASSET BLENDER</h3><div class="cePal" id="cePalette"></div></div>
   <div class="ceCard"><h3>LƯU / CHƠI</h3>
    <div class="ceRow">
+    <select class="ceSel" id="ceCloneMap" style="flex:1;min-width:160px"></select>
+    <button class="ceBtn gold" id="ceCloneBtn" type="button">CLONE MAP GỐC VÀO EDITOR</button>
+   </div>
+   <div class="ceRow" style="margin-top:8px">
     <select class="ceSel" id="ceSavedMaps" style="flex:1;min-width:160px"></select>
     <button class="ceBtn" id="ceLoadMap" type="button">Mở</button>
     <button class="ceBtn red" id="ceDelMap" type="button">Xóa map</button>
@@ -22793,8 +22853,19 @@ function applyTerrain(p){
 const cv=$id("ceCanvas"),ctx=cv.getContext("2d");
 function drawMap(){
   const W=cv.width,H=cv.height;
-  const themes={village:"#5d8a48",forest:"#40663a",desert:"#c9ab76",snow:"#c6d2db",city:"#767a72"};
-  ctx.fillStyle=themes[curMap.theme]||themes.village;ctx.fillRect(0,0,W,H);
+  const themes={village:["#57b83e","#8fbf3a","#d8b84a"],forest:["#14532e","#1e6a3c","#0f4023"],
+    desert:["#eda83e","#e0952e","#f6c25e"],snow:["#eef6fb","#d2e6f4","#ffffff"],
+    city:["#5a6e7a","#485c68","#687e8a"],kursk:["#d8b84a","#c8a83e","#e4cc72"],
+    hazara:["#3e9c6a","#e07a2e","#54b478"],port:["#3e6e8a","#1d6fa8","#e04a3a"],
+    mine:["#a84a28","#7a3018","#c86a3e"],citypro:["#5a7e8a","#3a9cc8","#8ad4f0"]};
+  const th=themes[curMap.theme]||themes.village;
+  ctx.fillStyle=th[0];ctx.fillRect(0,0,W,H);
+  for(let i=0;i<10;i++)for(let j=0;j<10;j++){ctx.fillStyle=th[(i+j)%3];
+    ctx.globalAlpha=0.55;ctx.fillRect(W*i/10,H*j/10,W/10,H/10);}
+  ctx.globalAlpha=1;
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(10,10,300,34);
+  ctx.fillStyle="#ffd23e";ctx.font="900 20px sans-serif";ctx.textAlign="left";
+  ctx.fillText("MAP TỰ TẠO · "+(curMap.theme||"village").toUpperCase()+" · "+curMap.size+"m",18,34);
   ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;
   for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(W*i/10,0);ctx.lineTo(W*i/10,H);ctx.stroke();
     ctx.beginPath();ctx.moveTo(0,H*i/10);ctx.lineTo(W,H*i/10);ctx.stroke();}
@@ -22935,7 +23006,10 @@ const TSLIDERS=[["w","Thân rộng (xích)",70,140,100,"%"],["h","Thân cao",70,
 const SSLIDERS=[["hp","Máu",500,4000,1600,""],["dmg","Sát thương",60,1200,340,""],
  ["rl","Nạp đạn",10,160,55,"/10s"],["sp","Tốc độ",60,240,145,"/10"],
  ["armor","Giáp",40,420,190,""],["pen","Xuyên giáp",80,500,320,""],
- ["view","Tầm nhìn",90,220,155,"m"],["tur","Quay tháp",30,200,105,"/100"]];
+ ["view","Tầm nhìn",90,220,155,"m"],["tur","Quay tháp",30,200,105,"/100"],
+ ["hpRegen","Hồi HP/giây",0,60,0," HP/s"],
+ ["resBullet","Kháng đạn",0,90,0,"%"],["resExpl","Kháng nổ/bom",0,90,0,"%"],
+ ["resFire","Kháng lửa",0,90,0,"%"],["resEmp","Kháng EMP",0,90,0,"%"]];
 function buildSliders(el,list){
   el.innerHTML=list.map(s=>'<div class="ceSlider"><span>'+s[1]+'</span>'+
     '<input type="range" id="ceS-'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" value="'+s[4]+'">'+
@@ -22958,7 +23032,8 @@ function readTank(){
     w:v("w")/100,h:v("h")/100,l:v("l")/100,tw:v("tw")/100,th:v("th")/100,tl:v("tl")/100,
     bar:v("bar")/100,cal:v("cal")/100,
     hp:v("hp"),dmg:v("dmg"),rl:v("rl")/10,sp:v("sp")/10,armor:v("armor"),pen:v("pen"),
-    view:v("view"),tur:v("tur")/100,
+    view:v("view"),tur:v("tur")/100,hpRegen:v("hpRegen"),
+    resBullet:v("resBullet"),resExpl:v("resExpl"),resFire:v("resFire"),resEmp:v("resEmp"),
     parts:[...$id("ceParts").querySelectorAll("input:checked")].map(x=>x.value)};
 }
 function writeTank(t){
@@ -22968,7 +23043,9 @@ function writeTank(t){
   set("w",t.w*100);set("h",t.h*100);set("l",t.l*100);set("tw",t.tw*100);set("th",t.th*100);
   set("tl",t.tl*100);set("bar",t.bar*100);set("cal",t.cal*100);
   set("hp",t.hp);set("dmg",t.dmg);set("rl",t.rl*10);set("sp",t.sp*10);
-  set("armor",t.armor);set("pen",t.pen);set("view",t.view);set("tur",t.tur*100);
+  set("armor",t.armor);set("pen",t.pen);set("view",t.view);set("tur",t.tur*100);set("hpRegen",t.hpRegen||0);
+  set("resBullet",t.resBullet||0);set("resExpl",t.resExpl||0);
+  set("resFire",t.resFire||0);set("resEmp",t.resEmp||0);
   $id("ceParts").querySelectorAll("input").forEach(x=>x.checked=(t.parts||[]).includes(x.value));
 }
 function previewTank(){
@@ -23006,6 +23083,61 @@ $id("ceDelTank").addEventListener("click",()=>{
   saveStore();registerCustom();refreshSaved();
   if(typeof renderTankGrid==="function")renderTankGrid();
 });
+/* CLONE map gốc/trận thật vào editor: vật + địa hình đặc trưng từng map,
+   chỉnh tự do rồi LƯU + VÀO TRẬN chơi bản sửa (không đụng map gốc). */
+const CLONE_PRESETS={
+ village:{items:[["house",-0.2,-0.15,0.3,1.1],["church",0.15,-0.4,0,1.2],["tree",-0.55,0.2,0,1.3],
+   ["tree",0.4,0.3,0,1.2],["house",0.3,0.55,-0.4,1],["bridge",-0.62,0.1,0,1.1],["road",0,0,0,1.6]],
+  terrain:[["river",-0.62,0,0.09,5],["paint-grass",0.3,-0.3,0.28,5],["raise",0.55,-0.55,0.18,6]]},
+ kursk:{items:[["wall",-0.3,-0.2,0.2,1.4],["crate",0.25,0.15,0,1.2],["tree",-0.6,0.4,0,1.1],
+   ["house",0.45,-0.45,0.5,1],["road",0,-0.1,0,1.8],["barrel",0.1,0.5,0,1]],
+  terrain:[["river",0.55,0,0.08,5],["river",-0.55,0,0.08,5],["paint-dirt",0,0.3,0.3,5],
+   ["lower",0,-0.35,0.22,3],["raise",-0.35,0.55,0.2,4]]},
+ desert:{items:[["rock",-0.35,-0.3,0.4,2],["rock",0.4,0.25,1,1.6],["tree",0.15,-0.5,0,1.2],
+   ["house",-0.15,0.45,0.3,1],["wall",0.55,-0.15,0.8,1.3]],
+  terrain:[["raise",-0.4,0.1,0.3,8],["raise",0.45,-0.4,0.28,7],["lake",0.15,-0.55,0.13,5],
+   ["paint-sand",0,0.35,0.35,5]]},
+ snow:{items:[["tree",-0.4,-0.3,0,1.4],["tree",0.35,0.2,0,1.3],["house",-0.1,0.45,0.2,1.1],
+   ["rock",0.55,-0.45,0.6,1.5],["tree",0.05,-0.55,0,1.2]],
+  terrain:[["lake",-0.3,0.1,0.2,5],["paint-snow",0.3,-0.2,0.35,5],["raise",0.6,0.5,0.2,6]]},
+ forest:{items:[["tree",-0.45,-0.35,0,1.5],["tree",-0.15,0.1,0,1.4],["tree",0.3,-0.25,0,1.5],
+   ["tree",0.5,0.4,0,1.3],["house",0.05,0.55,0.3,1],["rock",-0.55,0.45,0.7,1.4]],
+  terrain:[["river",0,0,0.09,5],["raise",-0.5,0.2,0.25,8],["raise",0.55,-0.4,0.25,8],
+   ["paint-grass",0.2,0.3,0.3,5]]},
+ city:{items:[["building",-0.35,-0.35,0,1.3],["building",0.35,-0.3,0.2,1.2],
+   ["building",-0.3,0.4,0.1,1.1],["building",0.4,0.45,-0.2,1.4],["wall",0,0,0.6,1.4],
+   ["crate",0.15,-0.05,0,1.2]],
+  terrain:[["paint-road",0,0,0.4,5],["flatten",0,0,0.5,5],["lower",0.5,-0.55,0.15,3]]},
+ citypro:{items:[["building",-0.4,-0.3,0,1.5],["building",0.4,-0.35,0,1.4],
+   ["building",0,0.45,0,1.3],["tree",-0.15,0.05,0,1.1],["lamp",0.2,0.1,0,1.2]],
+  terrain:[["paint-road",0,-0.1,0.38,5],["flatten",0,0,0.5,5]]},
+ hazara:{items:[["house",-0.3,0.3,0.3,1.1],["tree",0.35,-0.2,0,1.4],["tree",-0.5,-0.4,0,1.3],
+   ["rock",0.55,0.45,0.5,1.6],["bridge",0,0.05,0.2,1.2]],
+  terrain:[["lake",-0.35,-0.15,0.22,5],["river",0.1,-0.5,0.09,5],
+   ["raise",0.6,-0.5,0.26,10],["raise",-0.65,0.55,0.24,9]]},
+ port:{items:[["container",-0.35,-0.3,0.2,1.4],["container",0.1,0.2,0,1.3],
+   ["crane",0.45,-0.4,0.4,1.2],["crate",-0.1,-0.5,0,1.3],["barrel",0.3,0.55,0,1.2]],
+  terrain:[["lake",0.72,0,0.3,5],["paint-road",-0.2,0,0.4,5],["flatten",-0.2,0,0.5,5]]},
+ mine:{items:[["rock",-0.4,-0.35,0.4,1.8],["crane",0.35,-0.3,0.3,1.3],
+   ["container",-0.15,0.4,0.2,1.3],["house",0.5,0.45,0,1],["barrel",0,0.05,0,1.2]],
+  terrain:[["lower",0,0,0.38,10],["raise",-0.65,-0.6,0.22,7],["raise",0.65,0.6,0.22,7],
+   ["paint-dirt",0,0.35,0.3,5],["lake",0.45,-0.55,0.12,5]]}};
+function cloneOriginalMap(id){
+  const src=MAPS.find(m=>m.id===id&&!m.custom)||MAPS[0];
+  const pre=CLONE_PRESETS[src.id]||CLONE_PRESETS.village;
+  curMap={id:null,name:src.name+" (bản sửa)",size:560,theme:src.id,seed:src.seed||4242,
+    items:pre.items.map(a=>({t:a[0],x:a[1],z:a[2],rot:a[3],sc:a[4]})),
+    terrain:pre.terrain.map(a=>({t:a[0],x:a[1],z:a[2],r:a[3],h:a[4]}))};
+  selItem=-1;
+  $id("ceMapName").value=curMap.name;$id("ceMapSize").value="560";
+  $id("ceMapTheme").value=src.id;drawMap();
+  $id("ceSelName").textContent="Đã clone "+src.name+" vào editor — chỉnh rồi LƯU + VÀO TRẬN chơi bản sửa";
+  return curMap;
+}
+$id("ceCloneMap").innerHTML=MAPS.filter(m=>!m.custom)
+  .map(m=>'<option value="'+m.id+'">'+esc(m.name)+"</option>").join("");
+$id("ceCloneBtn").addEventListener("click",()=>cloneOriginalMap($id("ceCloneMap").value));
+window.__cloneOriginalMap=cloneOriginalMap;
 refreshSaved();
 if(store.maps.length){curMap=JSON.parse(JSON.stringify(store.maps[store.maps.length-1]));if(!curMap.terrain)curMap.terrain=[];
   $id("ceMapName").value=curMap.name;$id("ceMapSize").value=curMap.size;$id("ceMapTheme").value=curMap.theme;}
