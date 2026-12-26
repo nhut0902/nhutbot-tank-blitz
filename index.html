@@ -3983,14 +3983,16 @@ async function loadGLB(url){
    morganpurkis 392975, gỗ gãy EricsSoundschmiede 669457/669455 + 164472,
    gạch vụn iwanPlays 567249 + Sheyvan 569498, sập nhà 132929, xì hơi
    wubitog 234782 + Breviceps 457030, cơ khí WasabiWielder 323371/323374 +
-   Rudmer_Rotteveel 457454/457456. Cắt/chuẩn hoá sẵn trong assets/sfx/. */
+   Rudmer_Rotteveel 457454/457456; nạp đạn kiểu WoT: đạn trượt vào nòng pháo
+   qubodup 854479 (M120 thật), khóa nòng nặng qubodup 218890, chốt khóa
+   hầm trú ẩn giddster 805644 — đều CC0. Cắt/chuẩn hoá sẵn trong assets/sfx/. */
 const AudioSys={
   ctx:null,muted:false,bufs:{},loading:false,engineSrc:null,engineGain:null,engineKind:null,_lastClick:0,_reloadSrcs:{},_lastReloadStart:{},_lastEnemyReload:0,
   FILES:["cannon-a","cannon-b","cannon-c","cannon-d","cannon-e","cannon-f","cannon-g","cannon-h",
     "naval","cannon-heavy","boom-big","boom-med","boom-small","boom-distant","expl-small1","expl-small2",
     "rocket-mlrs","rocket-hellfire","rocket-big","engine-a","engine-b","clang-a","clang-b",
     "ricochet-a","ricochet-b","wood-a","wood-b","branch","rubble","stone","collapse",
-    "hiss","spray","reload-a","reload-b","click-a","click-b"],
+    "hiss","spray","reload-a","reload-b","reload-slide","reload-breech","reload-lock","click-a","click-b"],
   init(){
     if(this.ctx){this.resume();return;}
     try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
@@ -4057,39 +4059,44 @@ const AudioSys={
     }
     if(tankId!==undefined)this._lastReloadStart[tankId]=now;
     const mm=this.caliberMm(def),tag=tankId;
-    const rate=clamp(1.28-mm/230,0.6,1.14)*(0.97+this.hash(def.id+"#r")*0.06);
-    const vol=isPlayer?0.6:0.42,d=isPlayer?0:dist;
-    const at=f=>Math.min(total-0.12,Math.max(0.08,total*f));
+    const rate=clamp(1.3-mm/300,0.8,1.12)*(0.98+this.hash(def.id+"#r")*0.04);
+    const vol=isPlayer?0.85:0.45,d=isPlayer?0:dist;
+    const at=f=>Math.min(total-0.1,Math.max(0.05,total*f));
     if(def.rocket){ // nạp lại dàn ống phóng: xì hơi + cạch kim loại từng ống
       this.play("hiss",vol*0.7,0.72*rate,d,at(0.14),tag);
-      this.play("clang-b",vol*0.55,0.66*rate,d,at(0.42),tag);
-      this.play("reload-b",vol*0.8,0.82*rate,d,at(0.7),tag);
+      this.play("reload-lock",vol*0.7,0.9*rate,d,at(0.42),tag);
+      this.play("reload-breech",vol*0.7,0.85*rate,d,at(0.78),tag);
       return;
     }
-    if(def.magType==="clip"||def.magType==="auto"){ // nạp tự động: cơ cấu chạy ro ro
-      this.play("reload-b",vol*0.85,1.12*rate,d,at(0.12),tag);
-      this.play("click-b",vol*0.6,1.25*rate,d,at(0.38),tag);
-      this.play("reload-a",vol*0.8,1.05*rate,d,at(0.66),tag);
-      this.play("click-b",vol*0.55,0.95*rate,d,at(0.86),tag);
+    if(def.magType==="clip"||def.magType==="auto"){ // nạp tự động: từng viên trượt + chốt, đều nhịp theo tổng thời gian
+      const n=clamp(def.mag||4,2,6);
+      for(let i=0;i<n;i++){
+        const t0=total*(0.08+0.8*i/n);
+        this.play("reload-slide",vol*0.75,1.08*rate,d,t0,tag);
+        this.play("reload-lock",vol*0.65,1.05*rate,d,Math.min(total-0.08,t0+total*0.8/n*0.62),tag);
+      }
       return;
     }
-    this.play("reload-b",vol,0.88*rate,d,at(0.1),tag);          // mở khóa nòng, vỏ đạn văng
-    if(total>8){ // pháo khủng nạp lâu: tời kéo đạn + xích cạch giữa chừng
-      this.play("reload-a",vol*0.75,0.62*rate,d,at(0.3),tag);
-      this.play("clang-b",vol*0.4,0.58*rate,d,at(0.48),tag);
+    /* Kiểu WoT Blitz: mở khóa nòng cạch nặng ngay sau phát bắn, vỏ đạn
+       văng leng keng, giữa chừng yên, cuối chu kỳ đạn trượt vào buồng
+       rồi khóa nòng sập; chốt khóa kêu ở reloadDone đúng lúc nạp xong.
+       Mốc cuối neo theo total nên xe nạp 3s hay 15s đều khớp vòng nạp. */
+    this.play("reload-breech",vol,0.82*rate,d,Math.min(0.32,total*0.1),tag); // mở khóa nòng
+    this.play("clang-b",vol*0.4,0.9*rate,d,Math.min(0.55,total*0.16),tag);   // vỏ đạn văng
+    if(total>8){ // pháo khủng: kéo đạn giữa chừng
+      this.play("reload-slide",vol*0.55,0.72*rate,d,total*0.42,tag);
+      this.play("reload-lock",vol*0.5,0.7*rate,d,total*0.58,tag);
     }
-    this.play("reload-a",vol*0.95,rate,d,at(total>8?0.62:0.45),tag); // đẩy đạn vào buồng
-    this.play("click-b",vol*0.85,0.72*rate,d,at(0.76),tag);     // ram đạn vào vị trí
-    if(mm>=110)this.play("clang-b",vol*0.38,0.6*rate,d,at(0.76)+0.05,tag);
+    this.play("reload-slide",vol*0.95,0.92*rate,d,Math.max(total*0.5,total-1.25),tag); // đạn trượt vào buồng
+    this.play("reload-breech",vol*0.9,0.95*rate,d,Math.max(total*0.72,total-0.42),tag); // khóa nòng sập
   },
-  /* NẠP XONG: chốt khóa nòng sập cạch một tiếng rõ, khác hẳn tiếng nạp */
+  /* NẠP XONG: chốt khóa cạch rõ + kíp lái báo sẵn sàng (crewSay riêng) */
   reloadDone(def){
     if(!this.ctx||this.muted)return;
     const mm=def?this.caliberMm(def):90;
-    const rate=clamp(1.28-mm/230,0.6,1.14);
-    this.play("reload-a",0.62,rate,0);
-    this.play("click-b",0.55,0.85*rate,0,0.16);
-    if(mm>=110)this.play("clang-b",0.3,0.62*rate,0,0.04);
+    const rate=clamp(1.3-mm/300,0.8,1.12);
+    this.play("reload-lock",0.9,rate,0);
+    if(mm>=110)this.play("clang-b",0.32,0.62*rate,0,0.05);
   },
   /* PHÁ XE TĂNG: nổ lớn + tháp/thân kim loại văng + sập vụn + lửa xì +
      đạn trong xe nấu chín nổ lốp bốp mấy phát sau đó. Xe càng to/nòng
