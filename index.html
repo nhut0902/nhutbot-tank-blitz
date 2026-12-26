@@ -22360,6 +22360,661 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   }
 })();
 
+
+
+
+/* ===== TRÌNH TẠO MAP + TANK RIÊNG (assets Blender có sẵn) ===== */
+(function(){
+const LS="steelstorm-custom-v1";
+let store={maps:[],tanks:[]};
+try{const s=JSON.parse(localStorage.getItem(LS)||"{}");if(s&&Array.isArray(s.maps))store=s;}catch(e){}
+const saveStore=()=>{try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}};
+const uid=p=>p+"-"+Date.now().toString(36)+Math.floor(Math.random()*999);
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hex=n=>"#"+(n>>>0).toString(16).padStart(6,"0");
+const MAP_ASSETS=[
+ ["tree","Cây xanh","#3f7a34"],["house","Nhà","#b08954"],["building","Nhà cao tầng","#8a94a0"],
+ ["church","Nhà thờ","#c9b896"],["rock","Đá","#7d7d78"],["wall","Tường","#9a8a76"],
+ ["crate","Thùng gỗ","#a97c46"],["barrel","Thùng dầu","#7a4a2c"],["bridge","Cầu","#8a6a48"],
+ ["road","Đường đất","#6b5d45"],["fence","Hàng rào","#8a7a5a"],["sandbag","Bao cát","#b3a06a"],
+ ["container","Container","#3e6e8e"],["lamp","Đèn đường","#d8c46a"],["haybale","Bó rơm","#d8b45e"],
+ ["log","Khúc gỗ","#7a5a3a"],["bush","Bụi cây","#4d7d3a"],["depot","Kho tiếp tế","#6e7d5a"],
+ ["crane","Cần cẩu","#c46a28"],["billboard","Biển quảng cáo","#5a7d9c"]];
+const assetName=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t])[1];
+const assetCol=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t,"#888"])[2];
+function customMapDef(m){
+  const base=MAPS.find(x=>x.id===m.theme)||MAPS[0];
+  const d=Object.assign({},base,{id:m.id,name:m.name,tag:"MAP TỰ TẠO",
+    desc:"Map tự tạo "+m.size+"x"+m.size+"m, "+m.items.length+" vật thể Blender. Do fen tự dựng trong trình tạo map.",
+    layout:m.theme==="city"?"city":m.theme,seed:m.seed||4242,
+    custom:true,customSize:m.size,customItems:m.items,customTerrain:m.terrain||[],
+    sw:"linear-gradient(180deg,#7fb2d8 0 40%,#5d8a48 40% 100%)"});
+  return d;
+}
+function customTankDef(t){
+  const d=makeTankDef({id:t.id,n:t.name,nat:"Tự tạo",code:"VN",cls:t.cls,model:t.model,
+    hp:t.hp,sp:t.sp,kmh:Math.round(t.sp*4.2),dmg:t.dmg,rl:t.rl,tur:t.tur,pen:t.pen,armor:t.armor,
+    col:parseInt(t.col.slice(1),16),col2:parseInt(t.col2.slice(1),16),
+    bar:t.bar,cal:t.cal,w:t.w,h:t.h,l:t.l,tw:t.tw,th:t.th,tl:t.tl,view:t.view,pref:60,
+    gun:"Pháo tự tạo "+Math.round(t.cal*100)+" mm",
+    desc:"Tank tự tạo: thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank.",
+    spName:"TANK TỰ TẠO",spDesc:"Xe do fen tự dựng: đổi thân, tháp, nòng, xích, phụ kiện, màu và thông số rồi lưu/chơi."});
+  d.custom=true;d.customParts=t.parts||[];d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
+  return d;
+}
+function registerCustom(){
+  for(let i=MAPS.length-1;i>=0;i--)if(MAPS[i].custom)MAPS.splice(i,1);
+  for(let i=TANKS.length-1;i>=0;i--)if(TANKS[i].custom)TANKS.splice(i,1);
+  for(const m of store.maps)MAPS.push(customMapDef(m));
+  for(const t of store.tanks)TANKS.push(customTankDef(t));
+}
+registerCustom();
+
+/* --- đặt vật thể map tự tạo vào trận: model Blender thật + collider thật --- */
+function placeCustomItems(M){
+  if(!M||!M.customItems)return;
+  const R=MAP_R;
+  for(const it of M.customItems){
+    const x=it.x*R,z=it.z*R,rot=it.rot||0,sc=it.sc||1;
+    if(it.t==="road"){
+      const len=46*sc,wid=11*Math.min(sc,1.6);
+      const tex=procTexture("dirtRoad",Math.max(1,len/9),1);
+      const mat=new THREE.MeshStandardMaterial({map:tex,roughness:0.97,
+        polygonOffset:true,polygonOffsetFactor:-2});
+      const geo=new THREE.PlaneGeometry(len,wid);
+      const mesh=new THREE.Mesh(geo,mat);
+      mesh.rotation.x=-Math.PI/2;mesh.rotation.z=-rot;
+      mesh.position.set(x,groundHeightAt(x,z)+0.16,z);
+      mesh.receiveShadow=true;mapGroup.add(mesh);mapDisposables.push(geo,mat,tex);
+      continue;
+    }
+    const tpl=propTemplates[it.t]||decorTemplates[it.t];
+    if(!tpl)continue;
+    const obj=tpl.group.clone();
+    obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    const baseSc=it.t==="building"?0.55:it.t==="bridge"?0.9:it.t==="church"?0.8:
+      it.t==="crane"?0.7:it.t==="depot"?0.8:1;
+    obj.scale.setScalar(sc*baseSc);
+    obj.rotation.y=rot;
+    obj.position.set(x,groundHeightAt(x,z)-0.12,z);
+    mapGroup.add(obj);
+    const box=new THREE.Box3().setFromObject(obj);
+    const sx=Math.max(0.6,(box.max.x-box.min.x)/2),sz=Math.max(0.6,(box.max.z-box.min.z)/2);
+    const hh=Math.max(1,box.max.y-box.min.y);
+    const type=it.t==="tree"?"tree":it.t==="house"||it.t==="building"||it.t==="church"?"house":
+      it.t==="wall"?"wall":it.t==="rock"?"rock":it.t==="crate"?"crate":it.t==="barrel"?"barrel":"wall";
+    const c={x:(box.min.x+box.max.x)/2,z:(box.min.z+box.max.z)/2,
+      r:Math.hypot(sx,sz),h:hh,type,obj,dead:false,ruined:false,holes:0,
+      hp:type==="house"?4:type==="rock"?999:2,obb:true,
+      hw:it.t==="tree"?0.7:sx*0.92,hd:it.t==="tree"?0.7:sz*0.92,
+      rot,cos:Math.cos(rot),sin:Math.sin(rot)};
+    c.maxHp=c.hp;c.baseH=hh;c.baseY=obj.position.y;c.baseScaleY=obj.scale.y;c.lean=0;
+    colliders.push(c);
+  }
+}
+
+/* --- địa hình tự tạo: nâng/hạ/đào hồ sông/san phẳng/sơn --- */
+let activeTerrain=[];
+const _groundHeightAt=groundHeightAt;
+groundHeightAt=function(x,z){
+  let h=_groundHeightAt(x,z);
+  if(!activeTerrain.length)return h;
+  const R=MAP_R;
+  for(const op of activeTerrain){
+    const dx=x-op.x*R,dz=z-op.z*R,r=Math.max(4,(op.r||0.08)*R);
+    const d=Math.hypot(dx,dz);if(d>r)continue;
+    const f=1-d/r,fall=f*f*(3-2*f);
+    if(op.t==="raise")h+=(op.h||5)*fall;
+    else if(op.t==="lower")h-=(op.h||5)*fall;
+    else if(op.t==="lake")h=lerp(h,-2.4,Math.min(1,fall*1.6));
+    else if(op.t==="river")h=lerp(h,-1.7,Math.min(1,fall*1.6));
+    else if(op.t==="flatten")h=lerp(h,0.3,Math.min(1,fall*1.5));
+  }
+  return h;
+};
+function drapedDisc(cx,cz,r,mat,yOff,flatY){
+  const geo=new THREE.CircleGeometry(r,26);
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const vx=cx+pos.getX(i),vz=cz+pos.getZ(i);
+    pos.setY(i,(flatY!==undefined?flatY:groundHeightAt(vx,vz)+(yOff||0.16)));
+  }
+  geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set(cx,0,cz);mesh.receiveShadow=true;
+  mapGroup.add(mesh);mapDisposables.push(geo);
+  return mesh;
+}
+function placeCustomTerrain(M){
+  if(!M||!M.customTerrain)return;
+  const R=MAP_R;
+  const paintTex={grass:"grassGround",sand:"sandGround",snow:"snowGround",road:"dirtRoad",dirt:"dirtRoad"};
+  const paintCol={grass:0x6da34a,sand:0xd8ba7e,snow:0xf2f7fc,road:0x8a7a5e,dirt:0x8a6a48};
+  const mats={};
+  const waterMat=new THREE.MeshStandardMaterial({color:0x2e7fb8,roughness:0.15,metalness:0.35,
+    transparent:true,opacity:0.88,emissive:0x14486e,emissiveIntensity:0.45,
+    polygonOffset:true,polygonOffsetFactor:-3});
+  mapDisposables.push(waterMat);
+  for(const op of M.customTerrain){
+    const x=op.x*R,z=op.z*R,r=Math.max(4,(op.r||0.08)*R);
+    if(op.t==="lake"||op.t==="river"){
+      drapedDisc(x,z,r*0.92,waterMat,0,-0.35);
+    }else if(op.t.indexOf("paint-")===0){
+      const kind=op.t.slice(6);
+      if(!mats[kind]){
+        const tex=procTexture(paintTex[kind]||"grassGround",Math.max(1,r/7),Math.max(1,r/7));
+        mats[kind]=new THREE.MeshStandardMaterial({map:tex,color:paintCol[kind]||0xffffff,
+          roughness:1,polygonOffset:true,polygonOffsetFactor:-2});
+        mapDisposables.push(mats[kind],tex);
+      }
+      drapedDisc(x,z,r,mats[kind],0.16);
+    }
+  }
+}
+const _buildMap=buildMap;
+buildMap=function(mapDef){
+  if(mapDef&&mapDef.custom&&!G.mega){
+    MAP_R=mapDef.customSize/2;SPAWN_Z=MAP_R-24;
+  }
+  activeTerrain=(mapDef&&mapDef.customTerrain)||[];
+  _buildMap(mapDef);
+  placeCustomTerrain(mapDef);
+  placeCustomItems(mapDef);
+};
+
+/* --- phụ kiện tank tự tạo: clone asset Blender gắn lên thân/tháp --- */
+function attachCustomParts(hull,turret,def){
+  if(!def||!def.customParts||!def.customParts.length)return;
+  const tpl=templateFor(def);if(!tpl)return;
+  const hb=tpl.hullBox,tb=tpl.turretBox;
+  const hw=hb.max.x-hb.min.x,hh=hb.max.y-hb.min.y,hl=hb.max.z-hb.min.z;
+  const tw=tb.max.x-tb.min.x,th=tb.max.y-tb.min.y,tl=tb.max.z-tb.min.z;
+  const add=(parent,type,x,y,z,s,ry)=>{
+    const t=propTemplates[type]||decorTemplates[type];if(!t)return;
+    const o=t.group.clone();
+    o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+    o.scale.setScalar(s);o.position.set(x,y,z);o.rotation.y=ry||0;
+    parent.add(o);
+  };
+  for(const p of def.customParts){
+    if(p==="drums"){add(hull,"barrel",-hw*0.22,hb.min.y+hh*0.55,hb.max.z+0.1,0.34);
+      add(hull,"barrel",hw*0.22,hb.min.y+hh*0.55,hb.max.z+0.1,0.34);}
+    else if(p==="stowage"){add(turret,"crate",0,tb.min.y+th*0.35,tb.max.z+0.18,0.26);
+      add(hull,"crate",-hw*0.42,hb.min.y+hh*0.62,hl*0.12,0.24);
+      add(hull,"crate",hw*0.42,hb.min.y+hh*0.62,hl*0.12,0.24);}
+    else if(p==="sandbag"){add(hull,"sandbag",0,hb.min.y+hh*0.72,hb.min.z+hl*0.1,0.34);
+      add(turret,"sandbag",0,tb.min.y+th*0.55,tb.min.z+tl*0.08,0.26);}
+    else if(p==="era"){for(const sx of[-1,1])for(let i=0;i<3;i++)
+      add(hull,"crate",sx*(hw/2+0.06),hb.min.y+hh*0.55,-hl*0.28+i*hl*0.26,0.2,sx*Math.PI/2);}
+    else if(p==="spareTrack"){for(const sx of[-1,1])for(let i=0;i<4;i++)
+      add(hull,"log",sx*(hw/2+0.08),hb.min.y+hh*0.34,-hl*0.3+i*hl*0.2,0.18,Math.PI/2);}
+    else if(p==="antenna")add(turret,"lamp",-tw*0.36,tb.max.y-0.1,tb.max.z-tl*0.14,0.2);
+    else if(p==="mg")add(turret,"crate",tw*0.28,tb.max.y+0.02,-tl*0.08,0.18);
+    else if(p==="net")add(turret,"bush",0,tb.max.y-0.15,tl*0.05,0.3);
+    else if(p==="lights"){add(hull,"lamp",-hw*0.34,hb.min.y+hh*0.78,hb.min.z+hl*0.05,0.18);
+      add(hull,"lamp",hw*0.34,hb.min.y+hh*0.78,hb.min.z+hl*0.05,0.18);}
+    else if(p==="barrelSide"){add(hull,"barrel",-hw*0.46,hb.min.y+hh*0.5,hl*0.22,0.32);
+      add(hull,"barrel",hw*0.46,hb.min.y+hh*0.5,hl*0.22,0.32);}
+  }
+}
+const _createTank=createTank;
+createTank=function(team,def,name,isPlayer,x,z,heading){
+  const t=_createTank(team,def,name,isPlayer,x,z,heading);
+  try{attachCustomParts(t.hull,t.turret,def);}catch(e){}
+  return t;
+};
+const _showGarageTank=showGarageTank;
+showGarageTank=function(def){
+  _showGarageTank(def);
+  try{if(G.garageTank)attachCustomParts(G.garageTank.hull,G.garageTank.turret,def);}catch(e){}
+};
+
+/* ================= UI EDITOR ================= */
+const css=document.createElement("style");
+css.textContent=`
+#customEditor{position:fixed;inset:0;z-index:80;background:rgba(8,12,16,.72);display:flex;flex-direction:column;font-family:'Be Vietnam Pro',sans-serif;color:#eef3ea}
+#customEditor.hidden{display:none!important}
+#ceHead{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;background:rgba(16,24,30,.96);border-bottom:2px solid #d8a428}
+#ceHead h2{font-size:17px;margin:0;letter-spacing:.4px}
+#ceHead h2 span{color:#ffd23e}
+.ceTab{flex:1;min-height:44px;border-radius:12px;border:2px solid #44525c;background:#1c2830;color:#dfe8de;font:800 14px inherit}
+.ceTab.on{background:#d8a428;color:#1c1608;border-color:#ffd23e}
+#ceClose{width:46px;min-height:44px;border-radius:12px;border:2px solid #7a3a32;background:#3a1e1a;color:#ffd8d0;font:900 18px inherit}
+#ceBody{flex:1;overflow:auto;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.ceCard{background:rgba(20,30,38,.96);border:1.5px solid #3c4c58;border-radius:16px;padding:12px;margin-bottom:10px}
+.ceCard h3{margin:0 0 8px;font-size:14px;color:#ffd23e;letter-spacing:.4px}
+.ceRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ceRow label{font-size:12px;font-weight:700;color:#b9c8ba}
+.ceIn,.ceSel{min-height:42px;border-radius:10px;border:1.5px solid #4c5e6a;background:#101a21;color:#fff;padding:6px 10px;font:700 14px inherit;max-width:100%}
+.ceBtn{min-height:46px;border-radius:12px;border:2px solid #55666f;background:#24333d;color:#fff;font:800 13px inherit;padding:8px 12px}
+.ceBtn:active{transform:scale(.97)}
+.ceBtn.gold{background:linear-gradient(180deg,#ffd23e,#d8a428);color:#241a05;border-color:#ffe89a}
+.ceBtn.red{background:#4a201a;border-color:#9c4a3e;color:#ffd8d0}
+.ceBtn.on{background:#2e5d3a;border-color:#8cffa0}
+#ceCanvas{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid #55666f;touch-action:none;background:#5d8a48;display:block}
+.cePal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+.cePal button{min-height:48px;border-radius:11px;border:2px solid #4c5e6a;background:#1a2831;color:#fff;font:800 12px inherit;display:flex;align-items:center;gap:7px;padding:6px 8px;text-align:left}
+.cePal button.on{border-color:#ffd23e;background:#3a3418}
+.ceSw{width:18px;height:18px;border-radius:5px;flex:none;border:1.5px solid rgba(255,255,255,.5)}
+.ceSlider{display:grid;grid-template-columns:118px 1fr 52px;gap:8px;align-items:center;margin:7px 0;font-size:12px;font-weight:700;color:#c9d8ca}
+.ceSlider output{text-align:right;color:#ffd23e;font-weight:900}
+.ceSlider input[type=range]{width:100%;height:34px;accent-color:#d8a428}
+.ceCheck{display:flex;flex-wrap:wrap;gap:7px}
+.ceCheck label{display:flex;align-items:center;gap:6px;background:#1a2831;border:1.5px solid #4c5e6a;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;min-height:42px}
+.ceCheck input{width:20px;height:20px;accent-color:#d8a428}
+.ceHint{font-size:12px;line-height:1.45;color:#b9c8ba}
+#ceTankPreviewNote{font-size:12px;color:#ffd23e;font-weight:800}
+@media(min-width:900px){#ceBody{max-width:980px;width:100%;margin:0 auto}}
+`;
+document.head.appendChild(css);
+const ed=document.createElement("div");
+ed.id="customEditor";ed.className="hidden";
+ed.innerHTML=`
+<div id="ceHead"><h2>TẠO <span>RIÊNG</span></h2>
+<button class="ceTab on" id="ceTabMap" type="button">TẠO MAP</button>
+<button class="ceTab" id="ceTabTank" type="button">TẠO TANK</button>
+<button id="ceClose" type="button" aria-label="Đóng">✕</button></div>
+<div id="ceBody">
+ <div id="ceMapPane">
+  <div class="ceCard"><h3>MAP CỦA FEN</h3>
+   <div class="ceRow">
+    <input class="ceIn" id="ceMapName" value="Map của tôi" maxlength="28" style="flex:1;min-width:150px">
+    <label>Rộng <select class="ceSel" id="ceMapSize">
+      <option value="280">280m nhỏ</option><option value="400" selected>400m thường</option>
+      <option value="560">560m rộng</option><option value="720">720m đại chiến</option></select></label>
+    <label>Nền <select class="ceSel" id="ceMapTheme">
+      <option value="village">Làng quê cỏ</option><option value="forest">Rừng sâu</option>
+      <option value="desert">Sa mạc</option><option value="snow">Đồng tuyết</option>
+      <option value="city">Thành phố</option></select></label>
+   </div>
+   <p class="ceHint">Chạm asset bên dưới rồi chạm lên bản đồ để đặt. Kéo vật để di chuyển, chạm vật để chọn rồi xoay/phóng to/xóa. Vật đặt trong map là model Blender thật, vào trận có va chạm thật. Hai vòng xanh/đỏ là căn cứ, vòng vàng giữa là cứ điểm.</p>
+   <canvas id="ceCanvas" width="720" height="720"></canvas>
+   <div class="ceRow" style="margin-top:8px">
+     <span id="ceMapCount" class="ceHint"></span>
+     <span id="ceSelName" class="ceHint" style="color:#ffd23e;font-weight:900"></span>
+   </div>
+   <div class="ceSlider"><span>Xoay vật</span><input type="range" id="ceRot" min="0" max="360" value="0"><output id="ceRotOut">0°</output></div>
+   <div class="ceSlider"><span>Kích thước</span><input type="range" id="ceScale" min="40" max="300" value="100"><output id="ceScaleOut">1.0x</output></div>
+   <div class="ceRow">
+     <button class="ceBtn" id="ceDup" type="button">Nhân đôi</button>
+     <button class="ceBtn red" id="ceDelItem" type="button">Xóa vật</button>
+     <button class="ceBtn" id="ceClear" type="button">Xóa hết</button>
+     <button class="ceBtn" id="ceSample" type="button">Map mẫu</button>
+   </div>
+  </div>
+
+  <div class="ceCard"><h3>ĐỊA HÌNH</h3>
+   <div class="cePal" id="ceTools"></div>
+   <div class="ceSlider"><span>Cọ địa hình</span><input type="range" id="ceBrush" min="18" max="140" value="55"><output id="ceBrushOut"></output></div>
+   <div class="ceSlider"><span>Độ cao/sâu</span><input type="range" id="ceStrength" min="1" max="14" value="6"><output id="ceStrengthOut"></output></div>
+   <div class="ceRow">
+     <button class="ceBtn" id="ceUndoTerrain" type="button">Hoàn tác nét</button>
+     <button class="ceBtn red" id="ceClearTerrain" type="button">Xóa địa hình</button>
+     <span id="ceTerrainCount" class="ceHint"></span>
+   </div>
+   <p class="ceHint">Chọn công cụ rồi kéo trên bản đồ: nâng đồi núi, hạ/đào trũng, đào hồ, đào sông (kéo thành dòng), san phẳng, sơn cỏ/cát/tuyết/đường/đất. Vào trận địa hình nổi thật, xe leo đồi và lội hồ được.</p>
+  </div>
+  <div class="ceCard"><h3>THƯ VIỆN ASSET BLENDER</h3><div class="cePal" id="cePalette"></div></div>
+  <div class="ceCard"><h3>LƯU / CHƠI</h3>
+   <div class="ceRow">
+    <select class="ceSel" id="ceSavedMaps" style="flex:1;min-width:160px"></select>
+    <button class="ceBtn" id="ceLoadMap" type="button">Mở</button>
+    <button class="ceBtn red" id="ceDelMap" type="button">Xóa map</button>
+   </div>
+   <div class="ceRow" style="margin-top:8px">
+    <button class="ceBtn gold" id="ceSaveMap" type="button" style="flex:1">LƯU MAP</button>
+    <button class="ceBtn gold" id="cePlayMap" type="button" style="flex:1">LƯU + VÀO TRẬN</button>
+   </div>
+  </div>
+ </div>
+ <div id="ceTankPane" class="hidden">
+  <div class="ceCard"><h3>TANK CỦA FEN</h3>
+   <p class="ceHint">Xem trước xe ở gara phía sau: đóng editor là thấy xe, chỉnh thông số xong bấm XEM TRƯỚC. <span id="ceTankPreviewNote"></span></p>
+   <div class="ceRow">
+    <input class="ceIn" id="ceTankName" value="Tank của tôi" maxlength="28" style="flex:1;min-width:150px">
+    <label>Lớp <select class="ceSel" id="ceTankCls">
+      <option value="light">Nhẹ</option><option value="medium" selected>Trung</option>
+      <option value="heavy">Nặng</option><option value="td">TD</option><option value="spg">Pháo tự hành</option></select></label>
+    <label>Thân Blender <select class="ceSel" id="ceTankModel"></select></label>
+   </div>
+   <div class="ceRow" style="margin-top:8px">
+    <label>Màu thân <input type="color" id="ceCol" value="#4a5d3a" style="width:58px;height:44px"></label>
+    <label>Màu nhấn <input type="color" id="ceCol2" value="#d8a428" style="width:58px;height:44px"></label>
+    <button class="ceBtn" id="cePreviewTank" type="button">XEM TRƯỚC</button>
+   </div>
+  </div>
+  <div class="ceCard"><h3>THÂN · THÁP · NÒNG · XÍCH</h3><div id="ceTankSliders"></div></div>
+  <div class="ceCard"><h3>PHỤ KIỆN BLENDER</h3><div class="ceCheck" id="ceParts"></div></div>
+  <div class="ceCard"><h3>THÔNG SỐ CHIẾN ĐẤU</h3><div id="ceStatSliders"></div></div>
+  <div class="ceCard"><h3>LƯU / CHƠI</h3>
+   <div class="ceRow">
+    <select class="ceSel" id="ceSavedTanks" style="flex:1;min-width:160px"></select>
+    <button class="ceBtn" id="ceLoadTank" type="button">Mở</button>
+    <button class="ceBtn red" id="ceDelTank" type="button">Xóa tank</button>
+   </div>
+   <div class="ceRow" style="margin-top:8px">
+    <button class="ceBtn gold" id="ceSaveTank" type="button" style="flex:1">LƯU TANK</button>
+    <button class="ceBtn gold" id="cePlayTank" type="button" style="flex:1">LƯU + VÀO TRẬN</button>
+   </div>
+  </div>
+ </div>
+</div>`;
+document.body.appendChild(ed);
+const $id=id=>document.getElementById(id);
+
+/* menu buttons */
+const menu=$id("sideMenu");
+if(menu){
+  const b1=document.createElement("button");b1.className="menuBtn";b1.id="menuCreateMap";
+  b1.innerHTML='<img class="btnIcon" src="assets/icons/map.png" alt="" draggable="false">TẠO MAP';
+  const b2=document.createElement("button");b2.className="menuBtn";b2.id="menuCreateTank";
+  b2.innerHTML='<img class="btnIcon" src="assets/icons/tank.png" alt="" draggable="false">TẠO TANK';
+  menu.appendChild(b1);menu.appendChild(b2);
+  b1.addEventListener("click",()=>openEditor("map"));
+  b2.addEventListener("click",()=>openEditor("tank"));
+}
+function openEditor(tab){
+  ed.classList.remove("hidden");
+  $id("ceMapPane").classList.toggle("hidden",tab!=="map");
+  $id("ceTankPane").classList.toggle("hidden",tab!=="tank");
+  $id("ceTabMap").classList.toggle("on",tab==="map");
+  $id("ceTabTank").classList.toggle("on",tab==="tank");
+  if(tab==="map")drawMap();
+  try{AudioSys.init();AudioSys.click();}catch(e){}
+}
+$id("ceClose").addEventListener("click",()=>ed.classList.add("hidden"));
+$id("ceTabMap").addEventListener("click",()=>openEditor("map"));
+$id("ceTabTank").addEventListener("click",()=>openEditor("tank"));
+
+/* ---------- map editor state ---------- */
+let curMap={id:null,name:"Map của tôi",size:400,theme:"village",seed:4242,items:[],terrain:[]};
+let selAsset="tree",selItem=-1,dragItem=-1;
+const pal=$id("cePalette");
+for(const [t,n,c] of MAP_ASSETS){
+  const b=document.createElement("button");b.type="button";b.dataset.t=t;
+  b.innerHTML='<span class="ceSw" style="background:'+c+'"></span>'+n;
+  if(t===selAsset)b.classList.add("on");
+  b.addEventListener("click",()=>{selAsset=t;selItem=-1;
+    pal.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));drawMap();});
+  pal.appendChild(b);
+}
+function sampleMap(){
+  curMap.items=[];
+  const add=(t,x,z,rot,sc)=>curMap.items.push({t,x,z,rot:rot||0,sc:sc||1});
+  add("road",0,0,0,2.6);add("road",0,0,Math.PI/2,2.6);
+  add("house",-0.42,-0.3,0.4,1.1);add("house",0.42,0.3,0.4+Math.PI,1.1);
+  add("church",0.34,-0.42,0.2,1);add("church",-0.34,0.42,0.2+Math.PI,1);
+  add("bridge",-0.55,0,0,1.2);add("bridge",0.55,0,0,1.2);
+  for(const [x,z] of [[-0.25,-0.55],[0.25,0.55],[-0.65,-0.35],[0.65,0.35],[-0.15,0.3],[0.15,-0.3]])
+    add("tree",x,z,x*7,1.3);
+  add("rock",-0.3,0.55,1,1.4);add("rock",0.3,-0.55,1,1.4);
+  add("sandbag",-0.12,-0.18,0.5,1.2);add("sandbag",0.12,0.18,0.5,1.2);
+  add("wall",-0.5,0.5,0.7,1);add("wall",0.5,-0.5,0.7,1);
+  add("crate",0.18,0.42,0.3,1.4);add("barrel",-0.18,-0.42,0,1.4);
+  curMap.terrain=[
+    {t:"raise",x:-0.55,z:-0.55,r:0.22,h:9},{t:"raise",x:0.55,z:0.55,r:0.22,h:9},
+    {t:"lake",x:0.45,z:-0.45,r:0.16},{t:"paint-sand",x:0.45,z:-0.45,r:0.2},
+    {t:"paint-grass",x:-0.4,z:0.45,r:0.18}];
+  selItem=-1;drawMap();
+}
+$id("ceSample").addEventListener("click",sampleMap);
+
+const TOOLS=[["place","Đặt vật","#d8a428"],["raise","Nâng đồi núi","#7d9c52"],["lower","Hạ / đào trũng","#6a5638"],
+ ["lake","Đào hồ","#2e7fb8"],["river","Đào sông","#3e9fd8"],["flatten","San phẳng","#c9b896"],
+ ["paint-grass","Sơn cỏ","#5da34a"],["paint-sand","Sơn cát","#d8ba7e"],["paint-snow","Sơn tuyết","#eef4f8"],
+ ["paint-road","Sơn đường","#6b5d45"],["paint-dirt","Sơn đất","#8a6a48"]];
+let curTool="place",painting=false,lastOp=null;
+const toolsEl=$id("ceTools");
+for(const [t,n,c] of TOOLS){
+  const b=document.createElement("button");b.type="button";b.dataset.t=t;
+  b.innerHTML='<span class="ceSw" style="background:'+c+'"></span>'+n;
+  if(t===curTool)b.classList.add("on");
+  b.addEventListener("click",()=>{curTool=t;
+    toolsEl.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));drawMap();});
+  toolsEl.appendChild(b);
+}
+function brushOut(){
+  $id("ceBrushOut").textContent=Math.round(+$id("ceBrush").value/1000*curMap.size)+"m";
+  $id("ceStrengthOut").textContent=$id("ceStrength").value+"m";
+}
+$id("ceBrush").addEventListener("input",brushOut);
+$id("ceStrength").addEventListener("input",brushOut);
+$id("ceUndoTerrain").addEventListener("click",()=>{curMap.terrain.pop();drawMap();});
+$id("ceClearTerrain").addEventListener("click",()=>{curMap.terrain=[];drawMap();});
+function applyTerrain(p){
+  if(!curMap.terrain)curMap.terrain=[];
+  const r=+$id("ceBrush").value/1000;
+  if(lastOp&&Math.hypot(p.x-lastOp.x,p.z-lastOp.z)<r*0.4)return;
+  const op={t:curTool,x:clamp(p.x,-0.97,0.97),z:clamp(p.z,-0.97,0.97),r,h:+$id("ceStrength").value};
+  curMap.terrain.push(op);lastOp=op;drawMap();
+}
+const cv=$id("ceCanvas"),ctx=cv.getContext("2d");
+function drawMap(){
+  const W=cv.width,H=cv.height;
+  const themes={village:"#5d8a48",forest:"#40663a",desert:"#c9ab76",snow:"#c6d2db",city:"#767a72"};
+  ctx.fillStyle=themes[curMap.theme]||themes.village;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;
+  for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(W*i/10,0);ctx.lineTo(W*i/10,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,H*i/10);ctx.lineTo(W,H*i/10);ctx.stroke();}
+  const px=x=>(x+1)/2*W,pz=z=>(z+1)/2*H;
+  ctx.strokeStyle="#ffd23e";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(W/2,H/2,W*0.045,0,7);ctx.stroke();
+  for(const [z,c] of [[0.88,"#7dff8a"],[-0.88,"#ff6a5a"]]){
+    ctx.strokeStyle=c;ctx.beginPath();ctx.arc(W/2,pz(z),W*0.055,0,7);ctx.stroke();}
+
+  for(const op of (curMap.terrain||[])){
+    const x=px(op.x),y=pz(op.z),rr=(op.r||0.08)*W/2;
+    const cols={raise:"rgba(125,156,82,.75)",lower:"rgba(80,62,40,.8)",lake:"rgba(46,127,184,.9)",
+      river:"rgba(62,159,216,.9)",flatten:"rgba(201,184,150,.8)","paint-grass":"rgba(93,163,74,.85)",
+      "paint-sand":"rgba(216,186,126,.9)","paint-snow":"rgba(238,244,248,.95)",
+      "paint-road":"rgba(107,93,69,.9)","paint-dirt":"rgba(138,106,72,.9)"};
+    ctx.fillStyle=cols[op.t]||"rgba(255,255,255,.5)";
+    ctx.beginPath();ctx.arc(x,y,rr,0,7);ctx.fill();
+    if(op.t==="raise"){ctx.fillStyle="#fff";ctx.font="900 16px sans-serif";ctx.textAlign="center";
+      ctx.fillText("+"+(op.h||5)+"m",x,y+5);}
+  }
+  curMap.items.forEach((it,i)=>{
+    const x=px(it.x),y=pz(it.z),s=(it.sc||1)*W*0.028;
+    ctx.save();ctx.translate(x,y);ctx.rotate(it.rot||0);
+    ctx.fillStyle=assetCol(it.t);ctx.strokeStyle=i===selItem?"#ffd23e":"rgba(0,0,0,.45)";
+    ctx.lineWidth=i===selItem?4:1.5;
+    if(it.t==="road"){ctx.fillRect(-s*4.2,-s*0.55,s*8.4,s*1.1);ctx.strokeRect(-s*4.2,-s*0.55,s*8.4,s*1.1);}
+    else if(it.t==="tree"||it.t==="bush"){ctx.beginPath();ctx.arc(0,0,s,0,7);ctx.fill();ctx.stroke();}
+    else{ctx.fillRect(-s,-s*0.75,s*2,s*1.5);ctx.strokeRect(-s,-s*0.75,s*2,s*1.5);}
+    ctx.restore();
+    ctx.fillStyle="#fff";ctx.font="700 15px sans-serif";ctx.textAlign="center";
+    ctx.fillText(assetName(it.t),x,y-s-5);
+  });
+  $id("ceMapCount").textContent=curMap.items.length+" vật · map "+curMap.size+"x"+curMap.size+"m";
+  $id("ceTerrainCount").textContent=(curMap.terrain||[]).length+" nét địa hình";brushOut();
+  $id("ceSelName").textContent=selItem>=0&&curMap.items[selItem]?
+    "Đang chọn: "+assetName(curMap.items[selItem].t):"Đang đặt: "+assetName(selAsset);
+  if(selItem>=0&&curMap.items[selItem]){
+    const it=curMap.items[selItem];
+    $id("ceRot").value=Math.round(((it.rot||0)*180/Math.PI)%360);
+    $id("ceScale").value=Math.round((it.sc||1)*100);
+  }
+  $id("ceRotOut").textContent=$id("ceRot").value+"°";
+  $id("ceScaleOut").textContent=(+$id("ceScale").value/100).toFixed(1)+"x";
+}
+function canvasPos(e){
+  const r=cv.getBoundingClientRect();
+  return {x:((e.clientX-r.left)/r.width)*2-1,z:((e.clientY-r.top)/r.height)*2-1};
+}
+cv.addEventListener("pointerdown",e=>{
+  e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  const p=canvasPos(e);
+  if(curTool!=="place"){painting=true;lastOp=null;applyTerrain(p);return;}
+  let best=-1,bd=0.09;
+  curMap.items.forEach((it,i)=>{const d=Math.hypot(it.x-p.x,it.z-p.z);if(d<bd){bd=d;best=i;}});
+  if(best>=0){selItem=best;dragItem=best;}
+  else{
+    curMap.items.push({t:selAsset,x:clamp(p.x,-0.96,0.96),z:clamp(p.z,-0.96,0.96),rot:0,sc:1});
+    selItem=curMap.items.length-1;dragItem=selItem;
+  }
+  drawMap();
+});
+cv.addEventListener("pointermove",e=>{
+  const p=canvasPos(e);
+  if(painting){applyTerrain(p);return;}
+  if(dragItem<0)return;const it=curMap.items[dragItem];if(!it)return;
+  it.x=clamp(p.x,-0.96,0.96);it.z=clamp(p.z,-0.96,0.96);drawMap();
+});
+cv.addEventListener("pointerup",()=>{dragItem=-1;painting=false;lastOp=null;});
+$id("ceRot").addEventListener("input",e=>{
+  if(selItem>=0&&curMap.items[selItem])curMap.items[selItem].rot=+e.target.value*Math.PI/180;drawMap();});
+$id("ceScale").addEventListener("input",e=>{
+  if(selItem>=0&&curMap.items[selItem])curMap.items[selItem].sc=+e.target.value/100;drawMap();});
+$id("ceDup").addEventListener("click",()=>{
+  if(selItem<0)return;const it=Object.assign({},curMap.items[selItem]);
+  it.x=clamp(it.x+0.07,-0.96,0.96);it.z=clamp(it.z+0.07,-0.96,0.96);
+  curMap.items.push(it);selItem=curMap.items.length-1;drawMap();});
+$id("ceDelItem").addEventListener("click",()=>{
+  if(selItem<0)return;curMap.items.splice(selItem,1);selItem=-1;drawMap();});
+$id("ceClear").addEventListener("click",()=>{curMap.items=[];selItem=-1;drawMap();});
+$id("ceMapSize").addEventListener("change",e=>{curMap.size=+e.target.value;drawMap();});
+$id("ceMapTheme").addEventListener("change",e=>{curMap.theme=e.target.value;drawMap();});
+function refreshSaved(){
+  const sm=$id("ceSavedMaps"),st=$id("ceSavedTanks");
+  sm.innerHTML=store.maps.length?store.maps.map(m=>'<option value="'+m.id+'">'+esc(m.name)+" · "+m.size+"m · "+m.items.length+" vật</option>").join("")
+    :'<option value="">Chưa có map lưu</option>';
+  st.innerHTML=store.tanks.length?store.tanks.map(t=>'<option value="'+t.id+'">'+esc(t.name)+"</option>").join("")
+    :'<option value="">Chưa có tank lưu</option>';
+}
+function saveMap(){
+  curMap.name=$id("ceMapName").value.trim()||"Map của tôi";
+  curMap.size=+$id("ceMapSize").value;curMap.theme=$id("ceMapTheme").value;
+  if(!curMap.id)curMap.id=uid("custom-map");
+  const i=store.maps.findIndex(m=>m.id===curMap.id);
+  const rec=JSON.parse(JSON.stringify(curMap));
+  if(i>=0)store.maps[i]=rec;else store.maps.push(rec);
+  saveStore();registerCustom();refreshSaved();drawMap();
+  if(typeof renderMapGrid==="function")renderMapGrid();
+  return rec;
+}
+$id("ceSaveMap").addEventListener("click",()=>{const m=saveMap();
+  $id("ceSelName").textContent="Đã lưu map "+m.name;});
+$id("cePlayMap").addEventListener("click",()=>{
+  const m=saveMap();G.selectedMapId=m.id;ed.classList.add("hidden");
+  if(typeof updateSelSummary==="function")updateSelSummary();
+  startBattle();
+});
+$id("ceLoadMap").addEventListener("click",()=>{
+  const m=store.maps.find(x=>x.id===$id("ceSavedMaps").value);if(!m)return;
+  curMap=JSON.parse(JSON.stringify(m));if(!curMap.terrain)curMap.terrain=[];selItem=-1;
+  $id("ceMapName").value=m.name;$id("ceMapSize").value=m.size;$id("ceMapTheme").value=m.theme;
+  drawMap();
+});
+$id("ceDelMap").addEventListener("click",()=>{
+  const id=$id("ceSavedMaps").value;if(!id)return;
+  store.maps=store.maps.filter(m=>m.id!==id);
+  if(curMap.id===id)curMap.id=null;
+  saveStore();registerCustom();refreshSaved();
+  if(typeof renderMapGrid==="function")renderMapGrid();
+});
+
+/* ---------- tank editor ---------- */
+const MODELS=[["fx-modern-medium","Thân hiện đại trung"],["fx-modern-heavy","Thân hiện đại nặng"],
+ ["fx-ww2-medium","Thân WWII trung"],["fx-ww2-heavy","Thân WWII nặng"],["fx-ww2-light","Thân WWII nhẹ"],
+ ["fx-cold-medium","Thân Chiến tranh lạnh"],["fx-light-wheeled","Xe bánh lốp"],
+ ["fx-td-turret","TD tháp pháo"],["fx-td-casemate","TD casemate"],
+ ["fx-spg-closed","Pháo tự hành kín"],["fx-spg-open","Pháo tự hành hở"],
+ ["prem-medium","VIP trung"],["prem-heavy","VIP nặng"],["prem-light","VIP nhẹ"],
+ ["prem-td","VIP TD"],["prem-spg","VIP pháo"],["prem-twin","VIP 2 nòng"],["fx-boss","Boss khổng lồ"]];
+$id("ceTankModel").innerHTML=MODELS.map(m=>'<option value="'+m[0]+'">'+m[1]+"</option>").join("");
+const PARTS=[["era","Giáp ERA hông"],["drums","Thùng dầu sau"],["stowage","Giỏ đạn/thùng đồ"],
+ ["sandbag","Bao cát chống đạn"],["spareTrack","Xích dự phòng"],["antenna","Ăng-ten/đèn tháp"],
+ ["mg","Súng máy trên tháp"],["net","Lưới lá ngụy trang"],["lights","Đèn pha"],["barrelSide","Thùng dầu hai hông"]];
+$id("ceParts").innerHTML=PARTS.map(p=>'<label><input type="checkbox" value="'+p[0]+'">'+p[1]+"</label>").join("");
+const TSLIDERS=[["w","Thân rộng (xích)",70,140,100,"%"],["h","Thân cao",70,140,100,"%"],
+ ["l","Thân dài",75,140,100,"%"],["tw","Tháp rộng",75,140,100,"%"],
+ ["th","Tháp cao",65,140,100,"%"],["tl","Tháp dài",75,145,100,"%"],
+ ["bar","Nòng dài",45,190,115,"%"],["cal","Cỡ nòng",55,190,100,"%"]];
+const SSLIDERS=[["hp","Máu",500,4000,1600,""],["dmg","Sát thương",60,1200,340,""],
+ ["rl","Nạp đạn",10,160,55,"/10s"],["sp","Tốc độ",60,240,145,"/10"],
+ ["armor","Giáp",40,420,190,""],["pen","Xuyên giáp",80,500,320,""],
+ ["view","Tầm nhìn",90,220,155,"m"],["tur","Quay tháp",30,200,105,"/100"]];
+function buildSliders(el,list){
+  el.innerHTML=list.map(s=>'<div class="ceSlider"><span>'+s[1]+'</span>'+
+    '<input type="range" id="ceS-'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" value="'+s[4]+'">'+
+    '<output id="ceO-'+s[0]+'"></output></div>').join("");
+  for(const s of list){
+    const inp=$id("ceS-"+s[0]);
+    const upd=()=>{$id("ceO-"+s[0]).textContent=inp.value+s[5];};
+    inp.addEventListener("input",upd);upd();
+  }
+}
+buildSliders($id("ceTankSliders"),TSLIDERS);
+buildSliders($id("ceStatSliders"),SSLIDERS);
+let curTankId=null;
+function readTank(){
+  const v=k=>+$id("ceS-"+k).value;
+  return {id:curTankId||uid("custom-tank"),
+    name:$id("ceTankName").value.trim()||"Tank của tôi",
+    cls:$id("ceTankCls").value,model:$id("ceTankModel").value,
+    col:$id("ceCol").value,col2:$id("ceCol2").value,
+    w:v("w")/100,h:v("h")/100,l:v("l")/100,tw:v("tw")/100,th:v("th")/100,tl:v("tl")/100,
+    bar:v("bar")/100,cal:v("cal")/100,
+    hp:v("hp"),dmg:v("dmg"),rl:v("rl")/10,sp:v("sp")/10,armor:v("armor"),pen:v("pen"),
+    view:v("view"),tur:v("tur")/100,
+    parts:[...$id("ceParts").querySelectorAll("input:checked")].map(x=>x.value)};
+}
+function writeTank(t){
+  curTankId=t.id;$id("ceTankName").value=t.name;$id("ceTankCls").value=t.cls;
+  $id("ceTankModel").value=t.model;$id("ceCol").value=t.col;$id("ceCol2").value=t.col2;
+  const set=(k,val)=>{const i=$id("ceS-"+k);if(i){i.value=val;i.dispatchEvent(new Event("input"));}};
+  set("w",t.w*100);set("h",t.h*100);set("l",t.l*100);set("tw",t.tw*100);set("th",t.th*100);
+  set("tl",t.tl*100);set("bar",t.bar*100);set("cal",t.cal*100);
+  set("hp",t.hp);set("dmg",t.dmg);set("rl",t.rl*10);set("sp",t.sp*10);
+  set("armor",t.armor);set("pen",t.pen);set("view",t.view);set("tur",t.tur*100);
+  $id("ceParts").querySelectorAll("input").forEach(x=>x.checked=(t.parts||[]).includes(x.value));
+}
+function previewTank(){
+  const t=readTank();curTankId=t.id;
+  const i=store.tanks.findIndex(x=>x.id===t.id);
+  if(i>=0)store.tanks[i]=t;else store.tanks.push(t);
+  registerCustom();
+  const def=tankById(t.id);
+  G.selectedTankId=t.id;
+  if(typeof showGarageTank==="function")showGarageTank(def);
+  if(typeof updateSelTankInfo==="function")updateSelTankInfo();
+  $id("ceTankPreviewNote").textContent="Đang xem: "+t.name+" — đóng editor để ngắm xe ở gara.";
+  return t;
+}
+$id("cePreviewTank").addEventListener("click",previewTank);
+function saveTank(){
+  const t=previewTank();saveStore();refreshSaved();
+  if(typeof renderTankGrid==="function")renderTankGrid();
+  if(typeof renderChips==="function")renderChips();
+  return t;
+}
+$id("ceSaveTank").addEventListener("click",()=>{const t=saveTank();
+  $id("ceTankPreviewNote").textContent="Đã lưu tank "+t.name;});
+$id("cePlayTank").addEventListener("click",()=>{
+  const t=saveTank();G.selectedTankId=t.id;ed.classList.add("hidden");startBattle();
+});
+$id("ceLoadTank").addEventListener("click",()=>{
+  const t=store.tanks.find(x=>x.id===$id("ceSavedTanks").value);if(!t)return;
+  writeTank(t);previewTank();
+});
+$id("ceDelTank").addEventListener("click",()=>{
+  const id=$id("ceSavedTanks").value;if(!id)return;
+  store.tanks=store.tanks.filter(t=>t.id!==id);
+  if(curTankId===id)curTankId=null;
+  saveStore();registerCustom();refreshSaved();
+  if(typeof renderTankGrid==="function")renderTankGrid();
+});
+refreshSaved();
+if(store.maps.length){curMap=JSON.parse(JSON.stringify(store.maps[store.maps.length-1]));if(!curMap.terrain)curMap.terrain=[];
+  $id("ceMapName").value=curMap.name;$id("ceMapSize").value=curMap.size;$id("ceMapTheme").value=curMap.theme;}
+else sampleMap();
+if(store.tanks.length)writeTank(store.tanks[store.tanks.length-1]);
+drawMap();
+window.__customEditor={open:openEditor,store:()=>store,curMap:()=>curMap,
+  setMap:m=>{curMap=m;drawMap();},readTank,saveMap,saveTank,sampleMap,groundHeightAt};
+})();
+
 animate();
 boot();
 </script>
