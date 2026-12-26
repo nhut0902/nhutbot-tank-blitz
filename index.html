@@ -746,7 +746,7 @@
   #sarmatHud button.on{background:#9c4a14;color:#fff;border-color:#c98a34}
 
   /* touch controls — joystick động nhỏ gọn kiểu WoT Blitz: chạm đâu bên trái, núm hiện ở đó */
-  #joyZone{position:absolute;left:0;bottom:0;width:min(46vw,380px);height:72%;pointer-events:auto;touch-action:none}
+  #joyZone{position:absolute;left:0;bottom:0;width:min(42vw,340px);height:52%;pointer-events:auto;touch-action:none}
   #joyBase{position:fixed;left:80px;top:calc(100% - 92px);width:104px;height:104px;border-radius:50%;
     transform:translate(-50%,-50%);pointer-events:none;opacity:.92;z-index:8;
     border:2px solid rgba(223,192,124,.75);
@@ -785,6 +785,9 @@
     width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.4);pointer-events:auto;
     background:rgba(16,20,8,.62);color:#eef2e2;display:flex;align-items:center;justify-content:center}
   #btnSniper.on{background:#c98a34;color:#241a02}
+  #btnSniper{border:2.5px solid rgba(255,210,62,.85);background:rgba(24,28,10,.78);z-index:9}
+  #btnSniper .sniperLabel{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font:900 10px 'Be Vietnam Pro',sans-serif;letter-spacing:.08em;color:#ffd23e;text-shadow:0 1px 3px #000;pointer-events:none}
+  #btnSniper.on .sniperLabel{color:#241a02;text-shadow:none}
   #btnArty{touch-action:none;position:absolute;right:212px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px);
     width:62px;height:62px;border-radius:50%;border:2px solid rgba(223,192,124,.65);pointer-events:auto;
     background:rgba(90,52,8,.78);color:#dfc07c;display:flex;align-items:center;justify-content:center;
@@ -1780,7 +1783,7 @@
   }
 
   /* ---------- LAPTOP: chuột + bàn phím, không nút cảm ứng ---------- */
-  html.device-laptop #joyZone,html.device-laptop #btnFire,html.device-laptop #btnSniper,
+  html.device-laptop #joyZone,html.device-laptop #btnFire,
   html.device-laptop #btnRotateHud,html.device-laptop #btnRotateGarage{display:none!important}
   html.device-laptop .gTop{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
   html.device-laptop #btnBattleMain{width:clamp(280px,25vw,340px);padding:12px 26px;
@@ -2411,7 +2414,7 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
     <button class="padBtn" id="padRight" data-drive="right" aria-label="Quẹo phải"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button>
     <button class="padBtn" id="padBack" data-drive="back" aria-label="Lùi"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button>
   </div>
-  <button id="btnSniper" aria-label="Kính ngắm bắn tỉa"><img class="btnIcon" src="assets/icons/sniper.png" alt="" aria-hidden="true" draggable="false">
+  <button id="btnSniper" aria-label="Kính ngắm bắn tỉa"><img class="btnIcon" src="assets/icons/sniper.png" alt="" aria-hidden="true" draggable="false"><span class="sniperLabel">NGẮM</span>
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>
   </button>
   <button id="btnArty" class="hidden" aria-label="Ngắm pháo binh từ trên cao"><img class="btnIcon" src="assets/icons/artillery.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO BINH</span></button>
@@ -12850,8 +12853,13 @@ function setupInput(){
         G.artyX+=(rx*dx-V1.x*dy)*sc;
         G.artyZ+=(rz*dx-V1.z*dy)*sc;
         clampArtyPoint();
+      }else if(G.air&&G.air.active){
+        // vuốt màn hình = nhìn xung quanh máy bay (free-look), thả tay tự về sau đuôi
+        G.air.lookYaw=clamp((G.air.lookYaw||0)-dx*0.005,-2.6,2.6);
+        G.air.lookPitch=clamp((G.air.lookPitch||0)-dy*0.004,-0.7,0.9);
+        G.air.lookHold=1.4;
       }else{
-        const sens=G.sniper?0.0016:0.0042;
+        const sens=G.sniper?0.0016:0.0052;
         G.aimYaw-=dx*sens; // vuốt phải -> tháp quay phải (yaw tăng là quay trái)
         G.aimPitch=clamp(G.aimPitch-dy*sens*0.8,-0.16,0.38);
       }
@@ -20691,6 +20699,7 @@ function airClear(){
   for(const t of G.air.targets)scene.remove(t.group);
   G.air=null;window.__airFlat=false;airHudShow(false);document.body.classList.remove("airmode");
   const bs=$("airBombSight");if(bs)bs.style.display="none";
+  const cross=$("airCross");if(cross)cross.style.display="none";
 }
 function airHudShow(on){
   let hud=$("airHud");
@@ -20701,15 +20710,37 @@ function airHudShow(on){
       "padding:7px 16px;color:#dff2ff;font:800 14px 'Be Vietnam Pro',sans-serif;text-align:center;pointer-events:none;white-space:nowrap";
     document.body.appendChild(hud);
     const bs=document.createElement("div");bs.id="airBombSight";
-    bs.textContent="◎";
-    bs.style.cssText="position:absolute;z-index:7;color:#ffd23e;font-size:34px;font-weight:900;"+
-      "text-shadow:0 0 8px #000;pointer-events:none;transform:translate(-50%,-50%);display:none";
+    bs.innerHTML='<div style="width:74px;height:74px;border:3.5px solid #ffd23e;border-radius:50%;'+
+      'box-shadow:0 0 0 2px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.35);position:relative">'+
+      '<i style="position:absolute;left:50%;top:-16px;width:3px;height:20px;margin-left:-1.5px;background:#ffd23e"></i>'+
+      '<i style="position:absolute;left:50%;bottom:-16px;width:3px;height:20px;margin-left:-1.5px;background:#ffd23e"></i>'+
+      '<i style="position:absolute;top:50%;left:-16px;height:3px;width:20px;margin-top:-1.5px;background:#ffd23e"></i>'+
+      '<i style="position:absolute;top:50%;right:-16px;height:3px;width:20px;margin-top:-1.5px;background:#ffd23e"></i>'+
+      '<b style="position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#ff5040"></b></div>'+
+      '<div id="airBombLabel" style="margin-top:20px;background:rgba(20,14,0,.82);border:1.5px solid #ffd23e;'+
+      'border-radius:999px;padding:3px 12px;color:#ffd23e;font:900 12.5px \'Be Vietnam Pro\',sans-serif;white-space:nowrap;text-align:center">ĐIỂM RƠI BOM</div>';
+    bs.style.cssText="position:absolute;z-index:8;pointer-events:none;transform:translate(-50%,-50%);display:none;"+
+      "filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))";
     document.body.appendChild(bs);
+    const cross=document.createElement("div");cross.id="airCross";
+    cross.innerHTML='<div style="width:150px;height:110px;position:relative">'+
+      ['left:0;top:0;border-left:3.5px solid #8cffa0;border-top:3.5px solid #8cffa0',
+       'right:0;top:0;border-right:3.5px solid #8cffa0;border-top:3.5px solid #8cffa0',
+       'left:0;bottom:0;border-left:3.5px solid #8cffa0;border-bottom:3.5px solid #8cffa0',
+       'right:0;bottom:0;border-right:3.5px solid #8cffa0;border-bottom:3.5px solid #8cffa0']
+      .map(c=>'<i style="position:absolute;width:34px;height:34px;'+c+';filter:drop-shadow(0 1px 3px #000)"></i>').join("")+
+      '<b style="position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#8cffa0;box-shadow:0 0 6px #000"></b>'+
+      '<i style="position:absolute;left:50%;top:50%;width:44px;height:2px;margin:-1px 0 0 -22px;background:rgba(140,255,160,.75)"></i>'+
+      '<i style="position:absolute;left:50%;top:50%;height:34px;width:2px;margin:-17px 0 0 -1px;background:rgba(140,255,160,.75)"></i></div>'+
+      '<div id="airTargetLabel" style="margin-top:8px;text-align:center;color:#bfffd0;font:900 12.5px \'Be Vietnam Pro\',sans-serif;text-shadow:0 1px 4px #000"></div>';
+    cross.style.cssText="position:absolute;left:50%;top:50%;z-index:8;pointer-events:none;"+
+      "transform:translate(-50%,-50%);display:none";
+    document.body.appendChild(cross);
     const btns=document.createElement("div");btns.id="airBtns";
     btns.style.cssText="position:absolute;right:14px;bottom:126px;z-index:7;display:flex;flex-direction:column;gap:8px";
-    btns.innerHTML=[["airThrottle","GA + (giữ)","boost"],["airPitchUp","NGÓC LÊN (giữ)","airstrike"],["airGun","SÚNG","salvo"],["airMissile","TÊN LỬA G","lock"],["airBomb","NÉM BOM B","bomb"],["airFlare","PHÁO SÁNG C","smoke"]]
+    btns.innerHTML=[["airThrottle","GA + (giữ)","boost"],["airPitchUp","NGÓC LÊN (giữ)","airstrike"],["airGun","SÚNG","salvo"],["airMissile","TÊN LỬA G","lock"],["airBomb","NÉM BOM B","bomb"],["airFlare","PHÁO SÁNG C","smoke"],["airScope","NGẮM","sniper"]]
       .map(([id,t,ic])=>'<button id="'+id+'" style="pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(10,30,48,.88);color:#dff2ff;'+
-        'border:1.5px solid rgba(110,200,255,.6);border-radius:12px;padding:9px 12px;font:900 13px \'Be Vietnam Pro\',sans-serif">'+
+        'border:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:10px 14px;font:900 13px \'Be Vietnam Pro\',sans-serif;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))">'+
         '<img src="assets/icons/'+ic+'.png" alt="" draggable="false" style="width:26px;height:26px;object-fit:contain;pointer-events:none"><span>'+t+"</span></button>").join("");
     document.body.appendChild(btns);
     const hold=(id,fn)=>{const b=$(id);
@@ -20721,9 +20752,33 @@ function airHudShow(on){
     hold("airMissile",d=>{if(d)airMissileButton();});
     hold("airBomb",d=>{if(d)airDropBomb();});
     hold("airFlare",d=>{if(d)airFlare();});
+    const radar=document.createElement("canvas");radar.id="airRadar";radar.width=radar.height=132;
+    radar.style.cssText="position:absolute;left:14px;top:118px;z-index:8;width:104px;height:104px;"+
+      "border-radius:50%;pointer-events:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))";
+    document.body.appendChild(radar);
+    const thr=document.createElement("div");thr.id="airThrottleBar";
+    thr.innerHTML='<div id="airThrottleFill" style="position:absolute;left:0;bottom:0;width:100%;height:60%;'+
+      'background:linear-gradient(0deg,#ff7a2e,#ffd23e,#8cffa0)"></div>'+
+      '<div id="airThrottlePct" style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);'+
+      'color:#dff2ff;font:900 14px \'Be Vietnam Pro\',sans-serif;text-shadow:0 1px 4px #000;white-space:nowrap">GA 60%</div>';
+    thr.style.cssText="position:absolute;right:16px;top:170px;z-index:8;width:26px;height:210px;"+
+      "background:rgba(8,20,32,.78);border:2px solid rgba(110,200,255,.65);border-radius:14px;"+
+      "overflow:visible;pointer-events:auto;touch-action:none;cursor:pointer";
+    document.body.appendChild(thr);
+    const thrSet=e=>{if(!G.air)return;const r=thr.getBoundingClientRect();
+      G.air.player.throttle=clamp(1-(e.clientY-r.top)/r.height,0,1);};
+    thr.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
+      try{thr.setPointerCapture(e.pointerId);}catch(err){}thrSet(e);thr.dataset.drag="1";});
+    thr.addEventListener("pointermove",e=>{if(thr.dataset.drag)thrSet(e);});
+    thr.addEventListener("pointerup",()=>{thr.dataset.drag="";});
+    hold("airScope",d=>{if(d&&G.air){G.air.airScope=!G.air.airScope;const b=$("airScope");if(b)b.style.borderColor=G.air.airScope?"#ffd23e":"rgba(110,200,255,.6)";showToast(G.air.airScope?"Kính ngắm máy bay: phóng to — vuốt để nhìn quanh":"Thoát kính ngắm máy bay");}});
   }
   hud.style.display=on?"block":"none";
   const btns=$("airBtns");if(btns)btns.style.display=on?"flex":"none";
+  const cross=$("airCross");if(cross)cross.style.display=on?"block":"none";
+  const radar=$("airRadar");if(radar)radar.style.display=on?"block":"none";
+  const thr=$("airThrottleBar");if(thr)thr.style.display=on?"block":"none";
+  if(!on){const bs2=$("airBombSight");if(bs2)bs2.style.display="none";if(G.air&&G.air.bombRing)G.air.bombRing.visible=false;}
 }
 function airHudUpdate(){
   const st=G.air;if(!st)return;
@@ -20734,6 +20789,41 @@ function airHudUpdate(){
     " · Tên lửa ×"+p.missiles+" · Bom ×"+p.bombs+" · Hạ "+st.kills+" máy bay + "+st.groundKills+
     " mục tiêu đất · Mạng ×"+st.lives+lockTxt;
   hud.style.borderColor=p.lock&&p.lockT>=1?"#ff5040":"rgba(110,200,255,.55)";
+  const fill=$("airThrottleFill"),pct=$("airThrottlePct");
+  if(fill)fill.style.height=Math.round(p.throttle*100)+"%";
+  if(pct)pct.textContent="GA "+Math.round(p.throttle*100)+"%";
+  const tl=$("airTargetLabel");
+  if(tl){
+    let best=p.lock&&p.lock.alive?p.lock:null,bd=best?p.pos.distanceTo(best.pos):1e12;
+    if(!best)for(const e of st.planes){if(!e.alive||e.team===p.team)continue;
+      const d=p.pos.distanceTo(e.pos);if(d<bd){bd=d;best=e;}}
+    tl.textContent=best?((p.lock?"KHÓA ":"MỤC TIÊU ")+best.def.n+" · "+Math.round(bd)+"m"):"KHÔNG MỤC TIÊU";
+    tl.style.color=p.lock&&p.lockT>=1?"#ff8a7a":"#bfffd0";
+  }
+  const radar=$("airRadar");
+  if(radar){
+    const c=radar.getContext("2d"),R=66;
+    c.clearRect(0,0,132,132);
+    c.beginPath();c.arc(R,R,62,0,7);c.fillStyle="rgba(4,26,20,.82)";c.fill();
+    c.lineWidth=2.5;c.strokeStyle="rgba(110,255,170,.8)";c.stroke();
+    c.lineWidth=1;c.strokeStyle="rgba(110,255,170,.35)";
+    for(const rr of[20,40]){c.beginPath();c.arc(R,R,rr,0,7);c.stroke();}
+    c.beginPath();c.moveTo(R,6);c.lineTo(R,126);c.moveTo(6,R);c.lineTo(126,R);c.stroke();
+    const sweep=(st.t*1.4)%(Math.PI*2);
+    c.beginPath();c.moveTo(R,R);c.arc(R,R,60,sweep-0.5,sweep);c.closePath();
+    c.fillStyle="rgba(110,255,170,.18)";c.fill();
+    const plot=(x,z,color,size)=>{let dx=x-p.pos.x,dz=z-p.pos.z;
+      const cs=Math.cos(p.heading),sn=Math.sin(p.heading);
+      const rx=dx*cs-dz*sn,rz=dx*sn+dz*cs;
+      const sc=60/680;let px=R+rx*sc,py=R+rz*sc;
+      const dd=Math.hypot(px-R,py-R);if(dd>58){px=R+(px-R)/dd*58;py=R+(py-R)/dd*58;}
+      c.beginPath();c.arc(px,py,size,0,7);c.fillStyle=color;c.fill();};
+    for(const t of st.targets)if(t.alive)plot(t.pos.x,t.pos.z,"#ffd23e",3);
+    for(const e of st.planes){if(!e.alive||e.isPlayer)continue;
+      plot(e.pos.x,e.pos.z,e.team===p.team?"#4ac8ff":"#ff5040",e===p.lock?5:3.6);}
+    c.beginPath();c.moveTo(R,R-9);c.lineTo(R+6,R+7);c.lineTo(R-6,R+7);c.closePath();
+    c.fillStyle="#fff";c.fill();
+  }
 }
 function airForward(p,out){
   const cp=Math.cos(p.pitch);
@@ -21150,22 +21240,50 @@ function airUpdate(dt){
         team:1,owner:{isPlayer:false,def:{n:t.def.name}},dmg:13,life:2.2});
     }
   }
-  // điểm ngắm bom dự đoán theo quán tính + trọng lực
+  // điểm ngắm bom dự đoán: vòng 3D trên mặt đất + vòng ngắm màn hình luôn thấy
   const bs=$("airBombSight");
   if(bs&&p.alive&&p.bombs>0){
     const pos=p.pos.clone();pos.y-=2.2;
     const vel=airForward(p,new THREE.Vector3()).multiplyScalar(p.speed);
     let hit=null;
-    for(let s=0;s<90;s++){vel.y-=21.5*0.14;pos.addScaledVector(vel,0.14);
+    for(let s2=0;s2<140;s2++){vel.y-=21.5*0.14;pos.addScaledVector(vel,0.14);
       if(pos.y<=groundHeightAt(pos.x,pos.z)){hit=pos;break;}}
     if(hit){
+      hit.y=groundHeightAt(hit.x,hit.z)+0.35;
+      if(!st.bombRing){
+        st.bombRing=new THREE.Mesh(new THREE.RingGeometry(0.82,1,40),
+          new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:0.95,
+            side:THREE.DoubleSide,depthTest:false}));
+        st.bombRing.rotation.x=-Math.PI/2;st.bombRing.renderOrder=99;scene.add(st.bombRing);
+        st.bombDot=new THREE.Mesh(new THREE.CircleGeometry(0.16,20),
+          new THREE.MeshBasicMaterial({color:0xff5040,transparent:true,opacity:0.95,
+            side:THREE.DoubleSide,depthTest:false}));
+        st.bombDot.rotation.x=-Math.PI/2;st.bombDot.renderOrder=99;scene.add(st.bombDot);
+      }
+      const splashR=p.def.type==="bomber"?21:17;
+      const pulse=splashR*(1+Math.sin(st.t*6)*0.06);
+      st.bombRing.visible=true;st.bombRing.position.copy(hit);
+      st.bombRing.scale.set(pulse,pulse,1);
+      st.bombDot.visible=true;st.bombDot.position.copy(hit);
+      st.bombDot.scale.set(splashR,splashR,1);
+      st.bombHit=hit.clone();
       const v=hit.clone().project(camera);
-      if(v.z<1){bs.style.display="block";
-        bs.style.left=((v.x*0.5+0.5)*innerWidth)+"px";
-        bs.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";}
-      else bs.style.display="none";
-    }else bs.style.display="none";
-  }else if(bs)bs.style.display="none";
+      const camFwd=new THREE.Vector3();camera.getWorldDirection(camFwd);
+      const behind=hit.clone().sub(camera.position).dot(camFwd)<=0;
+      let sx=(v.x*0.5+0.5)*innerWidth, sy=(-v.y*0.5+0.5)*innerHeight;
+      if(behind){sx=innerWidth/2;sy=innerHeight-150;}
+      sx=clamp(sx,64,innerWidth-64);sy=clamp(sy,110,innerHeight-170);
+      bs.style.display="block";bs.style.left=sx+"px";bs.style.top=sy+"px";
+      const lab=$("airBombLabel");
+      if(lab)lab.textContent="ĐIỂM RƠI BOM · "+Math.round(Math.hypot(hit.x-p.pos.x,hit.z-p.pos.z))+"m · B THẢ";
+    }else{bs.style.display="none";if(st.bombRing)st.bombRing.visible=false;
+      if(st.bombDot)st.bombDot.visible=false;}
+  }else if(bs){bs.style.display="none";if(st.bombRing)st.bombRing.visible=false;
+    if(st.bombDot)st.bombDot.visible=false;}
+  // free-look tự về sau đuôi khi thả tay vuốt
+  if(st.lookHold>0)st.lookHold-=dt;
+  else{st.lookYaw=(st.lookYaw||0)*Math.exp(-dt*2.2);
+       st.lookPitch=(st.lookPitch||0)*Math.exp(-dt*2.2);}
   airHudUpdate();
 }
 function airCamera(dt){
@@ -21174,15 +21292,18 @@ function airCamera(dt){
   const big=p.def.type==="bomber"?1:0; // B-52/Tu-95 dài 26m sải cánh 30m
   const dist=p.onGround?(big?74:46):(big?66:40);
   const back=airForward(p,new THREE.Vector3()).multiplyScalar(-dist);
-  V3.copy(p.pos).add(back);V3.y+=p.onGround?(big?24:15):(big?20:12);
+  if(st.lookYaw)back.applyAxisAngle(new THREE.Vector3(0,1,0),st.lookYaw);
+  V3.copy(p.pos).add(back);V3.y+=p.onGround?(big?24:15):(big?20:12)+(st.lookPitch||0)*26;
   V3.y=Math.max(V3.y,groundHeightAt(V3.x,V3.z)+7);
   camPos.lerp(V3,clamp(1-Math.exp(-dt*4.2),0,1));
   camera.position.copy(camPos);
-  V3.copy(p.pos).addScaledVector(airForward(p,new THREE.Vector3()),big?55:70);V3.y+=1;
+  const lookDir=airForward(p,new THREE.Vector3());
+  if(st.lookYaw)lookDir.applyAxisAngle(new THREE.Vector3(0,1,0),st.lookYaw);
+  V3.copy(p.pos).addScaledVector(lookDir,big?55:70);V3.y+=1-(st.lookPitch||0)*30;
   camLook.lerp(V3,clamp(1-Math.exp(-dt*6),0,1));
   camera.lookAt(camLook);
   const portrait=camera.aspect<1;
-  const wantFov=(p.speed>130?72:62)+(portrait?14:0);
+  const wantFov=st.airScope?36:(p.speed>130?72:62)+(portrait?14:0);
   camera.fov+=(wantFov-camera.fov)*clamp(dt*2,0,1);
   camera.updateProjectionMatrix();
 }
@@ -21225,11 +21346,15 @@ function airHangarRender(){
     airFilterType=b.dataset.airType;airHangarRender();}));
   const list=AIRCRAFT.filter(a=>(airFilterCode==="ALL"||a.code===airFilterCode)&&
     (airFilterType==="ALL"||a.type===airFilterType));
+  const tierOf=a=>a.type==="bomber"?(a.bombs>=16?"S":"A"):(a.kmh>=2400||a.missiles>=6?"S":a.kmh>=2100?"A":"B");
+  const tierCol={S:"#ffd23e",A:"#4ac8ff",B:"#8cffa0"};
   $("hangarGrid").innerHTML=list.map(a=>
     '<button data-air-id="'+a.id+'" style="pointer-events:auto;cursor:pointer;text-align:left;border-radius:14px;padding:13px;'+
     'border:2px solid '+(a.id===airSelectedId?"#ffd23e":"rgba(120,180,225,.35)")+
     ';background:linear-gradient(160deg,rgba(24,52,78,.95),rgba(12,30,48,.95));color:#eef7ff;font-family:\'Be Vietnam Pro\',sans-serif">'+
     '<img src="assets/icons/'+(a.type==="bomber"?"bomb":"airstrike")+'.png" alt="" style="width:34px;height:34px;object-fit:contain">'+
+    '<span style="float:right;background:'+tierCol[tierOf(a)]+';color:#141a08;font:900 12px \'Be Vietnam Pro\',sans-serif;'+
+    'border-radius:7px;padding:2px 9px">TIER '+tierOf(a)+'</span>'+
     '<div style="font:900 16px \'Be Vietnam Pro\',sans-serif;margin:4px 0 2px">'+a.n+'</div>'+
     '<div style="opacity:.85;font-weight:700;font-size:12.5px">'+a.nat+" · "+(a.type==="bomber"?"Ném bom":"Tiêm kích")+'</div>'+
     '<div style="opacity:.75;font-size:12px;margin-top:5px">'+a.kmh+" km/h · Tên lửa ×"+a.missiles+" · Bom ×"+a.bombs+"</div></button>"
@@ -21244,8 +21369,12 @@ function airHangarRender(){
     '<h2 style="margin:4px 0 2px;font-size:23px">'+a.n+'</h2>'+
     '<div style="opacity:.85;font-weight:800">'+a.nat+" · "+(a.type==="bomber"?"Máy bay ném bom":"Tiêm kích")+'</div>'+
     '<p style="opacity:.88;line-height:1.45;font-size:13.5px">'+a.desc+'</p>'+
-    bar("Tốc độ tối đa (km/h)",a.kmh,2700)+bar("Máu",a.hp,2200)+
-    bar("Tên lửa không đối không",a.missiles,8)+bar("Bom",a.bombs,20)+
+    '<div style="display:inline-block;background:'+tierCol[tierOf(a)]+';color:#141a08;font:900 14px \'Be Vietnam Pro\',sans-serif;'+
+    'border-radius:8px;padding:3px 14px;margin:6px 0 2px">TIER '+tierOf(a)+" · "+(a.type==="bomber"?"NÉM BOM CHIẾN LƯỢC":"CHIẾN ĐẤU TRÊN KHÔNG")+'</div>'+
+    bar("TỐC ĐỘ "+a.kmh+" km/h",a.kmh,2700)+
+    bar("HỎA LỰC (súng "+a.gun+" · tên lửa ×"+a.missiles+" · bom ×"+a.bombs+")",a.gun*2+a.missiles*9+a.bombs*3,150)+
+    bar("GIÁP / MÁU "+a.hp,a.hp,2200)+
+    bar("CƠ ĐỘNG",Math.round(a.turn*100),70)+
     '<button id="hangarFly" style="pointer-events:auto;width:100%;margin-top:14px;background:linear-gradient(180deg,#e08a1e,#b85e08);'+
     'color:#fff;border:0;border-radius:14px;padding:15px;font:900 17px \'Be Vietnam Pro\',sans-serif;cursor:pointer">CẤT CÁNH KHÔNG CHIẾN</button>'+
     '<div style="opacity:.75;font-size:12px;margin-top:9px;line-height:1.5">W/S ga · A/D liệng cua · ↑/↓ chúc ngóc · Space súng · G khóa/phóng tên lửa · B ném bom (◎ điểm rơi dự đoán) · C pháo sáng. Bản đồ bay rộng ±680m.</div>';
