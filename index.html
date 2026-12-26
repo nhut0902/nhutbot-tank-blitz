@@ -1983,7 +1983,62 @@ body.hazaraHud #envBar{display:none!important}
 #storyBar .sbOn{background:rgba(223,192,124,.28);color:#ffe9b8}
 html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
 @media(max-width:640px){#storyBar{display:none}#mapTitle{font-size:17px}}
-</style></head>
+</style>
+<style id="garage-pro-ui">
+/* SteelStorm garage pro UI: steel slate, one amber accent, no emoji */
+:root{--steel:#11161d;--steel2:#171e28;--line:#2b3646;--ink:#eef2f6;--mut:#9fb0c0;--amber:#f59e0b;--amber2:#d97706}
+#garage{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink)}
+.gTop{background:linear-gradient(180deg,rgba(13,18,25,.96),rgba(13,18,25,.82));border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.playerPlate,.res{background:var(--steel2)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important}
+.res small{color:var(--mut)!important;letter-spacing:.08em}
+#btnBattleMain{background:linear-gradient(180deg,#fbbf24,var(--amber2))!important;color:#1a1205!important;border:1px solid #fcd34d!important;border-radius:10px!important;box-shadow:0 6px 20px rgba(245,158,11,.35)!important;font-weight:900;letter-spacing:.06em}
+#btnMode,.battleCol #btnToMap{background:var(--steel2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important}
+#sideMenu{background:rgba(13,18,25,.88);border-right:1px solid var(--line);backdrop-filter:blur(8px)}
+.menuBtn{background:transparent!important;border:1px solid transparent!important;border-radius:10px!important;color:var(--mut)!important;box-shadow:none!important;font-weight:800}
+.menuBtn:hover{color:var(--ink)!important;background:#1c2531!important}
+.menuBtn.active{background:#232f3f!important;color:#fff!important;border-color:var(--line)!important;border-left:3px solid var(--amber)!important}
+#tankHead .tankName{font-weight:900;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#tankHead .tankSub{color:#d7e2ec!important}
+#tankHead .tankDesc{color:var(--mut)!important;max-width:520px;line-height:1.45}
+.tierBadge,.clsBadge,.premBadge{background:rgba(17,22,29,.85)!important;border:1px solid var(--line)!important;border-radius:6px!important;color:var(--ink)!important;box-shadow:none!important}
+.premBadge{color:#fcd34d!important;border-color:#92600a!important}
+#statPanel{background:rgba(15,20,27,.92)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 12px 32px rgba(0,0,0,.45)!important;backdrop-filter:blur(8px)}
+#statPanel h3{color:var(--ink)!important;letter-spacing:.05em}
+.stat{color:var(--mut)!important}.stat b{color:var(--ink)!important}
+.stat .bar{background:#26303d!important;border-radius:3px!important}
+.stat .bar i{background:linear-gradient(90deg,#65a30d,#a3e635)!important;border-radius:3px!important}
+#statPanel .premline,#statPanel .magline{background:#1a222d!important;border:1px solid var(--line)!important;border-radius:8px!important;color:#d7e2ec!important}
+#garage .bottom{background:linear-gradient(0deg,rgba(11,15,21,.97),rgba(11,15,21,.88))!important;border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+#tankTabs button,.chip{background:#1a222d!important;color:#cbd6e2!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;font-weight:800}
+#tankTabs button.sel,#tankTabs button.active,.chip.sel{background:var(--amber)!important;color:#1a1205!important;border-color:#fcd34d!important}
+.chip small{opacity:.75}
+.filterLabel{color:var(--mut)!important;letter-spacing:.1em;font-weight:900}
+.tcard{background:linear-gradient(180deg,#1b2430,#141b24)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important;transition:transform .15s ease,border-color .15s ease}
+.tcard:hover{transform:translateY(-2px);border-color:#46586e!important}
+.tcard.sel{border-color:var(--amber)!important;box-shadow:0 0 0 1px var(--amber),0 8px 22px rgba(0,0,0,.45)!important}
+.tcard .nm{color:#fff!important;font-weight:900}
+.tcard .nat,.tcard .mini,.tcard .cls{color:var(--mut)!important}
+.tcard .code{background:#26303d!important;color:#d7e2ec!important;border-radius:5px!important}
+.tcard.sel .code{background:var(--amber)!important;color:#1a1205!important}
+.tcard .premTag{background:#92600a!important;color:#fde68a!important;border-radius:5px!important;font-weight:900}
+.mapcard{background:#171e28!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+.mapcard.sel{border-color:var(--amber)!important}
+/* hangar aircraft */
+#hangar{background:linear-gradient(180deg,#0e141c,#131c27 55%,#0b1118)!important;color:var(--ink)!important}
+#hangar h1{font-weight:900}
+#hangarClose{background:#1a222d!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+#hangarFilters button,#hangarTypes button{border-radius:8px!important;background:#1a222d!important;border:1px solid var(--line)!important;color:#cbd6e2!important;box-shadow:none!important}
+#hangarGrid>button,#hangarGrid>div{background:linear-gradient(180deg,#1b2430,#141b24)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;text-align:left}
+#hangarDetail{background:rgba(15,20,27,.95)!important;border:1px solid var(--line)!important;border-radius:12px!important}
+
+.tcard .flagStrip{background:#232f3f!important;color:#d7e2ec!important}
+.tcard .flagStrip .tier{background:transparent!important;color:#fcd34d!important}
+.tcard .magbadge{background:#26303d!important;color:#fde68a!important;border:1px solid #92600a!important}
+#hangarFilters button[style*="8a5a10"],#hangarTypes button[style*="8a5a10"]{background:var(--amber)!important;color:#1a1205!important;border-color:#fcd34d!important}
+#hangarGrid>*[style*="ffd23e"]{border-color:var(--amber)!important;box-shadow:0 0 0 1px var(--amber)!important}
+@media (max-width:760px){#tankHead .tankName{font-size:26px!important}.menuBtn{font-size:10px!important}}
+</style>
+</head>
 <body>
 <div id="gl"></div>
 <div id="film"></div>
@@ -2090,7 +2145,7 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
     <b>RS-28 Sarmat</b> phóng thẳng lên ngoài khí quyển rồi tách 6 đầu đạn MIRV rơi xuống điểm ngắm pháo binh.
     Xe <b>2 nòng</b> (ST-II, Object 703-II, IS-2-II) giữ BẮN bắn luân phiên 2 nòng, mỗi nòng nạp riêng;
     khi cả 2 nòng sẵn sàng bấm nút <b>SALVO</b> (phím V) bắn cả 2 nòng cùng lúc.</div>
-    <div style="margin-top:6px"><b>★ PREMIUM VIP:</b> bấm chip <b>★ PREMIUM VIP</b> ở garage để xem 74 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
+    <div style="margin-top:6px"><b>PREMIUM VIP:</b> bấm chip <b>PREMIUM VIP</b> ở garage để xem 74 xe vàng cấp XI siêu mạnh (khung Blender riêng từng dòng VIP, +12% máu, +10% sát thương, +20 xuyên giáp) —
     mỗi xe một cơ chế riêng: pháo điện từ xuyên táo, hút máu, khiên năng lượng, đạn EMP liệt xe, đạn cháy,
     rocket dẫn đường, tàng hình, tự sửa nano… Mới nhất: <b>MẮT THẦN Drone VIP</b> drone quadcopter bay rõ trên đầu xe tự đánh + quét lộ địch, <b>dòng QUÁ NHIỆT</b> 5 VIP (Ares 90C, Vulcan X, Kagutsuchi, Surtr, Ifrit) + 5 xe thường bắn liên tục không nạp — quá nhiệt khóa bắn, nóng đạn tản; <b>R-36M Satan VIP</b> phóng tên lửa tách <b>112 đầu đạn</b>, radar quét lộ mọi xe địch ẩn giấu, đầu đạn chia đủ số khóa diệt từng xe địch, mỗi đầu 600 sát thương (đạn nổ HE/HESH 900) và <b>OT-55 Rồng Lửa VIP</b> giữ BẮN phun cột lửa 54 m thiêu địch bốc cháy. Trước đó: <b>FV215b 183</b>, <b>FV4005</b> và <b>Sturmtiger</b> pháo khủng sát thương trên 1000, đạn nổ HE/HESH lên tới ~1500 một phát (nạp đạn rất lâu, bắn hụt là khổ). Trong trận thường mỗi đội cũng có xe premium tham chiến!</div>
     <div style="margin-top:6px"><b>Vật lý phá hủy:</b> bắn vào <b>cây</b> là cây gãy đổ, bắn <b>nhà</b> nhà nứt rồi sập thành đống gạch
@@ -7924,8 +7979,8 @@ function drawPlate(tank){
   g.font="800 19px 'Be Vietnam Pro',sans-serif";
   g.fillStyle=tank.def.prem?"#e8d5a0":"#dfc07c";
   const traitTag=tank.team===1&&tank.ai&&tank.ai.traitTag?
-    " · "+tank.ai.traitTag+(tank.ai.elite?" ★":""):"";
-  g.fillText((tank.def.prem?"★ "+tank.def.name+" ★":tank.def.name)+traitTag,128,50);
+    " · "+tank.ai.traitTag+(tank.ai.elite?" ":""):"";
+  g.fillText((tank.def.prem?""+tank.def.name+" ":tank.def.name)+traitTag,128,50);
   g.shadowBlur=0;
   g.fillStyle="rgba(0,0,0,.62)";g.fillRect(28,60,200,15);
   const f=clamp(tank.hp/tank.maxHp,0,1);
@@ -12136,7 +12191,7 @@ function killFeed(attacker,victim){
   const aName=attacker?attacker.name:"???";
   const aCls=attacker?(attacker.team===0?"g":"r"):"";
   const vCls=victim.team===0?"g":"r";
-  div.innerHTML='<span class="'+aCls+'"></span> ➜ <span class="'+vCls+'"></span>';
+  div.innerHTML='<span class="'+aCls+'"></span> <span class="'+vCls+'"></span>';
   div.children[0].textContent=aName;
   div.children[1].textContent=victim.name;
   feed.appendChild(div);
@@ -14429,7 +14484,7 @@ function updateSelTankInfo(){
   $("tankHead").innerHTML=
     '<div class="flagRow"><img class="flag" alt="Cờ '+d.nation+'" src="'+flagDataURL(d.code)+'">'+
     '<span class="tierBadge">CẤP '+ROMAN[d.tier]+'</span>'+
-    (d.prem?'<span class="premBadge">★ PREMIUM VIP</span>':"")+
+    (d.prem?'<span class="premBadge">PREMIUM VIP</span>':"")+
     '<span class="clsBadge">'+d.clsName+' · '+d.nation+'</span>'+
     (typeof wotMoeBadge==="function"?wotMoeBadge(d):"")+'</div>'+
     '<div class="tankName'+(d.prem?" premName":"")+'">'+d.name+'</div>'+
@@ -14437,7 +14492,7 @@ function updateSelTankInfo(){
     '<div class="tankDesc">'+d.desc+'</div>';
   $("statPanel").classList.toggle("premPanel",!!d.prem);
   $("statPanel").innerHTML=
-    '<h3>'+(d.prem?"★ THÔNG SỐ PREMIUM VIP":"THÔNG SỐ CHIẾN ĐẤU")+'</h3>'+
+    '<h3>'+(d.prem?"THÔNG SỐ PREMIUM VIP":"THÔNG SỐ CHIẾN ĐẤU")+'</h3>'+
     statRow("Máu",d.hp,2600,d.hp)+
     statRow("Sát thương",d.dmg,Math.max(520,d.dmg),d.dmg)+
     (d.magType==="twin"?statRow("Nạp đạn",14-d.reload,14,d.reload.toFixed(1)+"s/nòng"):
@@ -14449,7 +14504,7 @@ function updateSelTankInfo(){
     statRow("Giáp",d.armor,320,d.armor+"")+
     statRow("Xuyên giáp",d.pen,400,d.pen+"")+
     '<div class="gunLine">'+d.gun+'</div>'+
-    (d.prem?'<div class="premline">★ <b>'+d.spName+'</b> — '+d.spDesc+
+    (d.prem?'<div class="premline"><b>'+d.spName+'</b> — '+d.spDesc+
       '<br><b>BUFF VIP:</b> +12% máu · +10% sát thương · +20 xuyên giáp · +18 giáp · nạp nhanh hơn 8%</div>':
      d.spName?'<div class="specline">◆ CƠ CHẾ RIÊNG: <b>'+d.spName+'</b> — '+d.spDesc+'</div>':"")+
     (d.mag>1?'<div class="magline'+(d.magType==="auto"?" auto":d.magType==="twin"?" twin":"")+'">'+magExplain(d)+'</div>'+magBadge(d):"");
@@ -14520,7 +14575,7 @@ function renderChips(){
   const premCnt=TANKS.filter(t=>t.prem).length;
   const premChip=document.createElement("button");
   premChip.className="chip premChip"+(G.filterNation==="prem"?" sel":"");
-  premChip.innerHTML='★ PREMIUM VIP <small>'+premCnt+' xe</small>';
+  premChip.innerHTML='PREMIUM VIP <small>'+premCnt+' xe</small>';
   premChip.addEventListener("click",()=>{AudioSys.init();AudioSys.click();
     G.filterNation="prem";renderChips();renderTankGrid();});
   nw.appendChild(premChip);
@@ -14532,7 +14587,7 @@ function renderChips(){
   const tw=$("typeChips");tw.innerHTML="";
   const types=[["all","Tất cả loại"],["light","Tăng nhẹ"],["medium","Tăng trung"],["heavy","Tăng nặng"],
     ["td","TD chống tăng"],["spg","SPG + tên lửa"],
-    ["dronecat","🛸 Tank Drone"],["atgmcat","🚀 Tank ATGM"],
+    ["dronecat","Tank Drone"],["atgmcat","Tank ATGM"],
     ["flamecat","Tank lửa"],["overheat","Tank Ares quá nhiệt"],
     ["clip","Băng nạp toàn bộ"],["auto","Băng nạp từng viên"],["twin","2 nòng"]];
   for(const [key,label] of types){
@@ -14608,14 +14663,14 @@ function renderTankGrid(){
     card.dataset.tankId=d.id;
     card.innerHTML=
       '<div class="flagStrip" style="background-image:url('+flagDataURL(d.code)+')">'+
-      (d.prem?'<span class="premTag">★ PREMIUM</span>':"")+
+      (d.prem?'<span class="premTag">PREMIUM</span>':"")+
       '<span class="tier">'+ROMAN[d.tier]+'</span></div>'+
       '<div class="body"><div class="row1"><span class="code">'+d.code+'</span><span class="cls">'+(d.clsShort||d.clsName)+'</span></div>'+
       '<div class="nm">'+d.name+'</div>'+
       '<div class="nat">'+d.nation+'</div>'+
       '<div class="mini">Máu <b>'+d.hp+'</b> · Đạn <b>'+d.dmg+'</b>'+(d.mag>1?' ×'+d.mag:'')+'<br>'+
       '<b>'+d.kmh+'</b> km/h · Giáp <b>'+d.armor+'</b></div>'+
-      (d.prem?'<span class="prembadge">★ '+d.spName+'</span>':d.spName?'<span class="specbadge">◆ '+d.spName+'</span>':magBadge(d))+'</div>';
+      (d.prem?'<span class="prembadge">'+d.spName+'</span>':d.spName?'<span class="specbadge">◆ '+d.spName+'</span>':magBadge(d))+'</div>';
     card.addEventListener("click",()=>selectTank(d.id));
     grid.appendChild(card);
   }
@@ -15936,9 +15991,9 @@ function renderSettings(){
       '</div>'+
       '<div class="setSectionTitle" style="margin-top:18px">XE PREMIUM VIP NỔI BẬT — ĐÃ MỞ KHÓA, BẤM LÀ LÁI</div>'+
       '<div class="shopGrid">'+premShow.map(d=>
-        '<div class="shopCard premShopCard"><div class="sTag">★ PREMIUM VIP · CẤP XI · '+d.nation+'</div>'+
+        '<div class="shopCard premShopCard"><div class="sTag">PREMIUM VIP · CẤP XI · '+d.nation+'</div>'+
         '<div class="sName">'+d.name+'</div>'+
-        '<div class="sDesc">Máu <b>'+d.hp+'</b> · Đạn <b>'+d.dmg+'</b> · Giáp <b>'+d.armor+'</b> · Xuyên <b>'+d.pen+'</b><br>★ '+d.spName+'</div>'+
+        '<div class="sDesc">Máu <b>'+d.hp+'</b> · Đạn <b>'+d.dmg+'</b> · Giáp <b>'+d.armor+'</b> · Xuyên <b>'+d.pen+'</b><br>'+d.spName+'</div>'+
         '<button class="buyBtn ghost" data-shop-tank="'+d.id+'">'+
         (d.id===G.selectedTankId?"ĐANG CHỌN XE NÀY":"CHỌN XE NÀY")+'</button></div>').join("")+'</div>';
     body.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
@@ -15959,7 +16014,7 @@ function renderSettings(){
     }));
     body.querySelectorAll("[data-shop-tank]").forEach(b=>b.addEventListener("click",()=>{
       closeSettings();selectTank(b.dataset.shopTank);
-      showToast("Đã chọn "+tankById(b.dataset.shopTank).name+" ★ PREMIUM VIP");
+      showToast("Đã chọn "+tankById(b.dataset.shopTank).name+" PREMIUM VIP");
     }));
   }else if(settingsTab==="sound"){
     body.innerHTML=
@@ -16208,14 +16263,14 @@ function wotMoeBadge(def){
   const m=wotMoe(def);
   if(!m.marks)return"";
   return '<span class="moeBadge" title="Dấu nòng pháo Marks of Excellence '+m.pct+'%">'+
-    "★".repeat(m.marks)+" DẤU NÒNG "+m.pct+"%</span>";
+    "".repeat(m.marks)+" DẤU NÒNG "+m.pct+"%</span>";
 }
 function wotRefreshGarage(){
   const el=$("pSub");if(!el)return;
   const p=wotProfile();
   if(typeof fxRefreshGarage==="function"&&fxRefreshGarage(el,p))return;
   el.textContent=p.premiumBattles>0?
-    "NhutCoder Team · ★ Premium còn "+p.premiumBattles+" trận":
+    "NhutCoder Team · Premium còn "+p.premiumBattles+" trận":
     "NhutCoder Team · "+p.battles+" trận · "+p.xp.toLocaleString("vi-VN")+" XP";
 }
 function wotSkill(tank,id){
@@ -16303,7 +16358,7 @@ function wotStartBattle(){
   if(typeof wotApplyDoctrine==="function")wotApplyDoctrine();
   const menu=$("cmdMenu");if(menu)menu.classList.add("hidden");
   wotUpdateHud(true);
-  if(G.wot.premium)showToast("★ Tài khoản Premium: trận này +50% XP và bạc thưởng");
+  if(G.wot.premium)showToast("Tài khoản Premium: trận này +50% XP và bạc thưởng");
 }
 const WOT_MOD_NAMES={track:"ĐỨT XÍCH",gun:"HỎNG PHÁO",turret:"KẸT THÁP PHÁO",
   engine:"HỎNG ĐỘNG CƠ",crew:"KÍP LÁI BỊ THƯƠNG"};
@@ -16407,7 +16462,7 @@ function wotSpotTrack(e){
       G.wot.spots++;
       if(G.wot.spots===1||G.wot.spots%3===0)
         showToast("Phát hiện địch: "+e.def.name+
-          (e.ai&&e.ai.traitTag?" — lối đánh "+e.ai.traitTag+(e.ai.elite?" ★ TINH NHUỆ":""):"")+
+          (e.ai&&e.ai.traitTag?" — lối đánh "+e.ai.traitTag+(e.ai.elite?" TINH NHUỆ":""):"")+
           " (trinh sát đầu tiên ×"+G.wot.spots+")");
     }
   }else if(!e.spotted&&e.wasSpotted&&e.alive){
@@ -16750,10 +16805,10 @@ function wotEndBattle(winner,why){
   const medalEl=$("endMedals");
   if(medalEl){
     medalEl.innerHTML=
-      (mastery?'<span class="medalChip mastery">★ '+mastery+" · "+baseXp+" XP</span>":"")+
+      (mastery?'<span class="medalChip mastery">'+mastery+" · "+baseXp+" XP</span>":"")+
       medals.map(id=>{
         const m=WOT_MEDALS.find(x=>x.id===id);
-        return '<span class="medalChip" title="'+m.desc+'">★ '+m.name+" · "+m.en+"</span>";
+        return '<span class="medalChip" title="'+m.desc+'">'+m.name+" · "+m.en+"</span>";
       }).join("");
   }
   const row=(label,val,cls)=>'<div class="brow'+(cls?" "+cls:"")+'"><span>'+label+
@@ -16870,7 +16925,7 @@ function renderWotSettings(tab,body){
       if(wallet().gold<30)return;
       wallet().gold-=30;prof.premiumBattles+=10;
       updateResources();AudioSys.init();AudioSys.click();
-      showToast("★ Premium +10 trận: +50% XP và bạc thưởng mỗi trận");
+      showToast("Premium +10 trận: +50% XP và bạc thưởng mỗi trận");
       renderSettings();
     });
     return;
@@ -16904,7 +16959,7 @@ function renderWotSettings(tab,body){
     '<div class="setSectionTitle" style="margin-top:18px">XE ĐANG CHỌN: '+selDef.name.toUpperCase()+
     " — DẤU NÒNG PHÁO (MARKS OF EXCELLENCE)</div>"+
     '<div class="setRow"><div class="rTxt"><div class="rName">'+
-    (selMoe.marks?"★".repeat(selMoe.marks)+" "+selMoe.marks+" dấu nòng · "+selMoe.pct+"%":
+    (selMoe.marks?"".repeat(selMoe.marks)+" "+selMoe.marks+" dấu nòng · "+selMoe.pct+"%":
       selMoe.battles<3?"Chưa đủ 3 trận với xe này để tính dấu nòng":
       "Chưa có dấu nòng · "+selMoe.pct+"% (cần 65% / 85% / 95%)")+"</div>"+
     '<div class="rDesc">Đã đấu '+selMoe.battles+" trận · sát thương trung bình "+selMoe.avg+
@@ -16912,14 +16967,14 @@ function renderWotSettings(tab,body){
     '<div class="setSectionTitle" style="margin-top:18px">BỘ SƯU TẬP HUY CHƯƠNG</div>'+
     '<div class="shopGrid">'+WOT_MEDALS.map(m=>
       '<div class="shopCard"><div class="sTag">'+m.en.toUpperCase()+"</div>"+
-      '<div class="sName">★ '+m.name+" ×"+(prof.medals[m.id]||0)+"</div>"+
+      '<div class="sName">'+m.name+" ×"+(prof.medals[m.id]||0)+"</div>"+
       '<div class="sDesc">'+m.desc+"</div></div>").join("")+"</div>"+
     (topTanks.length?
       '<div class="setSectionTitle" style="margin-top:18px">XE ĐẤU NHIỀU NHẤT</div>'+
       '<div class="shopGrid">'+topTanks.map(x=>{
         const moe=wotMoe(x.def);
         return '<div class="shopCard"><div class="sTag">'+x.def.nation+" · "+x.def.clsName+"</div>"+
-          '<div class="sName">'+x.def.name+(moe.marks?" "+"★".repeat(moe.marks):"")+"</div>"+
+          '<div class="sName">'+x.def.name+(moe.marks?" "+"".repeat(moe.marks):"")+"</div>"+
           '<div class="sDesc">'+x.rec.b+" trận · thắng "+x.rec.w+" · sát thương TB "+
           Math.round(x.rec.dmg/x.rec.b).toLocaleString("vi-VN")+" · diệt "+x.rec.kills+
           " · dấu nòng "+moe.pct+"%</div></div>";
@@ -17527,7 +17582,7 @@ function fxRefreshGarage(el,p){
     const av=FX_AVATARS.find(a=>a.id===f.avatar);
     const img=$("avatarImg");if(img&&av&&img.getAttribute("src")!==av.icon)img.src=av.icon;
     el.textContent="[NCT] NhutCoder Team · Hạng "+lg.cur.name+" "+f.rating.points+"đ"+
-      (p.premiumBattles>0?" · ★ Premium "+p.premiumBattles+" trận":" · "+p.battles+" trận");
+      (p.premiumBattles>0?" · Premium "+p.premiumBattles+" trận":" · "+p.battles+" trận");
     return true;
   }catch(e){return false;}
 }
@@ -17699,7 +17754,7 @@ function fxGrant(r){
   if(r.star){w.star+=r.star;parts.push("+"+r.star+" SAO");}
   if(r.crewXp){p.crewXp+=r.crewXp;parts.push("+"+r.crewXp+" XP KÍP LÁI");}
   if(r.freeXp){p.freeXp+=r.freeXp;parts.push("+"+r.freeXp+" XP TỰ DO");}
-  if(r.premium){p.premiumBattles+=r.premium;parts.push("★ PREMIUM "+r.premium+" TRẬN");}
+  if(r.premium){p.premiumBattles+=r.premium;parts.push("PREMIUM "+r.premium+" TRẬN");}
   if(r.avatar){
     const locked=FX_AVATARS.filter(a=>!f.avatars.includes(a.id));
     if(locked.length){
@@ -20571,7 +20626,7 @@ function airHudUpdate(){
   const p=st.player,hud=$("airHud");if(!hud)return;
   const kmh=Math.round(p.speed*3.6*2.2),alt=Math.max(0,Math.round(p.pos.y-groundHeightAt(p.pos.x,p.pos.z)));
   const lockTxt=p.lock?(p.lockT>=1?" · KHÓA CỨNG "+p.lock.def.n+" — G PHÓNG!":" · đang khóa "+Math.round(p.lockT*100)+"%"):"";
-  hud.innerHTML="✈ "+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG (W ga, ↑ cất cánh)":"")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
+  hud.innerHTML=""+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG (W ga, ↑ cất cánh)":"")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
     " · Tên lửa ×"+p.missiles+" · Bom ×"+p.bombs+" · Hạ "+st.kills+" máy bay + "+st.groundKills+
     " mục tiêu đất · Mạng ×"+st.lives+lockTxt;
   hud.style.borderColor=p.lock&&p.lockT>=1?"#ff5040":"rgba(110,200,255,.55)";
@@ -21033,7 +21088,7 @@ function airHangar(){
   el.innerHTML=
    '<div style="max-width:1180px;margin:0 auto">'+
    '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'+
-   '<h1 style="margin:0;font-size:30px;letter-spacing:.04em">✈ GARA MÁY BAY</h1>'+
+   '<h1 style="margin:0;font-size:30px;letter-spacing:.04em;display:flex;align-items:center;gap:12px"><img src="assets/icons/airstrike.png" alt="" style="width:38px;height:38px;object-fit:contain">GARA MÁY BAY</h1>'+
    '<span style="opacity:.8;font-weight:700">Hangar riêng · '+AIRCRAFT.length+' mẫu máy bay thật · dogfight + ném bom</span>'+
    '<span style="flex:1"></span>'+
    '<button id="hangarClose" style="pointer-events:auto;background:#1c3a52;color:#dff2ff;border:1.5px solid #4a7ca5;border-radius:12px;padding:10px 18px;font:900 14px \'Be Vietnam Pro\',sans-serif;cursor:pointer">← VỀ GARA TANK</button></div>'+
@@ -21066,7 +21121,7 @@ function airHangarRender(){
     '<button data-air-id="'+a.id+'" style="pointer-events:auto;cursor:pointer;text-align:left;border-radius:14px;padding:13px;'+
     'border:2px solid '+(a.id===airSelectedId?"#ffd23e":"rgba(120,180,225,.35)")+
     ';background:linear-gradient(160deg,rgba(24,52,78,.95),rgba(12,30,48,.95));color:#eef7ff;font-family:\'Be Vietnam Pro\',sans-serif">'+
-    '<div style="font-size:26px">'+(a.type==="bomber"?"🛩":"✈")+'</div>'+
+    '<img src="assets/icons/'+(a.type==="bomber"?"bomb":"airstrike")+'.png" alt="" style="width:34px;height:34px;object-fit:contain">'+
     '<div style="font:900 16px \'Be Vietnam Pro\',sans-serif;margin:4px 0 2px">'+a.n+'</div>'+
     '<div style="opacity:.85;font-weight:700;font-size:12.5px">'+a.nat+" · "+(a.type==="bomber"?"Ném bom":"Tiêm kích")+'</div>'+
     '<div style="opacity:.75;font-size:12px;margin-top:5px">'+a.kmh+" km/h · Tên lửa ×"+a.missiles+" · Bom ×"+a.bombs+"</div></button>"
@@ -21077,14 +21132,14 @@ function airHangarRender(){
   const bar=(label,v,max)=>'<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>'+label+'</span><span>'+v+'</span></div>'+
     '<div style="height:8px;background:#0a1a2a;border-radius:5px;overflow:hidden"><div style="height:100%;width:'+clamp(v/max*100,3,100)+'%;background:linear-gradient(90deg,#3ea6ff,#ffd23e)"></div></div></div>';
   $("hangarDetail").innerHTML=
-    '<div style="font-size:40px">'+(a.type==="bomber"?"🛩":"✈")+'</div>'+
+    '<img src="assets/icons/'+(a.type==="bomber"?"bomb":"airstrike")+'.png" alt="" style="width:52px;height:52px;object-fit:contain">'+
     '<h2 style="margin:4px 0 2px;font-size:23px">'+a.n+'</h2>'+
     '<div style="opacity:.85;font-weight:800">'+a.nat+" · "+(a.type==="bomber"?"Máy bay ném bom":"Tiêm kích")+'</div>'+
     '<p style="opacity:.88;line-height:1.45;font-size:13.5px">'+a.desc+'</p>'+
     bar("Tốc độ tối đa (km/h)",a.kmh,2700)+bar("Máu",a.hp,2200)+
     bar("Tên lửa không đối không",a.missiles,8)+bar("Bom",a.bombs,20)+
     '<button id="hangarFly" style="pointer-events:auto;width:100%;margin-top:14px;background:linear-gradient(180deg,#e08a1e,#b85e08);'+
-    'color:#fff;border:0;border-radius:14px;padding:15px;font:900 17px \'Be Vietnam Pro\',sans-serif;cursor:pointer">✈ CẤT CÁNH KHÔNG CHIẾN</button>'+
+    'color:#fff;border:0;border-radius:14px;padding:15px;font:900 17px \'Be Vietnam Pro\',sans-serif;cursor:pointer">CẤT CÁNH KHÔNG CHIẾN</button>'+
     '<div style="opacity:.75;font-size:12px;margin-top:9px;line-height:1.5">W/S ga · A/D liệng cua · ↑/↓ chúc ngóc · Space súng · G khóa/phóng tên lửa · B ném bom (◎ điểm rơi dự đoán) · C pháo sáng. Bản đồ bay rộng ±680m.</div>';
   $("hangarFly").addEventListener("click",()=>{
     $("hangar").classList.add("hidden");airStart(a.id);});
@@ -21095,7 +21150,7 @@ function airInitGarageButton(){
   const b=document.createElement("button");
   b.className="menuBtn";b.id="menuAir";b.type="button";
   b.setAttribute("aria-label","Gara máy bay");
-  b.innerHTML='<span style="font-size:21px;line-height:1">✈</span><span>MÁY BAY</span>';
+  b.innerHTML='<span style="font-size:21px;line-height:1"></span><span>MÁY BAY</span>';
   b.addEventListener("click",()=>{AudioSys.click("ammo");airHangar();});
   menu.appendChild(b);
 }
