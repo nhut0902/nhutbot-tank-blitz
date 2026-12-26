@@ -2052,6 +2052,62 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
 #hangarGrid>*[style*="ffd23e"]{border-color:var(--amber)!important;box-shadow:0 0 0 1px var(--amber)!important}
 @media (max-width:760px){#tankHead .tankName{font-size:26px!important}.menuBtn{font-size:10px!important}}
 </style>
+
+<style id="garage-compact-aim">
+/* Garage gọn mobile + aim dễ bắn (26/12): tank giữa lớn, ít nút, panel thu gọn */
+@media (max-width:760px){
+ .gTop{grid-template-columns:1fr auto!important;grid-template-areas:'player res' 'battle battle'!important;gap:6px!important;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px!important;align-items:center!important}
+ .playerPlate{grid-area:player;justify-self:start;padding:3px 8px 3px 3px!important;border-radius:10px!important}
+ .playerPlate .avatar{width:30px!important;height:30px!important}
+ .playerPlate .pName{font-size:12px!important}.playerPlate .pSub{display:none!important}
+ .battleCol{grid-area:battle;min-width:0}
+ .battleRow{display:flex!important;gap:6px!important;justify-content:center!important}
+ #btnBattleMain{width:auto!important;flex:1!important;padding:10px 14px!important;font-size:19px!important;border-radius:12px!important}
+ #btnMode{margin:0!important;padding:8px 10px!important;font-size:11px!important;max-width:38vw!important}
+ .battleSub{display:none!important}
+ .resPills{grid-area:res;flex-direction:row!important;gap:3px!important}
+ .res{padding:2px 8px 2px 4px!important;font-size:11px!important}.res small{display:none!important}
+ .res .btnIcon{width:15px!important;height:15px!important}
+ #sideMenu{left:0!important;right:0!important;top:calc(env(safe-area-inset-top,0px) + 104px)!important;bottom:auto!important;
+   flex-direction:row!important;justify-content:flex-start!important;gap:4px!important;padding:4px 8px!important;
+   overflow-x:auto!important;overflow-y:hidden!important;background:transparent!important;border:0!important;backdrop-filter:none!important;
+   scrollbar-width:none}
+ #sideMenu::-webkit-scrollbar{display:none}
+ .menuBtn{width:auto!important;height:40px!important;padding:0 10px!important;flex-direction:row!important;gap:5px!important;
+   font-size:10px!important;border-radius:999px!important;background:rgba(13,18,25,.82)!important;border:1px solid var(--line)!important}
+ .menuBtn .btnIcon{width:18px!important;height:18px!important}
+ #tankHead{top:calc(env(safe-area-inset-top,0px) + 158px)!important;left:12px!important;right:12px!important;text-align:left!important}
+ #tankHead .tankName{font-size:23px!important;line-height:1.05!important}
+ #tankHead .tankSub{font-size:12px!important}
+ #tankHead .tankDesc{display:none!important}
+ #statPanel{display:none!important}
+ #garage .bottom{padding:0 8px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)!important;background:transparent!important;border:0!important;backdrop-filter:none!important}
+ #btnSheetToggle{margin:0 auto 4px!important;padding:7px 16px!important;border-radius:999px!important;background:rgba(13,18,25,.9)!important}
+ .sheet{max-height:31dvh!important;padding:8px!important;border-radius:14px!important;background:rgba(11,15,21,.94)!important;border:1px solid var(--line)}
+ .filterRow{gap:4px!important}.filterLabel{display:none!important}
+ .chip{padding:5px 9px!important;font-size:11px!important}
+ #tankTabs button{padding:6px 10px!important;font-size:12px!important}
+ .tcard{flex-basis:118px!important;padding:7px!important}
+ .tcard .nm{font-size:12.5px!important}
+ /* bắn dễ: nút BẮN lớn, ngắm lớn, tâm + hitmark rõ */
+ #hud #btnFire{width:112px!important;height:112px!important;right:12px!important;font-size:17px!important;border-width:3px!important}
+ #hud #btnSniper{width:68px!important;height:68px!important;right:132px!important}
+ #cross{width:92px!important;height:92px!important}
+ #hitmark{width:52px!important;height:52px!important}
+ #hitmark:before,#hitmark:after{width:5px!important;margin-left:-2.5px!important;background:#ffd23e!important;box-shadow:0 0 10px rgba(255,210,62,.9)}
+ html.device-phone #sideMenu{display:flex!important;flex-wrap:nowrap!important;height:48px!important}
+ html.device-phone #sideMenu .menuBtn{height:40px!important;min-height:40px!important;width:auto!important;flex:none!important}
+ html.device-phone #tankHead{top:calc(env(safe-area-inset-top,0px) + 158px)!important}
+ html.device-phone #garage .bottom{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)!important}
+ html.device-phone .gTop{padding-bottom:6px!important}
+ .battleRow{flex-wrap:nowrap!important}
+}
+#btnAutoAim{touch-action:none;position:absolute;right:14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px);z-index:9;width:104px;height:52px;border-radius:14px;border:2.5px solid #8cffa0;background:rgba(10,34,18,.85);color:#dfffe8;font:900 11px 'Be Vietnam Pro',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#btnAutoAim .btnIcon{width:22px;height:22px}
+#btnAutoAim.off{border-color:#778;background:rgba(30,32,36,.85);color:#aab}
+body.airmode #btnAutoAim{display:none!important}
+#btnFire{box-shadow:0 0 0 3px rgba(255,210,62,.35),0 10px 26px rgba(0,0,0,.5)}
+</style>
 </head>
 <body>
 <div id="gl"></div>
@@ -2417,6 +2473,7 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
   <button id="btnSniper" aria-label="Kính ngắm bắn tỉa"><img class="btnIcon" src="assets/icons/sniper.png" alt="" aria-hidden="true" draggable="false"><span class="sniperLabel">NGẮM</span>
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>
   </button>
+  <button id="btnAutoAim" aria-label="Bật tắt tự nhắm mục tiêu"><img class="btnIcon" src="assets/icons/lock.png" alt="" aria-hidden="true" draggable="false"><span class="sniperLabel">AUTO NGẮM: BẬT</span></button>
   <button id="btnArty" class="hidden" aria-label="Ngắm pháo binh từ trên cao"><img class="btnIcon" src="assets/icons/artillery.png" alt="" aria-hidden="true" draggable="false"><span>PHÁO BINH</span></button>
   <div id="abilityBar" aria-label="Kỹ năng chiến đấu">
     <button class="abtn" id="abSmoke"><img class="btnIcon" src="assets/icons/smoke.png" alt="" aria-hidden="true" draggable="false"><span>KHÓI</span><small>Q · NGỤY TRANG</small><span class="cd"></span></button>
@@ -9829,7 +9886,7 @@ function fireShell(tank,dirOverride,opts){
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,
       color:def.sp==="rail"?0x6ad8ff:(opts.glowColor||0xffc46a),
       transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
-    glow.scale.set(2.1*ss,2.1*ss,1);mesh.add(glow);
+    glow.scale.set((tank.isPlayer?3.0:2.1)*ss,(tank.isPlayer?3.0:2.1)*ss,1);mesh.add(glow);
   }
   mesh.position.copy(V1);
   mesh.lookAt(V1.clone().add(dir));
@@ -12941,6 +12998,14 @@ function setupInput(){
   // kính ngắm / pháo binh: pointerdown để ngón thứ ba bấm được ngay khi
   // hai ngón kia đang giữ lái + ngắm (click phải chờ thả ngón, dễ bị hủy)
   $("btnSniper").addEventListener("pointerdown",e=>{e.preventDefault();setSniper(!G.sniper);});
+  G.autoAim=localStorage.getItem("ss-autoaim")!=="0";
+  const syncAutoAim=()=>{const b=$("btnAutoAim");if(b){b.classList.toggle("off",!G.autoAim);
+    b.querySelector(".sniperLabel").textContent="AUTO NGẮM: "+(G.autoAim?"BẬT":"TẮT");}
+    const ab=$("airAutoAim");if(ab){const sp=ab.querySelector("span");if(sp)sp.textContent="AUTO NGẮM: "+(G.autoAim?"BẬT":"TẮT");}};
+  window.__syncAutoAim=syncAutoAim;syncAutoAim();
+  $("btnAutoAim").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
+    G.autoAim=!G.autoAim;localStorage.setItem("ss-autoaim",G.autoAim?"1":"0");syncAutoAim();
+    showToast(G.autoAim?"AUTO NGẮM BẬT — tâm tự bám địch gần tâm nhất":"AUTO NGẮM TẮT — ngắm tay hoàn toàn");});
   for(const [id,kind] of [["abSmoke","smoke"],["abRepair","repair"],["abBoost","boost"],
       ["abLock","lock"],["abAmmo","ammo"],["abSalvo","salvo"],["abDrone","drone"],["abAtgm","atgm"]]){
     const el=$(id);
@@ -13213,7 +13278,7 @@ function applyDispersion(dir){
   // đạn tản trong vòng ngắm: đứng yên gần như trúng tâm, chạy nhanh tản rộng
   const heatSpread=(G.player&&G.player.cls.sp==="overheat")?
     Math.pow((G.player.heat||0)/100,1.4)*0.013:0; // nòng càng nóng đạn càng tản
-  const a=(0.0016+heatSpread+input.bloom*0.011*(G.player&&G.player.equip&&G.player.equip.stab?0.72:1))*(G.sniper?0.32:1)*
+  const a=(0.0010+heatSpread+input.bloom*0.0065*(G.player&&G.player.equip&&G.player.equip.stab?0.72:1))*(G.sniper?0.32:1)*
     (typeof wotDispFactor==="function"?wotDispFactor():1);
   const th=Math.random()*TAU,rr=a*Math.sqrt(Math.random());
   _dispT1.set(0,1,0);if(Math.abs(dir.y)>0.9)_dispT1.set(1,0,0);
@@ -13795,6 +13860,30 @@ function updateAbilities(dt){
         }
       }
     }
+  }
+  /* AUTO AIM ASSIST NHẸ (không vào THỰC TẾ): tâm gần địch đã lộ thì
+     bám nhẹ theo địch + đón đầu đạn, vuốt mạnh vẫn thắng assist */
+  if(G.autoAim!==false&&!lt&&p&&p.alive&&!G.artyMode&&!G.realistic&&!(G.air&&G.air.active)){
+    let best=null,bestAng=0.16;
+    for(const e of G.tanks){
+      if(e.team===0||!e.alive||!(e.spotted||e.spottedUntil>G.elapsed))continue;
+      const dx=e.group.position.x-p.group.position.x,dz=e.group.position.z-p.group.position.z;
+      const d=Math.hypot(dx,dz);if(d>230||d<8)continue;
+      const ang=Math.abs(angNorm(headingOf(dx,dz)-G.aimYaw));
+      if(ang<bestAng){bestAng=ang;best=e;}
+    }
+    if(best){
+      const d=p.group.position.distanceTo(best.group.position);
+      const flight=d/(p.cls.shellSpeed||140);
+      const tx=best.group.position.x+best.vel.x*flight*0.75;
+      const tz=best.group.position.z+best.vel.z*flight*0.75;
+      const want=headingOf(tx-p.group.position.x,tz-p.group.position.z);
+      const k=1-Math.exp(-dt*(input.aimId===null?3.2:1.1));
+      G.aimYaw=angLerp(G.aimYaw,want,k);
+      const wantPitch=clamp(Math.atan2((best.group.position.y+1.4)-(p.group.position.y+2.1),d)+0.012,-0.16,0.38);
+      G.aimPitch+=(wantPitch-G.aimPitch)*k;
+      G.aimAssist=best;
+    }else G.aimAssist=null;
   }
 }
 function updateAbilityBar(){
@@ -14797,9 +14886,11 @@ function buildGarageUI(){
   renderGarageTabs();
   updateSelTankInfo();
   const sheetToggle=$("btnSheetToggle");
+  if(innerWidth<=760){const b0=$("garageBottom");if(b0)b0.classList.add("collapsed");
+    if(sheetToggle)sheetToggle.querySelector(".btnLabel").textContent="CHỌN XE ▴";}
   if(sheetToggle)sheetToggle.addEventListener("click",()=>{
     const bottom=$("garageBottom"),off=bottom.classList.toggle("collapsed");
-    sheetToggle.querySelector(".btnLabel").textContent=off?"HIỆN PANEL ▴":"ẨN PANEL ▾";
+    sheetToggle.querySelector(".btnLabel").textContent=off?"CHỌN XE ▴":"THU GỌN ▾";
     AudioSys.init();AudioSys.click();
   });
   const showSheet=()=>{const b=$("garageBottom");
@@ -20738,7 +20829,7 @@ function airHudShow(on){
     document.body.appendChild(cross);
     const btns=document.createElement("div");btns.id="airBtns";
     btns.style.cssText="position:absolute;right:14px;bottom:126px;z-index:7;display:flex;flex-direction:column;gap:8px";
-    btns.innerHTML=[["airThrottle","GA + (giữ)","boost"],["airPitchUp","NGÓC LÊN (giữ)","airstrike"],["airGun","SÚNG","salvo"],["airMissile","TÊN LỬA G","lock"],["airBomb","NÉM BOM B","bomb"],["airFlare","PHÁO SÁNG C","smoke"],["airScope","NGẮM","sniper"]]
+    btns.innerHTML=[["airThrottle","GA + (giữ)","boost"],["airPitchUp","NGÓC LÊN (giữ)","airstrike"],["airGun","SÚNG","salvo"],["airMissile","TÊN LỬA G","lock"],["airBomb","NÉM BOM B","bomb"],["airFlare","PHÁO SÁNG C","smoke"],["airScope","NGẮM","sniper"],["airAutoAim","AUTO NGẮM: BẬT","lock"]]
       .map(([id,t,ic])=>'<button id="'+id+'" style="pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(10,30,48,.88);color:#dff2ff;'+
         'border:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:10px 14px;font:900 13px \'Be Vietnam Pro\',sans-serif;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))">'+
         '<img src="assets/icons/'+ic+'.png" alt="" draggable="false" style="width:26px;height:26px;object-fit:contain;pointer-events:none"><span>'+t+"</span></button>").join("");
@@ -20771,6 +20862,9 @@ function airHudShow(on){
       try{thr.setPointerCapture(e.pointerId);}catch(err){}thrSet(e);thr.dataset.drag="1";});
     thr.addEventListener("pointermove",e=>{if(thr.dataset.drag)thrSet(e);});
     thr.addEventListener("pointerup",()=>{thr.dataset.drag="";});
+    hold("airAutoAim",d=>{if(d){G.autoAim=G.autoAim===false?true:false;localStorage.setItem("ss-autoaim",G.autoAim?"1":"0");
+      if(window.__syncAutoAim)window.__syncAutoAim();
+      showToast(G.autoAim?"AUTO NGẮM BẬT — máy bay tự bám địch gần tâm nhất":"AUTO NGẮM TẮT");}});
     hold("airScope",d=>{if(d&&G.air){G.air.airScope=!G.air.airScope;const b=$("airScope");if(b)b.style.borderColor=G.air.airScope?"#ffd23e":"rgba(110,200,255,.6)";showToast(G.air.airScope?"Kính ngắm máy bay: phóng to — vuốt để nhìn quanh":"Thoát kính ngắm máy bay");}});
   }
   hud.style.display=on?"block":"none";
@@ -20848,6 +20942,12 @@ function airGunFire(p){
   if(p.gunCd>0||!p.alive)return;
   p.gunCd=p.def.type==="bomber"?0.22:0.11;
   const dir=airForward(p,new THREE.Vector3());
+  if(p.isPlayer&&G.autoAim!==false&&G.air&&G.air.autoAimTarget&&G.air.autoAimTarget.alive){
+    const t=G.air.autoAimTarget;
+    const tp=t.pos.clone().addScaledVector(airForward(t,new THREE.Vector3()),t.speed*0.32);
+    const want=tp.sub(p.pos).normalize();
+    if(dir.angleTo(want)<0.36)dir.lerp(want,0.75).normalize();
+  }
   // bot ngắm đón đầu mục tiêu; người chơi bắn thẳng theo mũi máy bay
   if(!p.isPlayer&&p.target&&p.target.alive){
     const tp=p.target.pos.clone().addScaledVector(airForward(p.target,new THREE.Vector3()),p.target.speed*0.35);
@@ -21066,6 +21166,22 @@ function airUpdate(dt){
       pl.pitch=clamp(pl.pitch+pitchIn*dt*0.85,-0.62,0.62);
       if(!pitchIn){const wantP=(!pl.onGround&&pl.throttle>0.7&&pl.speed>55)?0.14:0;pl.pitch+=(wantP-pl.pitch)*clamp(dt*0.8,0,1);}
       if(st.gunHeld||k.Space)airGunFire(pl);
+      /* AUTO NGẮM máy bay: địch gần tâm nhất trong nón 20° thì lái nhẹ bám theo */
+      if(G.autoAim!==false&&!pl.onGround){
+        const fwdA=airForward(pl,new THREE.Vector3());let bestA=null,bestAngA=0.36;
+        for(const e of st.planes){if(!e.alive||e.team===pl.team)continue;
+          const to=e.pos.clone().sub(pl.pos),d=to.length();if(d>650||d<30)continue;
+          const ang=fwdA.angleTo(to.normalize());if(ang<bestAngA){bestAngA=ang;bestA=e;}}
+        if(bestA){st.autoAimTarget=bestA;
+          const lead=bestA.pos.clone().addScaledVector(airForward(bestA,new THREE.Vector3()),bestA.speed*0.3);
+          const wantH=headingOf(lead.x-pl.pos.x,lead.z-pl.pos.z);
+          pl.heading=angNorm(pl.heading+clamp(angNorm(wantH-pl.heading),-1,1)*dt*1.5);
+          const hd=Math.hypot(lead.x-pl.pos.x,lead.z-pl.pos.z);
+          const wantP=clamp(Math.atan2(lead.y-pl.pos.y,hd),-0.62,0.62);
+          pl.pitch+=(wantP-pl.pitch)*clamp(dt*1.8,0,1);
+          if(!pl.lock){pl.lock=bestA;pl.lockT=Math.max(pl.lockT||0,0.35);}
+        }else st.autoAimTarget=null;
+      }
       // khóa tên lửa đang tiến triển
       if(pl.lock){
         if(!pl.lock.alive) {pl.lock=null;pl.lockT=0;}
