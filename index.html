@@ -7966,7 +7966,7 @@ const G={
   stats:{dmg:0,kills:0,shots:0,hits:0},
   aimYaw:0,aimPitch:0.02,sniper:false,shake:0,artyMode:false,artyX:0,artyZ:-60,allowPortrait:false,
   spectateTarget:null,announceCd:0,capWarnCd:0,slowT:0,smoke:[],lockTarget:null,ammoIdx:0,
-  mode:"normal",realistic:false,fantasy:false,grand:false,mega:false,battleId:"kursk",ballGrav:3.4,
+  mode:"normal",realistic:false,fantasy:false,grand:false,mega:false,combined15:false,battleId:"kursk",ballGrav:3.4,
   sarmatCam:null,penInfo:null,fogBase:null,
   ab:{smokeCd:0,repairCd:0,repairT:0,boostCd:0}
 };
@@ -14048,12 +14048,12 @@ function startBattle(){
   G.cap=[0,0];G.capContested=false;G.capInside=[0,0];
   /* ĐẠI CHIẾN 100v100: map rộng 720x720, cứ điểm to hơn, trận 15 phút */
   MAP_R=G.mega?360:200;SPAWN_Z=G.mega?322:176;CAP_R=G.mega?24:16;
-  G.timer=G.mega?900:G.grand?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
+  G.timer=G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
   G.stats={dmg:0,kills:0,shots:0,hits:0};
   setSniper(false);
   document.body.classList.toggle("realistic",!!G.realistic);
   document.body.classList.toggle("fantasy",!!G.fantasy);
-  document.body.classList.toggle("grand",!!G.grand);
+  document.body.classList.toggle("grand",!!(G.grand||G.combined15));
   document.body.classList.toggle("mega",!!G.mega);
   G.ballGrav=G.realistic?9.8:3.4; // đạn đạo thật: đạn rơi theo trọng lực
   const battle=battleById(G.battleId);
@@ -14103,7 +14103,10 @@ function startBattle(){
     const pool=TANKS.filter(t=>t.prem&&t.id!=="satanvip"&&!used.has(t.id)); // Satan 112 đầu đạn chỉ fen lái, bot không bốc ngẫu nhiên
     if(!pool.length)return null;
     const d=pool[(Math.random()*pool.length)|0];used.add(d.id);return d;};
-  const allyDefs=G.mega?
+  const c15Classes=["heavy","medium","td","light","spg","medium","heavy","medium","td","spg","light","medium","heavy","td"];
+  const allyDefs=G.combined15?
+    [selectedTank()].concat(c15Classes.map(c=>pickPrem()||pick(c))):
+    G.mega?
     [selectedTank()].concat(megaPickDefs(99,0.99)):
     G.grand?
     [selectedTank()].concat(grandAllyCore.map(id=>{
@@ -14115,7 +14118,9 @@ function startBattle(){
     G.realistic?
     [selectedTank()].concat(battle.ally.map(id=>tankById(id))):
     [selectedTank(),pickPrem()||pick("heavy"),pick("medium"),pick("td"),pick("light"),pick("spg"),pick("medium")];
-  let enemyDefs=G.mega?
+  let enemyDefs=G.combined15?
+    c15Classes.concat(["heavy"]).map(c=>pickPrem()||pick(c)):
+    G.mega?
     megaPickDefs(98,0.98).concat([tankById("satanvip"),tankById("satanvip")]):
     G.grand?grandEnemy.map(id=>tankById(id)):
     G.realistic?
@@ -14190,10 +14195,10 @@ function startBattle(){
     };
     spawnSide(allyDefs,0,allyNames);
     spawnSide(enemyDefs,1,enemyNames);
-  }else if(G.grand){
+  }else if(G.grand||G.combined15){
     /* Đội hình 12 xe: hàng trước xung phong, hàng sau pháo binh/tên lửa
        đứng hậu phương. Fen ở giữa hàng trước (Sarmat thì lùi hàng sau). */
-    const frontX=[-88,-53,-18,18,53,88],backX=[-88,-53,-18,18,53,88];
+    const frontX=G.combined15?[-105,-75,-45,-15,15,45,75,105]:[-88,-53,-18,18,53,88],backX=G.combined15?[-90,-60,-30,0,30,60,90]:[-88,-53,-18,18,53,88];
     const slots=[];
     for(const x of frontX)slots.push([x,SPAWN_Z-14]);
     for(const x of backX)slots.push([x,SPAWN_Z+8]);
@@ -14292,6 +14297,8 @@ function startBattle(){
     "ĐẠI CHIẾN 100v100 trên "+currentMap.name+" — map rộng 720m, 200 xe tăng! "+
     "CẢNH BÁO: địch có 2 SATAN VIP ở hàng sau (đã lộ vị trí trên minimap) — "+
     "săn diệt chúng trước khi 112 đầu đạn giáng xuống! Diệt sạch 100 xe địch hoặc chiếm cứ điểm giữa!":
+    G.combined15?
+    "TANK + MÁY BAY 15v15 trên "+currentMap.name+" — 15 tank mỗi phe, máy bay hai phe ném bom/dogfight trên đầu, phòng không bắn trả! Diệt sạch 15 xe địch hoặc chiếm cứ điểm giữa!":
     G.grand?
     "TRẬN CHIẾN LỚN 12v12 trên "+currentMap.name+"! "+
     (selectedTank().rocket===3?
@@ -14539,9 +14546,9 @@ function updateSelTankInfo(){
 function syncHudPreview(){
   if(G.state==="battle"||G.state==="countdown"||G.state==="paused")return;
   const d=selectedTank();if(!d)return;
-  const t=G.mega?900:G.grand?600:BATTLE_TIME;
+  const t=G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;
   $("timer").textContent=fmtTime(t);
-  const n=G.mega?100:G.grand?12:7;
+  const n=G.mega?100:G.combined15?15:G.grand?12:7;
   $("scoreAlly").textContent=n;$("scoreEnemy").textContent=n;
   $("playerHpTxt").textContent=d.hp+" / "+d.hp;
   $("playerHpFill").style.width="100%";
@@ -17515,7 +17522,7 @@ pwaInit();
    địch AI như trận thường, chơi offline.)
    Tiến trình lưu trong profile.fx cùng localStorage với ví.
    ============================================================ */
-const FX_MODES=["normal","rating","mad","realistic","fantasy","grand","mega"];
+const FX_MODES=["normal","rating","mad","realistic","fantasy","combined15","grand","mega"];
 const FX_LEAGUES=[
   {name:"ĐỒNG",min:0,col:"#c98a5a"},{name:"BẠC",min:120,col:"#cfd8dc"},
   {name:"VÀNG",min:320,col:"#dfc07c"},{name:"BẠCH KIM",min:620,col:"#9fe0ff"},
@@ -17615,7 +17622,7 @@ function fxRefreshGarage(el,p){
 function fxSummaryText(){
   const f=fxProfile(),lg=fxLeague(f.rating.points);
   const modeName={normal:"THƯỜNG 7v7",rating:"RATING · hạng "+lg.cur.name+" ("+f.rating.points+"đ)",
-    mad:"MAD GAMES luật điên",realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG · phòng không + trực thăng",grand:"TRẬN CHIẾN LỚN 12v12",
+    mad:"MAD GAMES luật điên",realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG · phòng không + trực thăng",grand:"TRẬN CHIẾN LỚN 12v12",combined15:"TANK + MÁY BAY 15v15",
     mega:"ĐẠI CHIẾN 100v100 MAP RỘNG"}[G.mode]||G.mode;
   return " · Chế độ: <b>"+modeName+"</b>"+
     (f.platoon.on&&!G.mega?" · Platoon <b>3 xe</b> ("+({follow:"bám theo fen",focus:"tập trung hỏa lực",cap:"giữ cứ điểm"}[f.platoon.style]||"")+")":"")+
@@ -17628,12 +17635,13 @@ function fxModeLabel(){
     G.mode==="mad"?"MAD GAMES · LUẬT ĐIÊN":
     G.mode==="realistic"?"THỰC TẾ · "+battle.short.replace(/ \d.*$/,""):
     G.mode==="fantasy"?"GIẢ TƯỞNG":
+    G.mode==="combined15"?"TANK + MÁY BAY · 15v15":
     G.mode==="grand"?"TRẬN CHIẾN LỚN · 12v12 HIỆN ĐẠI":
     G.mode==="mega"?"ĐẠI CHIẾN · 100v100 MAP RỘNG":"CHẾ ĐỘ: THƯỜNG";
 }
 function fxSetMode(mode,silent){
   if(!FX_MODES.includes(mode))mode="normal";
-  G.mode=mode;G.realistic=mode==="realistic";G.fantasy=mode==="fantasy";G.grand=mode==="grand";G.mega=mode==="mega";
+  G.mode=mode;G.realistic=mode==="realistic";G.fantasy=mode==="fantasy";G.grand=mode==="grand";G.mega=mode==="mega";G.combined15=mode==="combined15";if(G.combined15)G.selectedMapId="combined";
   const btn=$("btnMode");
   if(btn){btn.querySelector(".btnLabel").textContent=fxModeLabel();
     btn.classList.toggle("on",G.realistic||mode==="rating");
@@ -17649,6 +17657,7 @@ function fxSetMode(mode,silent){
       mode==="mad"?"MAD GAMES: mỗi trận bốc 3 luật điên ngẫu nhiên áp cho cả hai đội — nạp siêu tốc, xe đua, pháo thủy tinh, mưa pháo…":
       mode==="realistic"?"Chế độ thực tế: "+battleById(G.battleId).name+" — bấm nút TRẬN để đổi trận":
       mode==="fantasy"?"GIẢ TƯỞNG: phòng không radar khóa trực thăng/drone (H), trực thăng hỗ trợ (J), tàng hình EMP (K), mưa Katyusha (L), sửa nano (U), khiên (I), lội nước (O), mìn+radar (P) — chỉ chế độ này mới có!":
+      mode==="combined15"?"TANK + MÁY BAY 15v15: 15 tank mỗi phe trên map combined, máy bay hai phe ném bom + dogfight trên đầu, phòng không bắn trả!":
       mode==="grand"?"TRẬN CHIẾN LỚN 12v12: fen lái RS-28 Sarmat đấu 12 xe hiện đại địch!":
       mode==="mega"?"ĐẠI CHIẾN 100v100: map rộng 720m, 200 xe tăng, địch có 2 SATAN VIP — chọn xe fen thích rồi VÀO TRẬN!":
       "Chế độ thường 7v7");
@@ -20604,7 +20613,7 @@ function airStart(defId){
     document.body.classList.add("airmode");
     if(camera.far<2400){camera.far=2400;camera.updateProjectionMatrix();}
     airHudShow(true);
-    announce("KHÔNG CHIẾN — "+def.n+" trên đường băng 18: giữ W tăng ga, tốc độ đủ thì ↑ ngóc mũi cất cánh! Space súng · G tên lửa · B bom · C pháo sáng");
+    announce("KHÔNG CHIẾN — "+def.n+" trên đường băng 18: giữ nút GA + (hoặc đẩy joystick lên / W), đủ tốc máy bay tự ngóc cất cánh, giữ NGÓC LÊN để leo cao! Space súng · G tên lửa · B bom · C pháo sáng");
     showToast("Mục tiêu: hạ máy bay địch + ném bom kho/pháo phòng không/đoàn xe dưới đất");
   },250);
   setTimeout(()=>clearInterval(iv),30000);
@@ -20617,14 +20626,14 @@ function combinedClear(){
 }
 function combinedSpawn(){
   combinedClear();
-  if(G.resolvedMapId!=="combined"||(G.air&&G.air.active))return;
-  const defs=[["su30vn",0],["f16us",0],["su57",1],["mig21",1]];
+  if(G.air&&G.air.active)return; // máy bay hai phe ở TẤT CẢ map/chế độ tank: thường, 15v15, trận chiến lớn 12v12, đại chiến 100v100
+  const defs=(G.combined15||G.grand||G.mega)?[["su30vn",0],["f16us",0],["gripen",0],["rafale",0],["su57",1],["mig21",1],["j20",1],["jf17",1]]:[["su30vn",0],["f16us",0],["su57",1],["mig21",1]];
   defs.forEach(([id,team],i)=>{
     const p=airSpawnPlane(airById(id),team,false,(i-1.5)*90,120+i*14,team? -420:420,team?Math.PI:0);
     p.speed=88;p.throttle=0.7;p.bombCd=rand(6,14);p.turnDir=i%2?1:-1;
     combinedPlanes.push(p);
   });
-  announce("COMBINED ARMS — máy bay hai phe trên đầu: coi chừng bom rơi, pháo phòng không sẽ bắn trả!");
+  announce((G.mega?"ĐẠI CHIẾN 100v100 + MÁY BAY":G.grand?"TRẬN CHIẾN LỚN + MÁY BAY":"COMBINED ARMS")+" — máy bay hai phe trên đầu: coi chừng bom rơi, pháo phòng không sẽ bắn trả!");
 }
 function combinedUpdate(dt){
   if(!combinedPlanes.length)return;
@@ -20698,13 +20707,16 @@ function airHudShow(on){
     document.body.appendChild(bs);
     const btns=document.createElement("div");btns.id="airBtns";
     btns.style.cssText="position:absolute;right:14px;bottom:126px;z-index:7;display:flex;flex-direction:column;gap:8px";
-    btns.innerHTML=[["airGun","SÚNG"],["airMissile","TÊN LỬA G"],["airBomb","NÉM BOM B"],["airFlare","PHÁO SÁNG C"]]
-      .map(([id,t])=>'<button id="'+id+'" style="pointer-events:auto;background:rgba(10,30,48,.85);color:#dff2ff;'+
-        'border:1.5px solid rgba(110,200,255,.6);border-radius:12px;padding:11px 14px;font:900 13px \'Be Vietnam Pro\',sans-serif">'+t+"</button>").join("");
+    btns.innerHTML=[["airThrottle","GA + (giữ)","boost"],["airPitchUp","NGÓC LÊN (giữ)","airstrike"],["airGun","SÚNG","salvo"],["airMissile","TÊN LỬA G","lock"],["airBomb","NÉM BOM B","bomb"],["airFlare","PHÁO SÁNG C","smoke"]]
+      .map(([id,t,ic])=>'<button id="'+id+'" style="pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(10,30,48,.88);color:#dff2ff;'+
+        'border:1.5px solid rgba(110,200,255,.6);border-radius:12px;padding:9px 12px;font:900 13px \'Be Vietnam Pro\',sans-serif">'+
+        '<img src="assets/icons/'+ic+'.png" alt="" draggable="false" style="width:26px;height:26px;object-fit:contain;pointer-events:none"><span>'+t+"</span></button>").join("");
     document.body.appendChild(btns);
     const hold=(id,fn)=>{const b=$(id);
       b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();fn(true);});
       b.addEventListener("pointerup",()=>fn(false));b.addEventListener("pointerleave",()=>fn(false));};
+    hold("airThrottle",d=>{if(G.air)G.air.throttleHeld=d;});
+    hold("airPitchUp",d=>{if(G.air)G.air.pitchHeld=d;});
     hold("airGun",d=>{if(G.air)G.air.gunHeld=d;});
     hold("airMissile",d=>{if(d)airMissileButton();});
     hold("airBomb",d=>{if(d)airDropBomb();});
@@ -20718,7 +20730,7 @@ function airHudUpdate(){
   const p=st.player,hud=$("airHud");if(!hud)return;
   const kmh=Math.round(p.speed*3.6*2.2),alt=Math.max(0,Math.round(p.pos.y-groundHeightAt(p.pos.x,p.pos.z)));
   const lockTxt=p.lock?(p.lockT>=1?" · KHÓA CỨNG "+p.lock.def.n+" — G PHÓNG!":" · đang khóa "+Math.round(p.lockT*100)+"%"):"";
-  hud.innerHTML=""+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG (W ga, ↑ cất cánh)":"")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
+  hud.innerHTML=""+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG: giữ nút GA + / đẩy joystick lên, đủ tốc tự cất cánh":"")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
     " · Tên lửa ×"+p.missiles+" · Bom ×"+p.bombs+" · Hạ "+st.kills+" máy bay + "+st.groundKills+
     " mục tiêu đất · Mạng ×"+st.lives+lockTxt;
   hud.style.borderColor=p.lock&&p.lockT>=1?"#ff5040":"rgba(110,200,255,.55)";
@@ -20954,14 +20966,15 @@ function airUpdate(dt){
     }
     if(pl.isPlayer){
       // lái thật: W/S ga, A/D liệng cua, ↑/↓ hoặc R/F chúc ngóc
-      if(k.KeyW)pl.throttle=clamp(pl.throttle+dt*0.55,0.18,1);
-      if(k.KeyS)pl.throttle=clamp(pl.throttle-dt*0.55,0.18,1);
-      const rollIn=(k.KeyA||k.ArrowLeft?-1:0)+(k.KeyD||k.ArrowRight?1:0);
+      const joyY=input.joyY||0,joyX=input.joyX||0;
+      if(k.KeyW||st.throttleHeld||joyY<-0.25)pl.throttle=clamp(pl.throttle+dt*0.75,0,1);
+      if(k.KeyS||joyY>0.55)pl.throttle=clamp(pl.throttle-dt*0.75,0,1);
+      const rollIn=((k.KeyA||k.ArrowLeft?-1:0)+(k.KeyD||k.ArrowRight?1:0))+(Math.abs(joyX)>0.25?Math.sign(joyX):0);
       pl.roll+=((rollIn*1.05)-pl.roll)*clamp(dt*3.2,0,1);
       pl.heading=angNorm(pl.heading-pl.roll*pl.def.turn*dt*(pl.speed/95));
-      const pitchIn=(k.ArrowUp||k.KeyR?1:0)+(k.ArrowDown||k.KeyF?-1:0);
+      const pitchIn=(k.ArrowUp||k.KeyR||st.pitchHeld?1:0)+(k.ArrowDown||k.KeyF?-1:0);
       pl.pitch=clamp(pl.pitch+pitchIn*dt*0.85,-0.62,0.62);
-      if(!pitchIn)pl.pitch+=(0-pl.pitch)*clamp(dt*0.35,0,1);
+      if(!pitchIn){const wantP=(!pl.onGround&&pl.throttle>0.7&&pl.speed>55)?0.14:0;pl.pitch+=(wantP-pl.pitch)*clamp(dt*0.8,0,1);}
       if(st.gunHeld||k.Space)airGunFire(pl);
       // khóa tên lửa đang tiến triển
       if(pl.lock){
@@ -20979,15 +20992,14 @@ function airUpdate(dt){
     }else airBotThink(pl,dt);
     if(pl.onGround){
       // lăn trên đường băng: ga tăng tốc, A/D lái hướng nhẹ, đủ tốc + ngóc mũi = cất cánh
-      const accel=pl.throttle*26-(pl.throttle<0.1?7:2.2);
+      const accel=pl.throttle*34-(pl.throttle<0.1?7:1.6);
       pl.speed=clamp(pl.speed+accel*dt,0,150);
       if(pl.isPlayer){
-        if(k.KeyA||k.ArrowLeft)pl.heading=angNorm(pl.heading+dt*0.22*(pl.speed<40?1:0.35));
-        if(k.KeyD||k.ArrowRight)pl.heading=angNorm(pl.heading-dt*0.22*(pl.speed<40?1:0.35));
-        if((k.ArrowUp||k.KeyR)&&pl.speed>52){pl.onGround=false;pl.pitch=0.16;
-          announce("CẤT CÁNH! "+pl.def.n+" đã rời đường băng");}
-        else if(pl.speed>86){pl.onGround=false;pl.pitch=0.12;
-          announce("CẤT CÁNH! "+pl.def.n+" đã rời đường băng");}
+        if(k.KeyA||k.ArrowLeft||(input.joyX||0)<-0.3)pl.heading=angNorm(pl.heading+dt*0.22*(pl.speed<40?1:0.35));
+        if(k.KeyD||k.ArrowRight||(input.joyX||0)>0.3)pl.heading=angNorm(pl.heading-dt*0.22*(pl.speed<40?1:0.35));
+        const rotateSpd=pl.def.type==="bomber"?58:48;
+        if(pl.speed>rotateSpd){pl.onGround=false;pl.pitch=0.18;pl.throttle=Math.max(pl.throttle,0.85);
+          announce("CẤT CÁNH! "+pl.def.n+" đã rời đường băng — giữ GA, NGÓC LÊN để leo cao");}
         if(pl.speed<2&&airOnRunway(pl)){
           pl.rearmT=(pl.rearmT||0)+dt;
           if(pl.rearmT>3&&(pl.hp<pl.maxHp||pl.missiles<pl.def.missiles||pl.bombs<pl.def.bombs)){
