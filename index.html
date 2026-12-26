@@ -2049,7 +2049,7 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
     <b>Y</b> khóa mục tiêu · <b>X</b> Salvo/Khói · <b>L3</b> tăng tốc · <b>R3</b> sửa · <b>View</b> lệnh · <b>Start/B</b> tạm dừng.
     Nút <b>ĐT/LAPTOP/TV</b> trong menu gara chuyển giao diện thủ công nếu máy nhận diện sai.</div>
     <div style="margin-top:6px"><b>Kỹ năng</b> (nút bên phải / phím): <b>KHÓI</b> Q ngụy trang cắt tầm nhìn địch ·
-    <b>SỬA</b> R hồi máu 5 giây · <b>TỐC</b> E tăng tốc 4 giây · <b>KHÓA</b> T khóa mục tiêu tự bám ngắm ·
+    <b>SỬA</b> R hồi máu 5 giây · <b>TỐC</b> E tăng tốc 4 giây · <b>KHÓA</b> T khóa mục tiêu · <b>DRONE</b> F thả/lái/tấn công · <b>ATGM</b> G khóa rồi phóng tên lửa tự nhắm ·
     <b>ĐẠN</b> X đổi AP / HE nổ diện rộng / APCR xuyên giáp, hoặc <b>kéo thanh ĐẠN ở mép phải</b> ra chọn loại đạn (chọn xong thanh tự thu vào, không che nút PHÁO BINH của xe pháo tự hành). Xe <b>Katyusha/MLRS</b> bấm BẮN <b>một lần</b> là rocket tự xả hết cả dàn (Katyusha 16 quả),
     <b>Scud</b> bấm PHÁO BINH ngắm trên bản đồ rồi phóng tên lửa đạn đạo,
     <b>RS-28 Sarmat</b> phóng thẳng lên ngoài khí quyển rồi tách 6 đầu đạn MIRV rơi xuống điểm ngắm pháo binh.
@@ -2319,6 +2319,8 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
     <button class="abtn" id="abBoost"><img class="btnIcon" src="assets/icons/boost.png" alt="" aria-hidden="true" draggable="false"><span>TỐC</span><small>E · TĂNG TỐC</small><span class="cd"></span></button>
     <button class="abtn" id="abLock"><img class="btnIcon" src="assets/icons/lock.png" alt="" aria-hidden="true" draggable="false"><span>KHÓA</span><small>T · MỤC TIÊU</small><span class="cd"></span></button>
     <button class="abtn" id="abAmmo"><img class="btnIcon" id="abAmmoIcon" src="assets/icons/shell-ap.png" alt="" aria-hidden="true" draggable="false"><span>ĐẠN <span id="ammoType">AP</span></span><small>X · ĐỔI ĐẠN</small><span class="cd"></span></button>
+    <button class="abtn hidden" id="abDrone"><img class="btnIcon" src="assets/icons/recon.png" alt="" aria-hidden="true" draggable="false"><span id="abDroneLabel">THẢ DRONE</span><small>F · TRINH SÁT/TẤN CÔNG</small><span class="cd"></span></button>
+    <button class="abtn hidden" id="abAtgm"><img class="btnIcon" src="assets/icons/lock.png" alt="" aria-hidden="true" draggable="false"><span id="abAtgmLabel">ATGM KHÓA</span><small>G · TÊN LỬA TỰ NHẮM</small><span class="cd"></span></button>
     <button class="abtn hidden" id="abSalvo"><img class="btnIcon" src="assets/icons/salvo.png" alt="" aria-hidden="true" draggable="false"><span>SALVO</span><small>V · BẮN CẢ 2 NÒNG</small><span class="cd"></span></button>
   </div>
   <div id="wotBar" aria-label="Vật phẩm tiêu hao, dự trữ chiến đấu và lệnh đồng đội">
@@ -2601,13 +2603,13 @@ const TANK_RAW=[
  {id:"type90kai",n:"Type 90 Kai Hút Hồn",nat:"Nhật Bản",code:"JP",cls:"medium",prem:1,model:"fx-modern-medium",spec:"soul",spName:"HÚT HỒN KẺ ĐỊCH",spDesc:"Diệt địch hút hồn: hồi 22% máu tối đa và nạp đạn xong ngay lập tức.",hp:1490,sp:14.6,kmh:71,dmg:329,rl:4.0,tur:1.4,pen:353,armor:246,col:0x4c5a34,col2:0xb8322a,bar:1.38,cal:1.08,w:1.06,h:0.94,l:0.97,tw:0.98,th:0.98,tl:1.11,view:166,pref:67,gun:"Pháo 120 mm Rh-120",desc:"Type 90 cải tiến Kai: diệt địch là hút máu và nạp xong ngay."},
  {id:"type16",n:"Type 16 MCV Thời Gian",nat:"Nhật Bản",code:"JP",cls:"light",prem:1,model:"fx-light-wheeled",spec:"chrono",spName:"NẠP ĐẠN THỜI GIAN",spDesc:"Nạp đạn nhanh hơn 35% vĩnh viễn; diệt địch là pháo sẵn sàng bắn ngay phát tiếp theo.",hp:1098,sp:17.7,kmh:76,dmg:200,rl:3.1,tur:1.4,pen:335,armor:134,col:0x4c5a34,col2:0xb8322a,bar:1.3,cal:1.3,w:1.07,h:0.99,l:1.06,tw:0.97,th:0.98,tl:1.09,view:151,pref:49,gun:"Pháo 105 mm L/52",desc:"Type 16 cơ động Nhật: nạp đạn nhanh đến mức thời gian như chậm lại."},
  {id:"ztz99a",n:"ZTZ-99A Axit",nat:"Trung Quốc",code:"CN",cls:"heavy",prem:1,model:"fx-modern-heavy",spec:"acid",spName:"ĐẠN AXIT ĂN GIÁP",spDesc:"Đạn axit ăn mòn: mỗi phát trúng giảm giáp địch 6%, cộng dồn 5 lần. Giáp dày đến đâu cũng tan.",hp:2219,sp:11.4,kmh:43,dmg:418,rl:5.6,tur:1.0,pen:353,armor:328,col:0x4c3626,col2:0xd8a428,bar:1.34,cal:1.16,w:0.95,h:0.93,l:1.0,tw:0.92,th:0.97,tl:1.03,view:161,pref:55,gun:"Pháo 125 mm ZPT-98 đạn axit",desc:"ZTZ-99A đạn axit ăn mòn giáp địch theo từng phát trúng."},
- {id:"zbd04a",n:"ZBD-04A Bầy Đàn",nat:"Trung Quốc",code:"CN",cls:"light",prem:1,model:"fx-light-wheeled",spec:"swarm",spName:"BẦY DRONE TẤN CÔNG",spDesc:"Cứ 7 giây bầy drone xuất kích: 3 đòn đánh tự động giáng xuống địch gần nhất, mỗi đòn 70 sát thương.",hp:1123,sp:19.0,kmh:88,dmg:81,rl:0.5,tur:1.5,pen:280,armor:119,col:0x4c3626,col2:0xd8a428,bar:1.15,cal:0.9,w:0.99,h:1.03,l:1.13,tw:1.1,th:1.09,tl:0.97,view:163,pref:53,mag:6,magType:"clip",intra:0.5,clipRl:5,gun:"Pháo 100 mm + 30 mm",desc:"ZBD-04A chỉ huy bầy drone: cứ 7 giây drone tự lao xuống địch."},
+ {id:"zbd04a",n:"ZBD-04A Bầy Đàn",nat:"Trung Quốc",code:"CN",cls:"light",prem:1,model:"fx-light-wheeled",spec:"swarm",droneCtl:1,spName:"BẦY DRONE TẤN CÔNG",spDesc:"Cứ 7 giây bầy drone xuất kích: 3 đòn đánh tự động giáng xuống địch gần nhất, mỗi đòn 70 sát thương.",hp:1123,sp:19.0,kmh:88,dmg:81,rl:0.5,tur:1.5,pen:280,armor:119,col:0x4c3626,col2:0xd8a428,bar:1.15,cal:0.9,w:0.99,h:1.03,l:1.13,tw:1.1,th:1.09,tl:0.97,view:163,pref:53,mag:6,magType:"clip",intra:0.5,clipRl:5,gun:"Pháo 100 mm + 30 mm",desc:"ZBD-04A chỉ huy bầy drone: cứ 7 giây drone tự lao xuống địch."},
  {id:"k2pl",n:"K2PL Đại Bàng",nat:"Ba Lan",code:"PL",cls:"medium",prem:1,model:"fx-modern-medium",spec:"overcharge",spName:"SIÊU NẠP ĐIỆN",spDesc:"Đứng yên 2,5 giây để nạp siêu điện: phát bắn tiếp theo +85% sát thương và +30% xuyên giáp.",hp:1669,sp:16.1,kmh:72,dmg:376,rl:4.5,tur:1.4,pen:377,armor:226,col:0x4a4438,col2:0xd8d2c2,bar:1.4,cal:1.05,w:1.03,h:0.91,l:1.09,tw:1.07,th:0.95,tl:0.95,view:154,pref:64,gun:"Pháo 120 mm CN08 L/55",desc:"K2 phiên bản Ba Lan: đứng yên nạp siêu điện rồi bắn phát hủy diệt."},
  {id:"pt91",n:"PT-91 Twardy Kết Liễu",nat:"Ba Lan",code:"PL",cls:"medium",prem:1,model:"fx-cold-medium",spec:"exec",spName:"KẺ KẾT LIỄU",spDesc:"Sát thương +90% vào địch còn dưới 32% máu. Kẻ kết liễu không cho địch cơ hội sửa xe.",hp:1702,sp:13.5,kmh:66,dmg:348,rl:4.0,tur:1.3,pen:376,armor:209,col:0x4a4438,col2:0xd8d2c2,bar:1.46,cal:1.06,w:1.08,h:1.01,l:1.01,tw:1.12,th:1.01,tl:1.12,view:153,pref:66,gun:"Pháo 125 mm 2A46MS",desc:"PT-91 Twardy giáp ERA Erawa: chuyên kết liễu xe địch sắp chết."},
  {id:"altay",n:"Altay Hổ Thổ",nat:"Thổ Nhĩ Kỳ",code:"TR",cls:"heavy",prem:1,model:"fx-modern-heavy",spec:"drain",spName:"HÚT MÁU VƯỢT MỨC",spDesc:"Hút 35% sát thương gây ra thành máu, hút thừa thành giáp máu vượt mức tối đa 15%.",hp:2298,sp:13.4,kmh:61,dmg:418,rl:5.3,tur:0.9,pen:366,armor:326,col:0x5a4c34,col2:0xb8322a,bar:1.23,cal:1.42,w:0.94,h:0.99,l:1.02,tw:0.95,th:1.04,tl:1.01,view:144,pref:50,gun:"Pháo 120 mm L/55",desc:"Altay tăng chủ lực Thổ Nhĩ Kỳ: hút máu địch thành giáp máu vượt mức."},
  {id:"t84oplot",n:"T-84 Oplot Băng Hà",nat:"Ukraine",code:"UA",cls:"medium",prem:1,model:"fx-cold-medium",spec:"freeze",spName:"ĐẠN BĂNG GIÁ",spDesc:"Đạn băng giá làm địch chậm 35% tốc độ và nạp đạn chậm 30% trong 3,5 giây mỗi phát trúng.",hp:1845,sp:15.0,kmh:58,dmg:383,rl:4.5,tur:1.2,pen:362,armor:229,col:0x9fb4c2,col2:0xf2c43e,bar:1.39,cal:0.97,w:1.0,h:1.08,l:1.03,tw:0.96,th:1.06,tl:1.12,view:150,pref:66,gun:"Pháo 125 mm KBA-3 đạn băng",desc:"T-84 Oplot Ukraine: đạn băng giá khóa cứng cơ động địch."},
  {id:"arjun2",n:"Arjun Mk.2 Hào Quang",nat:"Ấn Độ",code:"IN",cls:"medium",prem:1,model:"fx-modern-medium",spec:"aura",spName:"HÀO QUANG CHỈ HUY",spDesc:"Hào quang chỉ huy: đồng đội trong 30 m hồi 5 máu/giây, bản thân hồi 3 máu/giây liên tục.",hp:1790,sp:15.6,kmh:63,dmg:342,rl:4.6,tur:1.2,pen:374,armor:229,col:0x6a5c3a,col2:0xe07a2e,bar:1.49,cal:0.94,w:1.04,h:1.03,l:1.07,tw:1.01,th:1.04,tl:1.02,view:164,pref:69,gun:"Pháo 120 mm rãnh xoắn",desc:"Arjun Mk.2 xe chỉ huy Ấn Độ: hào quang hồi máu cả đội xung quanh."},
- {id:"merk5",n:"Merkava Mk.5 Drone",nat:"Israel",code:"IL",cls:"heavy",prem:1,model:"fx-modern-heavy",spec:"drone",spName:"DRONE SĂN MỒI",spDesc:"Cứ 9 giây drone trinh sát tấn công giáng 150 sát thương xuống địch gần nhất và làm lộ vị trí của nó.",hp:2302,sp:10.2,kmh:57,dmg:427,rl:6.7,tur:0.9,pen:353,armor:313,col:0x5c5238,col2:0xd8a428,bar:1.11,cal:0.93,w:1.08,h:1.08,l:1.08,tw:0.95,th:0.99,tl:1.09,view:152,pref:55,gun:"Pháo 120 mm MG253",desc:"Merkava thế hệ 5 gắn drone săn mồi tự tấn công địch gần nhất."},
+ {id:"merk5",n:"Merkava Mk.5 Drone",nat:"Israel",code:"IL",cls:"heavy",prem:1,model:"fx-modern-heavy",spec:"drone",droneCtl:1,spName:"DRONE SĂN MỒI",spDesc:"Cứ 9 giây drone trinh sát tấn công giáng 150 sát thương xuống địch gần nhất và làm lộ vị trí của nó.",hp:2302,sp:10.2,kmh:57,dmg:427,rl:6.7,tur:0.9,pen:353,armor:313,col:0x5c5238,col2:0xd8a428,bar:1.11,cal:0.93,w:1.08,h:1.08,l:1.08,tw:0.95,th:0.99,tl:1.09,view:152,pref:55,gun:"Pháo 120 mm MG253",desc:"Merkava thế hệ 5 gắn drone săn mồi tự tấn công địch gần nhất."},
  // --- 40 xe thường, mỗi xe một cơ chế riêng ---
  {id:"pz2luchs",n:"Panzer II Luchs",nat:"Đức",code:"DE",cls:"light",model:"fx-ww2-light",spec:"r-speed",spName:"ĐỘNG CƠ ĐỘ",spDesc:"Động cơ độ: tốc độ +12% mọi lúc.",hp:892,sp:19.0,kmh:80,dmg:84,rl:0.3,tur:1.5,pen:235,armor:106,col:0x4a4a3a,col2:0xc9a227,bar:1.12,cal:0.91,w:1.03,h:1.0,l:1.02,tw:0.95,th:1.01,tl:1.15,view:160,pref:48,mag:6,magType:"clip",intra:0.3,clipRl:6,gun:"Pháo 20 mm KwK 38",desc:"Tăng trinh sát Đức nhanh nhẹn luồn sau lưng địch."},
  {id:"stug4",n:"StuG IV",nat:"Đức",code:"DE",cls:"td",model:"fx-td-casemate",spec:"r-camo",spName:"NGỤY TRANG MAI PHỤC",spDesc:"Sơn ngụy trang đặc biệt: khó bị phát hiện hơn 22%.",hp:1159,sp:9.7,kmh:49,dmg:508,rl:11.0,tur:0.9,pen:373,armor:200,col:0x4a4a3a,col2:0xc9a227,bar:1.38,cal:0.99,w:1.03,h:1.0,l:1.02,tw:1.1,th:0.92,tl:1.1,view:153,pref:90,trav:0.32,gun:"Pháo 75 mm StuK 40",desc:"StuG IV thân thấp sơn ngụy trang mai phục ven rừng."},
@@ -2652,10 +2654,14 @@ const TANK_RAW=[
  // --- 2 XE PREMIUM MỚI: Satan 112 đầu đạn quét tàng hình + xe phun lửa ---
  {id:"satanvip",n:"R-36M Satan VIP · 112 Đầu Đạn",nat:"Nga",code:"RU",cls:"spg",prem:1,model:"prem-satan",spec:"satan",spName:"QUÉT TÀNG HÌNH · 112 ĐẦU ĐẠN MIRV",spDesc:"Phóng 1 tên lửa Satan tách 112 đầu đạn: radar quét lộ MỌI xe địch đang ẩn giấu trong 16 giây, máy tính hỏa lực chia đủ đầu đạn khóa diệt từng xe địch (ưu tiên Satan địch + xe yếu máu), mỗi đầu đạn giáng 600 sát thương — nạp đạn nổ HE/HESH lên 900 một đầu đạn. Đổi lại nạp lại 45 giây và chỉ mang vài quả tên lửa.",hp:1027,sp:11.2,kmh:42,dmg:545,rl:49,tur:0.4,trav:0.35,view:150,pref:150,splash:9,shellSp:60,rocket:3,pen:400,armor:105,col:0x2e3436,col2:0xd8a428,bar:0.18,cal:0.4,w:1.08,h:1.02,l:1.18,tw:1,th:1,tl:1,clsName:"ICBM · 112 MIRV",clsShort:"SATAN VIP",gun:"ICBM R-36M Satan · 112 đầu đạn MIRV tự khóa",desc:"R-36M Satan (SS-18) bản Premium VIP sơn đen-vàng: bệ phóng bánh xích gắn 2 đĩa radar quét tàng hình, tên lửa khổng lồ mang 112 đầu đạn MIRV. Bấm PHÁO BINH chọn khu vực rồi phóng — radar lộ sạch địch ẩn nấp, 112 đầu đạn tự chia đủ số khóa diệt từng xe địch mà giáng xuống như mưa sao băng."},
  {id:"flamevip",n:"OT-55 Rồng Lửa VIP",nat:"Liên Xô",code:"SU",cls:"heavy",prem:1,model:"prem-flame",spec:"flame",spName:"PHUN LỬA RỒNG LỬA",spDesc:"GIỮ nút BẮN phun cột lửa dài 54 m: thiêu địch liên tục tới ~400 sát thương/giây ở cự ly gần, xe trúng lửa bốc cháy thêm, cây/crate/nhà trong cột lửa cũng cháy sập. Bình nhiên liệu phun liên tục ~6,5 giây, thả nút là tự nạp lại.",hp:1768,sp:12.2,kmh:50,dmg:218,rl:0.12,tur:0.95,pen:200,armor:218,col:0x4a3423,col2:0xff7a2e,bar:0.55,cal:1.15,w:1.08,h:1.0,l:1.1,tw:1.08,th:0.95,tl:1.05,view:140,pref:34,clsName:"Tăng phun lửa",clsShort:"RỒNG LỬA",gun:"Súng phun lửa ATO-200 · cột lửa 54 m",desc:"OT-55 Rồng Lửa bản Premium VIP: tăng nặng gắn vòi phun lửa thay pháo chính, 2 bình nhiên liệu lớn hai hông xe và 2 bình napalm trên tháp pháo sơn cam rực. Áp sát, giữ BẮN và quét cột lửa qua đội hình địch — xe nào dính lửa cũng bốc cháy."},
- {id:"dronevip",n:"MẮT THẦN Drone VIP",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,model:"fx-modern-medium",spec:"dronevip",drone:1,spName:"DRONE MẮT THẦN BAY TRÊN ĐẦU",spDesc:"Một drone quadcopter to rõ bay lơ lửng trên đầu xe, cánh quạt quay tít, đèn định vị đỏ/xanh nhấp nháy, chùm đèn quét xuống đất. Cứ 8 giây drone tự khóa địch gần nhất trong 185 m giáng 185 sát thương và quét lộ mọi địch quanh mục tiêu 5 giây. Tầm nhìn +18%, khó bị phát hiện hơn.",hp:1580,sp:14.6,kmh:68,dmg:330,rl:5.4,tur:1.05,pen:338,armor:196,col:0x2c3436,col2:0xd8a428,bar:1.12,cal:0.95,w:1.04,h:1.0,l:1.02,tw:1.02,th:0.98,tl:1.0,view:168,pref:64,gun:"Pháo 105 mm + drone trinh sát Mắt Thần",desc:"Tăng trung Premium VIP của Việt Nam gắn drone Mắt Thần: drone 4 cánh quạt sơn đen-vàng bay rõ trên đầu xe, mắt camera quét chiến trường, đèn quét chiếu xuống đất. Drone tự đánh địch gần nhất và lộ vị trí cả cụm địch — nấp bụi cỏ cũng không thoát."},
+ {id:"dronevip",n:"MẮT THẦN Drone VIP",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,model:"fx-modern-medium",spec:"dronevip",drone:1,droneCtl:1,spName:"DRONE MẮT THẦN BAY TRÊN ĐẦU",spDesc:"Một drone quadcopter to rõ bay lơ lửng trên đầu xe, cánh quạt quay tít, đèn định vị đỏ/xanh nhấp nháy, chùm đèn quét xuống đất. Cứ 8 giây drone tự khóa địch gần nhất trong 185 m giáng 185 sát thương và quét lộ mọi địch quanh mục tiêu 5 giây. Tầm nhìn +18%, khó bị phát hiện hơn.",hp:1580,sp:14.6,kmh:68,dmg:330,rl:5.4,tur:1.05,pen:338,armor:196,col:0x2c3436,col2:0xd8a428,bar:1.12,cal:0.95,w:1.04,h:1.0,l:1.02,tw:1.02,th:0.98,tl:1.0,view:168,pref:64,gun:"Pháo 105 mm + drone trinh sát Mắt Thần",desc:"Tăng trung Premium VIP của Việt Nam gắn drone Mắt Thần: drone 4 cánh quạt sơn đen-vàng bay rõ trên đầu xe, mắt camera quét chiến trường, đèn quét chiếu xuống đất. Drone tự đánh địch gần nhất và lộ vị trí cả cụm địch — nấp bụi cỏ cũng không thoát."},
  /* ===== DÒNG QUÁ NHIỆT (THERMAL OVERHEAT): bắn liên tục không nạp băng,
     mỗi phát nòng nóng thêm, quá nhiệt khóa bắn tới khi nguội, càng nóng
     đạn càng tản. 5 Premium VIP đặc biệt + 5 xe thường. ===== */
+ {id:"uav9vn",n:"UAV-9 Drone Việt Nam",nat:"Việt Nam",code:"VN",cls:"medium",prem:1,model:"fx-modern-medium",spec:"dronectl",drone:1,droneCtl:1,spName:"DRONE ĐIỀU KHIỂN FPV",spDesc:"Bấm nút DRONE (F) thả drone: lái theo hướng ngắm trinh sát lộ địch quanh drone, bấm DRONE lần nữa cho drone lao xuống tấn công mục tiêu gần nhất. Pin 18 giây, hồi 14 giây.",hp:1450,sp:15.2,kmh:70,dmg:300,rl:5.0,tur:1.1,pen:320,armor:180,col:0x2e4034,col2:0xd8a428,bar:1.05,cal:0.9,w:1.02,h:1.0,l:1.02,tw:1.0,th:0.98,tl:1.0,view:170,pref:60,gun:"Pháo 90 mm + drone FPV trinh sát/tấn công",desc:"Tăng drone Việt Nam: thả drone bằng nút HUD riêng, điều khiển trinh sát rồi lao xuống đánh địch."},
+ {id:"fpvkamikaze",n:"FPV Kamikaze Drone",nat:"Việt Nam",code:"VN",cls:"light",prem:1,model:"fx-light-wheeled",spec:"dronectl",drone:1,droneCtl:1,spName:"DRONE CẢM TỬ FPV",spDesc:"Bấm DRONE (F) thả FPV, lái theo hướng ngắm, bấm nữa lao xuống nổ 320 sát thương diện rộng. Nhanh, lộ địch trên đường bay.",hp:1050,sp:19.5,kmh:92,dmg:240,rl:3.6,tur:1.5,pen:300,armor:120,col:0x3a3f2e,col2:0xff7a2e,bar:0.95,cal:0.75,w:0.98,h:0.95,l:1.0,tw:1.05,th:0.95,tl:0.95,view:175,pref:48,gun:"Pháo 75 mm + drone FPV cảm tử",desc:"Xe nhẹ FPV: drone cảm tử điều khiển bằng nút HUD, trinh sát và tấn công."},
+ {id:"kornetatgm",n:"Kornet ATGM Hunter",nat:"Nga",code:"RU",cls:"td",prem:1,model:"fx-td-casemate",spec:"atgm",atgm:1,atgmAmmo:8,spName:"ATGM KORNET TỰ NHẮM",spDesc:"Bấm ATGM (G) khóa mục tiêu trong tầm ngắm 1,2 giây, bấm nữa phóng tên lửa Kornet tự bám, đánh nóc, xuyên giáp khủng. 8 tên lửa, hồi 9 giây.",hp:1350,sp:14.0,kmh:64,dmg:280,rl:4.6,tur:0.9,pen:330,armor:170,col:0x44502e,col2:0xd8a428,bar:1.0,cal:0.8,w:1.0,h:1.0,l:1.05,tw:1.0,th:0.95,tl:1.0,view:165,pref:78,trav:0.5,gun:"Pháo 30 mm + 4 ống ATGM Kornet",desc:"Xe săn tăng ATGM: khóa mục tiêu rồi phóng tên lửa tự nhắm đánh nóc địch."},
+ {id:"spikenlos",n:"Spike NLOS ATGM",nat:"Israel",code:"IL",cls:"light",prem:1,model:"fx-light-wheeled",spec:"atgm",atgm:1,atgmAmmo:6,spName:"ATGM SPIKE NLOS",spDesc:"Bấm ATGM (G) khóa địch đã lộ trong 280 m, bấm nữa phóng Spike bay vòng cung đánh nóc, tự sửa quỹ đạo bám mục tiêu dù địch chạy. 6 tên lửa.",hp:1100,sp:18.5,kmh:88,dmg:250,rl:4.0,tur:1.4,pen:310,armor:125,col:0x5c5238,col2:0x6ad8ff,bar:0.95,cal:0.75,w:0.98,h:0.98,l:1.02,tw:1.05,th:0.95,tl:0.95,view:172,pref:55,gun:"Pháo 30 mm + ống phóng Spike NLOS",desc:"Xe ATGM cơ động: tên lửa Spike tự nhắm đánh nóc, bắn xong chạy."},
  {id:"ares90c",n:"Ares 90C Thermal Overheat",nat:"Đức",code:"DE",cls:"medium",prem:1,model:"fx-cold-medium",spec:"overheat",heatRate:6.5,coolRate:14,spName:"QUÁ NHIỆT ARES · BẮN LIÊN TỤC",spDesc:"Pháo bắn liên tục không nạp băng, đạn gần như vô hạn. Mỗi phát nòng nóng thêm — thanh nhiệt HUD tăng dần, nòng đỏ rực, càng nóng đạn càng tản. Quá nhiệt 100% là KHÓA BẮN tới khi nguội xuống 28%. Nhả cò cho nòng nguội nhanh hơn.",hp:1520,sp:14.2,kmh:66,dmg:104,rl:0.18,tur:1.1,pen:318,armor:188,col:0x3a2e2a,col2:0xff5a2e,bar:1.08,cal:0.92,w:1.03,h:1.0,l:1.02,tw:1.02,th:0.98,tl:1.0,view:150,pref:58,clsName:"Tăng quá nhiệt",clsShort:"ARES 90C",gun:"Pháo nhiệt 90 mm Ares · bắn liên tục",desc:"Ares 90C Thermal Overheat bản Premium VIP: pháo 90 mm bắn liên tục như súng máy, nòng nóng đỏ rực theo từng phát. Bắn càng lâu đạn càng tản, quá nhiệt là khóa cò — làm chủ thanh nhiệt là làm chủ chiến trường."},
  {id:"vulcanx",n:"Vulcan X Lò Lửa",nat:"Mỹ",code:"US",cls:"heavy",prem:1,model:"fx-modern-heavy",spec:"overheat",heatRate:8.5,coolRate:12,spName:"QUÁ NHIỆT VULCAN · ĐẠN NẶNG",spDesc:"Pháo nhiệt cỡ lớn bắn liên tục đạn nặng, mỗi phát nóng nhiều nhưng sát thương khủng. Quá nhiệt khóa bắn tới khi nguội 28%, nóng cao đạn tản mạnh — bắn loạt ngắn giữ chính xác.",hp:2180,sp:10.6,kmh:52,dmg:168,rl:0.3,tur:0.85,pen:342,armor:268,col:0x3c3230,col2:0xff7a2e,bar:1.14,cal:1.05,w:1.08,h:1.05,l:1.06,tw:1.0,th:1.0,tl:1.02,view:146,pref:60,clsName:"Tăng nặng quá nhiệt",clsShort:"VULCAN X",gun:"Pháo nhiệt 120 mm Vulcan",desc:"Vulcan X Premium VIP: thân tăng nặng mang lò pháo nhiệt 120 mm, đạn liên tục nặng như búa tạ. Nòng đỏ rực cả thân xe khi xả loạt dài."},
  {id:"kagutsuchi",n:"Kagutsuchi Hỏa Thần",nat:"Nhật Bản",code:"JP",cls:"medium",prem:1,model:"fx-modern-medium",spec:"overheat",heatRate:5.2,coolRate:17,spName:"QUÁ NHIỆT KAGUTSUCHI · NGUỘI SIÊU TỐC",spDesc:"Bắn liên tục tốc độ cao, tản nhiệt siêu tốc: nóng chậm, nguội nhanh nhất dòng quá nhiệt. Quá nhiệt vẫn khóa bắn tới 28%, nhưng hồi lại cực nhanh.",hp:1440,sp:15.4,kmh:72,dmg:86,rl:0.15,tur:1.2,pen:302,armor:168,col:0x402a24,col2:0xff4a3e,bar:1.05,cal:0.88,w:1.0,h:0.97,l:1.0,tw:1.0,th:0.95,tl:0.98,view:154,pref:56,clsName:"Tăng quá nhiệt",clsShort:"KAGUTSUCHI",gun:"Pháo nhiệt 76 mm Kagutsuchi",desc:"Kagutsuchi Hỏa Thần Premium VIP của Nhật: pháo nhiệt bắn như mưa, két tản nhiệt gốm nguội nhanh bất thường. Xe của người thích giữ cò lâu."},
@@ -2701,7 +2707,7 @@ function makeTankDef(r){
     len:base.len*(r.l||1),radius:base.radius*(r.w||1),
     col:r.col,col2:r.col2,barrel:r.bar||1,caliber:r.cal||1,
     w:r.w||1,h:r.h||1,l:r.l||1,tw:r.tw||1,th:r.th||1,tl:r.tl||1,gun:r.gun,
-    prem:!!r.prem,model:r.model||null,drone:r.drone||0,heatRate:r.heatRate||0,coolRate:r.coolRate||0,shellScale:r.shellScale||1,sp:r.spec||null,spName:r.spName||"",spDesc:r.spDesc||"",
+    prem:!!r.prem,model:r.model||null,drone:r.drone||0,droneCtl:r.droneCtl||0,atgm:r.atgm||0,atgmAmmo:r.atgmAmmo||6,heatRate:r.heatRate||0,coolRate:r.coolRate||0,shellScale:r.shellScale||1,sp:r.spec||null,spName:r.spName||"",spDesc:r.spDesc||"",
     tier:r.prem?11:clamp(Math.round(3+r.hp/380+r.dmg/115),5,10)
   });
 }
@@ -10138,20 +10144,21 @@ function updateShells(dt){
       if(s.marker)s.marker.position.set(ix,groundHeightAt(ix,iz)+0.3,iz);
     }
     /* ROCKET DẪN ĐƯỜNG premium: tự lái bám địch gần nhất trong 170 m */
-    if(s.guided&&(s.rocket||s.fxMagnet)&&!dead){
-      let best=null,bd=170*170;
-      for(const t of G.tanks){
+    if(s.guided&&(s.rocket||s.fxMagnet||s.atgm)&&!dead){
+      let best=(s.atgmTarget&&s.atgmTarget.alive)?s.atgmTarget:null,bd=170*170;
+      if(!best)for(const t of G.tanks){
         if(!t.alive||t.team===s.team)continue;
         const dx=t.group.position.x-s.pos.x,dz=t.group.position.z-s.pos.z;
         const d2=dx*dx+dz*dz;
         if(d2<bd){bd=d2;best=t;}
-      }
+      }else bd=s.pos.distanceToSquared(best.group.position);
       if(best){
         const sp=s.vel.length()||60;
-        V1.copy(best.group.position);V1.y+=1.2;
+        V1.copy(best.group.position);V1.y+=s.atgm?(Math.sqrt(bd)>55?20:1.6):1.2; // ATGM đánh nóc: vòng cung cao rồi lao xuống
         V1.addScaledVector(best.vel,clamp(Math.sqrt(bd)/sp,0,1.6)*0.55); // đón đầu mục tiêu
         V2.copy(V1).sub(s.pos).normalize().multiplyScalar(sp);
-        s.vel.lerp(V2,clamp(dt*1.5,0,1));
+        s.vel.lerp(V2,clamp(dt*(s.atgm?2.6:1.5),0,1));
+        if(s.atgm){const sp2=clamp(s.vel.length()+42*dt,55,118);s.vel.setLength(sp2);}
       }
     }
     /* Bước va chạm theo tốc độ đạn: mỗi bước đạn đi tối đa ~0,9m
@@ -10283,6 +10290,7 @@ function updateShells(dt){
       if(dead)break;
       // obstacle hit: AP shell pierces trees/walls/crates/houses, rock stops it
       for(const c of (G.mega?colQuery(s.pos.x,s.pos.z,18):colliders)){
+        if(s.atgm&&s.dist<42)continue; // ATGM đang vọt lên, không nổ vào cây cạnh xe
         if(c.dead||s.pierced.has(c))continue;
         const cdx=s.pos.x-c.x,cdz=s.pos.z-c.z;
         if(cdx*cdx+cdz*cdz>(c.r+0.4)*(c.r+0.4))continue;
@@ -12452,7 +12460,7 @@ function setupInput(){
   // hai ngón kia đang giữ lái + ngắm (click phải chờ thả ngón, dễ bị hủy)
   $("btnSniper").addEventListener("pointerdown",e=>{e.preventDefault();setSniper(!G.sniper);});
   for(const [id,kind] of [["abSmoke","smoke"],["abRepair","repair"],["abBoost","boost"],
-      ["abLock","lock"],["abAmmo","ammo"],["abSalvo","salvo"]]){
+      ["abLock","lock"],["abAmmo","ammo"],["abSalvo","salvo"],["abDrone","drone"],["abAtgm","atgm"]]){
     const el=$(id);
     if(el)el.addEventListener("pointerdown",e=>{e.preventDefault();useAbility(kind);});
   }
@@ -12487,6 +12495,8 @@ function setupInput(){
       else if(e.code==="KeyT")useAbility("lock");
       else if(e.code==="KeyX")useAbility("ammo");
       else if(e.code==="KeyV")useAbility("salvo");
+      else if(e.code==="KeyF")useAbility("drone");
+      else if(e.code==="KeyG")useAbility("atgm");
       else if(e.code==="Digit1")selectAmmoSlot(0);
       else if(e.code==="Digit2")selectAmmoSlot(1);
       else if(e.code==="Digit3")selectAmmoSlot(2);
@@ -12952,6 +12962,175 @@ function deploySmoke(tank){
   }
   AudioSys.click("smoke");
 }
+
+/* ===== DRONE ĐIỀU KHIỂN + ATGM TỰ NHẮM (nút HUD riêng) ===== */
+function droneState(t){if(!t._droneCtl)t._droneCtl={state:"ready",cd:0,battery:0,mesh:null,rotors:[],pos:new THREE.Vector3(),vel:new THREE.Vector3(),target:null,botT:rand(2,5)};return t._droneCtl;}
+function atgmState(t){if(!t._atgm)t._atgm={ammo:t.cls.atgmAmmo||6,cd:0,lock:null,lockT:0,botT:rand(3,7)};return t._atgm;}
+function makeDroneMesh(){
+  if(droneScene){const g=droneScene.clone(true);const rotors=[];
+    g.traverse(o=>{if(/^Rotor\d$/.test(o.name))rotors.push(o);if(o.isMesh)o.castShadow=true;});
+    g.scale.setScalar(1.15);scene.add(g);return{mesh:g,rotors};}
+  const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:0x22282a,roughness:.5,metalness:.6});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.5,.45,1.9),mat);g.add(body);
+  const rotors=[];
+  for(const [x,z] of [[-1.2,-1.2],[1.2,-1.2],[-1.2,1.2],[1.2,1.2]]){
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.18),mat);arm.position.set(x*.55,.1,z*.55);arm.rotation.y=Math.atan2(z,x);g.add(arm);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.05,12),new THREE.MeshStandardMaterial({color:0x111111,transparent:true,opacity:.55}));
+    r.position.set(x,.32,z);g.add(r);rotors.push(r);}
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshStandardMaterial({color:0x6ad8ff,emissive:0x2288aa,emissiveIntensity:2}));
+  eye.position.set(0,-.35,-.7);g.add(eye);scene.add(g);return{mesh:g,rotors};
+}
+function droneLaunch(t){
+  const d=droneState(t);if(d.state!=="ready"||d.cd>0||!t.alive)return false;
+  const m=makeDroneMesh();d.mesh=m.mesh;d.rotors=m.rotors;
+  d.pos.copy(t.group.position);d.pos.y+=4.5;d.vel.set(0,7,0);
+  d.state="fly";d.battery=18;d.target=null;
+  if(t.isPlayer){announce("DRONE ĐÃ THẢ! Lái theo hướng ngắm — bấm DRONE nữa để TẤN CÔNG");AudioSys.click("lock");}
+  return true;
+}
+function droneEnd(t,cd){
+  const d=droneState(t);
+  if(d.mesh){scene.remove(d.mesh);d.mesh=null;}
+  d.state="ready";d.cd=cd;d.target=null;
+}
+function droneAttack(t){
+  const d=droneState(t);if(d.state!=="fly")return false;
+  let best=(t.isPlayer&&G.lockTarget&&G.lockTarget.alive)?G.lockTarget:null,bd=1e12;
+  if(!best)for(const e of G.tanks){if(!e.alive||e.team===t.team)continue;
+    const dd=d.pos.distanceToSquared(e.group.position);if(dd<bd){bd=dd;best=e;}}
+  if(!best||bd>110*110){if(t.isPlayer)showToast("Drone chưa thấy địch trong 110 m — lái drone lại gần địch rồi tấn công");return false;}
+  d.target=best;d.state="dive";
+  if(t.isPlayer)announce("DRONE LAO XUỐNG TẤN CÔNG "+best.def.name+"!");
+  return true;
+}
+function droneButton(t){
+  if(!t.cls.droneCtl){showToast("Xe này không có drone điều khiển");return;}
+  const d=droneState(t);
+  if(d.state==="ready"){if(d.cd>0)showToast("Drone đang hồi "+Math.ceil(d.cd)+"s");else droneLaunch(t);}
+  else if(d.state==="fly")droneAttack(t);
+  else showToast("Drone đang lao xuống mục tiêu!");
+  updateAbilityBar();
+}
+function atgmPick(t){
+  let best=null,bs=1e12;
+  for(const e of G.tanks){if(!e.alive||e.team===t.team)continue;
+    const dx=e.group.position.x-t.group.position.x,dz=e.group.position.z-t.group.position.z;
+    const dist=Math.hypot(dx,dz);if(dist>285||dist<18)continue;
+    if(t.isPlayer&&!e.spotted)continue;
+    const aim=t.isPlayer?G.aimYaw:t.turretYaw;
+    const ang=Math.abs(angNorm(headingOf(dx,dz)-aim));
+    if(ang>(t.isPlayer?0.9:1.2))continue;
+    const sc=dist+ang*160;if(sc<bs){bs=sc;best=e;}}
+  return best;
+}
+function atgmFire(t,target){
+  const a=atgmState(t);if(a.ammo<=0||a.cd>0||!target||!target.alive)return false;
+  a.ammo--;a.cd=9;a.lock=null;a.lockT=0;
+  fwdOf(t.turretYaw,V1);V1.y=1.7;V1.normalize(); // phóng vọt cao qua cây/nhà rồi mới vòng cung đánh nóc
+  const before=G.shells.length;
+  const ok=fireShell(t,V1.clone(),{fxFree:true,vel:V1.clone().multiplyScalar(48),splash:7.5,dmgMult:1.55,penMult:2.6,ammoId:"HEAT",he:false,glowColor:0xff7a2e});
+  if(!ok||G.shells.length<=before){a.ammo++;a.cd=0;return false;}
+  const s=G.shells[G.shells.length-1];
+  s.atgm=true;s.guided=true;s.atgmTarget=target;s.rocket=2;s.burn=4.5;s.life=9;s.grav=1.2;s.ricoCos=-1;
+  s.mesh.scale.multiplyScalar(2.6);
+  if(t.isPlayer)announce("ATGM ĐÃ PHÓNG — tên lửa tự bám "+target.def.name+"!");
+  else if(target.isPlayer){announce("CẢNH BÁO: ATGM ĐỊCH ĐANG KHÓA XE FEN — thả khói / chạy đổi hướng!");AudioSys.click("alarm");}
+  return true;
+}
+function atgmButton(t){
+  if(!t.cls.atgm){showToast("Xe này không có ATGM");return;}
+  const a=atgmState(t);
+  if(a.ammo<=0){showToast("Hết tên lửa ATGM!");return;}
+  if(a.cd>0){showToast("ATGM đang nạp ống phóng "+Math.ceil(a.cd)+"s");return;}
+  if(a.lock&&a.lockT>=1){atgmFire(t,a.lock);}
+  else{
+    const best=(G.lockTarget&&G.lockTarget.alive)?G.lockTarget:atgmPick(t);
+    if(!best){showToast("ATGM: không có địch đã lộ trong tầm ngắm để khóa");return;}
+    a.lock=best;a.lockT=0;
+    announce("ATGM ĐANG KHÓA "+best.def.name+"… giữ ngắm 1,2 giây!");
+    AudioSys.click("lock");
+  }
+  updateAbilityBar();
+}
+function updateDroneAtgm(dt){
+  if(G.state!=="battle")return;
+  for(const t of G.tanks){
+    if(t.cls.droneCtl){
+      const d=droneState(t);d.cd=Math.max(0,d.cd-dt);
+      if(!t.alive&&d.state!=="ready")droneEnd(t,6);
+      /* bot tự thả drone + lao xuống */
+      if(!t.isPlayer&&t.alive&&d.state==="ready"&&d.cd<=0){
+        d.botT-=dt;
+        if(d.botT<=0){d.botT=rand(6,11);const e=fxNearestEnemy(t,190);if(e)droneLaunch(t);}
+      }
+      if(d.state==="fly"&&d.mesh){
+        d.battery-=dt;
+        let tx,tz;
+        if(t.isPlayer){fwdOf(G.aimYaw,V1);tx=d.pos.x+V1.x*60;tz=d.pos.z+V1.z*60;}
+        else{const e=fxNearestEnemy(t,260);tx=e?e.group.position.x:t.group.position.x;tz=e?e.group.position.z:t.group.position.z;
+          if(e&&d.pos.distanceTo(e.group.position)<55&&d.battery<14.5)droneAttack(t);}
+        const dx=tx-d.pos.x,dz=tz-d.pos.z,dl=Math.hypot(dx,dz)||1;
+        const sp=t.isPlayer?27:23;
+        d.vel.x+=((dx/dl)*sp-d.vel.x)*clamp(dt*1.6,0,1);
+        d.vel.z+=((dz/dl)*sp-d.vel.z)*clamp(dt*1.6,0,1);
+        const home=Math.hypot(d.pos.x-t.group.position.x,d.pos.z-t.group.position.z);
+        if(home>235){d.vel.x+=(t.group.position.x-d.pos.x)*dt*0.7;d.vel.z+=(t.group.position.z-d.pos.z)*dt*0.7;
+          if(t.isPlayer&&Math.random()<dt*0.5)showToast("Drone tới giới hạn tầm điều khiển 235 m!");}
+        const wantY=groundHeightAt(d.pos.x,d.pos.z)+16;
+        d.vel.y+=((wantY-d.pos.y)*1.4-d.vel.y)*clamp(dt*2,0,1);
+        d.pos.addScaledVector(d.vel,dt);
+        /* trinh sát: lộ địch quanh drone */
+        for(const e of G.tanks){if(!e.alive||e.team===t.team)continue;
+          const ex=e.group.position.x-d.pos.x,ez=e.group.position.z-d.pos.z;
+          if(ex*ex+ez*ez<95*95)e.spottedUntil=Math.max(e.spottedUntil||0,G.elapsed+2.5);}
+        if(d.battery<=0){if(t.isPlayer)showToast("Drone hết pin — tự hủy, đang hồi");explosionFX(d.pos.clone(),false);droneEnd(t,12);}
+      }else if(d.state==="dive"&&d.mesh){
+        const e=d.target;
+        if(!e||!e.alive){explosionFX(d.pos.clone(),false);droneEnd(t,12);}
+        else{
+          V1.copy(e.group.position);V1.y+=1.4;
+          V2.copy(V1).sub(d.pos);const dist=V2.length();
+          d.vel.lerp(V2.normalize().multiplyScalar(58),clamp(dt*3.2,0,1));
+          d.pos.addScaledVector(d.vel,dt);
+          if(Math.random()<dt*30)spawnParticle(d.pos,V2.set(0,-1,0),0.4,0.8,0xff8a3e,0.8,true,1.4,0.3);
+          if(dist<4.2||d.pos.y<=groundHeightAt(d.pos.x,d.pos.z)+1){
+            const dmg=t.cls.id==="fpvkamikaze"?320:265;
+            explosionFX(V1.clone(),true);
+            damageTank(e,dmg,t,V1.clone(),"DRONE FPV TẤN CÔNG");
+            for(const o of G.tanks){if(o!==e&&o.alive&&o.team!==t.team&&o.group.position.distanceTo(V1)<10)
+              damageTank(o,dmg*0.45,t,V1.clone(),"DRONE NỔ VĂNG");}
+            if(t.isPlayer)spawnDmgNumber(V1.clone(),"DRONE -"+dmg,"pen");
+            droneEnd(t,14);
+          }
+        }
+      }
+      if(d.mesh){d.mesh.position.copy(d.pos);
+        d.mesh.rotation.y=headingOf(d.vel.x,d.vel.z);
+        d.mesh.rotation.x=clamp(Math.hypot(d.vel.x,d.vel.z)/60,0,0.5)*(d.state==="dive"?0.7:0.35);
+        for(let i=0;i<d.rotors.length;i++)d.rotors[i].rotation.y+=(i%2?-1:1)*2.4;}
+    }
+    if(t.cls.atgm){
+      const a=atgmState(t);a.cd=Math.max(0,a.cd-dt);
+      if(a.lock){
+        if(!a.lock.alive||!t.alive){a.lock=null;a.lockT=0;}
+        else{
+          const dist=t.group.position.distanceTo(a.lock.group.position);
+          if(dist>300){a.lock=null;a.lockT=0;if(t.isPlayer)showToast("ATGM mất khóa — mục tiêu ra ngoài tầm");}
+          else{
+            const was=a.lockT;a.lockT=Math.min(1,a.lockT+dt/1.2);
+            if(t.isPlayer&&was<1&&a.lockT>=1){announce("ATGM ĐÃ KHÓA CỨNG "+a.lock.def.name+" — bấm ATGM để PHÓNG!");AudioSys.click("lock");}
+          }
+        }
+      }
+      /* bot ATGM tự khóa + phóng */
+      if(!t.isPlayer&&t.alive&&a.ammo>0&&a.cd<=0){
+        a.botT-=dt;
+        if(!a.lock&&a.botT<=0){a.botT=rand(5,9);const e=atgmPick(t);if(e){a.lock=e;a.lockT=0;}}
+        if(a.lock&&a.lockT>=1)atgmFire(t,a.lock);
+      }
+    }
+  }
+}
 function useAbility(kind){
   const p=G.player;
   if(!p||!p.alive||G.state!=="battle")return;
@@ -12977,6 +13156,10 @@ function useAbility(kind){
     if(!p.cls.twin)return;
     if(p.ammo<2){showToast("SALVO cần cả 2 nòng sẵn sàng — còn "+p.ammo+"/2 nòng");return;}
     if(tryPlayerFire(true))showToast("SALVO! Bắn cả 2 nòng!");
+  }else if(kind==="drone"){
+    droneButton(p);
+  }else if(kind==="atgm"){
+    atgmButton(p);
   }else if(kind==="ammo"){
     if(p.cls.rocket){showToast("Xe phóng rocket/tên lửa dùng đạn riêng của dàn phóng");return;}
     cycleAmmo();
@@ -13006,6 +13189,7 @@ function toggleLock(){
 }
 function updateAbilities(dt){
   const ab=G.ab,p=G.player;
+  updateDroneAtgm(dt);
   ab.smokeCd=Math.max(0,ab.smokeCd-dt);
   ab.repairCd=Math.max(0,ab.repairCd-dt);
   ab.boostCd=Math.max(0,ab.boostCd-dt);
@@ -13065,6 +13249,16 @@ function updateAbilityBar(){
   set("abLock",0,!!G.lockTarget);
   set("abAmmo",0,G.ammoIdx>0);
   $("abAmmo").classList.toggle("hidden",!!(G.player&&G.player.cls.rocket));
+  const p2=G.player;
+  const bd2=$("abDrone"),ba2=$("abAtgm");
+  if(bd2){const has=!!(p2&&p2.cls.droneCtl);bd2.classList.toggle("hidden",!has);
+    if(has){const d=droneState(p2);
+      $("abDroneLabel").textContent=d.state==="fly"?"DRONE TẤN CÔNG":d.state==="dive"?"DRONE ĐANG LAO":d.cd>0?"DRONE HỒI "+Math.ceil(d.cd)+"s":"THẢ DRONE";
+      bd2.classList.toggle("on",d.state==="fly");bd2.classList.toggle("cooling",d.cd>0&&d.state==="ready");}}
+  if(ba2){const has=!!(p2&&p2.cls.atgm);ba2.classList.toggle("hidden",!has);
+    if(has){const a=atgmState(p2);
+      $("abAtgmLabel").textContent=a.lock&&a.lockT>=1?"PHÓNG ATGM ×"+a.ammo:a.lock?"ĐANG KHÓA "+Math.round(a.lockT*100)+"%":a.cd>0?"ATGM HỒI "+Math.ceil(a.cd)+"s":"ATGM KHÓA ×"+a.ammo;
+      ba2.classList.toggle("on",!!(a.lock&&a.lockT>=1));ba2.classList.toggle("cooling",a.cd>0||a.ammo<=0);}}
   const salvo=$("abSalvo");
   if(salvo){
     const twin=!!(G.player&&G.player.cls.twin);
@@ -18417,7 +18611,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
-  MAPS,TANKS,mapFx,useAbility,toggleLock,AMMO_TYPES,deploySmoke,
+  MAPS,TANKS,mapFx,useAbility,toggleLock,droneButton,atgmButton,droneState,atgmState,updateDroneAtgm,AMMO_TYPES,deploySmoke,
   sniperSpots:()=>sniperSpots,hills:()=>hills,
   EQUIPMENT,ammoLoadout,equipLoadout,concealmentAt,detectionRange,
   infantry:()=>infantry,AudioSys,selectAmmoSlot,renderAmmoBar,setAmmoTaskbar,
