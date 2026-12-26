@@ -687,6 +687,11 @@
   body.airmode #killfeed,body.airmode #compass,body.airmode #cmdMenu,
   body.airmode #laptopHint{display:none!important}
   body.airmode #airHud{max-width:94vw;white-space:normal!important;line-height:1.35}
+  body.airmode #minimapWrap{display:none!important}
+  body.airmode #btnPause{left:auto!important;right:8px!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;width:38px!important;height:38px!important;opacity:.85}
+  body.airmode #airRadar{width:72px!important;height:72px!important;top:112px!important;left:8px!important}
+  body.airmode #airThrottleBar{top:112px!important;right:8px!important;height:150px!important;width:22px!important}
+  body.airmode #airBtns{transform:scale(.78)!important}
   @media (orientation:portrait){
     body.airmode #airHud{top:calc(env(safe-area-inset-top,0px) + 58px)!important;left:10px!important;transform:none!important;max-width:56vw!important;text-align:left!important;font-size:11.5px!important;padding:6px 10px!important}
     body.airmode #airBtns{right:10px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px)!important;gap:6px!important}
@@ -7531,10 +7536,10 @@ function buildMap(mapDef){
     mtn.position.y=-3.5; // chân núi chìm vào vòng đồi cảnh
     add(mtn);
   }else if(L!=="city"&&L!=="stalingrad"&&L!=="berlin"){
-    const mtnMat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true,fog:true});
-    mtnMat.color=new THREE.Color(M.mtn).lerp(new THREE.Color(M.hor||M.fog),0.38);
+    const mtnMat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true,fog:false});
+    mtnMat.color=new THREE.Color(0x5a6672).lerp(new THREE.Color(M.mtn),0.35);
     mtnMat.map=procTexture("rock",3,2);
-    const snowMat=new THREE.MeshStandardMaterial({color:0xeef4f9,roughness:0.85,flatShading:true,fog:true});
+    const snowMat=new THREE.MeshStandardMaterial({color:0xeef4f9,roughness:0.85,flatShading:true,fog:false});
     track(mtnMat,snowMat);
     const mtnGeos=[],snowGeos=[];
     const layers=SEA?1:2;
@@ -7543,7 +7548,7 @@ function buildMap(mapDef){
       for(let i=0;i<n;i++){
         const a=i/n*TAU+(rng()*0.22-0.11)+layer*0.18;
         const d=(layer?575:425)+rng()*115;
-        const h=(layer?125:76)+rng()*(layer?88:66);
+        const h=((layer?165:105)+rng()*(layer?120:90))*(window.__airFlat?1.35:1);
         const r=(layer?138:96)+rng()*66;
         if(seaSide(Math.cos(a)*d,Math.sin(a)*d))continue;
         if(L==="stalingrad"&&Math.cos(a)>0.42)continue;
@@ -7583,7 +7588,7 @@ function buildMap(mapDef){
           new THREE.Vector3(1,1,1));
         skirt.applyMatrix4(sm42);
         mtnGeos.push(skirt);
-        if(M.snowCaps&&L!=="desert"&&L!=="elalamein"){
+        if((M.snowCaps||window.__airFlat)&&L!=="desert"&&L!=="elalamein"){
           const sGeo=new THREE.ConeGeometry(r*0.34,h*0.34,11);
           const sp2=sGeo.attributes.position;
           for(let v=0;v<sp2.count;v++){ // mép tuyết lượn sóng, không vành tròn
@@ -7615,27 +7620,97 @@ function buildMap(mapDef){
   /* --- clouds: cụm mây hình học 3D thật (merged spheres), không sprite canvas --- */
   {
     const puffGeos=[];
-    const puffSeed=[[0,0,0,1],[0.85,-0.08,0.12,0.72],[-0.8,-0.06,-0.1,0.66],
-      [0.4,0.22,-0.28,0.6],[-0.38,0.2,0.3,0.58],[1.45,-0.16,-0.05,0.46],[-1.4,-0.14,0.08,0.44]];
+    const puffSeed=[[0,0,0,1.15],[0.85,-0.05,0.12,0.85],[-0.8,-0.04,-0.1,0.8],
+      [0.4,0.34,-0.28,0.78],[-0.38,0.32,0.3,0.74],[1.5,-0.14,-0.05,0.58],[-1.45,-0.12,0.08,0.55],
+      [0.05,0.52,0.05,0.68],[0.95,0.24,0.42,0.55],[-0.95,0.22,-0.4,0.52],[0.2,-0.22,0.55,0.62],[-0.25,-0.2,-0.55,0.6]];
     for(const [px,py,pz,ps] of puffSeed)
       puffGeos.push(geoAt(UGeo.sph,px,py,pz,ps*2,ps*1.25,ps*1.5,0,0,0));
     const cloudGeo=mergeGeos(puffGeos);
     track(cloudGeo);
-    for(let i=0;i<(isTvDevice()?2:isWeakDevice()?3:isStrongPhone()?10:isMidPhone()?9:IS_MOBILE?7:11);i++){
+    for(let i=0;i<(isTvDevice()?3:isWeakDevice()?5:isStrongPhone()?18:isMidPhone()?15:IS_MOBILE?12:20);i++){
       const cm=new THREE.MeshStandardMaterial({color:0xf4f8fa,roughness:1,metalness:0,
-        transparent:true,opacity:0.26+M.cloud*0.3,depthWrite:false,fog:false,
-        emissive:0xc8d6e2,emissiveIntensity:0.22});
+        transparent:true,opacity:0.62+M.cloud*0.3,depthWrite:false,fog:false,
+        emissive:0xe8f0f6,emissiveIntensity:0.42,flatShading:false});
       track(cm);
       const sp=new THREE.Mesh(cloudGeo,cm);
-      sp.position.set((rng()*2-1)*380,128+rng()*58,(rng()*2-1)*380);
-      const sc=25+rng()*30;
-      sp.scale.set(sc,sc*0.62,sc*0.8);
+      sp.position.set((rng()*2-1)*760,(window.__airFlat?170:130)+rng()*(window.__airFlat?300:90),(rng()*2-1)*760);
+      const sc=34+rng()*52;
+      sp.scale.set(sc,sc*0.78,sc*0.9);
       sp.rotation.y=rng()*TAU;
       sp.castShadow=false;sp.receiveShadow=false;
       mapFx.liteHide.push(sp);
       add(sp);
       mapFx.clouds.push({sp,vx:1.1+rng()*1.6,y0:sp.position.y,ph:rng()*TAU});
     }
+  }
+  /* --- chi tiết mặt đất nhìn từ trên không: ruộng ô, sông, đường, thành phố --- */
+  if(window.__airFlat||M.megaTerrain){
+    const fieldCols=[0x7fae4e,0x9cbf57,0xc9b96a,0x5f9448,0xb5a05e,0x86b06a];
+    const fGeosByCol={};
+    for(let gx=-5;gx<5;gx++)for(let gz=-5;gz<5;gz++){
+      if(Math.abs(gx)<1&&Math.abs(gz)<2)continue; // chừa sân tank giữa
+      const col=fieldCols[Math.abs((gx*7+gz*13+M.seed)%fieldCols.length)];
+      const w=118+rng()*30,d=118+rng()*30;
+      const g=new THREE.PlaneGeometry(w,d);
+      g.rotateX(-Math.PI/2);g.rotateY((rng()-0.5)*0.06);
+      const x=gx*132+(rng()-0.5)*16,z=gz*132+(rng()-0.5)*16;
+      g.translate(x,groundHeightAt(x,z)+0.22,z);
+      (fGeosByCol[col]=fGeosByCol[col]||[]).push(g);
+    }
+    for(const col in fGeosByCol){
+      const mat=new THREE.MeshStandardMaterial({color:+col,roughness:1,fog:true,
+        polygonOffset:true,polygonOffsetFactor:-1});
+      track(mat);const merged=mergeGeos(fGeosByCol[col]);track(merged);
+      const m=new THREE.Mesh(merged,mat);m.receiveShadow=true;add(m);
+    }
+    // sông uốn khúc: dải plane xanh phản chiếu
+    const riverGeos=[];
+    for(let i=0;i<42;i++){
+      const t=i/41,x=-720+t*1440,z=Math.sin(t*9+M.seed)*190+Math.sin(t*23)*42-60;
+      const g=new THREE.PlaneGeometry(52,26+rng()*10);
+      g.rotateX(-Math.PI/2);g.rotateY(Math.cos(t*9+M.seed)*0.55);
+      g.translate(x,groundHeightAt(x,z)+0.34,z);riverGeos.push(g);
+    }
+    const riverMat=new THREE.MeshStandardMaterial({color:0x2e7fb8,roughness:0.18,metalness:0.35,
+      emissive:0x14486e,emissiveIntensity:0.5,fog:true,polygonOffset:true,polygonOffsetFactor:-2});
+    track(riverMat);const riverMerged=mergeGeos(riverGeos);track(riverMerged);
+    add(new THREE.Mesh(riverMerged,riverMat));
+    // đường nhựa + vạch tim
+    const roadGeos=[],lineGeos=[];
+    for(const [x1,z1,x2,z2] of [[-700,240,700,180],[-260,-700,-180,700],[420,-700,500,700],[-700,-320,700,-260]]){
+      const len=Math.hypot(x2-x1,z2-z1),ang=Math.atan2(z2-z1,x2-x1);
+      const g=new THREE.PlaneGeometry(len,13);g.rotateX(-Math.PI/2);g.rotateY(-ang);
+      g.translate((x1+x2)/2,groundHeightAt((x1+x2)/2,(z1+z2)/2)+0.4,(z1+z2)/2);roadGeos.push(g);
+      for(let d=-len/2+14;d<len/2;d+=30){
+        const lg=new THREE.PlaneGeometry(11,0.9);lg.rotateX(-Math.PI/2);lg.rotateY(-ang);
+        lg.translate((x1+x2)/2+Math.cos(ang)*d,groundHeightAt((x1+x2)/2,(z1+z2)/2)+0.52,(z1+z2)/2+Math.sin(ang)*d);
+        lineGeos.push(lg);
+      }
+    }
+    const roadMat=new THREE.MeshStandardMaterial({color:0x3c4148,roughness:0.95,fog:true,polygonOffset:true,polygonOffsetFactor:-3});
+    const lineMat=new THREE.MeshBasicMaterial({color:0xf2e6b8,fog:true});
+    track(roadMat,lineMat);
+    const rm=mergeGeos(roadGeos);track(rm);add(new THREE.Mesh(rm,roadMat));
+    const lm=mergeGeos(lineGeos);track(lm);add(new THREE.Mesh(lm,lineMat));
+    // thành phố xa: khối nhà + mái, cửa sổ sáng nhẹ
+    const cityGeos=[],roofGeos=[];
+    for(const [cx,cz] of [[-470,-430],[520,430],[-520,360]]){
+      for(let i=0;i<46;i++){
+        const x=cx+(rng()-0.5)*230,z=cz+(rng()-0.5)*200;
+        const w=14+rng()*22,d=14+rng()*22,h=12+rng()*46;
+        const g=new THREE.BoxGeometry(w,h,d);
+        g.translate(x,groundHeightAt(x,z)+h/2,z);cityGeos.push(g);
+        const rg=new THREE.BoxGeometry(w+1.2,1.6,d+1.2);
+        rg.translate(x,groundHeightAt(x,z)+h+0.8,z);roofGeos.push(rg);
+      }
+    }
+    const cityMat=new THREE.MeshStandardMaterial({color:0xb8b2a4,roughness:0.9,fog:true});
+    cityMat.map=procTexture("concrete",2,3);
+    const roofMat=new THREE.MeshStandardMaterial({color:0x6e4a3a,roughness:1,fog:true});
+    track(cityMat,roofMat);
+    const cm2=mergeGeos(cityGeos);track(cm2);
+    const cityMesh=new THREE.Mesh(cm2,cityMat);cityMesh.castShadow=true;add(cityMesh);
+    const rf=mergeGeos(roofGeos);track(rf);add(new THREE.Mesh(rf,roofMat));
   }
   if(M.ambient){
     const N=isTvDevice()?36:isWeakDevice()?60:isStrongPhone()?320:isMidPhone()?240:IS_MOBILE?130:380;
@@ -7686,7 +7761,7 @@ function updateMapFx(dt,t){
   for(const c of mapFx.clouds){
     c.sp.position.x+=c.vx*dt;
     if(c.y0!==undefined)c.sp.position.y=c.y0+Math.sin(t*0.00022+c.ph)*2.2;
-    if(c.sp.position.x>400)c.sp.position.x=-400;
+    if(c.sp.position.x>900)c.sp.position.x=-900;
     if(c.mist&&c.sp.position.x>125)c.sp.position.x=-125;
   }
   if(mapFx.waterTex){mapFx.waterTex.offset.x+=dt*0.014;mapFx.waterTex.offset.y+=dt*0.006;}
@@ -20736,7 +20811,7 @@ function airStart(defId){
     // xe mặt đất vẫn đánh nhau bên dưới; xe người chơi ẩn + bất tử để không kết trận sớm
     if(G.player){G.player.group.visible=false;G.player.hp=99999;G.player.maxHp=99999;
       if(G.player.plate)G.player.plate.visible=false;}
-    scene.fog.near=260;scene.fog.far=1500;
+    scene.fog.near=420;scene.fog.far=2600;
     document.body.classList.add("airmode");
     if(camera.far<2400){camera.far=2400;camera.updateProjectionMatrix();}
     airHudShow(true);
@@ -20907,9 +20982,8 @@ function airHudUpdate(){
   const p=st.player,hud=$("airHud");if(!hud)return;
   const kmh=Math.round(p.speed*3.6*2.2),alt=Math.max(0,Math.round(p.pos.y-groundHeightAt(p.pos.x,p.pos.z)));
   const lockTxt=p.lock?(p.lockT>=1?" · KHÓA CỨNG "+p.lock.def.n+" — G PHÓNG!":" · đang khóa "+Math.round(p.lockT*100)+"%"):"";
-  hud.innerHTML=""+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG: giữ GA + cất cánh":" · tự bay — vuốt lái")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
-    " · Tên lửa ×"+p.missiles+" · Bom ×"+p.bombs+" · Hạ "+st.kills+" máy bay + "+st.groundKills+
-    " mục tiêu đất · Mạng ×"+st.lives+lockTxt;
+  hud.innerHTML=p.def.n+" · "+kmh+" km/h · "+alt+"m · HP "+Math.max(0,Math.round(p.hp))+
+    " · TL ×"+p.missiles+" · Bom ×"+p.bombs+" · Hạ "+st.kills+"+"+st.groundKills+" · Mạng ×"+st.lives+lockTxt;
   hud.style.borderColor=p.lock&&p.lockT>=1?"#ff5040":"rgba(110,200,255,.55)";
   const fill=$("airThrottleFill"),pct=$("airThrottlePct");
   if(fill)fill.style.height=Math.round(p.throttle*100)+"%";
@@ -20996,7 +21070,7 @@ function airMissileButton(){
   const p=st.player;
   if(p.missiles<=0){showToast("Hết tên lửa không đối không!");return;}
   if(p.missileCd>0){showToast("Tên lửa đang nạp "+Math.ceil(p.missileCd)+"s");return;}
-  if(p.lock&&p.lockT>=0.82&&p.lock.alive){airLaunchMissile(p,p.lock);p.lock=null;p.lockT=0;}
+  if(p.lock&&p.lock.alive){airLaunchMissile(p,p.lock);p.lock=null;p.lockT=0;p.lockLatchT=0;} // auto-lock Ace: có mục tiêu khóa là bấm phóng thật
   else{
     let best=null,bs=1e12;const fwd=airForward(p,new THREE.Vector3());
     for(const e of st.planes){if(!e.alive||e.team===p.team)continue;
@@ -21005,6 +21079,9 @@ function airMissileButton(){
       const ang=fwd.angleTo(to.normalize());
       if(ang>0.85)continue;
       const sc=d+ang*420;if(sc<bs){bs=sc;best=e;}}
+    if(best){
+      // auto-lock kiểu Ace: địch trong nón ngắm là phóng được, không kẹt khóa
+      airLaunchMissile(p,best);p.lock=null;p.lockT=0;p.lockLatchT=0;return;}
     if(!best){const near=st.autoAimTarget;
       showToast(near?("Chưa phóng được: vuốt lái đưa "+near.def.n+" vào khung ngắm giữa màn, giữ tới KHÓA CỨNG"):"Tên lửa: chưa có địch");return;}
     p.lock=best;announce("ĐANG KHÓA "+best.def.n+"… giữ địch trong khung ngắm giữa màn");
@@ -21215,7 +21292,7 @@ function airUpdate(dt){
           const d=pl.pos.distanceTo(e.pos);if(d<nd){nd=d;near=e;}}
         st.autoAimTarget=near;
         if(near&&(G.autoAim!==false)){
-          if(pl.lock!==near){pl.lock=near;pl.lockT=Math.min(pl.lockT||0,0.25);}
+          if(pl.lock!==near&&(pl.lockLatchT||0)<=0){pl.lock=near;pl.lockT=Math.min(pl.lockT||0,0.25);}
           const fwdA=airForward(pl,new THREE.Vector3());
           const to=near.pos.clone().sub(pl.pos),d=to.length();
           const ang=fwdA.angleTo(to.normalize());
@@ -21223,6 +21300,7 @@ function airUpdate(dt){
           const inReticle=ang<0.30&&d>45&&d<760;
           if(inReticle){
             const was=pl.lockT;pl.lockT=Math.min(1,pl.lockT+dt/1.15);
+            if(pl.lockT>=1)pl.lockLatchT=5; // chốt khóa cứng 5s, bấm là phóng
             if(was<1&&pl.lockT>=1){announce("KHÓA CỨNG "+near.def.n+" — bấm TÊN LỬA phóng!");
               AudioSys.click("lock");}
             // hỗ trợ lái nhẹ giữ địch trong khung khi đã gần tâm
@@ -21233,7 +21311,8 @@ function airUpdate(dt){
             const wantP=clamp(Math.atan2(lead.y-pl.pos.y,hd),-0.62,0.62);
             pl.pitch+=(wantP-pl.pitch)*clamp(dt*1.1,0,1);
           }else{
-            pl.lockT=Math.max(0,(pl.lockT||0)-dt*(pl.lockT>=1?0.12:0.45)); // khóa cứng giữ thêm vài giây kiểu Ace
+            pl.lockLatchT=Math.max(0,(pl.lockLatchT||0)-dt);
+            pl.lockT=(pl.lockLatchT>0)?1:Math.max(0,(pl.lockT||0)-dt*0.35);
             // mũi tên chỉ hướng địch đã khóa để vuốt lái theo
             if(ang>0.30&&Math.random()<dt*0.25)
               showToast("Địch khóa: "+near.def.n+" · "+Math.round(d)+"m — vuốt lái đưa địch vào khung ngắm giữa màn");
@@ -21290,7 +21369,7 @@ function airUpdate(dt){
       else if(pl.pitch<-0.12||pl.speed>120){airDamagePlane(pl,9999,null,"VA CHẠM MẶT ĐẤT");}
       else{pl.pos.y=gy+9;pl.pitch=Math.max(pl.pitch,0.06);}
     }
-    pl.pos.y=Math.min(pl.pos.y,340);
+    pl.pos.y=Math.min(pl.pos.y,620); // trần bay cao kiểu Ace
     // biên bay rộng: tự cua vòng lại
     const rr=Math.hypot(pl.pos.x,pl.pos.z);
     if(rr>AIR_BOUND){
@@ -21366,7 +21445,7 @@ function airUpdate(dt){
         tur.rotation.y=headingOf(best.pos.x-t.pos.x,best.pos.z-t.pos.z);
         const d=Math.sqrt(bd);
         t.fireT-=dt;
-        if(d<340&&best.pos.y<230&&t.fireT<=0){
+        if(d<460&&best.pos.y<430&&t.fireT<=0){
           t.fireT=rand(0.55,0.95);
           const dir=best.pos.clone().addScaledVector(airForward(best,new THREE.Vector3()),best.speed*0.32)
             .sub(t.pos).normalize();
@@ -21389,7 +21468,7 @@ function airUpdate(dt){
       let best=null,bd=1e12;
       for(const pl of st.planes){if(!pl.alive||pl.team!==0||pl.onGround)continue;
         const d=t.group.position.distanceToSquared(pl.pos);if(d<bd){bd=d;best=pl;}}
-      if(!best||bd>300*300||best.pos.y>210||Math.random()<0.45)continue;
+      if(!best||bd>380*380||best.pos.y>390||Math.random()<0.45)continue;
       const from=t.group.position.clone();from.y+=2.6;
       const dir=best.pos.clone().addScaledVector(airForward(best,new THREE.Vector3()),best.speed*0.3)
         .sub(from).normalize();
