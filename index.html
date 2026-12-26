@@ -3985,14 +3985,18 @@ async function loadGLB(url){
    wubitog 234782 + Breviceps 457030, cơ khí WasabiWielder 323371/323374 +
    Rudmer_Rotteveel 457454/457456; nạp đạn kiểu WoT: đạn trượt vào nòng pháo
    qubodup 854479 (M120 thật), khóa nòng nặng qubodup 218890, chốt khóa
-   hầm trú ẩn giddster 805644, Tank Reload KieranKeegan 418882, Shotgun Cock Layered Powerful Paul368 200966 — đều CC0, hạ pitch/bass trầm nặng. Cắt/chuẩn hoá sẵn trong assets/sfx/. */
+   hầm trú ẩn giddster 805644, Tank Reload KieranKeegan 418882, Shotgun Cock Layered Powerful Paul368 200966 — đều CC0, hạ pitch/bass trầm nặng. Cắt/chuẩn hoá sẵn trong assets/sfx/.
+   Layer lịch sử trầm nặng (26/12): gun-light/med/heavy2/derp trộn từ pháo tăng
+   qubodup Tank Shots 239135 + MK45 184728 + boom trầm; reload-bass trộn
+   Tank Reload 418882 + shotgun layered hạ pitch + sub boom; slide M120 854479. */
 const AudioSys={
   ctx:null,muted:false,bufs:{},loading:false,engineSrc:null,engineGain:null,engineKind:null,_lastClick:0,_reloadSrcs:{},_lastReloadStart:{},_lastEnemyReload:0,
   FILES:["cannon-a","cannon-b","cannon-c","cannon-d","cannon-e","cannon-f","cannon-g","cannon-h",
     "naval","cannon-heavy","boom-big","boom-med","boom-small","boom-distant","expl-small1","expl-small2",
     "rocket-mlrs","rocket-hellfire","rocket-big","engine-a","engine-b","clang-a","clang-b",
     "ricochet-a","ricochet-b","wood-a","wood-b","branch","rubble","stone","collapse",
-    "hiss","spray","reload-a","reload-b","reload-slide","reload-breech","reload-lock","click-a","click-b"],
+    "hiss","spray","reload-a","reload-b","reload-slide","reload-breech","reload-lock","reload-bass","reload-case",
+    "gun-light","gun-med","gun-heavy2","gun-derp","click-a","click-b"],
   init(){
     if(this.ctx){this.resume();return;}
     try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
@@ -4073,6 +4077,7 @@ const AudioSys={
       for(let i=0;i<n;i++){
         const t0=total*(0.08+0.8*i/n);
         this.play("reload-slide",vol*0.8,0.95*rate,d,t0,tag);
+        this.play("reload-bass",vol*0.35,0.85*rate,d,t0,tag);
         this.play("reload-lock",vol*0.75,0.9*rate,d,Math.min(total-0.08,t0+total*0.8/n*0.62),tag);
       }
       return;
@@ -4082,13 +4087,16 @@ const AudioSys={
        rồi khóa nòng sập; chốt khóa kêu ở reloadDone đúng lúc nạp xong.
        Mốc cuối neo theo total nên xe nạp 3s hay 15s đều khớp vòng nạp. */
     this.play("reload-breech",vol*1.05,0.86*rate,d,Math.min(0.32,total*0.1),tag); // mở khóa nòng
-    this.play("clang-b",vol*0.1,0.6*rate,d,Math.min(0.55,total*0.16),tag);   // vỏ đạn văng
+    this.play("reload-bass",vol*0.6,0.9*rate,d,Math.min(0.32,total*0.1),tag);   // thump trầm dưới khóa nòng
+    this.play("reload-case",vol*0.32,0.85*rate,d,Math.min(0.6,total*0.18),tag); // vỏ đạn nặng rơi sàn tháp
     if(total>8){ // pháo khủng: kéo đạn giữa chừng
       this.play("reload-slide",vol*0.6,0.78*rate,d,total*0.42,tag);
       this.play("reload-lock",vol*0.55,0.76*rate,d,total*0.58,tag);
     }
     this.play("reload-slide",vol,0.94*rate,d,Math.max(total*0.5,total-1.25),tag); // đạn trượt vào buồng
+    this.play("reload-bass",vol*0.45,0.8*rate,d,Math.max(total*0.5,total-1.25),tag); // đạn nặng vào buồng
     this.play("reload-breech",vol,0.96*rate,d,Math.max(total*0.72,total-0.42),tag); // khóa nòng sập
+    this.play("reload-bass",vol*0.7,0.95*rate,d,Math.max(total*0.72,total-0.42),tag);
   },
   /* NẠP XONG: chốt khóa cạch rõ + kíp lái báo sẵn sàng (crewSay riêng) */
   reloadDone(def){
@@ -4096,6 +4104,7 @@ const AudioSys={
     const mm=def?this.caliberMm(def):90;
     const rate=clamp(1.18-mm/520,0.82,1.02);
     this.play("reload-lock",0.95,rate,0);
+    this.play("reload-bass",mm>=110?0.75:0.5,rate,0,0.02); // chốt khóa trầm nặng
     if(mm>=110)this.play("reload-breech",0.35,0.72*rate,0,0.06);
   },
   /* PHÁ XE TĂNG: nổ lớn + tháp/thân kim loại văng + sập vụn + lửa xì +
@@ -4153,24 +4162,27 @@ const AudioSys={
       this.play("cannon-heavy",0.9*base,0.55*own,dist,0.02);
       return;
     }
-    if(mm>=150){ // 150mm+: lựu pháo/derp 152-183mm, sâu và nặng hơn hẳn
-      const r=(mm>=180?0.66:mm>=170?0.7:0.76)*own;
-      this.play("cannon-heavy",1.12*base*ownVol,r,dist);
-      this.play(pick,0.85*base,r*0.92,dist,0.015);
-      this.play("boom-med",0.5*base,0.66*own,dist,0.06);
+    if(mm>=150){ // 150mm+: derp lịch sử, layer naval+heavy+bass đã trộn sẵn gun-derp
+      const r=(mm>=180?0.9:mm>=170?0.95:1.0)*own;
+      this.play("gun-derp",1.15*base*ownVol,r,dist);
+      this.play(pick,0.35*base,0.7*own,dist,0.015); // crack riêng từng xe
+      this.play("boom-distant",0.45*base,0.62*own,dist,0.09); // đuôi vọng
       return;
     }
-    /* 30-149mm: nội suy liên tục theo cỡ nòng — nòng nhỏ kêu đanh, to kêu trầm */
+    /* Pháo lịch sử theo cỡ nòng: file layer sẵn crack+bass+đuôi vọng
+       (ghi âm CC0 thật), rate/vol nội suy thêm trong từng tier. */
+    const tier=mm<60?"gun-light":mm<100?"gun-med":"gun-heavy2";
     const t=clamp((mm-30)/(149-30),0,1);
-    let rate=(1.42-t*0.62)*own;           // 30mm:1.42 -> 149mm:0.80
-    let vol=(0.55+t*0.55)*base*ownVol;    // 30mm nhỏ tiếng -> 149mm lớn tiếng
-    if(def.clsType==="spg"){rate*=0.9;vol*=1.06;}        // lựu pháo: trầm, vang
-    if(def.clsType==="td")rate*=1.04;                    // chống tăng: đanh, xuyên
-    if(def.clsType==="light")rate*=1.05;
-    if(def.prem)vol*=1.07;                               // premium kêu uy hơn chút
-    if(def.twin){this._flip=!this._flip;rate*=this._flip?1.025:0.978;} // 2 nòng khác nhau
-    this.play(pick,vol,rate,dist);
-    if(mm>=120)this.play("boom-distant",0.32*base,0.78*own,dist,0.05); // đuôi nổ trầm
+    let rate=(1.08-t*0.22)*own;           // trong tier vẫn trầm dần theo mm
+    let vol=(0.62+t*0.5)*base*ownVol;
+    if(def.clsType==="spg"){rate*=0.92;vol*=1.07;}       // lựu pháo: trầm, vang
+    if(def.clsType==="td")rate*=1.03;                    // chống tăng: đanh, xuyên
+    if(def.clsType==="light")rate*=1.04;
+    if(def.prem)vol*=1.07;
+    if(def.twin){this._flip=!this._flip;rate*=this._flip?1.025:0.978;}
+    this.play(tier,vol,rate,dist);
+    this.play(pick,vol*0.28,rate*0.9,dist,0.01);         // crack riêng từng xe
+    if(mm>=90)this.play("boom-distant",0.34*base,0.72*own,dist,0.07); // đuôi vọng trầm
     if(def.sp==="rail")this.play("hiss",0.3*base,1.7*own,dist);        // pháo điện từ xì điện
   },
   /* nổ theo loại sự kiện: nhà sập/cây đổ/tường sập/thùng nổ/đạn chạm đất... */
