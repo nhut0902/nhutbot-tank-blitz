@@ -2904,6 +2904,13 @@ const MAPS=[
   propTint:0x9a7a56,propTintAmt:0.3,mtn:0x77604a,snowCaps:false,cloud:0.45,minimap:"rgba(84,64,40,.94)",seed:1944,
   counts:{wall:4,rock:8,crate:4,barrel:5,tree:2},border:"rock",
   sw:"linear-gradient(180deg,#92b3ce 0 30%,#a85f34 30% 52%,#77604a 52% 76%,#4c3a28 76% 100%)"},
+ {id:"combined",name:"Tank + Máy Bay",tag:"COMBINED ARMS · TANK + MÁY BAY",layout:"village",
+  desc:"Map rộng vừa tank vừa máy bay: tank đánh dưới đất, máy bay hai phe bay trên đầu ném bom + dogfight, pháo phòng không bắn trả. Lái tank ở gara tank, lái máy bay ở gara máy bay — cùng một chiến trường!",
+  sky:0x84bfe9,fog:0xdceae6,fogNear:150,fogFar:640,sun:0xffeec9,sunI:2.7,hemiSky:0xd6e8f2,hemiGnd:0x6d8a48,
+  ground:["#63904a","#578443","#6f9c52","#4f7a3c","#7aa85c","#6d9450"],road:0x6b5d45,accent:0x2e7fa8,
+  propTint:null,propTintAmt:0,mtn:0x5d7263,snowCaps:true,cloud:0.45,minimap:"rgba(38,58,48,.92)",seed:2027,
+  counts:{house:3,wall:3,rock:5,crate:3,barrel:3,tree:6},border:"tree",
+  sw:"linear-gradient(180deg,#5ca6de 0 38%,#9fc8e8 38% 52%,#505a3c 52% 100%)"},
 ];
 const MAP_FX={
  village:{zen:0x5ea4dc,hor:0xeaf3e2,exposure:1.16,dust:0x9a8a62,ambient:"pollen",
@@ -2928,7 +2935,9 @@ const MAP_FX={
    groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:1.55,grass:3600,bushes:110,sunOff:[66,118,36]},
  mine:{zen:0x5ea4dc,hor:0xe8ecd8,exposure:1.15,dust:0xb08a5e,ambient:"dust",
    groundKind:"dirtRoad",roadKind:"dirtRoad",hillAmp:0.55,grass:420,bushes:24,
-   sunOff:[72,116,40],layoutScale:1}
+   sunOff:[72,116,40],layoutScale:1},
+ combined:{zen:0x5ea4dc,hor:0xeaf3e2,exposure:1.16,dust:0x9a8a62,ambient:"pollen",
+   groundKind:"grassGround",roadKind:"dirtRoad",hillAmp:1.6,grass:3000,bushes:100,sunOff:[70,118,45]}
 };
 for(const m of MAPS)Object.assign(m,MAP_FX[m.id]||{});
 const mapById=id=>MAPS.find(m=>m.id===id)||MAPS[0];
@@ -14254,6 +14263,7 @@ function startBattle(){
   }else{camPos.set(0,5.6,SPAWN_Z+13.5);camLook.set(0,2.1,SPAWN_Z-34);}
   for(const t of G.tanks){alignTankGround(t,0.016);applyTurret(t);}
   buildRosters();updateRosters();updateScore();
+  if(typeof combinedSpawn==="function")combinedSpawn();
   updateHud(0.016);drawMinimap();
   $("garage").classList.add("hidden");
   $("endOverlay").classList.add("hidden");
@@ -14735,7 +14745,7 @@ function renderMapGrid(){
     "Mọi bản đồ đều giãn rộng 720x720m cho 200 xe tăng: 100 đấu 100, địch có 2 SATAN VIP lộ vị trí trên minimap — chọn map xong bấm VÀO TRẬN!":
     G.grand?
     "24 xe hiện đại + bộ binh hai phía trên chiến trường đồi núi cao rõ nét, đồi bắn tỉa đỉnh phẳng mọi map — chọn xong bấm VÀO TRẬN, fen cầm Sarmat phóng tên lửa ra vũ trụ!":
-    MAPS.length+" chiến trường — mỗi map có đồi bắn tỉa đỉnh phẳng leo được, có cả Kursk–Prokhorovka 1943 và Khu Mỏ Sắt lộ thiên — chọn xong bấm VÀO TRẬN ở trên";
+    MAPS.length+" chiến trường — có map Tank + Máy Bay (combined arms: tank dưới đất, máy bay ném bom trên đầu), Kursk–Prokhorovka 1943 và Khu Mỏ Sắt — chọn xong bấm VÀO TRẬN ở trên";
   const cards=MAPS.map(m=>({id:m.id,name:m.name,desc:m.desc,sw:m.sw,tag:m.tag||"BẢN ĐỒ"}));
   cards.push({id:"random",name:"Ngẫu Nhiên",tag:"BẤT NGỜ",
     desc:"Hệ thống bốc thăm 1 trong "+MAPS.length+" bản đồ, vào trận mới biết đánh ở đâu.",
@@ -15636,6 +15646,7 @@ function updateBattle(dt){
     if(typeof fxUpdate==="function")safeStep(()=>fxUpdate(dt));
     if(typeof fanUpdate==="function")safeStep(()=>fanUpdate(dt));
     if(typeof airUpdate==="function")safeStep(()=>airUpdate(dt));
+    if(typeof combinedUpdate==="function")safeStep(()=>combinedUpdate(dt));
     safeStep(()=>updateDmgNumbers(dt));
   }finally{
     hudT-=dt;
@@ -20564,7 +20575,7 @@ function airStart(defId){
   const def=airById(defId||airSelectedId);
   airSelectedId=def.id;
   fxSetMode("normal",true);
-  G.selectedMapId="village";G.selectedTankId="t3485";window.__airFlat=true;
+  G.selectedMapId="combined";G.selectedTankId="t3485";window.__airFlat=true;
   startBattle();
   // chờ trận dựng xong rồi gắn không chiến (countdown vẫn chạy)
   const iv=setInterval(()=>{
@@ -20585,7 +20596,7 @@ function airStart(defId){
     player.pos.set(0,groundHeightAt(0,650)+2.1,650);
     player.heading=0;player.pitch=0;player.roll=0;player.speed=0;player.throttle=0;
     player.onGround=true;
-    camPos.set(0,player.pos.y+13,player.pos.z+38);camLook.set(0,player.pos.y+2,player.pos.z-70);
+    const _big=def.type==="bomber";camPos.set(0,player.pos.y+(_big?24:15),player.pos.z+(_big?74:46));camLook.set(0,player.pos.y+1,player.pos.z-(_big?55:70));camera.fov=camera.aspect<1?76:62;camera.updateProjectionMatrix();
     // xe mặt đất vẫn đánh nhau bên dưới; xe người chơi ẩn + bất tử để không kết trận sớm
     if(G.player){G.player.group.visible=false;G.player.hp=99999;G.player.maxHp=99999;
       if(G.player.plate)G.player.plate.visible=false;}
@@ -20597,6 +20608,71 @@ function airStart(defId){
     showToast("Mục tiêu: hạ máy bay địch + ném bom kho/pháo phòng không/đoàn xe dưới đất");
   },250);
   setTimeout(()=>clearInterval(iv),30000);
+}
+/* ---- COMBINED ARMS trong trận tank: máy bay AI hai phe trên đầu ---- */
+let combinedPlanes=[];
+function combinedClear(){
+  for(const p of combinedPlanes){scene.remove(p.mesh);}
+  combinedPlanes=[];
+}
+function combinedSpawn(){
+  combinedClear();
+  if(G.resolvedMapId!=="combined"||(G.air&&G.air.active))return;
+  const defs=[["su30vn",0],["f16us",0],["su57",1],["mig21",1]];
+  defs.forEach(([id,team],i)=>{
+    const p=airSpawnPlane(airById(id),team,false,(i-1.5)*90,120+i*14,team? -420:420,team?Math.PI:0);
+    p.speed=88;p.throttle=0.7;p.bombCd=rand(6,14);p.turnDir=i%2?1:-1;
+    combinedPlanes.push(p);
+  });
+  announce("COMBINED ARMS — máy bay hai phe trên đầu: coi chừng bom rơi, pháo phòng không sẽ bắn trả!");
+}
+function combinedUpdate(dt){
+  if(!combinedPlanes.length)return;
+  if(G.air&&G.air.active){combinedClear();return;}
+  for(const p of combinedPlanes){
+    if(!p.alive)continue;
+    // bay vòng quanh chiến trường, giữ độ cao 95-140m
+    const dc=Math.hypot(p.pos.x,p.pos.z);
+    const toCenter=Math.atan2(-p.pos.x,-p.pos.z); // heading về tâm (forward -Z khi heading 0)
+    let dh=angNorm(toCenter-p.heading);
+    if(dc>330)p.heading+=clamp(dh,-1,1)*dt*0.55;
+    else p.heading+=p.turnDir*dt*0.16;
+    const fwd=airForward(p,new THREE.Vector3());
+    p.pos.addScaledVector(fwd,p.speed*dt);
+    p.pos.y+=((112+Math.sin(performance.now()*0.0004+p.team*2)*16)-p.pos.y)*dt*0.5;
+    p.mesh.rotation.set(0,p.heading,p.turnDir*0.35,"YXZ");
+    for(const pr of p.mesh.userData.props||[])pr.rotation.z+=dt*30;
+    // ném bom xuống tank địch gần nhất dưới đường bay
+    p.bombCd-=dt;
+    if(p.bombCd<=0){
+      p.bombCd=rand(9,16);
+      const foes=G.tanks.filter(t=>t.team!==p.team&&t.alive);
+      if(foes.length){
+        const t=foes[(Math.random()*foes.length)|0];
+        const tp=t.group.position;
+        if(Math.hypot(tp.x-p.pos.x,tp.z-p.pos.z)<260){
+          const lead=clamp(p.pos.y/55,1,2.4);
+          const bx=tp.x+rand(-14,14),bz=tp.z+rand(-14,14);
+          setTimeout(()=>{if(G.state!=="battle")return;
+            explosionFX(new THREE.Vector3(bx,groundHeightAt(bx,bz)+1.5,bz),true);
+            AudioSys.boom(1.05,Math.hypot(bx-(G.player?G.player.group.position.x:0),
+              bz-(G.player?G.player.group.position.z:0)),"splash");
+            for(const t2 of G.tanks){if(!t2.alive||t2.team===p.team)continue;
+              const d=Math.hypot(t2.group.position.x-bx,t2.group.position.z-bz);
+              if(d<17&&typeof damageTank==="function")
+                damageTank(t2,Math.round(260*(1-d/17)+60),null,new THREE.Vector3(bx,groundHeightAt(bx,bz)+2,bz),"BOM MÁY BAY");}
+          },lead*1000);
+        }
+      }
+    }
+    // phòng không mặt đất: tracer bắn lên máy bay địch bay thấp/gần
+    if(Math.random()<dt*3&&typeof spawnParticle==="function"){
+      const sx=p.pos.x+rand(-80,80),sz=p.pos.z+rand(-80,80);
+      const from=new THREE.Vector3(sx,groundHeightAt(sx,sz)+3,sz);
+      const vel=p.pos.clone().sub(from).normalize().multiplyScalar(150);
+      spawnParticle(from,vel,0.85,1.6,p.team?0x7dff8a:0xffd23e,0.95,true,0,0);
+    }
+  }
 }
 function airClear(){
   if(!G.air)return;
@@ -21083,15 +21159,19 @@ function airUpdate(dt){
 function airCamera(dt){
   const st=G.air;if(!st)return;
   const p=st.player;
-  const back=airForward(p,new THREE.Vector3()).multiplyScalar(p.onGround?-42:-38);
-  V3.copy(p.pos).add(back);V3.y+=p.onGround?14:12;
-  V3.y=Math.max(V3.y,groundHeightAt(V3.x,V3.z)+6);
+  const big=p.def.type==="bomber"?1:0; // B-52/Tu-95 dài 26m sải cánh 30m
+  const dist=p.onGround?(big?74:46):(big?66:40);
+  const back=airForward(p,new THREE.Vector3()).multiplyScalar(-dist);
+  V3.copy(p.pos).add(back);V3.y+=p.onGround?(big?24:15):(big?20:12);
+  V3.y=Math.max(V3.y,groundHeightAt(V3.x,V3.z)+7);
   camPos.lerp(V3,clamp(1-Math.exp(-dt*4.2),0,1));
   camera.position.copy(camPos);
-  V3.copy(p.pos).addScaledVector(airForward(p,new THREE.Vector3()),85);V3.y+=2;
+  V3.copy(p.pos).addScaledVector(airForward(p,new THREE.Vector3()),big?55:70);V3.y+=1;
   camLook.lerp(V3,clamp(1-Math.exp(-dt*6),0,1));
   camera.lookAt(camLook);
-  camera.fov+=((p.speed>130?72:62)-camera.fov)*clamp(dt*2,0,1);
+  const portrait=camera.aspect<1;
+  const wantFov=(p.speed>130?72:62)+(portrait?14:0);
+  camera.fov+=(wantFov-camera.fov)*clamp(dt*2,0,1);
   camera.updateProjectionMatrix();
 }
 /* ---- GARA MÁY BAY RIÊNG (hangar): không chung gara tank ---- */
@@ -21197,7 +21277,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   sniperSpots:()=>sniperSpots,hills:()=>hills,
   EQUIPMENT,ammoLoadout,equipLoadout,concealmentAt,detectionRange,
   infantry:()=>infantry,AudioSys,selectAmmoSlot,renderAmmoBar,setAmmoTaskbar,
-  ammoTaskbarOpen:()=>ammoTaskOpen,HIST_BATTLES,battleById,renderMapGrid,
+  ammoTaskbarOpen:()=>ammoTaskOpen,HIST_BATTLES,battleById,renderMapGrid,airStart,combinedPlanes:()=>combinedPlanes,
   fps:()=>G.fps,
   drawCalls:()=>renderer.info.render.calls,
   triangles:()=>renderer.info.render.triangles,
