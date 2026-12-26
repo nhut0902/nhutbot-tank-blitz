@@ -680,7 +680,18 @@
   body.realistic #fantasyBar,body.realistic #aaHud,
   body.realistic #abDrone,body.realistic #abAtgm{display:none!important}
   body.airmode #capwrap,body.airmode #abilityBar,body.airmode #ammoTaskbar,
-  body.airmode #envBar,body.airmode #fantasyBar,body.airmode #aaHud{display:none!important}
+  body.airmode #envBar,body.airmode #fantasyBar,body.airmode #aaHud,
+  body.airmode #wotBar,body.airmode #playerBar,body.airmode #btnFire,
+  body.airmode #btnSniper,body.airmode #btnArty,body.airmode #storyBar,
+  body.airmode #senseBulb,body.airmode #penTxt,body.airmode .roster,
+  body.airmode #killfeed,body.airmode #compass,body.airmode #cmdMenu,
+  body.airmode #laptopHint{display:none!important}
+  body.airmode #airHud{max-width:94vw;white-space:normal!important;line-height:1.35}
+  @media (orientation:portrait){
+    body.airmode #airHud{top:calc(env(safe-area-inset-top,0px) + 58px)!important;left:10px!important;transform:none!important;max-width:56vw!important;text-align:left!important;font-size:11.5px!important;padding:6px 10px!important}
+    body.airmode #airBtns{right:10px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px)!important;gap:6px!important}
+    body.airmode #airBtns button{padding:9px 11px!important;font-size:12px!important;min-width:118px}
+  }
   @media (orientation:portrait){
     #fantasyBar{left:8px;grid-template-columns:repeat(4,47px);gap:5px;
       bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 204px)}
@@ -4628,6 +4639,9 @@ function groundHeightAt(x,z){
   f=lerp(f,1,smoothstep(TERRAIN_FADE.outer[0],TERRAIN_FADE.outer[1],dc)); // outer scenery hills full height
   h*=f;
   h*=1-smoothstep(TERRAIN_FADE.horizon[0],TERRAIN_FADE.horizon[1],dc)*0.88; // hạ dần về chân trời
+  if(window.__airFlat){ // hành lang sân bay phẳng tuyệt đối, đồi không chui qua đường băng
+    h*=1-smoothstep(235,295,Math.abs(z)); // toàn dải bắc/nam phẳng: sân bay + đường cất cánh không đồi chắn
+  }
   return h+pit;
 }
 const decorMats={
@@ -7442,7 +7456,8 @@ function buildMap(mapDef){
         o.castShadow=false;o.receiveShadow=false;
       }
     });
-    mtn.scale.set(0.88*(M.megaTerrain?1.66:1),yScale*(M.megaTerrain?1.18:1),0.88*(M.megaTerrain?1.66:1));
+    const airS=window.__airFlat?2.35:1; // không chiến: đẩy vòng núi ra xa khỏi sân bay/biên bay
+    mtn.scale.set(0.88*airS*(M.megaTerrain?1.66:1),yScale*(M.megaTerrain?1.18:1),0.88*airS*(M.megaTerrain?1.66:1));
     mtn.rotation.y=M.seed*0.37;
     mtn.position.y=-3.5; // chân núi chìm vào vòng đồi cảnh
     add(mtn);
@@ -20549,7 +20564,7 @@ function airStart(defId){
   const def=airById(defId||airSelectedId);
   airSelectedId=def.id;
   fxSetMode("normal",true);
-  G.selectedMapId="village";G.selectedTankId="t3485";
+  G.selectedMapId="village";G.selectedTankId="t3485";window.__airFlat=true;
   startBattle();
   // chờ trận dựng xong rồi gắn không chiến (countdown vẫn chạy)
   const iv=setInterval(()=>{
@@ -20570,6 +20585,7 @@ function airStart(defId){
     player.pos.set(0,groundHeightAt(0,650)+2.1,650);
     player.heading=0;player.pitch=0;player.roll=0;player.speed=0;player.throttle=0;
     player.onGround=true;
+    camPos.set(0,player.pos.y+13,player.pos.z+38);camLook.set(0,player.pos.y+2,player.pos.z-70);
     // xe mặt đất vẫn đánh nhau bên dưới; xe người chơi ẩn + bất tử để không kết trận sớm
     if(G.player){G.player.group.visible=false;G.player.hp=99999;G.player.maxHp=99999;
       if(G.player.plate)G.player.plate.visible=false;}
@@ -20588,14 +20604,14 @@ function airClear(){
   for(const pr of G.air.projectiles)scene.remove(pr.mesh);
   for(const b of G.air.bombs)scene.remove(b.mesh);
   for(const t of G.air.targets)scene.remove(t.group);
-  G.air=null;airHudShow(false);document.body.classList.remove("airmode");
+  G.air=null;window.__airFlat=false;airHudShow(false);document.body.classList.remove("airmode");
   const bs=$("airBombSight");if(bs)bs.style.display="none";
 }
 function airHudShow(on){
   let hud=$("airHud");
   if(!hud){
     hud=document.createElement("div");hud.id="airHud";
-    hud.style.cssText="position:absolute;top:122px;left:50%;transform:translateX(-50%);z-index:7;"+
+    hud.style.cssText="position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:7;"+
       "background:rgba(8,18,28,.78);border:1.5px solid rgba(110,200,255,.55);border-radius:14px;"+
       "padding:7px 16px;color:#dff2ff;font:800 14px 'Be Vietnam Pro',sans-serif;text-align:center;pointer-events:none;white-space:nowrap";
     document.body.appendChild(hud);
@@ -20605,7 +20621,7 @@ function airHudShow(on){
       "text-shadow:0 0 8px #000;pointer-events:none;transform:translate(-50%,-50%);display:none";
     document.body.appendChild(bs);
     const btns=document.createElement("div");btns.id="airBtns";
-    btns.style.cssText="position:absolute;right:14px;bottom:190px;z-index:7;display:flex;flex-direction:column;gap:8px";
+    btns.style.cssText="position:absolute;right:14px;bottom:126px;z-index:7;display:flex;flex-direction:column;gap:8px";
     btns.innerHTML=[["airGun","SÚNG"],["airMissile","TÊN LỬA G"],["airBomb","NÉM BOM B"],["airFlare","PHÁO SÁNG C"]]
       .map(([id,t])=>'<button id="'+id+'" style="pointer-events:auto;background:rgba(10,30,48,.85);color:#dff2ff;'+
         'border:1.5px solid rgba(110,200,255,.6);border-radius:12px;padding:11px 14px;font:900 13px \'Be Vietnam Pro\',sans-serif">'+t+"</button>").join("");
@@ -21067,12 +21083,12 @@ function airUpdate(dt){
 function airCamera(dt){
   const st=G.air;if(!st)return;
   const p=st.player;
-  const back=airForward(p,new THREE.Vector3()).multiplyScalar(-34);
-  V3.copy(p.pos).add(back);V3.y+=11;
-  V3.y=Math.max(V3.y,groundHeightAt(V3.x,V3.z)+3);
+  const back=airForward(p,new THREE.Vector3()).multiplyScalar(p.onGround?-42:-38);
+  V3.copy(p.pos).add(back);V3.y+=p.onGround?14:12;
+  V3.y=Math.max(V3.y,groundHeightAt(V3.x,V3.z)+6);
   camPos.lerp(V3,clamp(1-Math.exp(-dt*4.2),0,1));
   camera.position.copy(camPos);
-  V3.copy(p.pos).addScaledVector(airForward(p,new THREE.Vector3()),70);
+  V3.copy(p.pos).addScaledVector(airForward(p,new THREE.Vector3()),85);V3.y+=2;
   camLook.lerp(V3,clamp(1-Math.exp(-dt*6),0,1));
   camera.lookAt(camLook);
   camera.fov+=((p.speed>130?72:62)-camera.fov)*clamp(dt*2,0,1);
