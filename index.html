@@ -14035,6 +14035,9 @@ function tankInCategory(t,key){
     return t.sp==="flame"||t.sp==="fire"||t.sp==="napalm"||
       t.sp==="r-fire"||t.sp==="thermo";
   if(key==="overheat")return t.sp==="overheat";
+  if(key==="dronecat")return !!(t.droneCtl||t.drone)||
+    t.sp==="drone"||t.sp==="dronevip"||t.sp==="dronectl"||t.sp==="swarm";
+  if(key==="atgmcat")return !!t.atgm||t.sp==="atgm";
   return false;
 }
 function renderChips(){
@@ -14062,17 +14065,18 @@ function renderChips(){
   const tw=$("typeChips");tw.innerHTML="";
   const types=[["all","Tất cả loại"],["light","Tăng nhẹ"],["medium","Tăng trung"],["heavy","Tăng nặng"],
     ["td","TD chống tăng"],["spg","SPG + tên lửa"],
+    ["dronecat","🛸 Tank Drone"],["atgmcat","🚀 Tank ATGM"],
     ["flamecat","Tank lửa"],["overheat","Tank Ares quá nhiệt"],
     ["clip","Băng nạp toàn bộ"],["auto","Băng nạp từng viên"],["twin","2 nòng"]];
   for(const [key,label] of types){
     const cnt=key==="all"?TANKS.length:
-      (key==="flamecat"||key==="overheat")?TANKS.filter(t=>tankInCategory(t,key)).length:
+      (key==="flamecat"||key==="overheat"||key==="dronecat"||key==="atgmcat")?TANKS.filter(t=>tankInCategory(t,key)).length:
       (key==="clip"||key==="auto"||key==="twin")?TANKS.filter(t=>t.magType===key).length:
       TANKS.filter(t=>t.baseKey===key).length;
     mkChip(tw,label+' <small>'+cnt+'</small>',G.filterType===key,
       ()=>{G.filterType=key;
-        /* mở danh mục lửa/quá nhiệt là xem trọn danh mục, bỏ lọc quốc gia */
-        if(key==="flamecat"||key==="overheat")G.filterNation="all";
+        /* mở danh mục cơ chế (drone/ATGM/lửa/quá nhiệt) là xem trọn danh mục, bỏ lọc quốc gia */
+        if(key==="flamecat"||key==="overheat"||key==="dronecat"||key==="atgmcat")G.filterNation="all";
         renderChips();renderTankGrid();});
   }
   /* TV: 2 ô chọn gọn thay hàng chip dài, đồng bộ 1-1 với chip */
@@ -14103,7 +14107,7 @@ function renderTankGrid(){
   const list=TANKS.filter(t=>
     (G.filterNation==="all"||(G.filterNation==="prem"?t.prem:t.nation===G.filterNation))&&
     (G.filterType==="all"||
-     ((G.filterType==="flamecat"||G.filterType==="overheat")?tankInCategory(t,G.filterType):
+     ((G.filterType==="flamecat"||G.filterType==="overheat"||G.filterType==="dronecat"||G.filterType==="atgmcat")?tankInCategory(t,G.filterType):
       (G.filterType==="clip"||G.filterType==="auto"||G.filterType==="twin")?t.magType===G.filterType:t.baseKey===G.filterType)));
   $("tankCount").textContent=list.length+" / "+TANKS.length+" xe · vuốt ngang để chọn";
   const ttc=$("tvTankCount");if(ttc)ttc.textContent=list.length+" / "+TANKS.length+" xe";
