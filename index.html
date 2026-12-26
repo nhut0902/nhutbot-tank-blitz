@@ -3996,7 +3996,7 @@ const AudioSys={
     "rocket-mlrs","rocket-hellfire","rocket-big","engine-a","engine-b","clang-a","clang-b",
     "ricochet-a","ricochet-b","wood-a","wood-b","branch","rubble","stone","collapse",
     "hiss","spray","reload-a","reload-b","reload-slide","reload-breech","reload-lock","reload-bass","reload-case",
-    "gun-light","gun-med","gun-heavy2","gun-derp","click-a","click-b"],
+    "gun-light-a","gun-light-b","gun-med-a","gun-med-b","gun-heavy2-a","gun-heavy2-b","gun-derp-a","gun-derp-b","click-a","click-b"],
   init(){
     if(this.ctx){this.resume();return;}
     try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
@@ -4063,7 +4063,7 @@ const AudioSys={
     }
     if(tankId!==undefined)this._lastReloadStart[tankId]=now;
     const mm=this.caliberMm(def),tag=tankId;
-    const rate=clamp(1.18-mm/520,0.82,1.02)*(0.98+this.hash(def.id+"#r")*0.04); // trầm nặng quân sự, hết kid
+    const rate=clamp(1.06-mm/900,0.92,1.0)*(0.98+this.hash(def.id+"#r")*0.04); // trầm nặng quân sự, hết kid
     const vol=isPlayer?0.85:0.45,d=isPlayer?0:dist;
     const at=f=>Math.min(total-0.1,Math.max(0.05,total*f));
     if(def.rocket){ // nạp lại dàn ống phóng: xì hơi + cạch kim loại từng ống
@@ -4102,7 +4102,7 @@ const AudioSys={
   reloadDone(def){
     if(!this.ctx||this.muted)return;
     const mm=def?this.caliberMm(def):90;
-    const rate=clamp(1.18-mm/520,0.82,1.02);
+    const rate=clamp(1.06-mm/900,0.92,1.0);
     this.play("reload-lock",0.95,rate,0);
     this.play("reload-bass",mm>=110?0.75:0.5,rate,0,0.02); // chốt khóa trầm nặng
     if(mm>=110)this.play("reload-breech",0.35,0.72*rate,0,0.06);
@@ -4163,17 +4163,19 @@ const AudioSys={
       return;
     }
     if(mm>=150){ // 150mm+: derp lịch sử, layer naval+heavy+bass đã trộn sẵn gun-derp
-      const r=(mm>=180?0.9:mm>=170?0.95:1.0)*own;
-      this.play("gun-derp",1.15*base*ownVol,r,dist);
+      const r=(mm>=180?0.96:mm>=170?0.98:1.0)*own;
+      this._flip=!this._flip;this.play(this._flip?"gun-derp-a":"gun-derp-b",1.15*base*ownVol,r,dist);
       this.play(pick,0.35*base,0.7*own,dist,0.015); // crack riêng từng xe
       this.play("boom-distant",0.45*base,0.62*own,dist,0.09); // đuôi vọng
       return;
     }
     /* Pháo lịch sử theo cỡ nòng: file layer sẵn crack+bass+đuôi vọng
        (ghi âm CC0 thật), rate/vol nội suy thêm trong từng tier. */
-    const tier=mm<60?"gun-light":mm<100?"gun-med":"gun-heavy2";
+    const tierBase=mm<60?"gun-light":mm<100?"gun-med":"gun-heavy2";
+    this._flip=!this._flip; // variation a/b luân phiên từng phát, hết lặp máy móc
+    const tier=tierBase+(this._flip?"-a":"-b");
     const t=clamp((mm-30)/(149-30),0,1);
-    let rate=(1.08-t*0.22)*own;           // trong tier vẫn trầm dần theo mm
+    let rate=(1.03-t*0.09)*own;           // pitch nhẹ, không giả quá đà
     let vol=(0.62+t*0.5)*base*ownVol;
     if(def.clsType==="spg"){rate*=0.92;vol*=1.07;}       // lựu pháo: trầm, vang
     if(def.clsType==="td")rate*=1.03;                    // chống tăng: đanh, xuyên
