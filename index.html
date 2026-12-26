@@ -2076,7 +2076,8 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
  #sideMenu{left:0!important;right:0!important;top:calc(env(safe-area-inset-top,0px) + 104px)!important;bottom:auto!important;
    flex-direction:row!important;justify-content:flex-start!important;gap:4px!important;padding:4px 8px!important;
    overflow-x:auto!important;overflow-y:hidden!important;background:transparent!important;border:0!important;backdrop-filter:none!important;
-   scrollbar-width:none}
+   scrollbar-width:none;touch-action:pan-x!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth}
+ #sideMenu .menuBtn{touch-action:pan-x!important;flex:none!important}
  #sideMenu::-webkit-scrollbar{display:none}
  .menuBtn{width:auto!important;height:40px!important;padding:0 10px!important;flex-direction:row!important;gap:5px!important;
    font-size:10px!important;border-radius:999px!important;background:rgba(13,18,25,.82)!important;border:1px solid var(--line)!important}
