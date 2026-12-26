@@ -20824,9 +20824,9 @@ function airHudShow(on){
   let hud=$("airHud");
   if(!hud){
     hud=document.createElement("div");hud.id="airHud";
-    hud.style.cssText="position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:7;"+
+    hud.style.cssText="position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:7;max-width:94vw;overflow:hidden;text-overflow:ellipsis;"+
       "background:rgba(8,18,28,.78);border:1.5px solid rgba(110,200,255,.55);border-radius:14px;"+
-      "padding:7px 16px;color:#dff2ff;font:800 14px 'Be Vietnam Pro',sans-serif;text-align:center;pointer-events:none;white-space:nowrap";
+      "padding:6px 12px;color:#dff2ff;font:800 12px 'Be Vietnam Pro',sans-serif;text-align:center;pointer-events:none;white-space:nowrap";
     document.body.appendChild(hud);
     const bs=document.createElement("div");bs.id="airBombSight";
     bs.innerHTML='<div style="width:74px;height:74px;border:3.5px solid #ffd23e;border-radius:50%;'+
@@ -20856,7 +20856,7 @@ function airHudShow(on){
       "transform:translate(-50%,-50%);display:none";
     document.body.appendChild(cross);
     const btns=document.createElement("div");btns.id="airBtns";
-    btns.style.cssText="position:absolute;right:14px;bottom:126px;z-index:7;display:flex;flex-direction:column;gap:8px";
+    btns.style.cssText="position:absolute;right:10px;bottom:104px;z-index:7;display:flex;flex-direction:column;gap:6px;transform:scale(.86);transform-origin:bottom right";
     btns.innerHTML=[["airThrottle","GA + (giữ)","boost"],["airPitchUp","NGÓC LÊN (giữ)","airstrike"],["airGun","SÚNG","salvo"],["airMissile","TÊN LỬA G","lock"],["airBomb","NÉM BOM B","bomb"],["airFlare","PHÁO SÁNG C","smoke"],["airScope","NGẮM","sniper"],["airAutoAim","AUTO NGẮM: BẬT","lock"]]
       .map(([id,t,ic])=>'<button id="'+id+'" style="pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(10,30,48,.88);color:#dff2ff;'+
         'border:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:10px 14px;font:900 13px \'Be Vietnam Pro\',sans-serif;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))">'+
@@ -20872,7 +20872,7 @@ function airHudShow(on){
     hold("airBomb",d=>{if(d)airDropBomb();});
     hold("airFlare",d=>{if(d)airFlare();});
     const radar=document.createElement("canvas");radar.id="airRadar";radar.width=radar.height=132;
-    radar.style.cssText="position:absolute;left:14px;top:118px;z-index:8;width:104px;height:104px;"+
+    radar.style.cssText="position:absolute;left:10px;top:168px;z-index:8;width:88px;height:88px;"+
       "border-radius:50%;pointer-events:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))";
     document.body.appendChild(radar);
     const thr=document.createElement("div");thr.id="airThrottleBar";
@@ -20988,7 +20988,7 @@ function airGunFire(p){
   scene.add(mesh);
   G.air.projectiles.push({kind:"gun",mesh,pos:mesh.position,
     vel:dir.multiplyScalar(340).addScaledVector(airForward(p,new THREE.Vector3()),p.speed),
-    team:p.team,owner:p,dmg:p.def.gun,life:2.2});
+    team:p.team,owner:p,dmg:p.def.gun*(p.isPlayer?2.3:1),life:2.2});
   if(p.isPlayer)AudioSys.click("lock");
 }
 function airMissileButton(){
@@ -20996,7 +20996,7 @@ function airMissileButton(){
   const p=st.player;
   if(p.missiles<=0){showToast("Hết tên lửa không đối không!");return;}
   if(p.missileCd>0){showToast("Tên lửa đang nạp "+Math.ceil(p.missileCd)+"s");return;}
-  if(p.lock&&p.lockT>=1&&p.lock.alive){airLaunchMissile(p,p.lock);p.lock=null;p.lockT=0;}
+  if(p.lock&&p.lockT>=0.82&&p.lock.alive){airLaunchMissile(p,p.lock);p.lock=null;p.lockT=0;}
   else{
     let best=null,bs=1e12;const fwd=airForward(p,new THREE.Vector3());
     for(const e of st.planes){if(!e.alive||e.team===p.team)continue;
@@ -21233,7 +21233,7 @@ function airUpdate(dt){
             const wantP=clamp(Math.atan2(lead.y-pl.pos.y,hd),-0.62,0.62);
             pl.pitch+=(wantP-pl.pitch)*clamp(dt*1.1,0,1);
           }else{
-            pl.lockT=Math.max(0,(pl.lockT||0)-dt*0.45);
+            pl.lockT=Math.max(0,(pl.lockT||0)-dt*(pl.lockT>=1?0.12:0.45)); // khóa cứng giữ thêm vài giây kiểu Ace
             // mũi tên chỉ hướng địch đã khóa để vuốt lái theo
             if(ang>0.30&&Math.random()<dt*0.25)
               showToast("Địch khóa: "+near.def.n+" · "+Math.round(d)+"m — vuốt lái đưa địch vào khung ngắm giữa màn");
@@ -21456,7 +21456,8 @@ function airCamera(dt){
   if(st.lookYaw)back.applyAxisAngle(new THREE.Vector3(0,1,0),st.lookYaw);
   V3.copy(p.pos).add(back);V3.y+=p.onGround?(big?24:15):(big?20:12)+(st.lookPitch||0)*26;
   V3.y=Math.max(V3.y,groundHeightAt(V3.x,V3.z)+7);
-  camPos.lerp(V3,clamp(1-Math.exp(-dt*4.2),0,1));
+  if(camPos.distanceTo(V3)>95)camPos.copy(V3); // camera sau đuôi bắt kịp ngay khi spawn/hồi sinh
+  else camPos.lerp(V3,clamp(1-Math.exp(-dt*4.2),0,1));
   camera.position.copy(camPos);
   const lookDir=airForward(p,new THREE.Vector3());
   if(st.lookYaw)lookDir.applyAxisAngle(new THREE.Vector3(0,1,0),st.lookYaw);
