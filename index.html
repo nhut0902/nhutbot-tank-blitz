@@ -12911,10 +12911,15 @@ function setupInput(){
         G.artyZ+=(rz*dx-V1.z*dy)*sc;
         clampArtyPoint();
       }else if(G.air&&G.air.active){
-        // vuốt màn hình = nhìn xung quanh máy bay (free-look), thả tay tự về sau đuôi
-        G.air.lookYaw=clamp((G.air.lookYaw||0)-dx*0.005,-2.6,2.6);
-        G.air.lookPitch=clamp((G.air.lookPitch||0)-dy*0.004,-0.7,0.9);
-        G.air.lookHold=1.4;
+        if(G.air.airScope){ // kính ngắm: vuốt nhìn quanh
+          G.air.lookYaw=clamp((G.air.lookYaw||0)-dx*0.005,-2.6,2.6);
+          G.air.lookPitch=clamp((G.air.lookPitch||0)-dy*0.004,-0.7,0.9);
+          G.air.lookHold=1.4;
+        }else{ // ACE FIGHTER: kéo vuốt màn hình = LÁI máy bay theo hướng vuốt
+          G.air.steerDX=(G.air.steerDX||0)+dx;
+          G.air.steerDY=(G.air.steerDY||0)+dy;
+          G.air.steerHold=0.35;
+        }
       }else{
         const sens=G.sniper?0.0016:0.0052;
         G.aimYaw-=dx*sens; // vuốt phải -> tháp quay phải (yaw tăng là quay trái)
@@ -13836,6 +13841,17 @@ function updateAbilities(dt){
     }
     if(ab.repairT<=0)updateRosters();
   }
+  /* Pitch ngắm đúng hình học camera: camera sau xe 16,5m cao 5,6m nhìn
+     xuống điểm cách xe 26m nên tâm màn hình thấp hơn hướng nòng ~4,7°.
+     Công thức cũ đặt aimPitch theo đường nòng->địch làm tâm kính cắm
+     xuống đất ~57m trước mặt, auto ngắm kéo tâm khỏi địch, bắn hụt hết
+     (chơi thử thật 0/6 trúng). Giải ngược để tâm màn hình trùng địch. */
+  const aimPitchFor=(e,d)=>{
+    if(G.sniper)return clamp(Math.atan2((e.group.position.y+1.4)-(p.group.position.y+2.5),d),-0.16,0.38);
+    const dist=isPortrait()?16.5:13.5,horiz=dist+26;
+    const viewPitch=Math.atan2((e.group.position.y+1.4)-(p.group.position.y+5.6),d+dist);
+    return clamp(Math.asin(clamp((horiz*Math.tan(viewPitch)+3.5)/33,-0.9,0.9)),-0.16,0.38);
+  };
   // lock tracking: aim follows the target with lead until it dies / escapes
   const lt=G.lockTarget;
   if(lt){
@@ -13855,7 +13871,7 @@ function updateAbilities(dt){
           const tz=lt.group.position.z+lt.vel.z*flight*0.8;
           const want=headingOf(tx-p.group.position.x,tz-p.group.position.z);
           G.aimYaw=angLerp(G.aimYaw,want,1-Math.exp(-dt*7));
-          const wantPitch=clamp(Math.atan2((lt.group.position.y+1.4)-(p.group.position.y+2.1),d)+0.012,-0.16,0.38);
+          const wantPitch=aimPitchFor(lt,d);
           G.aimPitch+=(wantPitch-G.aimPitch)*(1-Math.exp(-dt*7));
         }
       }
@@ -13864,23 +13880,24 @@ function updateAbilities(dt){
   /* AUTO AIM ASSIST NHẸ (không vào THỰC TẾ): tâm gần địch đã lộ thì
      bám nhẹ theo địch + đón đầu đạn, vuốt mạnh vẫn thắng assist */
   if(G.autoAim!==false&&!lt&&p&&p.alive&&!G.artyMode&&!G.realistic&&!(G.air&&G.air.active)){
-    let best=null,bestAng=0.16;
+    let best=null,bestAng=0.30;
     for(const e of G.tanks){
-      if(e.team===0||!e.alive||!(e.spotted||e.spottedUntil>G.elapsed))continue;
+      if(e.team===0||!e.alive)continue;
       const dx=e.group.position.x-p.group.position.x,dz=e.group.position.z-p.group.position.z;
-      const d=Math.hypot(dx,dz);if(d>230||d<8)continue;
+      const d=Math.hypot(dx,dz);if(d>240||d<8)continue;
+      if(!(e.spotted||e.spottedUntil>G.elapsed)&&d>100)continue;
       const ang=Math.abs(angNorm(headingOf(dx,dz)-G.aimYaw));
       if(ang<bestAng){bestAng=ang;best=e;}
     }
     if(best){
       const d=p.group.position.distanceTo(best.group.position);
       const flight=d/(p.cls.shellSpeed||140);
-      const tx=best.group.position.x+best.vel.x*flight*0.75;
-      const tz=best.group.position.z+best.vel.z*flight*0.75;
+      const tx=best.group.position.x+best.vel.x*flight*0.9;
+      const tz=best.group.position.z+best.vel.z*flight*0.9;
       const want=headingOf(tx-p.group.position.x,tz-p.group.position.z);
-      const k=1-Math.exp(-dt*(input.aimId===null?3.2:1.1));
+      const k=1-Math.exp(-dt*(input.aimId===null?5.5:2.2));
       G.aimYaw=angLerp(G.aimYaw,want,k);
-      const wantPitch=clamp(Math.atan2((best.group.position.y+1.4)-(p.group.position.y+2.1),d)+0.012,-0.16,0.38);
+      const wantPitch=aimPitchFor(best,d);
       G.aimPitch+=(wantPitch-G.aimPitch)*k;
       G.aimAssist=best;
     }else G.aimAssist=null;
@@ -13960,6 +13977,17 @@ function tryPlayerFire(salvo){
        icbmTarget:p.cls.rocket===3?V2.clone():null},mods));
   }else{
     playerAimPoint(V2);
+    const autoT=(G.autoAim!==false&&!G.realistic)?(G.lockTarget||G.aimAssist):null;
+    if(autoT&&autoT.alive){
+      const dd=p.group.position.distanceTo(autoT.group.position);
+      if(dd<245&&Math.abs(angNorm(headingOf(autoT.group.position.x-p.group.position.x,
+          autoT.group.position.z-p.group.position.z)-G.aimYaw))<0.22){
+        const fl=dd/(p.cls.shellSpeed||150);
+        V2.set(autoT.group.position.x+autoT.vel.x*fl*0.9,
+               autoT.group.position.y+1.3,
+               autoT.group.position.z+autoT.vel.z*fl*0.9);
+      }
+    }
     muzzleWorld(p,V1);
     V3.copy(V2).sub(V1).normalize();
     if(salvo){
@@ -20700,11 +20728,11 @@ function airStart(defId){
       score:0,kills:0,groundKills:0,lives:3,t:0,lockWarnT:0,bombSight:null};
     G.air.targets=airGroundTargets();
     G.air.targets.push(airBuildAirfield(512,0),airBuildAirfield(-512,1));
-    // người chơi bắt đầu trên đường băng sân bay ta: tăng ga W rồi ngóc ↑ cất cánh
-    player.pos.set(0,groundHeightAt(0,650)+2.1,650);
-    player.heading=0;player.pitch=0;player.roll=0;player.speed=0;player.throttle=0;
-    player.onGround=true;
-    const _big=def.type==="bomber";camPos.set(0,player.pos.y+(_big?24:15),player.pos.z+(_big?74:46));camLook.set(0,player.pos.y+1,player.pos.z-(_big?55:70));camera.fov=camera.aspect<1?76:62;camera.updateProjectionMatrix();
+    // ACE FIGHTER: vào trận máy bay ĐÃ BAY SẴN, tự bay tiến về phía địch
+    player.pos.set(0,190,430);
+    player.heading=0;player.pitch=0;player.roll=0;player.speed=108;player.throttle=0.68;
+    player.onGround=false;
+    const _big=def.type==="bomber";camPos.set(0,player.pos.y+(_big?20:12),player.pos.z+(_big?66:40));camLook.set(0,player.pos.y+1,player.pos.z-(_big?55:70));camera.fov=camera.aspect<1?76:62;camera.updateProjectionMatrix();
     // xe mặt đất vẫn đánh nhau bên dưới; xe người chơi ẩn + bất tử để không kết trận sớm
     if(G.player){G.player.group.visible=false;G.player.hp=99999;G.player.maxHp=99999;
       if(G.player.plate)G.player.plate.visible=false;}
@@ -20712,7 +20740,7 @@ function airStart(defId){
     document.body.classList.add("airmode");
     if(camera.far<2400){camera.far=2400;camera.updateProjectionMatrix();}
     airHudShow(true);
-    announce("KHÔNG CHIẾN — "+def.n+" trên đường băng 18: giữ nút GA + (hoặc đẩy joystick lên / W), đủ tốc máy bay tự ngóc cất cánh, giữ NGÓC LÊN để leo cao! Space súng · G tên lửa · B bom · C pháo sáng");
+    announce("KHÔNG CHIẾN kiểu ACE — "+def.n+" tự bay tiến! KÉO VUỐT màn hình để lái, địch gần nhất tự khóa: giữ địch trong khung ngắm giữa màn để khóa cứng rồi bấm TÊN LỬA. Súng bắn gần · C pháo sáng né tên lửa");
     showToast("Mục tiêu: hạ máy bay địch + ném bom kho/pháo phòng không/đoàn xe dưới đất");
   },250);
   setTimeout(()=>clearInterval(iv),30000);
@@ -20879,7 +20907,7 @@ function airHudUpdate(){
   const p=st.player,hud=$("airHud");if(!hud)return;
   const kmh=Math.round(p.speed*3.6*2.2),alt=Math.max(0,Math.round(p.pos.y-groundHeightAt(p.pos.x,p.pos.z)));
   const lockTxt=p.lock?(p.lockT>=1?" · KHÓA CỨNG "+p.lock.def.n+" — G PHÓNG!":" · đang khóa "+Math.round(p.lockT*100)+"%"):"";
-  hud.innerHTML=""+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG: giữ nút GA + / đẩy joystick lên, đủ tốc tự cất cánh":"")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
+  hud.innerHTML=""+p.def.n+(p.onGround?" · TRÊN ĐƯỜNG BĂNG: giữ GA + cất cánh":" · tự bay — vuốt lái")+" · "+kmh+" km/h · cao "+alt+" m · HP "+Math.max(0,Math.round(p.hp))+
     " · Tên lửa ×"+p.missiles+" · Bom ×"+p.bombs+" · Hạ "+st.kills+" máy bay + "+st.groundKills+
     " mục tiêu đất · Mạng ×"+st.lives+lockTxt;
   hud.style.borderColor=p.lock&&p.lockT>=1?"#ff5040":"rgba(110,200,255,.55)";
@@ -20891,7 +20919,7 @@ function airHudUpdate(){
     let best=p.lock&&p.lock.alive?p.lock:null,bd=best?p.pos.distanceTo(best.pos):1e12;
     if(!best)for(const e of st.planes){if(!e.alive||e.team===p.team)continue;
       const d=p.pos.distanceTo(e.pos);if(d<bd){bd=d;best=e;}}
-    tl.textContent=best?((p.lock?"KHÓA ":"MỤC TIÊU ")+best.def.n+" · "+Math.round(bd)+"m"):"KHÔNG MỤC TIÊU";
+    tl.textContent=best?((p.lock&&p.lockT>=1?"KHÓA CỨNG — PHÓNG TÊN LỬA! ":p.lock&&p.lockT>0.03?"ĐANG KHÓA "+Math.round(p.lockT*100)+"% — giữ trong khung · ":"KHÓA MỤC TIÊU — vuốt lái đưa vào khung · ")+best.def.n+" · "+Math.round(bd)+"m"):"KHÔNG MỤC TIÊU";
     tl.style.color=p.lock&&p.lockT>=1?"#ff8a7a":"#bfffd0";
   }
   const radar=$("airRadar");
@@ -20946,7 +20974,7 @@ function airGunFire(p){
     const t=G.air.autoAimTarget;
     const tp=t.pos.clone().addScaledVector(airForward(t,new THREE.Vector3()),t.speed*0.32);
     const want=tp.sub(p.pos).normalize();
-    if(dir.angleTo(want)<0.36)dir.lerp(want,0.75).normalize();
+    if(dir.angleTo(want)<0.52)dir.lerp(want,0.92).normalize(); // súng gần tự chụm vào địch đã khóa
   }
   // bot ngắm đón đầu mục tiêu; người chơi bắn thẳng theo mũi máy bay
   if(!p.isPlayer&&p.target&&p.target.alive){
@@ -20977,8 +21005,9 @@ function airMissileButton(){
       const ang=fwd.angleTo(to.normalize());
       if(ang>0.85)continue;
       const sc=d+ang*420;if(sc<bs){bs=sc;best=e;}}
-    if(!best){showToast("Tên lửa: không có máy bay địch trong nón khóa phía trước");return;}
-    p.lock=best;p.lockT=0;announce("ĐANG KHÓA "+best.def.n+"… giữ địch phía trước 1,4 giây");
+    if(!best){const near=st.autoAimTarget;
+      showToast(near?("Chưa phóng được: vuốt lái đưa "+near.def.n+" vào khung ngắm giữa màn, giữ tới KHÓA CỨNG"):"Tên lửa: chưa có địch");return;}
+    p.lock=best;announce("ĐANG KHÓA "+best.def.n+"… giữ địch trong khung ngắm giữa màn");
     AudioSys.click("lock");
   }
 }
@@ -20997,7 +21026,7 @@ function airLaunchMissile(p,target){
   scene.add(mesh);
   G.air.projectiles.push({kind:"missile",mesh,pos:mesh.position,
     vel:dir.multiplyScalar(p.speed+55),team:p.team,owner:p,target,
-    dmg:340,life:14,flareFooled:0});
+    dmg:420,life:14,flareFooled:0});
   if(p.isPlayer)announce("TÊN LỬA ĐÃ PHÓNG — bám "+target.def.n+"!");
   else if(target.isPlayer){announce("CẢNH BÁO: TÊN LỬA KHÔNG ĐỐI KHÔNG ĐANG BAY TỚI — bấm C thả pháo sáng, liệng gấp!");
     AudioSys.click("alarm");}
@@ -21143,57 +21172,73 @@ function airUpdate(dt){
         if(pl.isPlayer&&st.lives<=0){airClear();toGarage();
           showToast("Không chiến kết thúc — hạ "+st.kills+" máy bay, phá "+st.groundKills+" mục tiêu đất");return;}
         pl.alive=true;pl.hp=pl.maxHp;pl.missiles=pl.def.missiles;pl.bombs=pl.def.bombs;
-        if(pl.isPlayer){pl.pos.set(0,groundHeightAt(0,650)+2.1,650);
-          pl.heading=0;pl.speed=0;pl.throttle=0;pl.onGround=true;}
+        if(pl.isPlayer){pl.pos.set(0,190,430);
+          pl.heading=0;pl.speed=108;pl.throttle=0.68;pl.onGround=false;}
         else{pl.pos.set(rand(-80,80),165,pl.team===0?470:-470);
           pl.heading=pl.team===0?0:Math.PI;pl.speed=95;pl.onGround=false;}
         pl.pitch=0;pl.roll=0;
         pl.mesh.rotation.set(0,0,0);airDrawPlate(pl);
         const bm=pl.mesh.userData.bombMeshes;if(bm)bm.forEach(m=>m.visible=true);
-        if(pl.isPlayer)announce("Cất cánh lại — "+pl.def.n+" sẵn sàng!");
+        if(pl.isPlayer)announce("Bay lại — "+pl.def.n+" tự bay tiến, vuốt để lái!");
       }
       continue;
     }
     if(pl.isPlayer){
       // lái thật: W/S ga, A/D liệng cua, ↑/↓ hoặc R/F chúc ngóc
       const joyY=input.joyY||0,joyX=input.joyX||0;
-      if(k.KeyW||st.throttleHeld||joyY<-0.25)pl.throttle=clamp(pl.throttle+dt*0.75,0,1);
-      if(k.KeyS||joyY>0.55)pl.throttle=clamp(pl.throttle-dt*0.75,0,1);
-      const rollIn=((k.KeyA||k.ArrowLeft?-1:0)+(k.KeyD||k.ArrowRight?1:0))+(Math.abs(joyX)>0.25?Math.sign(joyX):0);
-      pl.roll+=((rollIn*1.05)-pl.roll)*clamp(dt*3.2,0,1);
-      pl.heading=angNorm(pl.heading-pl.roll*pl.def.turn*dt*(pl.speed/95));
-      const pitchIn=(k.ArrowUp||k.KeyR||st.pitchHeld?1:0)+(k.ArrowDown||k.KeyF?-1:0);
-      pl.pitch=clamp(pl.pitch+pitchIn*dt*0.85,-0.62,0.62);
-      if(!pitchIn){const wantP=(!pl.onGround&&pl.throttle>0.7&&pl.speed>55)?0.14:0;pl.pitch+=(wantP-pl.pitch)*clamp(dt*0.8,0,1);}
-      if(st.gunHeld||k.Space)airGunFire(pl);
-      /* AUTO NGẮM máy bay: địch gần tâm nhất trong nón 20° thì lái nhẹ bám theo */
-      if(G.autoAim!==false&&!pl.onGround){
-        const fwdA=airForward(pl,new THREE.Vector3());let bestA=null,bestAngA=0.36;
-        for(const e of st.planes){if(!e.alive||e.team===pl.team)continue;
-          const to=e.pos.clone().sub(pl.pos),d=to.length();if(d>650||d<30)continue;
-          const ang=fwdA.angleTo(to.normalize());if(ang<bestAngA){bestAngA=ang;bestA=e;}}
-        if(bestA){st.autoAimTarget=bestA;
-          const lead=bestA.pos.clone().addScaledVector(airForward(bestA,new THREE.Vector3()),bestA.speed*0.3);
-          const wantH=headingOf(lead.x-pl.pos.x,lead.z-pl.pos.z);
-          pl.heading=angNorm(pl.heading+clamp(angNorm(wantH-pl.heading),-1,1)*dt*1.5);
-          const hd=Math.hypot(lead.x-pl.pos.x,lead.z-pl.pos.z);
-          const wantP=clamp(Math.atan2(lead.y-pl.pos.y,hd),-0.62,0.62);
-          pl.pitch+=(wantP-pl.pitch)*clamp(dt*1.8,0,1);
-          if(!pl.lock){pl.lock=bestA;pl.lockT=Math.max(pl.lockT||0,0.35);}
-        }else st.autoAimTarget=null;
+      if(k.KeyW||st.throttleHeld)pl.throttle=clamp(pl.throttle+dt*0.75,0,1);
+      if(k.KeyS)pl.throttle=clamp(pl.throttle-dt*0.75,0,1);
+      if(!pl.onGround&&pl.throttle<0.45&&!k.KeyS)pl.throttle=Math.min(0.62,pl.throttle+dt*0.25); // tự bay tiến, không tắt máy giữa trời
+      // ACE: kéo vuốt lái trực tiếp (vuốt phải cua phải, vuốt lên leo)
+      if(st.steerDX||st.steerDY){
+        const sdx=clamp(st.steerDX||0,-90,90),sdy=clamp(st.steerDY||0,-90,90);
+        pl.heading=angNorm(pl.heading-sdx*0.0038);
+        pl.pitch=clamp(pl.pitch-sdy*0.0032,-0.62,0.62);
+        pl.roll=clamp(pl.roll+(clamp(sdx*0.02,-1.05,1.05)-pl.roll)*0.55,-1.05,1.05);
+        st.steerDX=0;st.steerDY=0;
       }
-      // khóa tên lửa đang tiến triển
-      if(pl.lock){
-        if(!pl.lock.alive) {pl.lock=null;pl.lockT=0;}
-        else{
-          const fwd=airForward(pl,new THREE.Vector3());
-          const to=pl.lock.pos.clone().sub(pl.pos),d=to.length();
-          if(d>680||fwd.angleTo(to.normalize())>1.05){pl.lock=null;pl.lockT=0;
-            showToast("Mất khóa tên lửa");}
-          else{const was=pl.lockT;pl.lockT=Math.min(1,pl.lockT+dt/1.4);
-            if(was<1&&pl.lockT>=1){announce("KHÓA CỨNG "+pl.lock.def.n+" — bấm G phóng tên lửa!");
-              AudioSys.click("lock");}}
-        }
+      const rollIn=clamp(((k.KeyA||k.ArrowLeft?-1:0)+(k.KeyD||k.ArrowRight?1:0))+joyX,-1,1);
+      if(Math.abs(rollIn)>0.08)pl.roll+=((rollIn*1.05)-pl.roll)*clamp(dt*3.2,0,1);
+      else pl.roll+=(0-pl.roll)*clamp(dt*1.6,0,1);
+      pl.heading=angNorm(pl.heading-pl.roll*pl.def.turn*dt*(pl.speed/95)*0.72);
+      const pitchIn=clamp((k.ArrowUp||k.KeyR||st.pitchHeld?1:0)+(k.ArrowDown||k.KeyF?-1:0)-joyY,-1,1);
+      if(Math.abs(pitchIn)>0.08)pl.pitch=clamp(pl.pitch+pitchIn*dt*0.85,-0.62,0.62);
+      if(Math.abs(pitchIn)<=0.08&&!(st.steerHold>0)){const wantP=(!pl.onGround&&pl.throttle>0.7&&pl.speed>55)?0.05:0;pl.pitch+=(wantP-pl.pitch)*clamp(dt*0.55,0,1);}
+      if(st.steerHold>0)st.steerHold-=dt;
+      if(st.gunHeld||k.Space)airGunFire(pl);
+      /* ACE FIGHTER auto-lock: địch GẦN NHẤT luôn được khóa mục tiêu;
+         giữ địch trong khung ngắm giữa màn (nón ~17°) thì khóa tên lửa
+         tiến triển tới khóa cứng, ra khỏi khung thì tụt dần. */
+      if(!pl.onGround){
+        let near=null,nd=1e12;
+        for(const e of st.planes){if(!e.alive||e.team===pl.team)continue;
+          const d=pl.pos.distanceTo(e.pos);if(d<nd){nd=d;near=e;}}
+        st.autoAimTarget=near;
+        if(near&&(G.autoAim!==false)){
+          if(pl.lock!==near){pl.lock=near;pl.lockT=Math.min(pl.lockT||0,0.25);}
+          const fwdA=airForward(pl,new THREE.Vector3());
+          const to=near.pos.clone().sub(pl.pos),d=to.length();
+          const ang=fwdA.angleTo(to.normalize());
+          st.lockAngle=ang;st.lockDist=d;
+          const inReticle=ang<0.30&&d>45&&d<760;
+          if(inReticle){
+            const was=pl.lockT;pl.lockT=Math.min(1,pl.lockT+dt/1.15);
+            if(was<1&&pl.lockT>=1){announce("KHÓA CỨNG "+near.def.n+" — bấm TÊN LỬA phóng!");
+              AudioSys.click("lock");}
+            // hỗ trợ lái nhẹ giữ địch trong khung khi đã gần tâm
+            const lead=near.pos.clone().addScaledVector(airForward(near,new THREE.Vector3()),near.speed*0.3);
+            const wantH=headingOf(lead.x-pl.pos.x,lead.z-pl.pos.z);
+            pl.heading=angNorm(pl.heading+clamp(angNorm(wantH-pl.heading),-1,1)*dt*0.85);
+            const hd=Math.hypot(lead.x-pl.pos.x,lead.z-pl.pos.z);
+            const wantP=clamp(Math.atan2(lead.y-pl.pos.y,hd),-0.62,0.62);
+            pl.pitch+=(wantP-pl.pitch)*clamp(dt*1.1,0,1);
+          }else{
+            pl.lockT=Math.max(0,(pl.lockT||0)-dt*0.45);
+            // mũi tên chỉ hướng địch đã khóa để vuốt lái theo
+            if(ang>0.30&&Math.random()<dt*0.25)
+              showToast("Địch khóa: "+near.def.n+" · "+Math.round(d)+"m — vuốt lái đưa địch vào khung ngắm giữa màn");
+          }
+        }else if(pl.lock&&!pl.lock.alive){pl.lock=null;pl.lockT=0;}
       }
     }else airBotThink(pl,dt);
     if(pl.onGround){
@@ -21271,8 +21316,8 @@ function airUpdate(dt){
       else if(pr.target&&pr.target.alive){
         const tp=pr.target.pos.clone().addScaledVector(
           airForward(pr.target,new THREE.Vector3()),pr.target.speed*0.4);
-        const want=tp.sub(pr.pos).normalize().multiplyScalar(235);
-        pr.vel.lerp(want,clamp(dt*2.5,0,1));
+        const want=tp.sub(pr.pos).normalize().multiplyScalar(262);
+        pr.vel.lerp(want,clamp(dt*3.4,0,1));
       }
       if(Math.random()<dt*40)spawnParticle(pr.pos,V2.set(0,-0.5,0),0.4,0.7,0xe8e2d4,0.7,false,1.3,0.2);
       pr.mesh.lookAt(pr.pos.clone().add(pr.vel));
@@ -21281,7 +21326,7 @@ function airUpdate(dt){
     let dead=pr.life<=0||pr.pos.y<groundHeightAt(pr.pos.x,pr.pos.z);
     if(!dead)for(const e of st.planes){
       if(!e.alive||e.team===pr.team)continue;
-      const hitR=pr.kind==="missile"?13:8.5;
+      const hitR=pr.kind==="missile"?15:11.5;
       if(pr.pos.distanceTo(e.pos)<hitR){
         explosionFX(pr.pos.clone(),pr.kind==="missile");
         airDamagePlane(e,pr.dmg*rand(0.85,1.15),pr.owner,pr.kind==="missile"?"TÊN LỬA":"PHÁO");
@@ -21507,7 +21552,7 @@ function airInitGarageButton(){
   b.setAttribute("aria-label","Gara máy bay");
   b.innerHTML='<span style="font-size:21px;line-height:1"></span><span>MÁY BAY</span>';
   b.addEventListener("click",()=>{AudioSys.click("ammo");airHangar();});
-  menu.appendChild(b);
+  menu.insertBefore(b,menu.children[1]||null);
 }
 
 /* ---- nút menu GIẢI ĐẤU + xem replay ở màn kết trận ---- */
