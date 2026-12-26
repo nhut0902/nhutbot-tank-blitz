@@ -8443,24 +8443,25 @@ const holeGeo=new THREE.CircleGeometry(1,20);
 const holeMat=new THREE.MeshBasicMaterial({color:0x14100a,transparent:true,opacity:0.92,depthWrite:false});
 const crackGeo=new THREE.PlaneGeometry(1,0.07);
 const crackMat=new THREE.MeshBasicMaterial({color:0x1c1710,transparent:true,opacity:0.85,depthWrite:false,side:THREE.DoubleSide});
-function pierceHoleFX(entry,dir,big){
+function pierceHoleFX(entry,dir,big,normal){
   if(!mapGroup)return;
   const grp=new THREE.Group();
   const hole=new THREE.Mesh(holeGeo,holeMat);
-  const hr=big?rand(0.34,0.46):rand(0.2,0.3);
+  const hr=big?rand(0.16,0.24):rand(0.12,0.2);
   hole.scale.set(hr,hr,1);grp.add(hole);
   const rim=new THREE.Mesh(holeGeo,new THREE.MeshBasicMaterial({color:0xffb35a,transparent:true,opacity:0.5,depthWrite:false}));
   rim.scale.set(hr*1.45,hr*1.45,1);rim.position.z=-0.012;grp.add(rim);
   if(big)for(let i=0;i<6;i++){ // cracks radiating from the hole
     const cr=new THREE.Mesh(crackGeo,crackMat);
-    const len=rand(0.7,1.5);
+    const len=rand(0.35,0.75);
     cr.scale.set(len,1,1);
     const a=i/6*TAU+rand(-0.3,0.3);
     cr.position.set(Math.cos(a)*len*0.42,Math.sin(a)*len*0.42,0.005);
     cr.rotation.z=a;grp.add(cr);
   }
   grp.position.copy(entry);
-  V1.copy(entry).addScaledVector(dir,-1);
+  if(normal)grp.position.addScaledVector(normal,0.035);
+  V1.copy(grp.position).add(normal||V2.copy(dir).multiplyScalar(-1));
   grp.lookAt(V1);
   grp.renderOrder=5;
   mapGroup.add(grp);
@@ -10166,6 +10167,7 @@ function updateShells(dt){
       s.vel.y-=(s.grav||3.4)*sdt;
       s.vel.multiplyScalar(Math.exp(-(s.splash>0?0.004:0.014)*sdt)); // air drag
       s.dist+=s.vel.length()*sdt;
+      const prevPos=s.pos.clone();
       s.pos.addScaledVector(s.vel,sdt);
       const dirN=V3.copy(s.vel).normalize().clone();
       // tank hit: armor penetration / ricochet by impact angle
@@ -10279,13 +10281,22 @@ function updateShells(dt){
           // pierce straight through with debris, sparks and an entry hole
           s.pierced.add(c);
           if(!s.rail){s.dmgMult*=0.85;s.vel.multiplyScalar(0.93);} // đạn điện từ không mất lực
-          const relx=hitPos.x-c.x,relz=hitPos.z-c.z;
-          const along=relx*dirN.x+relz*dirN.z;
-          const perp2=Math.max(0,relx*relx+relz*relz-along*along);
-          const back=clamp(along+Math.sqrt(Math.max(0,c.r*c.r-perp2)),0.2,c.obb?0.6:1.7);
-          const entry=hitPos.clone().addScaledVector(dirN,-back);
-          entry.y=clamp(hitPos.y,groundHeightAt(c.x,c.z)+0.5,Math.max(groundHeightAt(c.x,c.z)+0.6,colliderTop(c)-0.4));
-          pierceHoleFX(entry,dirN,c.type==="wall"||c.type==="house");
+          let entry=hitPos.clone(),faceN=null;
+          if(c.obb){
+            const tt=segmentColliderT(c,prevPos.x,prevPos.z,s.pos.x,s.pos.z,1);
+            if(tt>=0)entry=prevPos.clone().lerp(s.pos,tt);
+            const cd=colliderDist(entry.x,entry.z,c);
+            faceN=new THREE.Vector3(cd.nx,0,cd.nz);
+            if(faceN.dot(dirN)>0)faceN.multiplyScalar(-1);
+          }else{
+            const relx=hitPos.x-c.x,relz=hitPos.z-c.z;
+            const along=relx*dirN.x+relz*dirN.z;
+            const perp2=Math.max(0,relx*relx+relz*relz-along*along);
+            const back=clamp(along+Math.sqrt(Math.max(0,c.r*c.r-perp2)),0.2,1.7);
+            entry=hitPos.clone().addScaledVector(dirN,-back);
+          }
+          entry.y=clamp(entry.y,groundHeightAt(c.x,c.z)+0.5,Math.max(groundHeightAt(c.x,c.z)+0.6,colliderTop(c)-0.4));
+          pierceHoleFX(entry,dirN,c.type==="wall"||c.type==="house",faceN);
           sparkFX(entry,dirN,10);
           const debrisCol={tree:0x5d7f38,wall:0x9a8a74,crate:0x8a6a3e,barrel:0x7a4a2e,house:0xa89880}[c.type]||0x8a7a5a;
           spawnDebris(entry,debrisCol,c.type==="tree"?7:11,dirN,7);
@@ -10296,7 +10307,7 @@ function updateShells(dt){
           if(s.owner.isPlayer)AudioSys.clang(0.35,c.type==="tree"?"wood":(c.type==="house"||c.type==="wall")?"stone":"hit");
           // đạn AP xuyên qua cũng phá: cây 1 phát đổ, tường 2 phát sập, nhà 4 phát sập hẳn
           damageProp(c,s.rail?99:1,dirN,hitPos);
-          // shell keeps flying: tracer streak through the prop
+          if(c.type==="house"||c.type==="wall"){dead=true;break;}
           spawnParticle(hitPos,V1.set(0,0,0),0.4,0.9,0xdfc07c,0.85,true,0.6,0);
         }
       }
