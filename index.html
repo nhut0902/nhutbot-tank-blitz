@@ -21328,6 +21328,8 @@ function airHangar(){
    '<div id="hangarDetail" style="background:rgba(10,26,40,.85);border:1.5px solid rgba(110,200,255,.45);border-radius:16px;padding:18px;height:fit-content;position:sticky;top:14px"></div>'+
    '</div></div>';
   document.body.appendChild(el);
+  if(innerWidth<760){const hm=$("hangarMain");if(hm)hm.style.gridTemplateColumns="1fr";
+    const hd=$("hangarDetail");if(hd){hd.style.position="static";hd.style.order="-1";}}
   $("hangarClose").addEventListener("click",()=>el.classList.add("hidden"));
   airHangarRender();
 }
