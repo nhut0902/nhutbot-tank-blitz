@@ -5027,7 +5027,7 @@ function buildMap(mapDef){
     const zMirror=(L==="port"||L==="stalingrad"); // biển/sông một phía: đối xứng qua trục ngang
     const plat=(L==="city"||L==="port"||L==="citypro")?0.46:0.4;
     let spotId=0;
-    const spotList=(SNIPER[L]||SNIPER.village).concat(M.megaTerrain?
+    const spotList=(L==="custom"?[]:(SNIPER[L]||SNIPER.village)).concat(M.megaTerrain?
       [[182,198,7.6,54],[-182,198,7.0,52],[288,64,6.4,52]]:[]);
     for(const [sx,sz,sh,sr] of spotList){
       const mirrors=zMirror?[[sx,sz],[sx,-sz]]:[[sx,sz],[-sx,-sz]];
@@ -5049,7 +5049,7 @@ function buildMap(mapDef){
   }
   const flatMap=(L==="city"||L==="port"||L==="berlin"||L==="stalingrad"||L==="citypro");
   terrainNoiseAmp=(flatMap?0.13:0.3)*(M.grandTerrain?1.45:1);
-  const amp=(M.hillAmp!==undefined?M.hillAmp:2)*(flatMap?0.35:1.15);
+  const amp=L==="custom"?0:(M.hillAmp!==undefined?M.hillAmp:2)*(flatMap?0.35:1.15);
   if(amp>0){
     let placedH=0,guard=0;
     while(placedH<(flatMap?2:5)&&guard++<110){
@@ -7188,8 +7188,8 @@ function buildMap(mapDef){
        lang thật thay vì đồi trọc trơn như sân golf. */
     let rocks=0,trees=0,guard=0;
     const treeMap=!(L==="city"||L==="port"||L==="desert"||L==="elalamein"||L==="citypro"||L==="mine");
-    const rockTarget=isLiteDevice()?(M.megaTerrain?34:16):(M.megaTerrain?86:42);
-    const treeTarget=isLiteDevice()?(M.megaTerrain?14:7):(M.megaTerrain?34:16);
+    const rockTarget=L==="custom"?0:isLiteDevice()?(M.megaTerrain?34:16):(M.megaTerrain?86:42);
+    const treeTarget=L==="custom"?0:isLiteDevice()?(M.megaTerrain?14:7):(M.megaTerrain?34:16);
     while((rocks<rockTarget||(treeMap&&trees<treeTarget))&&guard++<(M.megaTerrain?5200:2600)){
       const x=(rng()*2-1)*(MAP_R-8),z=(rng()*2-1)*(MAP_R-8);
       if(Math.hypot(x,z)<30||nearRoad(x,z,5)||waterSide(x,z))continue;
@@ -7262,7 +7262,7 @@ function buildMap(mapDef){
     mapFx.liteHide.push(inst);
     add(inst);
   }
-  const bushCount=Math.round((M.bushes!==undefined?M.bushes:44)*
+  const bushCount=L==="custom"?0:Math.round((M.bushes!==undefined?M.bushes:44)*
     (isTvDevice()?0.12:isWeakDevice()?0.2:isStrongPhone()?0.9:isMidPhone()?0.8:IS_MOBILE?0.65:1))*1.4|0;
   const bushPerCluster=isLiteDevice()?2:6;
   if(bushCount>0){
@@ -7330,7 +7330,7 @@ function buildMap(mapDef){
 
   /* Cây tán lá alpha-card nhiều lớp cho mọi map (Hazara có cụm riêng):
      thu cam điểm xuyết làng/Kursk/rừng, thông tuyết, keo sa mạc, cây phố. */
-  if(L!=="hazara"){
+  if(L!=="hazara"&&L!=="custom"){
     const lite=isLiteDevice(),strong=isStrongPhone();
     const kinds=(L==="desert"||L==="elalamein")?["dry"]:
       (L==="snow"||L==="ardennes")?["snowpine","pine"]:
@@ -14313,8 +14313,10 @@ function startBattle(){
   document.body.classList.toggle("mega",!!G.mega);
   G.ballGrav=G.realistic?9.8:3.4; // đạn đạo thật: đạn rơi theo trọng lực
   const battle=battleById(G.battleId);
-  let mapDef=G.realistic?Object.assign({},mapById(battle.mapId),battle.mapOver||{}):
-    G.selectedMapId==="random"?MAPS[(Math.random()*MAPS.length)|0]:mapById(G.selectedMapId);
+  const selDef=G.selectedMapId==="random"?null:mapById(G.selectedMapId);
+  let mapDef=(selDef&&selDef.custom)?selDef:
+    G.realistic?Object.assign({},mapById(battle.mapId),battle.mapOver||{}):
+    G.selectedMapId==="random"?MAPS[(Math.random()*MAPS.length)|0]:selDef;
   if(G.grand){
     /* Trận chiến lớn: địa hình đồi núi thật rõ nét — đồi bắn tỉa cao hơn
        28%, gợn đất mạnh hơn, sương xa hơn để thấy hết lớp đồi, nhiều bụi
@@ -22486,7 +22488,17 @@ function placeCustomItems(M){
       continue;
     }
     const tpl=propTemplates[it.t]||decorTemplates[it.t];
-    if(!tpl)continue;
+    if(!tpl){ /* model lỗi tải: vẫn dựng khối thay thế + collider, không mất vật fen đặt */
+      const g=new THREE.BoxGeometry(6*sc,5*sc,6*sc);
+      const mt=new THREE.MeshStandardMaterial({color:new THREE.Color(assetCol(it.t)),roughness:0.9});
+      const mesh=new THREE.Mesh(g,mt);mesh.castShadow=true;mesh.receiveShadow=true;
+      mesh.rotation.y=rot;mesh.position.set(x,groundHeightAt(x,z)+2.5*sc-0.12,z);
+      mapGroup.add(mesh);mapDisposables.push(g,mt);
+      colliders.push({x,z,r:4.3*sc,h:5*sc,type:"wall",obj:mesh,dead:false,ruined:false,
+        holes:0,hp:2,maxHp:2,obb:true,hw:3*sc,hd:3*sc,rot,cos:Math.cos(rot),sin:Math.sin(rot),
+        baseH:5*sc,baseY:mesh.position.y,baseScaleY:1,lean:0});
+      continue;
+    }
     const obj=tpl.group.clone();
     obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     const baseSc=it.t==="building"?0.55:it.t==="bridge"?0.9:it.t==="church"?0.8:
@@ -22700,6 +22712,7 @@ ed.innerHTML=`
      <button class="ceBtn red" id="ceDelItem" type="button">Xóa vật</button>
      <button class="ceBtn" id="ceClear" type="button">Xóa hết</button>
      <button class="ceBtn" id="ceSample" type="button">Map mẫu</button>
+     <button class="ceBtn gold" id="ceNewMap" type="button">MAP MỚI TRỐNG</button>
    </div>
   </div>
 
@@ -22821,7 +22834,12 @@ function sampleMap(){
     {t:"paint-grass",x:-0.4,z:0.45,r:0.18}];
   selItem=-1;drawMap();
 }
-$id("ceSample").addEventListener("click",sampleMap);
+$id("ceSample").addEventListener("click",()=>{curMap.id=null;sampleMap();
+  $id("ceSelName").textContent="Map mẫu mới — lưu sẽ tạo map riêng, không đè map cũ";});
+$id("ceNewMap").addEventListener("click",()=>{
+  curMap={id:null,name:"Map mới của tôi",size:400,theme:"village",seed:(Math.random()*99999)|0,items:[],terrain:[]};
+  selItem=-1;$id("ceMapName").value=curMap.name;$id("ceMapSize").value="400";$id("ceMapTheme").value="village";
+  drawMap();$id("ceSelName").textContent="Map trống mới — đặt vật/địa hình rồi LƯU + VÀO TRẬN";});
 
 const TOOLS=[["place","Đặt vật","#d8a428"],["raise","Nâng đồi núi","#7d9c52"],["lower","Hạ / đào trũng","#6a5638"],
  ["lake","Đào hồ","#2e7fb8"],["river","Đào sông","#3e9fd8"],["flatten","San phẳng","#c9b896"],
@@ -22964,6 +22982,7 @@ function saveMap(){
   const rec=JSON.parse(JSON.stringify(curMap));
   if(i>=0)store.maps[i]=rec;else store.maps.push(rec);
   saveStore();registerCustom();refreshSaved();drawMap();
+  $id("ceSavedMaps").value=rec.id;
   if(typeof renderMapGrid==="function")renderMapGrid();
   return rec;
 }
@@ -22971,6 +22990,11 @@ $id("ceSaveMap").addEventListener("click",()=>{const m=saveMap();
   $id("ceSelName").textContent="Đã lưu map "+m.name;});
 $id("cePlayMap").addEventListener("click",()=>{
   const m=saveMap();G.selectedMapId=m.id;ed.classList.add("hidden");
+  if(G.realistic||G.mega){ /* THỰC TẾ/100v100 ghi đè map: chuyển thường để vào đúng bản fen sửa */
+    if(typeof fxSetMode==="function")fxSetMode("normal",true);
+    G.selectedMapId=m.id;
+    if(typeof showToast==="function")showToast("Vào đúng map tự tạo "+m.name+" (chế độ thường 7v7) nha fen");
+  }
   if(typeof updateSelSummary==="function")updateSelSummary();
   startBattle();
 });
