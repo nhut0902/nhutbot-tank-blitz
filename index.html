@@ -22425,7 +22425,12 @@ const MAP_ASSETS=[
  ["road","Đường đất","#6b5d45"],["fence","Hàng rào","#8a7a5a"],["sandbag","Bao cát","#b3a06a"],
  ["container","Container","#3e6e8e"],["lamp","Đèn đường","#d8c46a"],["haybale","Bó rơm","#d8b45e"],
  ["log","Khúc gỗ","#7a5a3a"],["bush","Bụi cây","#4d7d3a"],["depot","Kho tiếp tế","#6e7d5a"],
- ["crane","Cần cẩu","#c46a28"],["billboard","Biển quảng cáo","#5a7d9c"]];
+ ["crane","Cần cẩu","#c46a28"],["billboard","Biển quảng cáo","#5a7d9c"],
+ ["waterfall","Thác nước","#3e9fd8"],["tunnel","Hầm chui","#6a5638"],
+ ["train","Tàu hỏa chạy","#9c3a2e"],["housebreak","Nhà phá sập","#b08954"],
+ ["flag","Cờ chiếm điểm","#d8a428"],["volcano","Núi lửa","#c84a28"],
+ ["airfield","Sân bay phá được","#5a6e7a"],["dam","Đập nước vỡ","#3e7fb8"],
+ ["burnforest","Rừng cháy","#e07a2e"],["crater","Hố bom","#4a3a2c"]];
 const assetName=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t])[1];
 const assetCol=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t,"#888"])[2];
 function customMapDef(m){
@@ -22450,12 +22455,12 @@ function customMapDef(m){
   return d;
 }
 function customTankDef(t){
-  const d=makeTankDef({id:t.id,n:t.name,nat:"Tự tạo",code:"VN",cls:t.cls,model:t.model,
+  const d=makeTankDef({id:t.id,n:t.name,nat:t.nation||"Việt Nam",code:t.code||"VN",cls:t.cls,model:t.model,
     hp:t.hp,sp:t.sp,kmh:Math.round(t.sp*4.2),dmg:t.dmg,rl:t.rl,tur:t.tur,pen:t.pen,armor:t.armor,
     col:parseInt(t.col.slice(1),16),col2:parseInt(t.col2.slice(1),16),
     bar:t.bar,cal:t.cal,w:t.w,h:t.h,l:t.l,tw:t.tw,th:t.th,tl:t.tl,view:t.view,pref:60,
     gun:"Pháo tự tạo "+Math.round(t.cal*100)+" mm",
-    desc:"Tank tự tạo: thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank.",
+    desc:"Tank tự tạo "+(t.nation||"Việt Nam")+": thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank.",
     spName:"TANK TỰ TẠO",spDesc:"Xe do fen tự dựng: đổi thân, tháp, nòng, xích, phụ kiện, màu và thông số rồi lưu/chơi."});
   d.custom=true;d.customParts=t.parts||[];d.hpRegen=t.hpRegen||0;
   d.resist={bullet:t.resBullet||0,expl:t.resExpl||0,fire:t.resFire||0,emp:t.resEmp||0};d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
@@ -22470,7 +22475,232 @@ function registerCustom(){
 registerCustom();
 
 /* --- đặt vật thể map tự tạo vào trận: model Blender thật + collider thật --- */
+
+/* --- asset đặc biệt: thác/hầm/tàu/nhà sập/cờ/núi lửa/sân bay/đập/rừng cháy/hố bom --- */
+window.__customFx=[];
+(function fxLoop(){
+  let last=performance.now();
+  const tick=now=>{
+    const dt=Math.min(0.05,(now-last)/1000);last=now;
+    for(const f of window.__customFx){try{if(f.obj&&f.obj.parent)f.update(now/1000,dt);}catch(e){}}
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+function buildSpecialItem(it,x,z,rot,sc){
+  const T=it.t;
+  if(!["waterfall","tunnel","train","housebreak","flag","volcano","airfield","dam","burnforest","crater"].includes(T))return false;
+  const g=new THREE.Group();g.position.set(x,groundHeightAt(x,z),z);g.rotation.y=rot;g.scale.setScalar(sc);
+  mapGroup.add(g);
+  const M=(c,r=0.9,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0.05,
+    emissive:e?c:0x000000,emissiveIntensity:e});
+  const box=(parent,w,h,d,c,px,py,pz,ry=0,mat=null)=>{
+    const geo=new THREE.BoxGeometry(w,h,d);const m=new THREE.Mesh(geo,mat||M(c));
+    m.position.set(px,py,pz);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;
+    parent.add(m);mapDisposables.push(geo,m.material);return m;};
+  const cyl=(parent,rt,rb,h,c,px,py,pz,seg=14,mat=null)=>{
+    const geo=new THREE.CylinderGeometry(rt,rb,h,seg);const m=new THREE.Mesh(geo,mat||M(c));
+    m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;
+    parent.add(m);mapDisposables.push(geo,m.material);return m;};
+  const cone=(parent,r,h,c,px,py,pz,mat=null)=>{
+    const geo=new THREE.ConeGeometry(r,h,16);const m=new THREE.Mesh(geo,mat||M(c));
+    m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;
+    parent.add(m);mapDisposables.push(geo,m.material);return m;};
+  const disc=(parent,r,c,px,py,pz,mat=null)=>{
+    const geo=new THREE.CircleGeometry(r,26);geo.rotateX(-Math.PI/2);
+    const m=new THREE.Mesh(geo,mat||M(c));m.position.set(px,py,pz);m.receiveShadow=true;
+    parent.add(m);mapDisposables.push(geo,m.material);return m;};
+  const waterMat=new THREE.MeshStandardMaterial({color:0x2e9fd8,roughness:0.12,metalness:0.3,
+    transparent:true,opacity:0.82,emissive:0x14486e,emissiveIntensity:0.5});
+  mapDisposables.push(waterMat);
+  const col=(lx,lz,hw,hd,h,type,hp,obj)=>{
+    const wx=x+(lx*Math.cos(rot)+lz*Math.sin(rot))*sc;
+    const wz=z+(-lx*Math.sin(rot)+lz*Math.cos(rot))*sc;
+    const c={x:wx,z:wz,r:Math.hypot(hw,hd)*sc,h:h*sc,type,obj:obj||g,dead:false,ruined:false,
+      holes:0,hp,maxHp:hp,obb:true,hw:hw*sc,hd:hd*sc,rot,cos:Math.cos(rot),sin:Math.sin(rot),
+      baseH:h*sc,baseY:g.position.y,baseScaleY:sc,lean:0};
+    colliders.push(c);return c;};
+  const fx=update=>window.__customFx.push({obj:g,update});
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+
+  if(T==="waterfall"){
+    box(g,16,15,7,0x6a6e66,0,7.5,-4);box(g,11,10,6,0x7d8078,-6,5,-3,0.3);box(g,11,11,6,0x5d6158,6,5.5,-3,-0.3);
+    disc(g,10,0x2e9fd8,0,0.18,6,waterMat);
+    const falls=[];
+    for(let i=0;i<3;i++){
+      const fm=new THREE.MeshStandardMaterial({color:0xbfe8ff,transparent:true,opacity:0.75,
+        roughness:0.1,emissive:0x3e9fd8,emissiveIntensity:0.55,side:THREE.DoubleSide});
+      const geo=new THREE.PlaneGeometry(2.6-i*0.4,14.5);const f=new THREE.Mesh(geo,fm);
+      f.position.set(-2.6+i*2.6,7.4,-0.2);g.add(f);falls.push(f);mapDisposables.push(geo,fm);
+    }
+    const foam=[];for(let i=0;i<8;i++)foam.push(disc(g,rnd(0.8,1.8),0xffffff,rnd(-4,4),0.3,rnd(2,7)));
+    col(0,-4,8,3.5,15,"rock",999);
+    fx(t=>{falls.forEach((f,i)=>{f.material.opacity=0.62+0.22*Math.sin(t*7+i*2);
+      f.position.y=7.4+Math.sin(t*9+i)*0.16;});
+      foam.forEach((f,i)=>{const s=1+0.25*Math.sin(t*5+i*1.7);f.scale.set(s,1,s);});});
+  }
+  else if(T==="tunnel"){
+    const hillGeo=new THREE.SphereGeometry(13,20,14);const hill=new THREE.Mesh(hillGeo,M(0x5d7a44));
+    hill.scale.set(1.25,0.62,0.85);hill.position.y=0.4;hill.castShadow=true;hill.receiveShadow=true;
+    g.add(hill);mapDisposables.push(hillGeo,hill.material);
+    box(g,7.5,6.4,1.2,0x8a8074,0,3.2,8.6);box(g,7.5,6.4,1.2,0x8a8074,0,3.2,-8.6);
+    box(g,5.6,5.2,17.5,0x141210,0,2.6,0); /* lòng hầm tối, xe lái xuyên qua */
+    const archGeo=new THREE.TorusGeometry(3.1,0.42,10,20,Math.PI);
+    for(const zz of[9.25,-9.25]){const a=new THREE.Mesh(archGeo,M(0xa89a82));
+      a.position.set(0,3.1,zz);a.castShadow=true;g.add(a);mapDisposables.push(a.material);}
+    mapDisposables.push(archGeo);
+    disc(g,4.6,0x6b5d45,0,0.14,12);disc(g,4.6,0x6b5d45,0,0.14,-12);
+    for(let i=0;i<7;i++)cone(g,rnd(1.2,2),rnd(3,4.6),0x3f6a34,rnd(-11,11),rnd(5,8),rnd(-6,6));
+    col(-8.5,0,5.5,8,8,"rock",999);col(8.5,0,5.5,8,8,"rock",999); /* chừa lối giữa */
+  }
+  else if(T==="train"){
+    box(g,64,0.35,3.4,0x6b5d45,0,0.18,0);
+    for(const zz of[-0.85,0.85])box(g,64,0.22,0.28,0x9aa0a4,0,0.48,zz);
+    for(let i=-15;i<=15;i++)box(g,0.7,0.16,2.6,0x5a4630,i*2,0.34,0);
+    const train=new THREE.Group();g.add(train);
+    const loco=new THREE.Group();train.add(loco);
+    box(loco,8,2.6,3,0x9c3a2e,0,2.1,0);box(loco,3,2.4,2.9,0x6e2a20,-2.2,4.4,0);
+    cyl(loco,0.5,0.65,1.8,0x2c2c2c,3,4.6,0);box(loco,8.4,0.5,3.2,0x3a3a3a,0,0.75,0);
+    for(let car=0;car<3;car++){
+      const cg=new THREE.Group();cg.position.x=-8.6-car*8.4;train.add(cg);
+      box(cg,7.6,2.9,3,car%2?0x3e6e8e:0x7a5a34,0,2.3,0);box(cg,8,0.5,3.2,0x3a3a3a,0,0.75,0);
+    }
+    const tc=col(0,0,17,1.9,5.6,"wall",6,g);
+    let dir=1,pos=-14;
+    fx((t,dt)=>{pos+=dir*dt*13;if(pos>15){pos=15;dir=-1;}if(pos<-15){pos=-15;dir=1;}
+      train.position.x=pos;train.rotation.y=dir>0?0:Math.PI;
+      tc.x=x+(pos*Math.cos(rot))*sc;tc.z=z+(-pos*Math.sin(rot))*sc;});
+  }
+  else if(T==="housebreak"||T==="airfield"){
+    if(T==="housebreak"){
+      box(g,11,6.5,9,0xc9b896,0,3.25,0);
+      const roof=cone(g,8.4,4.2,0x9c4a34,0,8.6,0);roof.rotation.y=Math.PI/4;roof.scale.z=0.82;
+      box(g,2,3.4,0.3,0x5a4630,0,1.7,4.6);
+      for(const wx of[-3.4,3.4]){box(g,1.8,1.8,0.25,0x2e4a5e,wx,4.2,4.6);box(g,1.8,1.8,0.25,0x2e4a5e,wx,4.2,-4.6);}
+      col(0,0,5.5,4.5,10.5,"house",3,g); /* bắn 3 phát sập thành đống đổ nát */
+    }else{
+      box(g,52,0.3,11,0x3c4248,0,0.15,0);
+      for(let i=-5;i<=5;i++)box(g,3,0.36,0.7,0xf2f2ea,i*4.6,0.2,0);
+      box(g,52,0.36,0.5,0xd8a428,0,0.2,5.2);box(g,52,0.36,0.5,0xd8a428,0,0.2,-5.2);
+      const tower=new THREE.Group();tower.position.set(-14,0,-11);g.add(tower);
+      box(tower,5,11,5,0xb8b0a0,0,5.5,0);box(tower,6.4,2.6,6.4,0x2e5a72,0,12.2,0);
+      const hangar=new THREE.Group();hangar.position.set(13,0,-11);g.add(hangar);
+      box(hangar,15,6,10,0x6e7d6a,0,3,0);
+      const hroof=cyl(hangar,5.2,5.2,15,0x8a9a84,0,6,0,18);hroof.rotation.z=Math.PI/2;
+      box(hangar,11,5,0.4,0x2c3438,0,2.5,5.1);
+      col(-14,-11,3.2,3.2,13.5,"house",4,tower);
+      col(13,-11,7.5,5,11,"house",5,hangar);
+    }
+  }
+  else if(T==="flag"){
+    disc(g,9,0xd8a428,0,0.16,0);
+    const ringGeo=new THREE.TorusGeometry(9,0.28,8,40);ringGeo.rotateX(Math.PI/2);
+    const ring=new THREE.Mesh(ringGeo,M(0xffd23e,0.5,0.7));ring.position.y=0.35;g.add(ring);
+    mapDisposables.push(ringGeo,ring.material);
+    cyl(g,0.22,0.3,11,0xd8d8d8,0,5.5,0);
+    const flagMat=new THREE.MeshStandardMaterial({color:0xd83a2e,side:THREE.DoubleSide,roughness:0.7,
+      emissive:0xd83a2e,emissiveIntensity:0.25});
+    const flagGeo=new THREE.PlaneGeometry(4.6,2.8,8,1);const flag=new THREE.Mesh(flagGeo,flagMat);
+    flag.position.set(2.4,9.4,0);g.add(flag);mapDisposables.push(flagGeo,flagMat);
+    col(0,0,0.5,0.5,11,"pole",999);
+    let prog=0,done=false,lastSay=0;
+    fx((t,dt)=>{
+      flag.rotation.y=Math.sin(t*3.2)*0.32;flag.scale.x=1+Math.sin(t*5)*0.05;
+      ring.scale.setScalar(1+Math.sin(t*2.6)*0.03);
+      if(done||!G.player||!G.player.alive||G.state!=="battle")return;
+      const d=Math.hypot(G.player.group.position.x-x,G.player.group.position.z-z);
+      if(d<9*sc){prog+=dt;
+        if(t-lastSay>1){lastSay=t;announce("ĐANG CHIẾM CỜ... "+Math.min(100,Math.round(prog/6*100))+"%");}
+        if(prog>=6){done=true;flagMat.color.set(0x3ec85e);flagMat.emissive.set(0x3ec85e);
+          announce("ĐÃ CHIẾM CỜ CHIẾM ĐIỂM!");try{AudioSys.fanfare&&AudioSys.fanfare();}catch(e){}}
+      }else prog=Math.max(0,prog-dt*0.6);
+    });
+  }
+  else if(T==="volcano"){
+    cone(g,17,19,0x5d5248,0,9.5,0);cone(g,11,13,0x6e6154,-6,6.5,4);
+    const lavaMat=M(0xff5a1e,0.4,1.2);
+    disc(g,4.6,0xff5a1e,0,19.05,0,lavaMat);
+    const flow=box(g,3.2,15,0.5,0xff6a26,0,10,10.6,0,lavaMat);flow.rotation.x=0.72;
+    disc(g,7,0xff7a2e,0,0.22,15,lavaMat);
+    const smoke=[];
+    for(let i=0;i<10;i++){const sm=cyl(g,rnd(1.4,2.6),rnd(2.2,3.6),rnd(2.4,4),0x4a4a4a,rnd(-2,2),20+i*2.6,rnd(-2,2),10,
+      new THREE.MeshStandardMaterial({color:0x555555,transparent:true,opacity:0.55,roughness:1}));
+      smoke.push(sm);}
+    const rocks=[];
+    for(let i=0;i<12;i++){const r=box(g,0.7,0.7,0.7,0xff8a3a,rnd(-2,2),19.5,rnd(-2,2),rnd(0,3),lavaMat);
+      r.userData={vx:rnd(-7,7),vy:rnd(11,19),vz:rnd(-7,7)};rocks.push(r);}
+    col(0,0,13,13,19,"rock",999);
+    fx((t,dt)=>{
+      lavaMat.emissiveIntensity=1.05+Math.sin(t*4)*0.35;
+      smoke.forEach((sm,i)=>{sm.position.y+=dt*2.2;sm.position.x+=Math.sin(t+i)*dt*1.4;
+        if(sm.position.y>48)sm.position.y=20;});
+      rocks.forEach(r=>{r.position.x+=r.userData.vx*dt;r.position.z+=r.userData.vz*dt;
+        r.position.y+=r.userData.vy*dt;r.userData.vy-=22*dt;r.rotation.x+=dt*4;
+        if(r.position.y<19.4){r.position.set(rnd(-2,2),19.5,rnd(-2,2));
+          r.userData={vx:rnd(-7,7),vy:rnd(11,19),vz:rnd(-7,7)};}});
+    });
+  }
+  else if(T==="dam"){
+    box(g,34,13,5,0x9aa4a8,0,6.5,0);
+    for(let i=-3;i<=3;i++)box(g,1.6,13.6,6.4,0x7d888e,i*4.6,6.8,0);
+    box(g,34,1.2,7,0x6e7a80,0,13.4,0);
+    const lake=box(g,34,0.5,20,0x2e9fd8,0,10.6,-13,0,waterMat);
+    const flood=disc(g,6,0x2e9fd8,0,0.3,12,waterMat);flood.visible=false;
+    const falls=[];
+    for(let i=0;i<4;i++){const f=box(g,2.2,11,0.4,0xbfe8ff,-8+i*5.4,6,3.1,0,waterMat);
+      f.rotation.x=0.24;f.visible=false;falls.push(f);}
+    const c=col(0,0,17,3.2,14,"house",5,g); /* bắn sập đập -> vỡ */
+    let broken=false;
+    fx((t,dt)=>{
+      if(!broken&&c.dead){broken=true;flood.visible=true;falls.forEach(f=>f.visible=true);
+        announce("ĐẬP ĐÃ VỠ! NƯỚC LŨ TRÀN XUỐNG!");}
+      if(broken){const s=Math.min(4.6,flood.scale.x+dt*0.55);flood.scale.set(s,1,s*1.5);
+        lake.position.y=Math.max(2.2,lake.position.y-dt*0.8);
+        falls.forEach((f,i)=>f.material.opacity=0.82);}
+    });
+  }
+  else if(T==="burnforest"){
+    const flames=[];
+    for(let i=0;i<11;i++){
+      const tx=rnd(-11,11),tz=rnd(-9,9);
+      cyl(g,0.32,0.45,3.4,0x3a2c20,tx,1.7,tz);
+      cone(g,rnd(1.7,2.5),rnd(4.5,6.5),0x2e3a26,tx,rnd(5.4,6.8),tz);
+      const fm=M(0xff7a1e,0.5,1.1);
+      const fl=cone(g,rnd(1,1.6),rnd(3.4,5.4),0xff7a1e,tx,rnd(5,6.4),tz,fm);
+      flames.push(fl);
+      if(i%3===0)col(tx,tz,0.7,0.7,8,"tree",1);
+    }
+    disc(g,13,0x2c241c,0,0.14,0);
+    let hurtT=0;
+    fx((t,dt)=>{
+      flames.forEach((f,i)=>{const s=1+Math.sin(t*11+i*2.3)*0.28;f.scale.set(s,1+Math.sin(t*13+i)*0.3,s);});
+      if(G.player&&G.player.alive&&G.state==="battle"){
+        const d=Math.hypot(G.player.group.position.x-x,G.player.group.position.z-z);
+        hurtT-=dt;
+        if(d<12*sc&&hurtT<=0){hurtT=1;
+          try{damageTank(G.player,14,null,G.player.group.position.clone(),"RỪNG CHÁY");}catch(e){}
+          announce("RỪNG CHÁY! XE ĐANG BỊ LỬA ĐỐT!");}
+      }
+    });
+  }
+  else if(T==="crater"){
+    disc(g,8.5,0x2c2118,0,0.16,0);disc(g,5.5,0x17110c,0,0.24,0);
+    const rimGeo=new THREE.TorusGeometry(8,1.5,9,30);rimGeo.rotateX(Math.PI/2);
+    const rim=new THREE.Mesh(rimGeo,M(0x6a563e));rim.scale.y=0.42;rim.position.y=0.3;
+    rim.castShadow=true;rim.receiveShadow=true;g.add(rim);mapDisposables.push(rimGeo,rim.material);
+    for(let i=0;i<12;i++){const a=rnd(0,6.28),rr=rnd(7,10.5);
+      box(g,rnd(0.7,1.8),rnd(0.5,1.1),rnd(0.7,1.8),0x7a6a52,Math.cos(a)*rr,0.5,Math.sin(a)*rr,rnd(0,3));}
+    const smoke=[];
+    for(let i=0;i<5;i++)smoke.push(cyl(g,0.9,1.5,2.4,0x666666,rnd(-2,2),1.6+i*1.9,rnd(-2,2),10,
+      new THREE.MeshStandardMaterial({color:0x666666,transparent:true,opacity:0.4,roughness:1})));
+    fx((t,dt)=>{smoke.forEach((sm,i)=>{sm.position.y+=dt*1.5;
+      if(sm.position.y>12)sm.position.y=1.6;});});
+  }
+  return true;
+}
+
 function placeCustomItems(M){
+  window.__customFx=[];
   if(!M||!M.customItems)return;
   const R=MAP_R;
   for(const it of M.customItems){
@@ -22487,6 +22717,7 @@ function placeCustomItems(M){
       mesh.receiveShadow=true;mapGroup.add(mesh);mapDisposables.push(geo,mat,tex);
       continue;
     }
+    if(buildSpecialItem(it,x,z,rot,sc))continue;
     const tpl=propTemplates[it.t]||decorTemplates[it.t];
     if(!tpl){ /* model lỗi tải: vẫn dựng khối thay thế + collider, không mất vật fen đặt */
       const g=new THREE.BoxGeometry(6*sc,5*sc,6*sc);
@@ -22749,11 +22980,19 @@ ed.innerHTML=`
    <p class="ceHint">Xem trước xe ở gara phía sau: đóng editor là thấy xe, chỉnh thông số xong bấm XEM TRƯỚC. <span id="ceTankPreviewNote"></span></p>
    <div class="ceRow">
     <input class="ceIn" id="ceTankName" value="Tank của tôi" maxlength="28" style="flex:1;min-width:150px">
+    <label>Quốc gia <select class="ceSel" id="ceTankNation"></select></label>
+    <img id="ceTankFlag" alt="Cờ quốc gia" style="width:52px;height:35px;border-radius:6px;border:1.5px solid #55666f;object-fit:cover">
     <label>Lớp <select class="ceSel" id="ceTankCls">
       <option value="light">Nhẹ</option><option value="medium" selected>Trung</option>
       <option value="heavy">Nặng</option><option value="td">TD</option><option value="spg">Pháo tự hành</option></select></label>
     <label>Thân Blender <select class="ceSel" id="ceTankModel"></select></label>
    </div>
+   <div class="ceRow" style="margin-top:8px">
+    <select class="ceSel" id="ceCloneTank" style="flex:1;min-width:170px"></select>
+    <button class="ceBtn gold" id="ceCloneTankBtn" type="button">CLONE XE GỐC VÀO EDITOR</button>
+    <button class="ceBtn" id="ceNewTank" type="button">XE MỚI TRỐNG</button>
+   </div>
+   <p class="ceHint">Chọn quốc gia rồi clone 1 xe gốc của nước đó vào editor để chỉnh thân/tháp/nòng/màu/thông số, lưu thành xe riêng của fen — xe hiện đúng trong lọc quốc gia đó ở gara, không đụng xe gốc.</p>
    <div class="ceRow" style="margin-top:8px">
     <label>Màu thân <input type="color" id="ceCol" value="#4a5d3a" style="width:58px;height:44px"></label>
     <label>Màu nhấn <input type="color" id="ceCol2" value="#d8a428" style="width:58px;height:44px"></label>
@@ -22828,6 +23067,7 @@ function sampleMap(){
   add("sandbag",-0.12,-0.18,0.5,1.2);add("sandbag",0.12,0.18,0.5,1.2);
   add("wall",-0.5,0.5,0.7,1);add("wall",0.5,-0.5,0.7,1);
   add("crate",0.18,0.42,0.3,1.4);add("barrel",-0.18,-0.42,0,1.4);
+  add("flag",0,0,0,1);add("waterfall",-0.72,-0.55,0.6,0.9);add("crater",0.55,0.6,0,1);
   curMap.terrain=[
     {t:"raise",x:-0.55,z:-0.55,r:0.22,h:9},{t:"raise",x:0.55,z:0.55,r:0.22,h:9},
     {t:"lake",x:0.45,z:-0.45,r:0.16},{t:"paint-sand",x:0.45,z:-0.45,r:0.2},
@@ -22987,7 +23227,8 @@ function saveMap(){
   return rec;
 }
 $id("ceSaveMap").addEventListener("click",()=>{const m=saveMap();
-  $id("ceSelName").textContent="Đã lưu map "+m.name;});
+  showCreateLoading("map",m.name,()=>{
+    $id("ceSelName").textContent="Đã lưu map "+m.name;});});
 $id("cePlayMap").addEventListener("click",()=>{
   const m=saveMap();G.selectedMapId=m.id;ed.classList.add("hidden");
   if(G.realistic||G.mega){ /* THỰC TẾ/100v100 ghi đè map: chuyển thường để vào đúng bản fen sửa */
@@ -22996,7 +23237,7 @@ $id("cePlayMap").addEventListener("click",()=>{
     if(typeof showToast==="function")showToast("Vào đúng map tự tạo "+m.name+" (chế độ thường 7v7) nha fen");
   }
   if(typeof updateSelSummary==="function")updateSelSummary();
-  startBattle();
+  showCreateLoading("map",m.name,()=>startBattle());
 });
 $id("ceLoadMap").addEventListener("click",()=>{
   const m=store.maps.find(x=>x.id===$id("ceSavedMaps").value);if(!m)return;
@@ -23011,6 +23252,61 @@ $id("ceDelMap").addEventListener("click",()=>{
   saveStore();registerCustom();refreshSaved();
   if(typeof renderMapGrid==="function")renderMapGrid();
 });
+
+
+/* --- animation loading khi tạo xong map/tank --- */
+const loadCss=document.createElement("style");
+loadCss.textContent=`
+#createLoading{position:fixed;inset:0;z-index:120;background:rgba(6,10,14,.82);
+ display:flex;align-items:center;justify-content:center;font-family:'Be Vietnam Pro',sans-serif}
+#createLoading.hidden{display:none!important}
+.clCard{width:min(340px,88vw);background:rgba(16,24,30,.97);border:2px solid #d8a428;
+ border-radius:20px;padding:24px 22px;text-align:center;color:#eef3ea;
+ box-shadow:0 24px 60px rgba(0,0,0,.65);animation:clPop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes clPop{from{transform:scale(.82) translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.clRing{width:92px;height:92px;margin:0 auto 12px;position:relative}
+.clRing:before{content:"";position:absolute;inset:0;border-radius:50%;
+ border:6px solid rgba(216,164,40,.22);border-top-color:#ffd23e;border-right-color:#d8a428;
+ animation:clSpin .8s linear infinite}
+@keyframes clSpin{to{transform:rotate(360deg)}}
+.clRing img{position:absolute;inset:16px;width:60px;height:60px;object-fit:contain;
+ animation:clBob .8s ease-in-out infinite alternate}
+@keyframes clBob{from{transform:translateY(3px) scale(.96)}to{transform:translateY(-4px) scale(1.04)}}
+.clTitle{font-size:19px;font-weight:900;letter-spacing:.3px}
+.clTitle span{color:#ffd23e}
+.clStep{font-size:13px;font-weight:700;color:#b9c8ba;min-height:20px;margin:6px 0 12px}
+.clBar{height:12px;border-radius:999px;background:#101a21;border:1.5px solid #44525c;overflow:hidden}
+.clFill{height:100%;width:0%;border-radius:999px;
+ background:linear-gradient(90deg,#d8a428,#ffd23e,#8cffa0);transition:width .22s ease}
+.clDone{font-size:34px;font-weight:900;color:#8cffa0;line-height:1.1;animation:clPop .3s ease}`;
+document.head.appendChild(loadCss);
+const cl=document.createElement("div");cl.id="createLoading";cl.className="hidden";
+cl.innerHTML=`<div class="clCard"><div class="clRing"><img id="clIcon" alt=""></div>
+<div class="clTitle" id="clTitle"></div><div class="clStep" id="clStep"></div>
+<div class="clBar"><div class="clFill" id="clFill"></div></div></div>`;
+document.body.appendChild(cl);
+function showCreateLoading(kind,name,done){
+  const steps=kind==="map"
+    ?["Dựng địa hình Blender...","Đặt vật thể + va chạm...","Nạp thác nước, tàu hỏa, cờ...","Lưu map của fen..."]
+    :["Lắp thân + tháp pháo...","Gắn nòng, xích, phụ kiện...","Sơn màu quốc gia...","Lưu tank của fen..."];
+  $id("clIcon").src=kind==="map"?"assets/icons/map.png":"assets/icons/tank.png";
+  $id("clTitle").innerHTML=(kind==="map"?"ĐANG TẠO MAP ":"ĐANG TẠO TANK ")+"<span>"+esc(name)+"</span>";
+  cl.classList.remove("hidden");
+  let i=0;
+  const stepFn=()=>{
+    if(i<steps.length){
+      $id("clStep").textContent=steps[i];
+      $id("clFill").style.width=Math.round((i+1)/steps.length*100)+"%";
+      i++;setTimeout(stepFn,240);
+    }else{
+      $id("clStep").innerHTML='<span class="clDone">✓</span><br>Xong rồi fen!';
+      try{AudioSys.init();AudioSys.click();}catch(e){}
+      setTimeout(()=>{cl.classList.add("hidden");if(done)done();},520);
+    }
+  };
+  $id("clFill").style.width="0%";stepFn();
+}
+window.__showCreateLoading=showCreateLoading;
 
 /* ---------- tank editor ---------- */
 const MODELS=[["fx-modern-medium","Thân hiện đại trung"],["fx-modern-heavy","Thân hiện đại nặng"],
@@ -23049,10 +23345,67 @@ function buildSliders(el,list){
 buildSliders($id("ceTankSliders"),TSLIDERS);
 buildSliders($id("ceStatSliders"),SSLIDERS);
 let curTankId=null;
+/* --- tạo/chỉnh xe riêng theo quốc gia --- */
+const NATION_CODES={};for(const t of TANKS)if(!t.custom&&t.nation!=="Tự tạo")NATION_CODES[t.nation]=t.code;
+const NATION_PAINT={"Việt Nam":["#4a5d3a","#d8a428"],"Đức":["#5a5a52","#8a7a5a"],"Liên Xô":["#4a5d3a","#7a3a2c"],
+ "Nga":["#4c5a44","#6a7a5a"],"Mỹ":["#5d6a4a","#a89878"],"Anh":["#4a5a4e","#8a8a72"],"Pháp":["#4e5e4a","#7a8a6a"],
+ "Ý":["#6a6a4a","#a89a6a"],"Nhật Bản":["#5a5e42","#8a6a4a"],"Trung Quốc":["#4e5c3e","#9c3a2e"],
+ "Thụy Điển":["#4a5a4c","#c8a838"],"Hàn Quốc":["#55604c","#7a8a9c"],"Israel":["#8a7a5c","#b3a06a"],
+ "Ba Lan":["#4c5a44","#9c4a3e"],"Tiệp Khắc":["#5a6048","#8a7a5a"],"Phần Lan":["#e8ecec","#5a6a72"],
+ "Thổ Nhĩ Kỳ":["#5c5a44","#9c3a2e"],"Ukraine":["#4c5c42","#3a6a9c"],"Ấn Độ":["#6a6248","#c87a3a"],
+ "Pakistan":["#4a5c42","#3a7a4c"],"Brazil":["#4e5e3e","#d8b83a"],"Úc":["#8a7a54","#b3a06a"],"Canada":["#4e5c46","#9c3a3a"]};
+function nationList(){return (typeof NATIONS!=="undefined"?NATIONS:Object.keys(NATION_CODES))
+  .filter(n=>NATION_CODES[n]);}
+function refreshCloneTanks(){
+  const nat=$id("ceTankNation").value;
+  const list=TANKS.filter(t=>!t.custom&&t.nation===nat);
+  $id("ceCloneTank").innerHTML=list.map(t=>'<option value="'+t.id+'">'+esc(t.name)+" · "+esc(t.clsName)+"</option>").join("");
+  try{$id("ceTankFlag").src=flagDataURL(NATION_CODES[nat]||"VN");}catch(e){}
+  return list;
+}
+$id("ceTankNation").innerHTML=nationList().map(n=>'<option value="'+esc(n)+'">'+esc(n)+"</option>").join("");
+$id("ceTankNation").value="Việt Nam";
+$id("ceTankNation").addEventListener("change",refreshCloneTanks);
+refreshCloneTanks();
+function cloneOriginalTank(id){
+  const d=TANKS.find(t=>t.id===id&&!t.custom);if(!d)return null;
+  curTankId=null; /* lưu tạo xe riêng mới, không đè xe gốc */
+  $id("ceTankNation").value=d.nation;refreshCloneTanks();$id("ceCloneTank").value=d.id;
+  $id("ceTankName").value=(d.name+" (bản sửa)").slice(0,28);
+  $id("ceTankCls").value=["light","medium","heavy","td","spg"].includes(d.baseKey)?d.baseKey:"medium";
+  const modelIds=MODELS.map(m=>m[0]);
+  $id("ceTankModel").value=modelIds.includes(d.model)?d.model:
+    (d.baseKey==="heavy"?"fx-modern-heavy":d.baseKey==="light"?"fx-ww2-light":
+     d.baseKey==="td"?"fx-td-turret":d.baseKey==="spg"?"fx-spg-closed":"fx-modern-medium");
+  $id("ceCol").value=hex(d.col||0x4a5d3a);$id("ceCol2").value=hex(d.col2||0xd8a428);
+  const set=(k,val)=>{const i=$id("ceS-"+k);if(i){i.value=val;i.dispatchEvent(new Event("input"));}};
+  set("w",(d.w||1)*100);set("h",(d.h||1)*100);set("l",(d.l||1)*100);
+  set("tw",(d.tw||1)*100);set("th",(d.th||1)*100);set("tl",(d.tl||1)*100);
+  set("bar",(d.barrel||1)*100);set("cal",(d.caliber||1)*100);
+  set("hp",d.hp);set("dmg",d.dmg);set("rl",(d.reload||5.5)*10);set("sp",(d.speed||14.5)*10);
+  set("armor",d.armor||190);set("pen",d.pen||320);set("view",(d.view||189)/1.22);
+  set("tur",(d.turret||1.05)*100);set("hpRegen",0);
+  set("resBullet",0);set("resExpl",0);set("resFire",0);set("resEmp",0);
+  $id("ceParts").querySelectorAll("input").forEach(x=>x.checked=false);
+  $id("ceTankPreviewNote").textContent="Đã clone "+d.name+" ("+d.nation+") vào editor — chỉnh rồi LƯU TANK thành xe riêng của fen.";
+  previewTank();
+  return d;
+}
+$id("ceCloneTankBtn").addEventListener("click",()=>cloneOriginalTank($id("ceCloneTank").value));
+$id("ceNewTank").addEventListener("click",()=>{
+  curTankId=null;
+  const nat=$id("ceTankNation").value,paint=NATION_PAINT[nat]||["#4a5d3a","#d8a428"];
+  $id("ceTankName").value="Xe "+nat+" của tôi";
+  $id("ceCol").value=paint[0];$id("ceCol2").value=paint[1];
+  $id("ceTankPreviewNote").textContent="Xe mới trống "+nat+" — chỉnh rồi LƯU TANK.";
+  previewTank();
+});
+window.__cloneOriginalTank=cloneOriginalTank;
 function readTank(){
   const v=k=>+$id("ceS-"+k).value;
   return {id:curTankId||uid("custom-tank"),
     name:$id("ceTankName").value.trim()||"Tank của tôi",
+    nation:$id("ceTankNation").value,code:NATION_CODES[$id("ceTankNation").value]||"VN",
     cls:$id("ceTankCls").value,model:$id("ceTankModel").value,
     col:$id("ceCol").value,col2:$id("ceCol2").value,
     w:v("w")/100,h:v("h")/100,l:v("l")/100,tw:v("tw")/100,th:v("th")/100,tl:v("tl")/100,
@@ -23064,6 +23417,7 @@ function readTank(){
 }
 function writeTank(t){
   curTankId=t.id;$id("ceTankName").value=t.name;$id("ceTankCls").value=t.cls;
+  if(t.nation&&NATION_CODES[t.nation]){$id("ceTankNation").value=t.nation;refreshCloneTanks();}
   $id("ceTankModel").value=t.model;$id("ceCol").value=t.col;$id("ceCol2").value=t.col2;
   const set=(k,val)=>{const i=$id("ceS-"+k);if(i){i.value=val;i.dispatchEvent(new Event("input"));}};
   set("w",t.w*100);set("h",t.h*100);set("l",t.l*100);set("tw",t.tw*100);set("th",t.th*100);
@@ -23094,9 +23448,11 @@ function saveTank(){
   return t;
 }
 $id("ceSaveTank").addEventListener("click",()=>{const t=saveTank();
-  $id("ceTankPreviewNote").textContent="Đã lưu tank "+t.name;});
+  showCreateLoading("tank",t.name,()=>{
+    $id("ceTankPreviewNote").textContent="Đã lưu tank "+t.name;});});
 $id("cePlayTank").addEventListener("click",()=>{
-  const t=saveTank();G.selectedTankId=t.id;ed.classList.add("hidden");startBattle();
+  const t=saveTank();G.selectedTankId=t.id;ed.classList.add("hidden");
+  showCreateLoading("tank",t.name,()=>startBattle());
 });
 $id("ceLoadTank").addEventListener("click",()=>{
   const t=store.tanks.find(x=>x.id===$id("ceSavedTanks").value);if(!t)return;
@@ -23171,7 +23527,7 @@ else sampleMap();
 if(store.tanks.length)writeTank(store.tanks[store.tanks.length-1]);
 drawMap();
 window.__customEditor={open:openEditor,store:()=>store,curMap:()=>curMap,
-  setMap:m=>{curMap=m;drawMap();},readTank,saveMap,saveTank,sampleMap,groundHeightAt};
+  setMap:m=>{curMap=m;drawMap();},readTank,writeTank,saveMap,saveTank,sampleMap,groundHeightAt,cloneOriginalTank,refreshCloneTanks};
 })();
 
 animate();
@@ -23331,6 +23687,146 @@ menu.addEventListener("wheel",function(e){
   }
 },{passive:false});
 window.__menuDrag={menu:menu,refreshArrows:refreshArrows,maxScroll:maxScroll};
+})();
+</script>
+
+<style id="mapDragFix">
+/* Vuốt thanh chọn map trên điện thoại (27/12): kéo tay thủ công như thanh menu,
+   không dựa cuộn native (body touch-action:none khóa native trên máy thật) */
+#mapGrid{pointer-events:auto!important;touch-action:none!important;cursor:grab;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (max-width:760px){
+ #garage .sheet{max-height:46dvh!important;overflow:hidden}
+ #stepMap{display:flex;flex-direction:column;max-height:calc(46dvh - 20px)}
+ #stepMap.hidden{display:none!important}
+ #mapGrid{flex:1 1 auto;min-height:0;max-height:none!important;grid-auto-rows:max-content;align-content:start;overflow-y:auto!important}
+ #stepMap .actionRow{flex:none}
+}
+#mapGrid .mapcard{touch-action:none!important}
+#mapGrid .mapcard *{pointer-events:none!important}
+#mapGrid.dragging{cursor:grabbing}
+#mapGrid.dragging .mapcard{pointer-events:none!important}
+#stepMap{position:relative}
+.mapArrow{position:absolute;right:2px;width:40px;height:40px;z-index:9;
+  pointer-events:auto;touch-action:none;border:1px solid rgba(201,138,52,.65);
+  border-radius:12px;background:rgba(13,18,25,.94);color:#ffd23e;padding:0;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.mapArrow:before{content:"";width:11px;height:11px;border-top:3.5px solid currentColor;
+  border-right:3.5px solid currentColor}
+#mapArrowU{top:52px}#mapArrowU:before{transform:rotate(-45deg);margin-top:5px}
+#mapArrowD{bottom:46px}#mapArrowD:before{transform:rotate(135deg);margin-bottom:5px}
+.mapArrow.dim{opacity:.28}
+@media (min-width:761px){.mapArrow{display:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+var grid=document.getElementById("mapGrid");
+var step=document.getElementById("stepMap");
+if(!grid||!step)return;
+function mkArrow(id,label){
+  var b=document.createElement("button");
+  b.id=id;b.className="mapArrow";b.type="button";
+  b.setAttribute("aria-label",label);step.appendChild(b);return b;
+}
+var arrowU=mkArrow("mapArrowU","Cuộn danh sách map lên");
+var arrowD=mkArrow("mapArrowD","Cuộn danh sách map xuống");
+function maxScroll(){return Math.max(0,grid.scrollHeight-grid.clientHeight);}
+function refreshArrows(){
+  var mx=maxScroll();
+  arrowU.classList.toggle("dim",grid.scrollTop<=2);
+  arrowD.classList.toggle("dim",grid.scrollTop>=mx-2);
+}
+grid.addEventListener("scroll",refreshArrows,{passive:true});
+new MutationObserver(refreshArrows).observe(grid,{childList:true});
+function scrollByPage(dir){
+  var target=Math.max(0,Math.min(maxScroll(),grid.scrollTop+dir*Math.max(150,grid.clientHeight*0.8)));
+  grid.scrollTop=target;
+  setTimeout(refreshArrows,450);
+}
+[[arrowU,-1],[arrowD,1]].forEach(function(pair){
+  var btn=pair[0],dir=pair[1],hold=null;
+  btn.addEventListener("pointerdown",function(e){
+    e.preventDefault();e.stopPropagation();scrollByPage(dir);
+    hold=setInterval(function(){grid.scrollTop+=dir*14;refreshArrows();},50);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(t){
+    btn.addEventListener(t,function(){if(hold){clearInterval(hold);hold=null;}});
+  });
+  btn.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();});
+});
+var drag=null,suppressClickUntil=0,momentumRaf=null;
+function startDrag(y,id){
+  if(momentumRaf){cancelAnimationFrame(momentumRaf);momentumRaf=null;}
+  drag={id:id,startY:y,lastY:y,startScroll:grid.scrollTop,moved:false,vel:0,lastT:performance.now()};
+}
+function moveDrag(y){
+  if(!drag)return;
+  var dy=y-drag.startY;
+  if(Math.abs(dy)>7&&!drag.moved){drag.moved=true;grid.classList.add("dragging");}
+  if(!drag.moved)return;
+  var now=performance.now(),dt=Math.max(1,now-drag.lastT);
+  drag.vel=(drag.lastY-y)/dt*16;
+  drag.lastY=y;drag.lastT=now;
+  grid.scrollTop=drag.startScroll-dy;
+  refreshArrows();
+}
+function endDrag(){
+  if(!drag)return;
+  var wasMoved=drag.moved,vel=drag.vel;
+  drag=null;grid.classList.remove("dragging");
+  if(wasMoved)suppressClickUntil=Date.now()+350;
+  if(wasMoved&&Math.abs(vel)>1.2){
+    var v=Math.max(-42,Math.min(42,vel));
+    var tick=function(){
+      grid.scrollTop+=v;v*=0.94;
+      if(Math.abs(v)>0.4&&grid.scrollTop>0&&grid.scrollTop<maxScroll())
+        momentumRaf=requestAnimationFrame(tick);
+      else momentumRaf=null;
+      refreshArrows();
+    };
+    momentumRaf=requestAnimationFrame(tick);
+  }
+  refreshArrows();
+}
+grid.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  startDrag(e.clientY,e.pointerId);
+});
+grid.addEventListener("pointermove",function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.moved||Math.abs(e.clientY-drag.startY)>7){
+    e.preventDefault();
+    try{grid.setPointerCapture(e.pointerId);}catch(err){}
+  }
+  moveDrag(e.clientY);
+});
+["pointerup","pointercancel"].forEach(function(t){
+  grid.addEventListener(t,function(e){
+    if(drag&&e.pointerId===drag.id)endDrag();
+  });
+});
+if(!window.PointerEvent){
+  grid.addEventListener("touchstart",function(e){
+    startDrag(e.touches[0].clientY,"touch");
+  },{passive:true});
+  grid.addEventListener("touchmove",function(e){
+    if(drag&&Math.abs(e.touches[0].clientY-drag.startY)>7)e.preventDefault();
+    moveDrag(e.touches[0].clientY);
+  },{passive:false});
+  grid.addEventListener("touchend",endDrag);
+  grid.addEventListener("touchcancel",endDrag);
+}
+grid.addEventListener("click",function(e){
+  if(Date.now()<suppressClickUntil){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  }
+},true);
+grid.addEventListener("wheel",function(e){
+  if(maxScroll()>0){e.preventDefault();grid.scrollTop+=e.deltaY;refreshArrows();}
+},{passive:false});
+window.__mapDrag={grid:grid,refreshArrows:refreshArrows,maxScroll:maxScroll};
+refreshArrows();
 })();
 </script>
 </body>
