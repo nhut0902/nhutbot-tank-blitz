@@ -4131,6 +4131,7 @@ function buildPropTemplate(gltfScene,targetSize){
 }
 
 const decorTemplates={}; // decor Blender GLB, authored at game scale
+window.__antFrac={}; // A.N.T.Landscape + Cell Fracture GLB (raw, shards unmerged)
 let garageModel=null;
 function buildDecorTemplate(gltfScene){
   gltfScene.updateMatrixWorld(true);
@@ -9146,10 +9147,11 @@ function damageProp(c,amount,dir,hitPos){
   if(c.hp<=0){destroyProp(c,dir,hitPos);return;}
   const stage=1-c.hp/(c.maxHp||1); // 0 nguyên vẹn -> 1 sắp sập
   if(c.type==="house"&&c.obj){
+    if(c.fracShards&&window.fracDamage)window.fracDamage(c,stage); /* vết nứt Cell Fracture toác dần */
     // mái sụp dần, tường nghiêng, bụi gạch rơi mỗi phát trúng
-    c.obj.scale.y=(c.baseScaleY||1)*(1-stage*0.38);
-    c.obj.rotation.z=stage*0.055*(c.leanSign||(c.leanSign=Math.random()<0.5?-1:1));
-    c.obj.position.y=(c.baseY||0)-stage*0.55;
+    if(!c.fracShards)c.obj.scale.y=(c.baseScaleY||1)*(1-stage*0.38);
+    if(!c.fracShards){c.obj.rotation.z=stage*0.055*(c.leanSign||(c.leanSign=Math.random()<0.5?-1:1));
+    c.obj.position.y=(c.baseY||0)-stage*0.55;}
     c.h=(c.baseH||c.h)*(1-stage*0.38);
     spawnDebris(hitPos,0xa89880,16,dir,8);
     spawnDebris(hitPos,0x8a6a4e,8,dir,6);
@@ -9206,7 +9208,8 @@ function destroyProp(c,dir,hitPos){
     /* NHÀ SẬP HẲN: mái + tường đổ thành đống gạch vụn, bụi mù cả góc phố,
        đống đổ nát thấp nên đạn/ tầm nhìn qua được và xe lái qua được */
     c.dead=true;c.ruined=true;c.h=1.1;
-    if(c.obj){
+    if(c.fracShards&&window.fracDestroy)window.fracDestroy(c,dir,hitPos); /* mảnh Cell Fracture văng sập thật */
+    else if(c.obj){
       c.obj.scale.y=(c.baseScaleY||1)*0.3;
       c.obj.rotation.z=0.09*(c.leanSign||1);
       c.obj.rotation.x=0.05*(Math.random()<0.5?-1:1);
@@ -9223,7 +9226,7 @@ function destroyProp(c,dir,hitPos){
     spawnCraterFX(hitPos,rand(3,4.2));
     AudioSys.boom(1.0,distP,"collapse");
     if(G.player&&distP<42)G.shake=Math.min(G.shake+0.3*(1-distP/42),0.6);
-    if(distP<90)announce("NHÀ ĐÃ SẬP THÀNH ĐỐNG ĐỔ NÁT!");
+    if(distP<90)announce(c.fracShards?"ĐÃ VỠ THÀNH MẢNH!":"NHÀ ĐÃ SẬP THÀNH ĐỐNG ĐỔ NÁT!");
   }else if(c.type==="barrel"){
     c.dead=true;
     if(c.obj)c.obj.visible=false;
@@ -17576,6 +17579,10 @@ async function boot(){
       "container","windmill","windmill-blades","crane","billboard","snowman","bush","grass",
       "church","ship","building","city-pro","soldier-body","soldier-leg-l","soldier-leg-r",
       "soldier-rifle","addon-props","hazara","rocket","bridge","bridge-broken","mine","depot"];
+    for(const key of ["ant-volcano","ant-hill","frac-house","frac-dam","frac-airfield"]){
+      if(window.__antFrac[key])continue;
+      jobs.push(async()=>{window.__antFrac[key]=await loadGLB("assets/"+key+".glb");});
+    }
     for(const key of DECOR_FILES){
       if(decorTemplates[key])continue;
       jobs.push(async()=>{
@@ -22426,10 +22433,10 @@ const MAP_ASSETS=[
  ["container","Container","#3e6e8e"],["lamp","Đèn đường","#d8c46a"],["haybale","Bó rơm","#d8b45e"],
  ["log","Khúc gỗ","#7a5a3a"],["bush","Bụi cây","#4d7d3a"],["depot","Kho tiếp tế","#6e7d5a"],
  ["crane","Cần cẩu","#c46a28"],["billboard","Biển quảng cáo","#5a7d9c"],
- ["waterfall","Thác nước","#3e9fd8"],["tunnel","Hầm chui","#6a5638"],
- ["train","Tàu hỏa chạy","#9c3a2e"],["housebreak","Nhà phá sập","#b08954"],
- ["flag","Cờ chiếm điểm","#d8a428"],["volcano","Núi lửa","#c84a28"],
- ["airfield","Sân bay phá được","#5a6e7a"],["dam","Đập nước vỡ","#3e7fb8"],
+ ["waterfall","Thác nước","#3e9fd8"],["tunnel","Hầm chui đồi ANT","#6a5638"],
+ ["train","Tàu hỏa chạy","#9c3a2e"],["housebreak","Nhà vỡ mảnh","#b08954"],
+ ["flag","Cờ chiếm điểm","#d8a428"],["volcano","Núi lửa ANT","#c84a28"],
+ ["airfield","Sân bay vỡ mảnh","#5a6e7a"],["dam","Đập vỡ mảnh","#3e7fb8"],
  ["burnforest","Rừng cháy","#e07a2e"],["crater","Hố bom","#4a3a2c"]];
 const assetName=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t])[1];
 const assetCol=t=>(MAP_ASSETS.find(a=>a[0]===t)||[t,t,"#888"])[2];
@@ -22487,6 +22494,71 @@ window.__customFx=[];
   };
   requestAnimationFrame(tick);
 })();
+/* --- Cell Fracture: mảnh vỡ thật, nứt dần rồi văng sập --- */
+function cloneAntFrac(key){
+  const src=window.__antFrac&&window.__antFrac[key];if(!src)return null;
+  const obj=src.clone(true);
+  obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material.envMapIntensity=0.45;
+      if(o.geometry&&o.geometry.attributes.color&&!o.material.vertexColors){
+        o.material.vertexColors=true;o.material.needsUpdate=true;}}}});
+  return obj;
+}
+function registerFrac(c,group,prefix){
+  const shards=[];
+  group.traverse(o=>{
+    if(o.name.indexOf(prefix+"_shard_")===0){
+      const bb=new THREE.Box3().setFromObject(o);
+      const wp=new THREE.Vector3();o.getWorldPosition(wp);
+      const lp=group.worldToLocal(wp.clone());
+      const size=bb.getSize(new THREE.Vector3());
+      shards.push({mesh:o,home:o.position.clone(),homeQ:o.quaternion.clone(),
+        center:lp,r:Math.max(0.35,size.length()/2),vel:null,ang:null,rest:0});
+    }});
+  c.fracShards=shards;c.fracGroup=group;c.fracStage=0;
+  return shards.length;
+}
+window.fracDamage=function(c,stage){
+  if(!c.fracShards)return;c.fracStage=stage;
+  for(const sh of c.fracShards){
+    const dir=sh.center.clone();dir.y*=0.25;
+    if(dir.lengthSq()<0.01)dir.set(0,0.2,0);dir.normalize();
+    sh.mesh.position.copy(sh.home).addScaledVector(dir,stage*0.42);
+    sh.mesh.rotation.z=stage*0.03*((sh.center.x>=0)?1:-1);
+  }
+};
+window.fracDestroy=function(c,dir,hitPos){
+  if(!c.fracShards||c.fracFlying)return false;c.fracFlying=true;
+  const group=c.fracGroup;
+  const localHit=group.worldToLocal(hitPos.clone());
+  for(const sh of c.fracShards){
+    const away=sh.center.clone().sub(localHit);away.y=Math.abs(away.y)*0.6+1.2;
+    const d=Math.max(2,away.length());away.normalize();
+    const power=4.5+Math.min(7,16/d)+Math.random()*2.5;
+    sh.vel=away.multiplyScalar(power);
+    sh.vel.x+=dir.x*3;sh.vel.z+=dir.z*3;sh.vel.y+=2+Math.random()*2.5;
+    sh.ang=new THREE.Vector3((Math.random()-0.5)*7,(Math.random()-0.5)*7,(Math.random()-0.5)*7);
+    sh.rest=0;
+  }
+  window.__customFx.push({obj:group,update:(t,dt)=>{
+    let moving=0;
+    for(const sh of c.fracShards){
+      if(!sh.vel||sh.rest>2)continue;moving++;
+      sh.vel.y-=21*dt;
+      sh.mesh.position.addScaledVector(sh.vel,dt);
+      sh.mesh.rotation.x+=sh.ang.x*dt;sh.mesh.rotation.y+=sh.ang.y*dt;sh.mesh.rotation.z+=sh.ang.z*dt;
+      const floorY=sh.r*0.42;
+      if(sh.mesh.position.y<floorY){
+        sh.mesh.position.y=floorY;
+        if(Math.abs(sh.vel.y)>2.2){sh.vel.y*=-0.32;sh.vel.x*=0.62;sh.vel.z*=0.62;sh.ang.multiplyScalar(0.55);}
+        else{sh.vel.y=0;sh.vel.x*=Math.pow(0.02,dt);sh.vel.z*=Math.pow(0.02,dt);
+          sh.ang.multiplyScalar(Math.pow(0.01,dt));sh.rest+=dt;}
+      }
+    }
+    if(!moving)c.fracSettled=true;
+  }});
+  return true;
+};
 function buildSpecialItem(it,x,z,rot,sc){
   const T=it.t;
   if(!["waterfall","tunnel","train","housebreak","flag","volcano","airfield","dam","burnforest","crater"].includes(T))return false;
@@ -22540,9 +22612,11 @@ function buildSpecialItem(it,x,z,rot,sc){
       foam.forEach((f,i)=>{const s=1+0.25*Math.sin(t*5+i*1.7);f.scale.set(s,1,s);});});
   }
   else if(T==="tunnel"){
-    const hillGeo=new THREE.SphereGeometry(13,20,14);const hill=new THREE.Mesh(hillGeo,M(0x5d7a44));
-    hill.scale.set(1.25,0.62,0.85);hill.position.y=0.4;hill.castShadow=true;hill.receiveShadow=true;
-    g.add(hill);mapDisposables.push(hillGeo,hill.material);
+    const antHill=cloneAntFrac("ant-hill");
+    if(antHill){antHill.position.y=-0.15;g.add(antHill);}
+    else{const hillGeo=new THREE.SphereGeometry(13,20,14);const hill=new THREE.Mesh(hillGeo,M(0x5d7a44));
+      hill.scale.set(1.25,0.62,0.85);hill.position.y=0.4;hill.castShadow=true;hill.receiveShadow=true;
+      g.add(hill);mapDisposables.push(hillGeo,hill.material);}
     box(g,7.5,6.4,1.2,0x8a8074,0,3.2,8.6);box(g,7.5,6.4,1.2,0x8a8074,0,3.2,-8.6);
     box(g,5.6,5.2,17.5,0x141210,0,2.6,0); /* lòng hầm tối, xe lái xuyên qua */
     const archGeo=new THREE.TorusGeometry(3.1,0.42,10,20,Math.PI);
@@ -22573,23 +22647,33 @@ function buildSpecialItem(it,x,z,rot,sc){
   }
   else if(T==="housebreak"||T==="airfield"){
     if(T==="housebreak"){
-      box(g,11,6.5,9,0xc9b896,0,3.25,0);
-      const roof=cone(g,8.4,4.2,0x9c4a34,0,8.6,0);roof.rotation.y=Math.PI/4;roof.scale.z=0.82;
-      box(g,2,3.4,0.3,0x5a4630,0,1.7,4.6);
-      for(const wx of[-3.4,3.4]){box(g,1.8,1.8,0.25,0x2e4a5e,wx,4.2,4.6);box(g,1.8,1.8,0.25,0x2e4a5e,wx,4.2,-4.6);}
-      col(0,0,5.5,4.5,10.5,"house",3,g); /* bắn 3 phát sập thành đống đổ nát */
+      const fracHouse=cloneAntFrac("frac-house");
+      if(fracHouse){g.add(fracHouse);
+        const c=col(0,0,5.5,4.5,10.5,"house",3,g); /* bắn 3 phát: vỡ thành mảnh thật */
+        g.updateMatrixWorld(true);registerFrac(c,g,"house");
+      }else{
+        box(g,11,6.5,9,0xc9b896,0,3.25,0);
+        const roof=cone(g,8.4,4.2,0x9c4a34,0,8.6,0);roof.rotation.y=Math.PI/4;roof.scale.z=0.82;
+        col(0,0,5.5,4.5,10.5,"house",3,g);
+      }
     }else{
       box(g,52,0.3,11,0x3c4248,0,0.15,0);
       for(let i=-5;i<=5;i++)box(g,3,0.36,0.7,0xf2f2ea,i*4.6,0.2,0);
       box(g,52,0.36,0.5,0xd8a428,0,0.2,5.2);box(g,52,0.36,0.5,0xd8a428,0,0.2,-5.2);
-      const tower=new THREE.Group();tower.position.set(-14,0,-11);g.add(tower);
-      box(tower,5,11,5,0xb8b0a0,0,5.5,0);box(tower,6.4,2.6,6.4,0x2e5a72,0,12.2,0);
-      const hangar=new THREE.Group();hangar.position.set(13,0,-11);g.add(hangar);
-      box(hangar,15,6,10,0x6e7d6a,0,3,0);
-      const hroof=cyl(hangar,5.2,5.2,15,0x8a9a84,0,6,0,18);hroof.rotation.z=Math.PI/2;
-      box(hangar,11,5,0.4,0x2c3438,0,2.5,5.1);
-      col(-14,-11,3.2,3.2,13.5,"house",4,tower);
-      col(13,-11,7.5,5,11,"house",5,hangar);
+      const fracAir=cloneAntFrac("frac-airfield");
+      if(fracAir){g.add(fracAir);g.updateMatrixWorld(true);
+        const ct=col(-14,-11,3.2,3.2,13.5,"house",4,g);registerFrac(ct,g,"tower");
+        const ch=col(13,-11,7.5,5,11,"house",5,g);registerFrac(ch,g,"hangar");
+      }else{
+        const tower=new THREE.Group();tower.position.set(-14,0,-11);g.add(tower);
+        box(tower,5,11,5,0xb8b0a0,0,5.5,0);box(tower,6.4,2.6,6.4,0x2e5a72,0,12.2,0);
+        const hangar=new THREE.Group();hangar.position.set(13,0,-11);g.add(hangar);
+        box(hangar,15,6,10,0x6e7d6a,0,3,0);
+        const hroof=cyl(hangar,5.2,5.2,15,0x8a9a84,0,6,0,18);hroof.rotation.z=Math.PI/2;
+        box(hangar,11,5,0.4,0x2c3438,0,2.5,5.1);
+        col(-14,-11,3.2,3.2,13.5,"house",4,tower);
+        col(13,-11,7.5,5,11,"house",5,hangar);
+      }
     }
   }
   else if(T==="flag"){
@@ -22617,10 +22701,12 @@ function buildSpecialItem(it,x,z,rot,sc){
     });
   }
   else if(T==="volcano"){
-    cone(g,17,19,0x5d5248,0,9.5,0);cone(g,11,13,0x6e6154,-6,6.5,4);
+    const antVol=cloneAntFrac("ant-volcano");
+    if(antVol){antVol.position.y=-0.2;g.add(antVol);}
+    else{cone(g,17,19,0x5d5248,0,9.5,0);cone(g,11,13,0x6e6154,-6,6.5,4);}
     const lavaMat=M(0xff5a1e,0.4,1.2);
     disc(g,4.6,0xff5a1e,0,19.05,0,lavaMat);
-    const flow=box(g,3.2,15,0.5,0xff6a26,0,10,10.6,0,lavaMat);flow.rotation.x=0.72;
+    const flow=box(g,3.2,13,0.5,0xff6a26,0,8.2,10.2,0,lavaMat);flow.rotation.x=0.72;
     disc(g,7,0xff7a2e,0,0.22,15,lavaMat);
     const smoke=[];
     for(let i=0;i<10;i++){const sm=cyl(g,rnd(1.4,2.6),rnd(2.2,3.6),rnd(2.4,4),0x4a4a4a,rnd(-2,2),20+i*2.6,rnd(-2,2),10,
@@ -22641,15 +22727,18 @@ function buildSpecialItem(it,x,z,rot,sc){
     });
   }
   else if(T==="dam"){
-    box(g,34,13,5,0x9aa4a8,0,6.5,0);
-    for(let i=-3;i<=3;i++)box(g,1.6,13.6,6.4,0x7d888e,i*4.6,6.8,0);
-    box(g,34,1.2,7,0x6e7a80,0,13.4,0);
+    const fracDam=cloneAntFrac("frac-dam");
+    if(fracDam)g.add(fracDam);
+    else{box(g,34,13,5,0x9aa4a8,0,6.5,0);
+      for(let i=-3;i<=3;i++)box(g,1.6,13.6,6.4,0x7d888e,i*4.6,6.8,0);
+      box(g,34,1.2,7,0x6e7a80,0,13.4,0);}
     const lake=box(g,34,0.5,20,0x2e9fd8,0,10.6,-13,0,waterMat);
     const flood=disc(g,6,0x2e9fd8,0,0.3,12,waterMat);flood.visible=false;
     const falls=[];
     for(let i=0;i<4;i++){const f=box(g,2.2,11,0.4,0xbfe8ff,-8+i*5.4,6,3.1,0,waterMat);
       f.rotation.x=0.24;f.visible=false;falls.push(f);}
-    const c=col(0,0,17,3.2,14,"house",5,g); /* bắn sập đập -> vỡ */
+    const c=col(0,0,17,3.2,14,"house",5,g); /* bắn sập đập -> vỡ mảnh + lũ */
+    if(fracDam){g.updateMatrixWorld(true);registerFrac(c,g,"dam");}
     let broken=false;
     fx((t,dt)=>{
       if(!broken&&c.dead){broken=true;flood.visible=true;falls.forEach(f=>f.visible=true);
