@@ -13455,6 +13455,7 @@ const ammoMats={
 };
 /* Trang bị đạn: mỗi xe chọn đúng 3 loại + chia số lượng trong khoang đạn */
 function ammoCapacity(d){
+  if(d.aa)return 300; // phòng không: mỗi loại đạn 100 viên (Tunguska/Shilka/Gepard)
   if(d.missileOnly)return 25; // ATGM Heavy: HE 10 + AP 10 + HESH 5
   if(d.sp==="overheat")return 900; // bắn liên tục: khoang đạn nhiệt chứa gần như vô hạn
   if(d.sp==="derp"||d.sp==="sturm")return 24; // đạn 183/380 mm khổng lồ, khoang chứa ít
@@ -13472,6 +13473,7 @@ function defaultAmmoLoadout(d){
   else if(d.clsType==="heavy"||d.clsType==="td")types=["AP","HEAT","HE"];
   else types=["AP","APCR","HE"];
   const cap=ammoCapacity(d);
+  if(d.aa)return {types:types.slice(),qty:{[types[0]]:100,[types[1]]:100,[types[2]]:100}};
   if(d.missileOnly)return {types:types.slice(),qty:{HE:10,AP:10,HESH:5}};
   if(d.sp==="satan")return {types:types.slice(),qty:{AP:3,HE:2,HESH:1}};
   if(d.sp==="sturm")return {types:types.slice(),qty:{HE:16,HEAT:5,AP:3}};
