@@ -2125,6 +2125,102 @@ html.tier-weak #storyBar,html.tv-mode #storyBar{display:none}
 body.airmode #btnAutoAim{display:none!important}
 #btnFire{box-shadow:0 0 0 3px rgba(255,210,62,.35),0 10px 26px rgba(0,0,0,.5)}
 </style>
+
+<style id="serverGateStyle">
+#serverGate{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  padding:18px;overflow:hidden;color:#f3ead2;font-family:Oswald,system-ui,sans-serif}
+#serverGate.hidden{display:none!important}
+.sgBackdrop{position:absolute;inset:-6%;background:
+  radial-gradient(ellipse at 50% 18%,rgba(216,164,40,.34),transparent 42%),
+  radial-gradient(ellipse at 18% 88%,rgba(122,58,44,.5),transparent 48%),
+  linear-gradient(160deg,#141a12 0%,#1d2418 42%,#0c100d 100%);
+  animation:sgBg 9s ease-in-out infinite alternate}
+.sgBackdrop:after{content:"";position:absolute;inset:0;opacity:.34;
+  background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,210,62,.09) 46px 48px),
+  repeating-linear-gradient(0deg,transparent 0 72px,rgba(255,255,255,.045) 72px 73px);
+  animation:sgGrid 7s linear infinite}
+@keyframes sgBg{from{transform:scale(1) rotate(0)}to{transform:scale(1.08) rotate(.6deg)}}
+@keyframes sgGrid{from{background-position:0 0,0 0}to{background-position:180px 0,0 144px}}
+.sgShell{position:relative;width:min(980px,96vw);text-align:center;padding:clamp(18px,4vw,42px);
+  border:1px solid rgba(216,164,40,.5);border-radius:26px;
+  background:linear-gradient(165deg,rgba(24,30,20,.88),rgba(10,13,10,.92));
+  box-shadow:0 34px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);animation:sgShellIn .8s cubic-bezier(.2,1.35,.3,1) both}
+@keyframes sgShellIn{from{opacity:0;transform:translateY(34px) scale(.94);border-radius:46% 54% 52% 48%/38% 42% 58% 62%}
+  to{opacity:1;transform:none;border-radius:26px}}
+.sgLogo{width:min(430px,78vw);max-height:128px;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.65))}
+.sgKicker{letter-spacing:.34em;font-size:12px;color:#d8a428;margin-top:2px}
+#sgTitle{font-size:clamp(34px,7vw,68px);line-height:1;margin:8px 0 6px;letter-spacing:.04em;
+  text-shadow:0 4px 0 #4a3410,0 14px 34px rgba(0,0,0,.7)}
+.sgSub{margin:0 auto 22px;max-width:640px;color:#d8d2bd;font-family:system-ui,sans-serif;font-size:15px}
+.sgCards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sgCard{position:relative;overflow:hidden;border:1px solid rgba(216,164,40,.55);border-radius:20px;
+  padding:24px 14px 20px;color:#f3ead2;cursor:pointer;text-align:center;
+  background:linear-gradient(165deg,rgba(74,93,58,.92),rgba(28,36,24,.96));
+  box-shadow:0 18px 42px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);
+  transition:transform .28s cubic-bezier(.2,1.4,.3,1),border-color .2s,box-shadow .2s;
+  animation:sgCardIn .7s cubic-bezier(.2,1.35,.3,1) both}
+.sgCard:nth-child(2){animation-delay:.09s}.sgCard:nth-child(3){animation-delay:.18s}
+@keyframes sgCardIn{from{opacity:0;transform:translateY(42px) scale(.82);border-radius:50%}
+  to{opacity:1;transform:none;border-radius:20px}}
+.sgCard:hover,.sgCard:focus-visible{transform:translateY(-7px) scale(1.025);border-color:#ffd23e;
+  box-shadow:0 26px 54px rgba(0,0,0,.62),0 0 0 2px rgba(255,210,62,.22)}
+.sgCard img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.sgCard b{display:block;font-size:clamp(19px,3.4vw,29px);letter-spacing:.03em;margin-top:8px}
+.sgCard span{display:block;color:#d8d2bd;font-family:system-ui,sans-serif;margin:4px 0 12px}
+.sgCard small{display:inline-block;padding:5px 11px;border-radius:999px;background:rgba(216,164,40,.18);
+  border:1px solid rgba(216,164,40,.55);color:#ffd23e;letter-spacing:.14em;font-size:11px}
+.sgCard.speed{background:linear-gradient(165deg,rgba(122,58,44,.94),rgba(42,24,20,.97))}
+.sgCode,.sgName{max-width:560px;margin:20px auto 0;text-align:left;animation:sgCardIn .55s cubic-bezier(.2,1.35,.3,1) both}
+.sgCode label,.sgName label{display:block;letter-spacing:.22em;color:#d8a428;font-size:12px;margin-bottom:8px}
+.sgCodeRow{display:flex;gap:10px}
+.sgCode input,.sgName input{flex:1;min-width:0;width:100%;box-sizing:border-box;padding:15px 16px;border-radius:14px;
+  border:1px solid rgba(216,164,40,.65);background:rgba(0,0,0,.42);color:#fff;font-size:18px;outline:none}
+.sgCode input:focus,.sgName input:focus{border-color:#ffd23e;box-shadow:0 0 0 3px rgba(255,210,62,.22)}
+.sgCode button,.sgName button{border:0;border-radius:14px;padding:15px 20px;cursor:pointer;
+  background:linear-gradient(180deg,#ffd23e,#d8a428);color:#241a05;font-family:Oswald,system-ui,sans-serif;
+  font-size:17px;letter-spacing:.06em;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.sgName button{width:100%;margin-top:12px}
+.sgMsg{min-height:22px;margin-top:9px;color:#ffb0a0;font-family:system-ui,sans-serif;font-size:14px;text-align:center}
+#sgNameMsg{color:#cfc8ae}
+.sgFoot{margin-top:20px;color:#aaa58f;font-family:system-ui,sans-serif;font-size:12px}
+.sgMorph{position:absolute;left:50%;top:50%;width:120px;height:120px;pointer-events:none;opacity:0;
+  transform:translate(-50%,-50%) scale(.2);border-radius:42% 58% 63% 37%/45% 42% 58% 55%;
+  background:radial-gradient(circle at 35% 30%,#fff2b0,#ffd23e 34%,#d8a428 58%,rgba(122,58,44,.15) 78%);
+  filter:blur(1px) drop-shadow(0 0 54px rgba(255,210,62,.85));z-index:2}
+#serverGate.morphing .sgMorph{animation:sgMorphGo 1.15s cubic-bezier(.65,0,.2,1) both}
+#serverGate.morphing .sgShell{animation:sgShellMorph 1.15s cubic-bezier(.65,0,.2,1) both}
+@keyframes sgMorphGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(0);border-radius:42% 58% 63% 37%/45% 42% 58% 55%}
+  38%{opacity:1;transform:translate(-50%,-50%) scale(4.6) rotate(72deg);border-radius:63% 37% 42% 58%/38% 63% 37% 62%}
+  72%{opacity:1;transform:translate(-50%,-50%) scale(11) rotate(138deg);border-radius:50%}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(17) rotate(190deg);border-radius:38% 62% 55% 45%/58% 42% 63% 37%}}
+@keyframes sgShellMorph{0%{transform:scale(1);border-radius:26px;filter:blur(0)}
+  42%{transform:scale(.9,1.06);border-radius:46% 54% 52% 48%/38% 42% 58% 62%;filter:blur(2px)}
+  72%{transform:scale(1.04,.96);border-radius:58% 42% 38% 62%/52% 48% 42% 58%;filter:blur(1px)}
+  100%{transform:scale(1);border-radius:26px;filter:blur(0)}}
+.sgShake{animation:sgShake .42s ease both!important}
+@keyframes sgShake{0%,100%{transform:translateX(0)}22%{transform:translateX(-11px)}46%{transform:translateX(10px)}
+  70%{transform:translateX(-6px)}88%{transform:translateX(4px)}}
+.serverSetGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.serverSetCard{border:1px solid rgba(216,164,40,.5);border-radius:16px;padding:16px 10px;cursor:pointer;
+  background:linear-gradient(165deg,rgba(74,93,58,.9),rgba(28,36,24,.95));color:#f3ead2;font-family:Oswald,system-ui,sans-serif}
+.serverSetCard.on{border-color:#ffd23e;box-shadow:0 0 0 2px rgba(255,210,62,.25)}
+.serverSetCard img{width:40px;height:40px;object-fit:contain}
+.serverSetCard b{display:block;font-size:19px;margin-top:5px}
+.serverSetCard span,.serverSetCard small{display:block;color:#d8d2bd;font-family:system-ui,sans-serif;margin-top:3px}
+.serverSetCard small{color:#ffd23e;letter-spacing:.1em;font-size:11px}
+.serverField{display:block;margin-top:12px;color:#d8a428;letter-spacing:.14em;font-size:12px}
+.serverField input{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:13px 14px;border-radius:12px;
+  border:1px solid rgba(216,164,40,.6);background:rgba(0,0,0,.38);color:#fff;font-size:17px}
+.ceAmmoRow{display:grid;grid-template-columns:1fr 110px 44px;gap:10px;align-items:center;margin:8px 0}
+.ceAmmoRow label{display:flex;align-items:center;gap:8px}
+.ceAmmoRow img{width:34px;height:34px;object-fit:contain}
+.ceAmmoRow input[type=number]{text-align:right}
+@media (max-width:680px){.sgCards,.serverSetGrid{grid-template-columns:1fr}.sgCard{padding:16px 12px}
+  .sgCard img{width:42px;height:42px}.sgShell{max-height:94dvh;overflow:auto}.sgCodeRow{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.sgBackdrop,.sgCard,.sgShell{animation-duration:.01s!important}
+  #serverGate.morphing .sgMorph,#serverGate.morphing .sgShell{animation-duration:.35s!important}}
+</style>
 </head>
 <body>
 <div id="gl"></div>
@@ -2151,6 +2247,47 @@ body.airmode #btnAutoAim{display:none!important}
   <div id="loadbar"><div id="loadfill"></div></div>
   <div id="loadtxt">0%</div>
   <button id="loadRetry" class="hidden" type="button"><img class="btnIcon" src="assets/icons/repair-kit.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">TẢI LẠI MODEL</span></button>
+</div>
+
+
+<div id="serverGate" class="hidden" role="dialog" aria-label="Chọn server SteelStorm">
+  <div class="sgBackdrop"></div>
+  <div class="sgMorph" id="sgMorph"></div>
+  <div class="sgShell">
+    <img class="sgLogo" src="assets/logo.png" alt="SteelStorm Tank Blitz" draggable="false">
+    <div class="sgKicker">CHIẾN TRANH THẾ GIỚI · STEELSTORM</div>
+    <h1 id="sgTitle">CHỌN SERVER</h1>
+    <p class="sgSub" id="sgSub">Chọn khu vực chiến đấu để vào gara. Lựa chọn được lưu trên máy này.</p>
+    <div class="sgCards" id="sgCards">
+      <button type="button" class="sgCard" data-sg-server="eu">
+        <img src="assets/icons/radar.png" alt="" draggable="false">
+        <b>SERVER EU</b><span>Châu Âu</span><small>SẴN SÀNG</small>
+      </button>
+      <button type="button" class="sgCard" data-sg-server="asia">
+        <img src="assets/icons/radar.png" alt="" draggable="false">
+        <b>SERVER CHÂU Á</b><span>Châu Á</span><small>SẴN SÀNG</small>
+      </button>
+      <button type="button" class="sgCard speed" data-sg-server="speedtest">
+        <img src="assets/icons/lock.png" alt="" draggable="false">
+        <b>SERVER SPEEDTEST</b><span>Kiểm tra tốc độ</span><small>YÊU CẦU NHẬP MÃ</small>
+      </button>
+    </div>
+    <div class="sgCode hidden" id="sgCodeBox">
+      <label for="sgCode">MÃ SPEEDTEST</label>
+      <div class="sgCodeRow">
+        <input id="sgCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã mở server">
+        <button type="button" id="sgCodeGo">MỞ SERVER</button>
+      </div>
+      <div class="sgMsg" id="sgCodeMsg"></div>
+    </div>
+    <form class="sgName hidden" id="sgNameBox">
+      <label for="sgName">TÊN CHỈ HUY</label>
+      <input id="sgName" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập tên của fen">
+      <button type="submit" id="sgNameGo">VÀO GARA</button>
+      <div class="sgMsg" id="sgNameMsg">Tên được lưu trên máy này, lần sau không hỏi lại. Đổi tên trong CÀI ĐẶT → SERVER.</div>
+    </form>
+    <div class="sgFoot">Server mô phỏng offline trên thiết bị · đổi server bất cứ lúc nào trong CÀI ĐẶT → SERVER</div>
+  </div>
 </div>
 
 <div id="garage" class="hidden">
@@ -2358,6 +2495,7 @@ body.airmode #btnAutoAim{display:none!important}
       <button class="setTab" data-set-tab="crew"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">KÍP LÁI</span></button>
       <button class="setTab" data-set-tab="missions"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">NHIỆM VỤ</span></button>
       <button class="setTab" data-set-tab="stats"><img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HỒ SƠ</span></button>
+      <button class="setTab" data-set-tab="server"><img class="btnIcon" src="assets/icons/radar.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">SERVER</span></button>
       <button class="setTab" data-set-tab="league"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">GIẢI ĐẤU</span></button>
     </div>
     <div id="settingsBody"></div>
@@ -12378,7 +12516,30 @@ function crewSay(ev,force){
    localStorage.setItem ghi xuống ngay — reload trang không mất nữa.
    Trình duyệt chặn lưu (ẩn danh/chặn cookie) thì game vẫn chơi bình
    thường trong phiên, chỉ là không giữ được qua lần mở sau. */
-const SAVE_KEY="nhutbot-tank-blitz-save-v1";
+const SAVE_KEY="nhutbot-tank-blitz-save-v1"; /* khóa nội bộ cũ: giữ nguyên để ví/custom không mất khi đổi tên repo/link */
+const SERVER_LS="steelstorm-server-v1",PLAYER_NAME_LS="steelstorm-player-name-v1";
+const STEELSTORM_SERVERS={
+  eu:{id:"eu",label:"SERVER EU",short:"EU",region:"Châu Âu"},
+  asia:{id:"asia",label:"SERVER CHÂU Á",short:"CHÂU Á",region:"Châu Á"},
+  speedtest:{id:"speedtest",label:"SERVER SPEEDTEST",short:"SPEEDTEST",region:"Kiểm tra tốc độ · cần mã"}};
+function steelstormServerState(){
+  try{const v=JSON.parse(localStorage.getItem(SERVER_LS)||"{}");
+    return {server:STEELSTORM_SERVERS[v.server]?v.server:null,
+      speedtestUnlocked:!!v.speedtestUnlocked};}catch(e){return {server:null,speedtestUnlocked:false};}
+}
+function steelstormPlayerName(){
+  try{return (localStorage.getItem(PLAYER_NAME_LS)||"").trim();}catch(e){return "";}
+}
+function steelstormApplyIdentity(){
+  const name=steelstormPlayerName(),st=steelstormServerState();
+  const pn=document.querySelector(".playerPlate .pName");
+  if(pn)pn.textContent=(name||"CHỈ HUY").toUpperCase();
+  const ps=document.getElementById("pSub");
+  if(ps)ps.textContent=st.server?STEELSTORM_SERVERS[st.server].label+" · SteelStorm":"SteelStorm Tank Blitz";
+  return {name,server:st.server};
+}
+window.__steelstormIdentity={servers:STEELSTORM_SERVERS,state:steelstormServerState,
+  name:steelstormPlayerName,apply:steelstormApplyIdentity};
 const SHOP_MAX={armor:5,dmg:5,speed:5,reload:5,nano:3,smoke:3};
 function cleanNum(v,max){
   const n=Math.floor(Number(v));
@@ -13517,6 +13678,7 @@ const ammoMats={
 };
 /* Trang bị đạn: mỗi xe chọn đúng 3 loại + chia số lượng trong khoang đạn */
 function ammoCapacity(d){
+  if(d.customAmmoLoadout&&d.customAmmoLoadout.capacity)return d.customAmmoLoadout.capacity;
   if(d.aa)return 300; // phòng không: mỗi loại đạn 100 viên (Tunguska/Shilka/Gepard)
   if(d.missileOnly)return 25; // ATGM Heavy: HE 10 + AP 10 + HESH 5
   if(d.sp==="overheat")return 900; // bắn liên tục: khoang đạn nhiệt chứa gần như vô hạn
@@ -13543,8 +13705,32 @@ function defaultAmmoLoadout(d){
   const q1=Math.round(cap*0.55),q2=Math.round(cap*0.3);
   return {types:types.slice(),qty:{[types[0]]:q1,[types[1]]:q2,[types[2]]:cap-q1-q2}};
 }
+function normalizeAmmoLoadout(raw,cap,fallback){
+  const valid=AMMO_TYPES.map(a=>a.id);let types=[],qty={};
+  if(raw&&Array.isArray(raw.types)){
+    for(const id of raw.types){
+      const q=Math.floor(+((raw.qty||{})[id])||0);
+      if(valid.includes(id)&&q>0&&!types.includes(id)){types.push(id);qty[id]=q;}
+    }
+  }
+  if(!types.length&&fallback)return normalizeAmmoLoadout(fallback,cap,null);
+  if(!types.length){types=["AP"];qty={AP:Math.min(cap,20)};}
+  let total=types.reduce((a,id)=>a+qty[id],0);
+  while(total>cap){
+    const id=types.slice().sort((a,b)=>qty[b]-qty[a])[0];
+    if(qty[id]<=1)break;qty[id]--;total--;
+  }
+  types=types.filter(id=>qty[id]>0);
+  return {types,qty,capacity:cap};
+}
 function ammoLoadout(d){
   if(!G.ammoLoadouts)G.ammoLoadouts={};
+  if(d.custom&&d.customAmmoLoadout){
+    const norm=normalizeAmmoLoadout(d.customAmmoLoadout,ammoCapacity(d),defaultAmmoLoadout(d));
+    const cur=G.ammoLoadouts[d.id];
+    if(!cur||JSON.stringify(cur)!==JSON.stringify(norm))G.ammoLoadouts[d.id]=norm;
+    return G.ammoLoadouts[d.id];
+  }
   if(!G.ammoLoadouts[d.id])G.ammoLoadouts[d.id]=defaultAmmoLoadout(d);
   return G.ammoLoadouts[d.id];
 }
@@ -14498,7 +14684,7 @@ function startBattle(){
         const isP=team===0&&i===0;
         const isSatan=defs[i].id==="satanvip";
         if(isSatan)satanN++;
-        const nm=isP?"Nhựt (Bạn)":
+        const nm=isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":
           isSatan&&team===1?"SATAN "+(satanN===1?"I":"II"):
           megaName(names,team===0?i-1:i);
         const jx=isP?0:rand(-3,3),jz=isP?0:rand(-2,2);
@@ -14535,7 +14721,7 @@ function startBattle(){
     if(allyDefs[0].rocket!==3)slotOf[0]=[0,SPAWN_Z-14];
     for(let i=0;i<teamSize;i++){
       const isP=i===0;
-      const t=createTank(0,allyDefs[i],isP?"Nhựt (Bạn)":allyNames[i-1],isP,
+      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[i-1],isP,
         slotOf[i][0],slotOf[i][1],0);
       if(!isP)initAI(t,i);else G.player=t;
     }
@@ -14552,7 +14738,7 @@ function startBattle(){
     const spawnX=[0,-22,22,-46,46,-70,70];
     for(let i=0;i<7;i++){
       const isP=i===0;
-      const t=createTank(0,allyDefs[i],isP?"Nhựt (Bạn)":allyNames[i-1],isP,spawnX[i],SPAWN_Z,0);
+      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[i-1],isP,spawnX[i],SPAWN_Z,0);
       if(!isP)initAI(t,i);
       else G.player=t;
     }
@@ -14742,7 +14928,7 @@ function renderTabPanel(){
     }else{
       const lo=ammoLoadout(d),cap=ammoCapacity(d);
       const total=lo.types.reduce((a,id)=>a+(lo.qty[id]||0),0);
-      h='<span class="tabItem">Chọn <b>3 loại</b> · khoang đạn <b>'+total+'/'+cap+' viên</b></span>';
+      h='<span class="tabItem">Chọn <b>'+(d.custom?'1–5 loại':'3 loại')+'</b> · khoang đạn <b>'+total+'/'+cap+' viên</b></span>';
       for(const a of AMMO_TYPES){
         const sel=lo.types.includes(a.id);
         const pen=Math.round(d.pen*a.penMult),dmg=Math.round(d.dmg*a.dmgMult);
@@ -14777,31 +14963,49 @@ function renderTabPanel(){
       const btn=e.target.closest("[data-ammo-act]");
       const lo=ammoLoadout(selectedTank()),cap=ammoCapacity(selectedTank());
       AudioSys.init();AudioSys.click();
+      const custom=!!selectedTank().custom;
       if(btn){
         const id=btn.dataset.ammoId,delta=btn.dataset.ammoAct==="inc"?2:-2;
         const others=lo.types.filter(x=>x!==id);
+        const totalNow=lo.types.reduce((a,x)=>a+(lo.qty[x]||0),0);
         if(delta>0){
-          const donor=others.sort((a,b)=>lo.qty[b]-lo.qty[a])[0];
-          if(donor&&lo.qty[donor]>6){lo.qty[donor]-=2;lo.qty[id]+=2;}
-        }else if(lo.qty[id]>4){
-          lo.qty[id]-=2;lo.qty[others[0]]+=2;
+          if(custom&&totalNow<cap)lo.qty[id]+=Math.min(2,cap-totalNow);
+          else{
+            const donor=others.sort((a,b)=>lo.qty[b]-lo.qty[a])[0];
+            if(donor&&lo.qty[donor]>6){lo.qty[donor]-=2;lo.qty[id]+=2;}
+          }
+        }else if(custom?lo.qty[id]>1:lo.qty[id]>4){
+          const dec=Math.min(2,lo.qty[id]-(custom?1:4));
+          lo.qty[id]-=dec;if(!custom&&others[0])lo.qty[others[0]]+=dec;
         }
       }else{
         const id=card.dataset.ammoCard;
         if(lo.types.includes(id)){
-          if(lo.types.length<=2){showToast("Phải mang ít nhất 2 loại, chọn loại khác thay thế nha");return;}
+          const minTypes=custom?1:2;
+          if(lo.types.length<=minTypes){showToast("Phải mang ít nhất "+minTypes+" loại đạn nha fen");return;}
           const freed=lo.qty[id]||0;
           lo.types=lo.types.filter(x=>x!==id);delete lo.qty[id];
-          lo.qty[lo.types[0]]+=freed;
+          if(!custom)lo.qty[lo.types[0]]+=freed;
         }else{
-          if(lo.types.length>=3){
-            showToast("Đã đủ 3 loại — chạm một loại đang chọn để bỏ ra trước");
+          const maxTypes=custom?5:3;
+          if(lo.types.length>=maxTypes){
+            showToast("Đã đủ "+maxTypes+" loại — chạm một loại đang chọn để bỏ ra trước");
             return;
           }
-          const donor=lo.types.slice().sort((a,b)=>lo.qty[b]-lo.qty[a])[0];
-          const take=Math.min(10,Math.max(4,lo.qty[donor]-8));
-          lo.qty[donor]-=take;lo.types.push(id);lo.qty[id]=take;
+          const totalNow=lo.types.reduce((a,x)=>a+(lo.qty[x]||0),0);
+          if(custom&&totalNow<cap){
+            lo.types.push(id);lo.qty[id]=Math.min(10,cap-totalNow);
+          }else{
+            const donor=lo.types.slice().sort((a,b)=>lo.qty[b]-lo.qty[a])[0];
+            const take=Math.min(10,Math.max(4,lo.qty[donor]-8));
+            lo.qty[donor]-=take;lo.types.push(id);lo.qty[id]=take;
+          }
         }
+      }
+      if(custom){
+        selectedTank().customAmmoLoadout=normalizeAmmoLoadout(lo,cap,null);
+        window.dispatchEvent(new CustomEvent("steelstorm-ammo-loadout",
+          {detail:{id:selectedTank().id,loadout:selectedTank().customAmmoLoadout}}));
       }
       renderTabPanel();updateSelSummary();
     });
@@ -16385,6 +16589,46 @@ function renderSettings(){
   document.querySelectorAll("[data-set-tab]").forEach(b=>
     b.classList.toggle("on",b.dataset.setTab===settingsTab));
   const body=$("settingsBody");
+  if(settingsTab==="server"){
+    const st=steelstormServerState(),cur=st.server||"asia";
+    body.innerHTML=
+      '<div class="setSectionTitle">SERVER &amp; TÊN CHỈ HUY</div>'+
+      '<div class="sDesc" style="margin:-4px 0 12px">Ba lựa chọn server được lưu trên máy này. Đây là server mô phỏng offline của SteelStorm (trận đấu chạy trên thiết bị, không phải máy chủ online nhiều người chơi). SPEEDTEST cần nhập mã để mở.</div>'+
+      '<div class="serverSetGrid">'+Object.values(STEELSTORM_SERVERS).map(sv=>
+        '<button type="button" class="serverSetCard'+(cur===sv.id?" on":"")+'" data-server-pick="'+sv.id+'">'+
+        '<img src="assets/icons/radar.png" alt="" draggable="false"><b>'+sv.label+'</b><span>'+sv.region+'</span>'+
+        '<small>'+(cur===sv.id?"ĐANG CHỌN":sv.id==="speedtest"&&!st.speedtestUnlocked?"CẦN NHẬP MÃ":"CHẠM ĐỂ CHỌN")+'</small></button>').join("")+'</div>'+
+      '<div id="serverSetCode" class="'+(st.speedtestUnlocked?"hidden":"")+'">'+
+        '<label class="serverField">Mã SPEEDTEST<input id="serverSetCodeInput" type="text" autocomplete="off" placeholder="Nhập mã mở SPEEDTEST"></label></div>'+
+      '<label class="serverField">Tên chỉ huy<input id="serverSetName" type="text" maxlength="24" value="'+
+        steelstormPlayerName().replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" placeholder="Nhập tên của fen"></label>'+
+      '<div class="segRow" style="margin-top:12px"><button class="segBtn on" id="serverSetSave">LƯU SERVER + TÊN</button></div>'+
+      '<div class="sDesc" id="serverSetMsg" style="margin-top:10px"></div>';
+    let pick=cur;
+    body.querySelectorAll("[data-server-pick]").forEach(b=>b.addEventListener("click",()=>{
+      pick=b.dataset.serverPick;
+      body.querySelectorAll("[data-server-pick]").forEach(x=>x.classList.toggle("on",x===b));
+      $("serverSetCode").classList.toggle("hidden",pick!=="speedtest"||st.speedtestUnlocked);
+      AudioSys.init();AudioSys.click();
+    }));
+    $("serverSetSave").addEventListener("click",()=>{
+      const name=$("serverSetName").value.trim().replace(/\s+/g," ");
+      const msg=$("serverSetMsg");
+      if(name.length<2){msg.textContent="Tên cần ít nhất 2 ký tự nha fen.";return;}
+      let unlocked=st.speedtestUnlocked;
+      if(pick==="speedtest"&&!unlocked){
+        if($("serverSetCodeInput").value.trim().toUpperCase()!=="STEELSTORM"){
+          msg.textContent="Mã SPEEDTEST chưa đúng, kiểm tra lại nha fen.";return;}
+        unlocked=true;
+      }
+      try{localStorage.setItem(SERVER_LS,JSON.stringify({server:pick,speedtestUnlocked:unlocked}));
+        localStorage.setItem(PLAYER_NAME_LS,name);}catch(e){}
+      steelstormApplyIdentity();AudioSys.init();AudioSys.click();
+      msg.textContent="Đã lưu "+STEELSTORM_SERVERS[pick].label+" · tên chỉ huy "+name+".";
+      showToast("Đã lưu server + tên chỉ huy");
+    });
+    return;
+  }
   if(settingsTab==="league"){
     if(typeof renderLeagueSettings==="function")renderLeagueSettings(body);
     return;
@@ -17770,6 +18014,7 @@ async function boot(){
       if(!templates[key])templates[key]=anyTank;
     if(!garageBuilt){buildGarage();buildGarageUI();garageBuilt=true;}
     showGarageTank(selectedTank());
+    steelstormApplyIdentity();
     $("loading").classList.add("hidden");
     $("garage").classList.remove("hidden");
     G.state="garage";
@@ -22629,6 +22874,11 @@ function customTankDef(t){
   d.custom=true;d.customParts=t.parts||[];d.hpRegen=t.hpRegen||0;
   d.turretModel=t.turretModel||null;d.gunModel=t.gunModel||null;
   d.calMm=calMm;d.barrels=twin?2:1;d.customAmmoDmg=t.ammoDmg||{};
+  const capByCls={light:54,medium:48,heavy:42,td:40,spg:36}[t.cls]||42;
+  const cap=calMm>=300?24:calMm>=200?30:capByCls;
+  d.customAmmoLoadout=(typeof normalizeAmmoLoadout==="function")
+    ?normalizeAmmoLoadout(t.ammoLoadout,cap,defaultAmmoLoadout(d))
+    :(t.ammoLoadout||defaultAmmoLoadout(d));
   d.resist={bullet:t.resBullet||0,expl:t.resExpl||0,fire:t.resFire||0,emp:t.resEmp||0};d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
   return d;
 }
@@ -23257,6 +23507,10 @@ ed.innerHTML=`
   <div class="ceCard"><h3>THÂN · THÁP · NÒNG · XÍCH</h3><div id="ceTankSliders"></div></div>
   <div class="ceCard"><h3>PHỤ KIỆN BLENDER</h3><div class="ceCheck" id="ceParts"></div></div>
   <div class="ceCard"><h3>THÔNG SỐ CHIẾN ĐẤU</h3><div id="ceStatSliders"></div></div>
+  <div class="ceCard"><h3>TRANG BỊ ĐẠN · CHỌN LOẠI + SỐ LƯỢNG MANG THEO</h3>
+   <p class="ceHint">Tích loại đạn muốn mang (1–5 loại) và gõ số viên từng loại. Tổng không vượt khoang đạn theo lớp xe/cỡ nòng; vào trận bắn là trừ đúng số viên, hết loại nào thì không đổi sang loại đó được nữa.</p>
+   <div id="ceAmmoLoadout"></div>
+   <p class="ceHint" id="ceAmmoTotal"></p></div>
   <div class="ceCard"><h3>ĐẠN TỰ CHẾ · SÁT THƯƠNG TỪNG LOẠI</h3>
    <p class="ceHint">Gõ sát thương riêng cho từng loại đạn, tối đa 55.000/phát. Để 0 là tự tính theo sát thương gốc × hệ số loại đạn như thường.</p>
    <div id="ceAmmoDmg"></div></div>
@@ -23587,6 +23841,66 @@ $id("ceAmmoDmg").innerHTML=AMMO_DMG_TYPES.map(a=>
   '<div class="ceSlider"><span>'+a[1]+'</span>'+
   '<input type="number" class="ceIn" id="ceAmmo-'+a[0]+'" min="0" max="55000" step="10" value="0" inputmode="numeric">'+
   '<output>/phát</output></div>').join("");
+const AMMO_ICONS={AP:"shell-ap",APCR:"shell-apcr",HEAT:"shell-heat",HE:"shell-he",HESH:"shell-hesh"};
+$id("ceAmmoLoadout").innerHTML=AMMO_DMG_TYPES.map(a=>
+  '<div class="ceAmmoRow"><label><input type="checkbox" id="ceCarry-'+a[0]+'"> '+
+  '<img src="assets/icons/'+AMMO_ICONS[a[0]]+'.png" alt="" draggable="false"> '+a[1]+'</label>'+
+  '<input type="number" class="ceIn" id="ceQty-'+a[0]+'" min="0" max="54" step="1" value="0" inputmode="numeric">'+
+  '<span>viên</span></div>').join("");
+function editorAmmoCapacity(){
+  const calEl=$id("ceS-calMm");const cal=+(calEl&&calEl.value)||100,cls=$id("ceTankCls").value;
+  if(cal>=300)return 24;if(cal>=200)return 30;
+  return {light:54,medium:48,heavy:42,td:40,spg:36}[cls]||42;
+}
+function readAmmoLoadout(){
+  const types=[],qty={};
+  for(const a of AMMO_DMG_TYPES){
+    if($id("ceCarry-"+a[0]).checked){
+      types.push(a[0]);qty[a[0]]=Math.max(0,Math.floor(+$id("ceQty-"+a[0]).value||0));
+    }
+  }
+  return {types,qty,capacity:editorAmmoCapacity()};
+}
+function validateAmmoLoadout(showMsg){
+  const lo=readAmmoLoadout(),cap=lo.capacity;
+  const total=lo.types.reduce((a,id)=>a+(lo.qty[id]||0),0);
+  let err="";
+  if(!lo.types.length)err="Chưa chọn loại đạn nào để mang theo.";
+  else if(lo.types.some(id=>(lo.qty[id]||0)<1))err="Loại đạn đã tích phải có ít nhất 1 viên.";
+  else if(total>cap)err="Tổng "+total+" viên vượt khoang đạn "+cap+" viên — giảm số lượng nha fen.";
+  const el=$id("ceAmmoTotal");
+  el.textContent="Khoang đạn: "+total+"/"+cap+" viên"+(err?" · "+err:" · hợp lệ, lưu tank là vào trận mang đúng số này.");
+  el.style.color=err?"#ff8a7a":"#9fd48a";
+  if(err&&showMsg){try{showToast(err);}catch(e){}}
+  return err?null:lo;
+}
+function writeAmmoLoadout(lo){
+  const cap=editorAmmoCapacity();
+  const norm=(typeof normalizeAmmoLoadout==="function")
+    ?normalizeAmmoLoadout(lo,cap,null):lo;
+  for(const a of AMMO_DMG_TYPES){
+    const on=norm.types.includes(a[0]);
+    $id("ceCarry-"+a[0]).checked=on;
+    $id("ceQty-"+a[0]).value=on?(norm.qty[a[0]]||0):0;
+    $id("ceQty-"+a[0]).disabled=!on;
+  }
+  validateAmmoLoadout(false);
+}
+for(const a of AMMO_DMG_TYPES){
+  $id("ceCarry-"+a[0]).addEventListener("change",e=>{
+    const q=$id("ceQty-"+a[0]);q.disabled=!e.target.checked;
+    if(e.target.checked&&(+q.value||0)<1)q.value=5;
+    if(!e.target.checked)q.value=0;
+    validateAmmoLoadout(false);
+  });
+  $id("ceQty-"+a[0]).addEventListener("input",()=>validateAmmoLoadout(false));
+}
+$id("ceTankCls").addEventListener("change",()=>validateAmmoLoadout(false));
+writeAmmoLoadout({types:["AP","APCR","HE"],qty:{AP:26,APCR:14,HE:8}});
+window.addEventListener("steelstorm-ammo-loadout",e=>{
+  const t=store.tanks.find(x=>x.id===e.detail.id);if(!t)return;
+  t.ammoLoadout=e.detail.loadout;saveStore();
+});
 const PARTS=[["era","Giáp ERA hông"],["drums","Thùng dầu sau"],["stowage","Giỏ đạn/thùng đồ"],
  ["sandbag","Bao cát chống đạn"],["spareTrack","Xích dự phòng"],["antenna","Ăng-ten/đèn tháp"],
  ["mg","Súng máy trên tháp"],["net","Lưới lá ngụy trang"],["lights","Đèn pha"],["barrelSide","Thùng dầu hai hông"]];
@@ -23614,6 +23928,7 @@ function buildSliders(el,list){
   }
 }
 buildSliders($id("ceTankSliders"),TSLIDERS);
+$id("ceS-calMm").addEventListener("input",()=>validateAmmoLoadout(false));
 buildSliders($id("ceStatSliders"),SSLIDERS);
 for(const k of ["dmg","calMm","hp","pen"]){
   const inp=$id("ceS-"+k),out=$id("ceO-"+k);if(!inp||!out)continue;
@@ -23669,6 +23984,7 @@ function cloneOriginalTank(id){
   $id("ceBarrels").value=d.twin?"2":"1";
   $id("ceTurretModel").value="";$id("ceGunModel").value="";
   for(const a of AMMO_DMG_TYPES)$id("ceAmmo-"+a[0]).value=0;
+  try{writeAmmoLoadout(defaultAmmoLoadout(d));}catch(e){}
   set("hp",d.hp);set("dmg",d.dmg);set("rl",(d.reload||5.5)*10);set("sp",(d.speed||14.5)*10);
   set("armor",d.armor||190);set("pen",d.pen||320);set("view",(d.view||189)/1.22);
   set("tur",(d.turret||1.05)*100);set("hpRegen",0);
@@ -23683,6 +23999,7 @@ $id("ceNewTank").addEventListener("click",()=>{
   curTankId=null;
   const nat=$id("ceTankNation").value,paint=NATION_PAINT[nat]||["#4a5d3a","#d8a428"];
   $id("ceTankName").value="Xe "+nat+" của tôi";
+  writeAmmoLoadout({types:["AP","APCR","HE"],qty:{AP:26,APCR:14,HE:8}});
   $id("ceCol").value=paint[0];$id("ceCol2").value=paint[1];
   $id("ceTankPreviewNote").textContent="Xe mới trống "+nat+" — chỉnh rồi LƯU TANK.";
   previewTank();
@@ -23699,6 +24016,7 @@ function readTank(){
     gunModel:$id("ceGunModel").value||null,
     ammoDmg:Object.fromEntries(AMMO_DMG_TYPES.map(a=>[a[0],
       Math.max(0,Math.min(55000,+$id("ceAmmo-"+a[0]).value||0))])),
+    ammoLoadout:readAmmoLoadout(),
     col:$id("ceCol").value,col2:$id("ceCol2").value,
     w:v("w")/100,h:v("h")/100,l:v("l")/100,tw:v("tw")/100,th:v("th")/100,tl:v("tl")/100,
     bar:v("bar")/100,calMm:v("calMm"),cal:Math.min(2.35,Math.max(0.3,0.55+v("calMm")/220)),
@@ -23720,6 +24038,7 @@ function writeTank(t){
   $id("ceGunModel").value=t.gunModel||"";
   for(const a of AMMO_DMG_TYPES)
     $id("ceAmmo-"+a[0]).value=(t.ammoDmg&&t.ammoDmg[a[0]])||0;
+  writeAmmoLoadout(t.ammoLoadout||{types:["AP","APCR","HE"],qty:{AP:26,APCR:14,HE:8}});
   set("hp",t.hp);set("dmg",t.dmg);set("rl",t.rl*10);set("sp",t.sp*10);
   set("armor",t.armor);set("pen",t.pen);set("view",t.view);set("tur",t.tur*100);set("hpRegen",t.hpRegen||0);
   set("resBullet",t.resBullet||0);set("resExpl",t.resExpl||0);
@@ -23727,7 +24046,10 @@ function writeTank(t){
   $id("ceParts").querySelectorAll("input").forEach(x=>x.checked=(t.parts||[]).includes(x.value));
 }
 function previewTank(){
+  if(!validateAmmoLoadout(true))return null;
   const t=readTank();curTankId=t.id;
+  if(typeof G!=="undefined"){if(!G.ammoLoadouts)G.ammoLoadouts={};
+    G.ammoLoadouts[t.id]=JSON.parse(JSON.stringify(t.ammoLoadout));}
   const i=store.tanks.findIndex(x=>x.id===t.id);
   if(i>=0)store.tanks[i]=t;else store.tanks.push(t);
   registerCustom();
@@ -23740,16 +24062,16 @@ function previewTank(){
 }
 $id("cePreviewTank").addEventListener("click",previewTank);
 function saveTank(){
-  const t=previewTank();saveStore();refreshSaved();
+  const t=previewTank();if(!t)return null;saveStore();refreshSaved();
   if(typeof renderTankGrid==="function")renderTankGrid();
   if(typeof renderChips==="function")renderChips();
   return t;
 }
-$id("ceSaveTank").addEventListener("click",()=>{const t=saveTank();
+$id("ceSaveTank").addEventListener("click",()=>{const t=saveTank();if(!t)return;
   showCreateLoading("tank",t.name,()=>{
     $id("ceTankPreviewNote").textContent="Đã lưu tank "+t.name;});});
 $id("cePlayTank").addEventListener("click",()=>{
-  const t=saveTank();G.selectedTankId=t.id;ed.classList.add("hidden");
+  const t=saveTank();if(!t)return;G.selectedTankId=t.id;ed.classList.add("hidden");
   showCreateLoading("tank",t.name,()=>startBattle());
 });
 $id("ceLoadTank").addEventListener("click",()=>{
@@ -23825,7 +24147,101 @@ else sampleMap();
 if(store.tanks.length)writeTank(store.tanks[store.tanks.length-1]);
 drawMap();
 window.__customEditor={open:openEditor,store:()=>store,curMap:()=>curMap,
-  setMap:m=>{curMap=m;drawMap();},readTank,writeTank,saveMap,saveTank,sampleMap,groundHeightAt,cloneOriginalTank,refreshCloneTanks};
+  setMap:m=>{curMap=m;drawMap();},readTank,writeTank,saveMap,saveTank,sampleMap,groundHeightAt,cloneOriginalTank,refreshCloneTanks,readAmmoLoadout,validateAmmoLoadout,writeAmmoLoadout,editorAmmoCapacity};
+})();
+
+
+(function(){
+"use strict";
+const gate=document.getElementById("serverGate");if(!gate)return;
+const $id=id=>document.getElementById(id);
+let pendingServer=null,morphTimer=null;
+function saveServer(id,unlocked){
+  try{localStorage.setItem("steelstorm-server-v1",
+    JSON.stringify({server:id,speedtestUnlocked:!!unlocked}));}catch(e){}
+  if(window.__steelstormIdentity)window.__steelstormIdentity.apply();
+}
+function showName(){
+  $id("sgCards").classList.add("hidden");
+  $id("sgCodeBox").classList.add("hidden");
+  $id("sgNameBox").classList.remove("hidden");
+  $id("sgTitle").textContent="TÊN CHỈ HUY";
+  const st=window.__steelstormIdentity?window.__steelstormIdentity.state():{};
+  const sv=st.server&&window.__steelstormIdentity.servers[st.server];
+  $id("sgSub").textContent=(sv?sv.label+" đã sẵn sàng. ":"")+
+    "Nhập tên hiển thị trong gara và trận đấu — chỉ hỏi một lần.";
+  setTimeout(()=>{try{$id("sgName").focus();}catch(e){}},80);
+}
+function morphThen(fn){
+  gate.classList.remove("morphing");void gate.offsetWidth;
+  gate.classList.add("morphing");
+  try{AudioSys.init();AudioSys.click("go");}catch(e){}
+  clearTimeout(morphTimer);
+  morphTimer=setTimeout(()=>{gate.classList.remove("morphing");fn&&fn();},1180);
+}
+function finishGate(){
+  morphThen(()=>{
+    gate.classList.add("hidden");
+    if(window.__steelstormIdentity)window.__steelstormIdentity.apply();
+    try{showToast("Chào chỉ huy "+window.__steelstormIdentity.name()+" — vào gara thôi!");}catch(e){}
+  });
+}
+function choose(id,unlocked){
+  pendingServer=id;saveServer(id,unlocked);
+  morphThen(()=>{
+    if(window.__steelstormIdentity&&window.__steelstormIdentity.name())finishGate();
+    else showName();
+  });
+}
+gate.querySelectorAll("[data-sg-server]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const id=btn.dataset.sgServer;
+    const st=window.__steelstormIdentity.state();
+    if(id==="speedtest"&&!st.speedtestUnlocked){
+      pendingServer=id;
+      $id("sgCodeBox").classList.remove("hidden");
+      $id("sgCodeMsg").textContent="Nhập mã để mở SERVER SPEEDTEST.";
+      setTimeout(()=>{try{$id("sgCode").focus();}catch(e){}},60);
+      try{AudioSys.init();AudioSys.click();}catch(e){}
+      return;
+    }
+    choose(id,st.speedtestUnlocked);
+  });
+});
+function submitCode(){
+  const ok=$id("sgCode").value.trim().toUpperCase()==="STEELSTORM";
+  if(!ok){
+    $id("sgCodeMsg").textContent="Mã chưa đúng — kiểm tra lại nha fen.";
+    const box=$id("sgCodeBox");box.classList.remove("sgShake");void box.offsetWidth;
+    box.classList.add("sgShake");return;
+  }
+  choose("speedtest",true);
+}
+$id("sgCodeGo").addEventListener("click",submitCode);
+$id("sgCode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitCode();}});
+$id("sgNameBox").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$id("sgName").value.trim().replace(/\s+/g," ");
+  if(name.length<2){
+    $id("sgNameMsg").textContent="Tên cần ít nhất 2 ký tự nha fen.";
+    const box=$id("sgNameBox");box.classList.remove("sgShake");void box.offsetWidth;
+    box.classList.add("sgShake");return;
+  }
+  try{localStorage.setItem("steelstorm-player-name-v1",name);}catch(err){}
+  if(window.__steelstormIdentity)window.__steelstormIdentity.apply();
+  finishGate();
+});
+function initGate(){
+  const st=window.__steelstormIdentity.state();
+  const name=window.__steelstormIdentity.name();
+  window.__steelstormIdentity.apply();
+  if(st.server&&name){gate.classList.add("hidden");return;}
+  gate.classList.remove("hidden");
+  if(st.server&&!name)showName();
+}
+window.__serverGate={init:initGate,choose:choose,showName:showName,
+  visible:()=>!gate.classList.contains("hidden")};
+initGate();
 })();
 
 animate();

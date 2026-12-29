@@ -1,6 +1,6 @@
 # SteelStorm Tank Blitz
 
-Game đấu tăng 3D của **NhutCoder Team** — chạy thẳng trên trình duyệt, tối ưu điện thoại.
+Game đấu tăng 3D **SteelStorm Tank Blitz** — chạy thẳng trên trình duyệt, tối ưu điện thoại.
 
 ## Tính năng
 
@@ -20,3 +20,12 @@ Mở `index.html` qua một static server bất kỳ (GitHub Pages / Vercel / `p
 > Repo gồm đầy đủ mã nguồn, model GLB Blender (`assets/*.glb`) và gói giọng kíp lái MP3 (`assets/crew/`).
 
 > Âm thanh pháo/động cơ/nổ là bản ghi thật CC0 từ Freesound (`assets/sfx/`), pháo theo cỡ nòng, mỗi xe một giọng riêng.
+
+
+## Chơi bản mới nhất
+
+https://nhut0902.github.io/steelstorm-tank-blitz/
+
+Lần đầu mở game: chọn **SERVER EU**, **SERVER CHÂU Á** hoặc **SERVER SPEEDTEST** (mã mở: `STEELSTORM`), xem hiệu ứng Morph rồi nhập tên chỉ huy một lần. Server/tên được lưu trên máy và đổi lại trong **CÀI ĐẶT → SERVER**. Các server là mô phỏng offline trên thiết bị, không phải máy chủ online nhiều người chơi.
+
+Trong **TẠO TANK → TRANG BỊ ĐẠN**, chọn 1–5 loại đạn và số viên từng loại trong giới hạn khoang đạn; số đạn này áp dụng thật trong trận.
