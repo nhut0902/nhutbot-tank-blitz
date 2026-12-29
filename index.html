@@ -226,7 +226,18 @@
     color:#2a1c02;font-size:10px;font-weight:900;letter-spacing:.08em;border-radius:6px;padding:1px 7px;
     box-shadow:0 2px 8px rgba(0,0,0,.45)}
   #statPanel .magline.twin{color:#ffc46a}
-  #abSalvo{background:rgba(120,52,8,.85);border-color:#c98a34;color:#dfc07c}
+  #abSalvo{background:rgba(150,62,8,.94);border-color:#ffd23e;color:#ffe9a8;
+    box-shadow:0 0 0 2px rgba(255,210,62,.45),0 8px 20px rgba(0,0,0,.55)}
+  #abilityBar{z-index:11!important}
+  body.layoutEdit #btnFire,body.layoutEdit #abSalvo,body.layoutEdit #btnSniper,
+  body.layoutEdit #joyZone,body.layoutEdit #ammoTaskbar,body.layoutEdit #btnAutoAim{
+    outline:3px dashed #ffd23e;outline-offset:3px;touch-action:none!important}
+  #layoutEditBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);
+    transform:translateX(-50%);z-index:120;display:flex;gap:8px;align-items:center;
+    background:rgba(12,16,8,.94);border:1.5px solid #ffd23e;border-radius:14px;
+    padding:8px 10px;color:#fff3cf;font-weight:900;font-size:13px;max-width:96vw}
+  #layoutEditBar button{min-height:42px;border-radius:10px;border:1.5px solid #c98a34;
+    background:#9c4a14;color:#fff;font-weight:900;padding:6px 14px}
   #abSalvo.cooling{opacity:.45}
   /* help card */
   #helpCard{position:absolute;left:96px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:7;
@@ -1592,7 +1603,7 @@
     padding:4px 4px 3px;border-radius:5px 13px 5px 13px}
   #ammoTaskbar .ammoBtn .shellIcon{width:28px;height:28px}
   @media (orientation:portrait){
-    #ammoTaskbar{--ammoHandleW:54px;top:calc(50% + 52px)}
+    #ammoTaskbar{--ammoHandleW:54px;top:calc(50% + 52px);right:58px}
     #ammoTaskbar .ammoBtn{min-width:60px;min-height:54px;font-size:12px}
     /* panel máu gọn lại (không còn hàng đạn) và nhấc lên trên cụm nút
        bắn/kính/pháo binh — nút PHÁO BINH nằm trên kính ngắm, không bị che */
@@ -1604,7 +1615,7 @@
   @media (orientation:landscape) and (max-height:560px){
     /* tay cầm dưới minimap, thanh kéo ra không đè nút BẮN; PHÁO BINH
        xếp trên kính ngắm như màn dọc cho khỏi bị panel máu che mép */
-    #ammoTaskbar{--ammoHandleW:54px;top:164px}
+    #ammoTaskbar{--ammoHandleW:54px;top:164px;right:64px}
     #ammoTaskbar .ammoBtn{min-width:60px;min-height:52px;font-size:12px}
     #hud #btnArty{width:54px;height:54px;right:114px;
       bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px)}
@@ -2342,6 +2353,7 @@ body.airmode #btnAutoAim{display:none!important}
     <div class="setTabs">
       <button class="setTab on" data-set-tab="shop"><img class="btnIcon" src="assets/icons/ammo-crate.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CỬA HÀNG</span></button>
       <button class="setTab" data-set-tab="sound"><img class="btnIcon" src="assets/icons/sound.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ÂM THANH</span></button>
+      <button class="setTab" data-set-tab="controls"><img class="btnIcon" src="assets/icons/settings.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐIỀU KHIỂN</span></button>
       <button class="setTab" data-set-tab="graphics"><img class="btnIcon" src="assets/icons/graphics.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐỒ HỌA</span></button>
       <button class="setTab" data-set-tab="crew"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">KÍP LÁI</span></button>
       <button class="setTab" data-set-tab="missions"><img class="btnIcon" src="assets/icons/flag.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">NHIỆM VỤ</span></button>
@@ -8215,13 +8227,60 @@ function applyVariant(hull,tpl,def,team){
   let turret=null,gun=null;
   for(const c of hull.children)if(c.isGroup)turret=c;
   for(const c of turret.children)if(c.isGroup)gun=c;
+  /* CHẾ XE TỰ DO: gắn tháp pháo / nòng của khung xe khác (vd nòng
+     Sturmtiger lên xe nhẹ). Donor clone từ template Blender thật,
+     giữ vị trí tháp/nòng của thân gốc, scale bù theo tỉ lệ khung. */
+  const findGrp=root=>{for(const c of root.children)if(c.isGroup)return c;return null;};
+  const donorPart=(key,wantGun)=>{
+    const dt=key&&templates[key];if(!dt||!dt.hull)return null;
+    const dh=dt.hull.clone(true);
+    dh.traverse(o=>{if(o.isMesh)o.material=variantMaterial(o.material,def,team);});
+    const dtur=findGrp(dh);if(!dtur)return null;
+    const part=wantGun?findGrp(dtur):dtur;
+    if(!part)return null;
+    if(part.parent)part.parent.remove(part);
+    part.scale.multiplyScalar(dt.scale/Math.max(tpl.scale,0.001));
+    return part;
+  };
+  if(def.turretModel&&def.turretModel!==def.model){
+    const dtur=donorPart(def.turretModel,false);
+    if(dtur){dtur.position.copy(turret.position);hull.remove(turret);
+      hull.add(dtur);turret=dtur;gun=findGrp(turret)||gun;}
+  }
+  if(def.gunModel&&def.gunModel!==def.turretModel&&def.gunModel!==def.model){
+    const dgun=donorPart(def.gunModel,true);
+    if(dgun&&gun){dgun.position.copy(gun.position);turret.remove(gun);
+      turret.add(dgun);gun=dgun;}
+  }
   hull.scale.set(tpl.scale*def.w,tpl.scale*def.h,tpl.scale*def.l);
   hull.position.y=tpl.groundY*def.h;
   /* khung Blender chi tiết sẵn: kẹp tỉ lệ bóp tháp để RWS/APS/dàn rocket
      không bị dẹp lép như thời mượn khung cũ (th 0.28 của Scud...) */
   turret.scale.set(turret.scale.x*clamp(def.tw,0.82,1.34),
     turret.scale.y*clamp(def.th,0.64,1.24),turret.scale.z*clamp(def.tl,0.85,1.4));
-  gun.scale.set(gun.scale.x*def.caliber,gun.scale.y*def.caliber,gun.scale.z*def.barrel);
+  /* nòng donor đã đúng cỡ thật (Sturmtiger 380mm...) nên chỉ phóng theo
+     tỉ lệ cỡ nòng fen chọn / cỡ gốc, tránh bệ nòng phình thành đĩa */
+  let calScale=def.caliber||1;
+  if(def.gunModel){
+    const NOM={"prem-sturmtiger":380,"prem-fv183":183,"prem-fv4005":254,
+      "prem-twin":140,"twin":122,"fx-boss":203,"prem-spg":152,"fx-spg-closed":152,
+      "fx-spg-open":152,"prem-td":152,"fx-td-casemate":152,"fx-td-turret":105};
+    calScale=clamp((def.calMm||100)/(NOM[def.gunModel]||100),0.45,1.7);
+  }
+  gun.scale.set(gun.scale.x*calScale,gun.scale.y*calScale,gun.scale.z*def.barrel);
+  /* 2 NÒNG trên bất kỳ thân nào: khung chưa có sẵn 2 nòng thì nhân đôi
+     cụm nòng Blender sang hai bên, miệng nòng lệch đúng twinOff để
+     đạn/FX ra từ từng nòng thật. */
+  const srcKey=def.gunModel||def.turretModel||def.model||"";
+  if(def.twin&&!/twin/.test(srcKey)&&!gun.userData.twinDup){
+    gun.userData.twinDup=true;
+    const off=(0.42*Math.min(calScale,2.2))/Math.max(tpl.scale*calScale,0.001);
+    gun.userData.twinOff=off;
+    for(const child of [...gun.children]){
+      child.position.x-=off;
+      const dup=child.clone(true);dup.position.x+=off*2;gun.add(dup);
+    }
+  }
   return{turret,gun};
 }
 /* Bóng tiếp đất mềm dưới thân xe: xe "dính" xuống mặt đất kể cả khi
@@ -8517,7 +8576,7 @@ function decorateTank(hull,turret,gun,def,team,tpl){
     /* FULL BLENDER: chi tiết (ERA, RWS, APS, giỏ đạn, ăng-ten, viền vàng VIP,
        2 nòng, dàn rocket...) đã dựng sẵn trong Blender — JS không vẽ thêm
        hộp/trụ canvas nào lên xe nữa. */
-    if(def.twin)gun.userData.twinOff=0.42;
+    if(def.twin&&!gun.userData.twinOff)gun.userData.twinOff=0.42;
     if(def.rocket)gun.visible=false;
     return;
   }
@@ -14090,8 +14149,11 @@ function tryPlayerFire(salvo){
     }
   }
   let fired=false;
+  const customAmmoDmg=p.cls.customAmmoDmg&&+p.cls.customAmmoDmg[ammo.id]>0
+    ?Math.min(55000,+p.cls.customAmmoDmg[ammo.id]):0;
   const mods=p.cls.sp==="satan"?{ammoId:ammo.id,he:!!ammo.he}:p.cls.rocket?{}:{
-    dmgMult:ammo.dmgMult,penMult:ammo.penMult,speedMult:ammo.speedMult,
+    dmgMult:customAmmoDmg?customAmmoDmg/Math.max(p.cls.dmg,1):ammo.dmgMult,
+    penMult:ammo.penMult,speedMult:ammo.speedMult,
     splash:p.cls.clsType==="spg"?(p.cls.splash||10.5)*(ammo.he?1.25:ammo.id==="HEAT"?0.55:0.8)
       :p.cls.sp==="sturm"?9.5
       :(p.cls.sp==="derp"&&ammo.he)?7.5
@@ -16255,6 +16317,68 @@ function setPerfTierMode(tier){
   return document.documentElement.dataset.tier;
 }
 let settingsTab="shop";
+/* ===== CHỈNH VỊ TRÍ NÚT ĐIỀU KHIỂN (CÀI ĐẶT → ĐIỀU KHIỂN) =====
+   Kéo trực tiếp BẮN / SALVO 2 nòng / NGẮM / AUTO NGẮM / joystick /
+   thanh đạn tới chỗ fen thích, chỉnh cỡ từng nút, lưu trên máy.
+   Dùng CSS translate/scale riêng nên không phá transform gốc của HUD. */
+const LAYOUT_TARGETS=[["btnFire","Nút BẮN"],["abSalvo","Nút SALVO 2 nòng"],
+  ["btnSniper","Nút NGẮM"],["btnAutoAim","Nút AUTO NGẮM"],
+  ["joyZone","Joystick lái"],["ammoTaskbar","Thanh đạn kéo ra"]];
+const LAYOUT_LS="steelstorm-layout-v1";
+let layoutStore={};
+try{layoutStore=JSON.parse(localStorage.getItem(LAYOUT_LS)||"{}")||{};}catch(e){}
+function saveLayout(){try{localStorage.setItem(LAYOUT_LS,JSON.stringify(layoutStore));}catch(e){}}
+function applyLayout(){
+  for(const [id] of LAYOUT_TARGETS){
+    const el=document.getElementById(id);if(!el)continue;
+    const v=layoutStore[id]||{dx:0,dy:0,s:1};
+    el.style.translate=(v.dx||0)+"px "+(v.dy||0)+"px";
+    el.style.scale=String(v.s||1);
+  }
+}
+let layoutEditing=false;
+function startLayoutEdit(){
+  if(G.state!=="battle"){showToast("Vào trận rồi mở CÀI ĐẶT → ĐIỀU KHIỂN để kéo nút nha fen");return false;}
+  closeSettings();layoutEditing=true;
+  document.body.classList.add("layoutEdit");
+  let bar=document.getElementById("layoutEditBar");
+  if(!bar){
+    bar=document.createElement("div");bar.id="layoutEditBar";
+    bar.innerHTML='<span>Kéo nút tới chỗ fen thích</span>'+
+      '<button type="button" id="layoutEditDone">XONG</button>'+
+      '<button type="button" id="layoutEditReset">ĐẶT LẠI</button>';
+    document.body.appendChild(bar);
+    bar.querySelector("#layoutEditDone").addEventListener("click",stopLayoutEdit);
+    bar.querySelector("#layoutEditReset").addEventListener("click",()=>{
+      layoutStore={};saveLayout();applyLayout();showToast("Đã đặt lại vị trí nút mặc định");});
+  }
+  bar.style.display="flex";
+  return true;
+}
+function stopLayoutEdit(){
+  layoutEditing=false;document.body.classList.remove("layoutEdit");
+  const bar=document.getElementById("layoutEditBar");
+  if(bar)bar.style.display="none";
+  saveLayout();showToast("Đã lưu vị trí nút điều khiển");
+}
+document.addEventListener("pointerdown",e=>{
+  if(!layoutEditing)return;
+  const t=e.target.closest?e.target.closest(
+    "#btnFire,#abSalvo,#btnSniper,#btnAutoAim,#joyZone,#ammoTaskbar"):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();
+  const id=t.id,v=layoutStore[id]=layoutStore[id]||{dx:0,dy:0,s:1};
+  const sx=e.clientX,sy=e.clientY,dx0=v.dx||0,dy0=v.dy||0;
+  const move=ev=>{v.dx=Math.round(dx0+ev.clientX-sx);
+    v.dy=Math.round(dy0+ev.clientY-sy);applyLayout();};
+  const up=()=>{document.removeEventListener("pointermove",move,true);
+    document.removeEventListener("pointerup",up,true);saveLayout();};
+  document.addEventListener("pointermove",move,true);
+  document.addEventListener("pointerup",up,true);
+},true);
+applyLayout();
+window.__layout={store:()=>layoutStore,apply:applyLayout,
+  start:startLayoutEdit,stop:stopLayoutEdit,editing:()=>layoutEditing};
 function renderSettings(){
   const w=wallet();
   $("setGold").textContent=w.gold;$("setSilver").textContent=w.silver;$("setStar").textContent=w.star;
@@ -16267,6 +16391,34 @@ function renderSettings(){
   }
   if(settingsTab==="crew"||settingsTab==="missions"||settingsTab==="stats"){
     if(typeof renderWotSettings==="function")renderWotSettings(settingsTab,body);
+    return;
+  }
+  if(settingsTab==="controls"){
+    body.innerHTML=
+      '<div class="setSectionTitle">VỊ TRÍ NÚT ĐIỀU KHIỂN — TỰ CHỈNH THEO TAY FEN</div>'+
+      '<div class="sDesc" style="margin:-4px 0 12px">Vào trận, bấm KÉO TRỰC TIẾP rồi kéo nút BẮN, SALVO 2 nòng, NGẮM, AUTO NGẮM, joystick, thanh đạn tới chỗ nào fen thích. Vị trí + cỡ nút tự lưu trên máy này.</div>'+
+      '<div class="segRow" style="margin-bottom:14px">'+
+        '<button class="segBtn on" id="setLayoutDrag">KÉO TRỰC TIẾP TRONG TRẬN</button>'+
+        '<button class="segBtn" id="setLayoutReset">ĐẶT LẠI MẶC ĐỊNH</button></div>'+
+      LAYOUT_TARGETS.map(([id,name])=>{
+        const v=layoutStore[id]||{dx:0,dy:0,s:1};
+        return '<div class="setRow"><div class="rTxt"><div class="rName">Cỡ '+name+'</div>'+
+          '<div class="rDesc">Lệch hiện tại: ngang '+(v.dx||0)+'px · dọc '+(v.dy||0)+'px</div></div>'+
+          '<input type="range" data-layout-size="'+id+'" min="60" max="170" value="'+
+          Math.round((v.s||1)*100)+'">'+
+          '<div class="setVal" id="layoutSizeVal-'+id+'">'+Math.round((v.s||1)*100)+'%</div></div>';
+      }).join("");
+    $("setLayoutDrag").addEventListener("click",()=>{startLayoutEdit();});
+    $("setLayoutReset").addEventListener("click",()=>{
+      layoutStore={};saveLayout();applyLayout();renderSettings();
+      showToast("Đã đặt lại vị trí nút mặc định");});
+    body.querySelectorAll("[data-layout-size]").forEach(inp=>
+      inp.addEventListener("input",()=>{
+        const id=inp.dataset.layoutSize;
+        layoutStore[id]=layoutStore[id]||{dx:0,dy:0,s:1};
+        layoutStore[id].s=inp.value/100;saveLayout();applyLayout();
+        $("layoutSizeVal-"+id).textContent=inp.value+"%";
+      }));
     return;
   }
   if(settingsTab==="shop"){
@@ -21882,7 +22034,7 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
@@ -22462,14 +22614,21 @@ function customMapDef(m){
   return d;
 }
 function customTankDef(t){
+  const twin=t.barrels===2;
+  const calMm=Math.round(t.calMm||(t.cal||1)*100);
   const d=makeTankDef({id:t.id,n:t.name,nat:t.nation||"Việt Nam",code:t.code||"VN",cls:t.cls,model:t.model,
     hp:t.hp,sp:t.sp,kmh:Math.round(t.sp*4.2),dmg:t.dmg,rl:t.rl,tur:t.tur,pen:t.pen,armor:t.armor,
+    mag:twin?2:1,magType:twin?"twin":"single",twin:twin?1:0,intra:0.5,
+    splash:calMm>=300?12:calMm>=200?8:0,
+    shellScale:Math.min(3,Math.max(0.6,calMm/100)),
     col:parseInt(t.col.slice(1),16),col2:parseInt(t.col2.slice(1),16),
-    bar:t.bar,cal:t.cal,w:t.w,h:t.h,l:t.l,tw:t.tw,th:t.th,tl:t.tl,view:t.view,pref:60,
-    gun:"Pháo tự tạo "+Math.round(t.cal*100)+" mm",
+    bar:t.bar,cal:Math.min(2.35,Math.max(0.3,0.55+calMm/220)),w:t.w,h:t.h,l:t.l,tw:t.tw,th:t.th,tl:t.tl,view:t.view,pref:60,
+    gun:(twin?"2 × pháo tự tạo ":"Pháo tự tạo ")+calMm+" mm",
     desc:"Tank tự tạo "+(t.nation||"Việt Nam")+": thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank.",
     spName:"TANK TỰ TẠO",spDesc:"Xe do fen tự dựng: đổi thân, tháp, nòng, xích, phụ kiện, màu và thông số rồi lưu/chơi."});
   d.custom=true;d.customParts=t.parts||[];d.hpRegen=t.hpRegen||0;
+  d.turretModel=t.turretModel||null;d.gunModel=t.gunModel||null;
+  d.calMm=calMm;d.barrels=twin?2:1;d.customAmmoDmg=t.ammoDmg||{};
   d.resist={bullet:t.resBullet||0,expl:t.resExpl||0,fire:t.resFire||0,emp:t.resEmp||0};d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
   return d;
 }
@@ -23083,6 +23242,13 @@ ed.innerHTML=`
    </div>
    <p class="ceHint">Chọn quốc gia rồi clone 1 xe gốc của nước đó vào editor để chỉnh thân/tháp/nòng/màu/thông số, lưu thành xe riêng của fen — xe hiện đúng trong lọc quốc gia đó ở gara, không đụng xe gốc.</p>
    <div class="ceRow" style="margin-top:8px">
+    <label>Số nòng <select class="ceSel" id="ceBarrels">
+      <option value="1">1 nòng</option><option value="2">2 nòng + SALVO</option></select></label>
+    <label>Tháp pháo của xe <select class="ceSel" id="ceTurretModel"></select></label>
+    <label>Nòng của xe <select class="ceSel" id="ceGunModel"></select></label>
+   </div>
+   <p class="ceHint">Chế tự do mọi lớp: xe nhẹ gắn 2 nòng, pháo tự hành gắn tháp tăng nặng, nòng Sturmtiger 380mm gắn lên xe nhẹ đều được. Cỡ nòng kéo tới 500mm, sát thương gõ số tới 55.000/phát ở dưới.</p>
+   <div class="ceRow" style="margin-top:8px">
     <label>Màu thân <input type="color" id="ceCol" value="#4a5d3a" style="width:58px;height:44px"></label>
     <label>Màu nhấn <input type="color" id="ceCol2" value="#d8a428" style="width:58px;height:44px"></label>
     <button class="ceBtn" id="cePreviewTank" type="button">XEM TRƯỚC</button>
@@ -23091,6 +23257,9 @@ ed.innerHTML=`
   <div class="ceCard"><h3>THÂN · THÁP · NÒNG · XÍCH</h3><div id="ceTankSliders"></div></div>
   <div class="ceCard"><h3>PHỤ KIỆN BLENDER</h3><div class="ceCheck" id="ceParts"></div></div>
   <div class="ceCard"><h3>THÔNG SỐ CHIẾN ĐẤU</h3><div id="ceStatSliders"></div></div>
+  <div class="ceCard"><h3>ĐẠN TỰ CHẾ · SÁT THƯƠNG TỪNG LOẠI</h3>
+   <p class="ceHint">Gõ sát thương riêng cho từng loại đạn, tối đa 55.000/phát. Để 0 là tự tính theo sát thương gốc × hệ số loại đạn như thường.</p>
+   <div id="ceAmmoDmg"></div></div>
   <div class="ceCard"><h3>LƯU / CHƠI</h3>
    <div class="ceRow">
     <select class="ceSel" id="ceSavedTanks" style="flex:1;min-width:160px"></select>
@@ -23406,6 +23575,18 @@ const MODELS=[["fx-modern-medium","Thân hiện đại trung"],["fx-modern-heavy
  ["prem-medium","VIP trung"],["prem-heavy","VIP nặng"],["prem-light","VIP nhẹ"],
  ["prem-td","VIP TD"],["prem-spg","VIP pháo"],["prem-twin","VIP 2 nòng"],["fx-boss","Boss khổng lồ"]];
 $id("ceTankModel").innerHTML=MODELS.map(m=>'<option value="'+m[0]+'">'+m[1]+"</option>").join("");
+const PART_MODELS=[["","Theo thân xe"]].concat(MODELS,
+  [["prem-sturmtiger","Sturmtiger 380mm"],["prem-fv183","FV215b 183"],["prem-fv4005","FV4005"],
+   ["prem-twin","VIP 2 nòng"],["twin","2 nòng thường"],["prem-heavy","VIP nặng"],
+   ["prem-medium","VIP trung"],["prem-light","VIP nhẹ"],["prem-td","VIP TD"],["prem-spg","VIP pháo"]]);
+$id("ceTurretModel").innerHTML=PART_MODELS.map(m=>'<option value="'+m[0]+'">'+m[1]+"</option>").join("");
+$id("ceGunModel").innerHTML=PART_MODELS.map(m=>'<option value="'+m[0]+'">'+m[1]+"</option>").join("");
+const AMMO_DMG_TYPES=[["AP","AP xuyên giáp"],["APCR","APCR lõi cứng"],["HEAT","HEAT lõm"],
+  ["HE","HE nổ phá"],["HESH","HESH đầu bẹp"]];
+$id("ceAmmoDmg").innerHTML=AMMO_DMG_TYPES.map(a=>
+  '<div class="ceSlider"><span>'+a[1]+'</span>'+
+  '<input type="number" class="ceIn" id="ceAmmo-'+a[0]+'" min="0" max="55000" step="10" value="0" inputmode="numeric">'+
+  '<output>/phát</output></div>').join("");
 const PARTS=[["era","Giáp ERA hông"],["drums","Thùng dầu sau"],["stowage","Giỏ đạn/thùng đồ"],
  ["sandbag","Bao cát chống đạn"],["spareTrack","Xích dự phòng"],["antenna","Ăng-ten/đèn tháp"],
  ["mg","Súng máy trên tháp"],["net","Lưới lá ngụy trang"],["lights","Đèn pha"],["barrelSide","Thùng dầu hai hông"]];
@@ -23413,10 +23594,10 @@ $id("ceParts").innerHTML=PARTS.map(p=>'<label><input type="checkbox" value="'+p[
 const TSLIDERS=[["w","Thân rộng (xích)",70,140,100,"%"],["h","Thân cao",70,140,100,"%"],
  ["l","Thân dài",75,140,100,"%"],["tw","Tháp rộng",75,140,100,"%"],
  ["th","Tháp cao",65,140,100,"%"],["tl","Tháp dài",75,145,100,"%"],
- ["bar","Nòng dài",45,190,115,"%"],["cal","Cỡ nòng",55,190,100,"%"]];
-const SSLIDERS=[["hp","Máu",500,4000,1600,""],["dmg","Sát thương",60,1200,340,""],
+ ["bar","Nòng dài",45,300,115,"%"],["calMm","Cỡ nòng",20,500,100," mm"]];
+const SSLIDERS=[["hp","Máu",500,20000,1600,""],["dmg","Sát thương",60,55000,340,""],
  ["rl","Nạp đạn",10,160,55,"/10s"],["sp","Tốc độ",60,240,145,"/10"],
- ["armor","Giáp",40,420,190,""],["pen","Xuyên giáp",80,500,320,""],
+ ["armor","Giáp",40,2000,190,""],["pen","Xuyên giáp",80,2000,320,""],
  ["view","Tầm nhìn",90,220,155,"m"],["tur","Quay tháp",30,200,105,"/100"],
  ["hpRegen","Hồi HP/giây",0,60,0," HP/s"],
  ["resBullet","Kháng đạn",0,90,0,"%"],["resExpl","Kháng nổ/bom",0,90,0,"%"],
@@ -23427,12 +23608,26 @@ function buildSliders(el,list){
     '<output id="ceO-'+s[0]+'"></output></div>').join("");
   for(const s of list){
     const inp=$id("ceS-"+s[0]);
-    const upd=()=>{$id("ceO-"+s[0]).textContent=inp.value+s[5];};
+    const upd=()=>{const o=$id("ceO-"+s[0]);if(o)o.textContent=inp.value+s[5];
+      const n=$id("ceN-"+s[0]);if(n&&document.activeElement!==n)n.value=inp.value;};
     inp.addEventListener("input",upd);upd();
   }
 }
 buildSliders($id("ceTankSliders"),TSLIDERS);
 buildSliders($id("ceStatSliders"),SSLIDERS);
+for(const k of ["dmg","calMm","hp","pen"]){
+  const inp=$id("ceS-"+k),out=$id("ceO-"+k);if(!inp||!out)continue;
+  const num=document.createElement("input");
+  num.type="number";num.className="ceIn";num.id="ceN-"+k;
+  num.min=inp.min;num.max=inp.max;num.value=inp.value;num.inputMode="numeric";
+  num.style.cssText="width:86px;min-height:38px;padding:4px 6px;text-align:right";
+  out.replaceWith(num);
+  inp.addEventListener("input",()=>{num.value=inp.value;});
+  num.addEventListener("input",()=>{
+    const v=Math.max(+inp.min,Math.min(+inp.max,+num.value||+inp.min));
+    inp.value=v;});
+  num.addEventListener("change",()=>{num.value=inp.value;});
+}
 let curTankId=null;
 /* --- tạo/chỉnh xe riêng theo quốc gia --- */
 const NATION_CODES={};for(const t of TANKS)if(!t.custom&&t.nation!=="Tự tạo")NATION_CODES[t.nation]=t.code;
@@ -23470,7 +23665,10 @@ function cloneOriginalTank(id){
   const set=(k,val)=>{const i=$id("ceS-"+k);if(i){i.value=val;i.dispatchEvent(new Event("input"));}};
   set("w",(d.w||1)*100);set("h",(d.h||1)*100);set("l",(d.l||1)*100);
   set("tw",(d.tw||1)*100);set("th",(d.th||1)*100);set("tl",(d.tl||1)*100);
-  set("bar",(d.barrel||1)*100);set("cal",(d.caliber||1)*100);
+  set("bar",(d.barrel||1)*100);set("calMm",Math.round((d.caliber||1)*100));
+  $id("ceBarrels").value=d.twin?"2":"1";
+  $id("ceTurretModel").value="";$id("ceGunModel").value="";
+  for(const a of AMMO_DMG_TYPES)$id("ceAmmo-"+a[0]).value=0;
   set("hp",d.hp);set("dmg",d.dmg);set("rl",(d.reload||5.5)*10);set("sp",(d.speed||14.5)*10);
   set("armor",d.armor||190);set("pen",d.pen||320);set("view",(d.view||189)/1.22);
   set("tur",(d.turret||1.05)*100);set("hpRegen",0);
@@ -23496,9 +23694,14 @@ function readTank(){
     name:$id("ceTankName").value.trim()||"Tank của tôi",
     nation:$id("ceTankNation").value,code:NATION_CODES[$id("ceTankNation").value]||"VN",
     cls:$id("ceTankCls").value,model:$id("ceTankModel").value,
+    barrels:+$id("ceBarrels").value||1,
+    turretModel:$id("ceTurretModel").value||null,
+    gunModel:$id("ceGunModel").value||null,
+    ammoDmg:Object.fromEntries(AMMO_DMG_TYPES.map(a=>[a[0],
+      Math.max(0,Math.min(55000,+$id("ceAmmo-"+a[0]).value||0))])),
     col:$id("ceCol").value,col2:$id("ceCol2").value,
     w:v("w")/100,h:v("h")/100,l:v("l")/100,tw:v("tw")/100,th:v("th")/100,tl:v("tl")/100,
-    bar:v("bar")/100,cal:v("cal")/100,
+    bar:v("bar")/100,calMm:v("calMm"),cal:Math.min(2.35,Math.max(0.3,0.55+v("calMm")/220)),
     hp:v("hp"),dmg:v("dmg"),rl:v("rl")/10,sp:v("sp")/10,armor:v("armor"),pen:v("pen"),
     view:v("view"),tur:v("tur")/100,hpRegen:v("hpRegen"),
     resBullet:v("resBullet"),resExpl:v("resExpl"),resFire:v("resFire"),resEmp:v("resEmp"),
@@ -23510,7 +23713,13 @@ function writeTank(t){
   $id("ceTankModel").value=t.model;$id("ceCol").value=t.col;$id("ceCol2").value=t.col2;
   const set=(k,val)=>{const i=$id("ceS-"+k);if(i){i.value=val;i.dispatchEvent(new Event("input"));}};
   set("w",t.w*100);set("h",t.h*100);set("l",t.l*100);set("tw",t.tw*100);set("th",t.th*100);
-  set("tl",t.tl*100);set("bar",t.bar*100);set("cal",t.cal*100);
+  set("tl",t.tl*100);set("bar",t.bar*100);
+  set("calMm",t.calMm||Math.round((t.cal||1)*100));
+  $id("ceBarrels").value=t.barrels===2?"2":"1";
+  $id("ceTurretModel").value=t.turretModel||"";
+  $id("ceGunModel").value=t.gunModel||"";
+  for(const a of AMMO_DMG_TYPES)
+    $id("ceAmmo-"+a[0]).value=(t.ammoDmg&&t.ammoDmg[a[0]])||0;
   set("hp",t.hp);set("dmg",t.dmg);set("rl",t.rl*10);set("sp",t.sp*10);
   set("armor",t.armor);set("pen",t.pen);set("view",t.view);set("tur",t.tur*100);set("hpRegen",t.hpRegen||0);
   set("resBullet",t.resBullet||0);set("resExpl",t.resExpl||0);
