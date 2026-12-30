@@ -29,3 +29,5 @@ https://nhut0902.github.io/steelstorm-tank-blitz/
 Lần đầu mở game: chọn **SERVER EU**, **SERVER CHÂU Á** hoặc **SERVER SPEEDTEST** (mã mở: `STEELSTORM`), xem hiệu ứng Morph rồi nhập tên chỉ huy một lần. Server/tên được lưu trên máy và đổi lại trong **CÀI ĐẶT → SERVER**. Các server là mô phỏng offline trên thiết bị, không phải máy chủ online nhiều người chơi.
 
 Trong **TẠO TANK → TRANG BỊ ĐẠN**, chọn 1–5 loại đạn và số viên từng loại trong giới hạn khoang đạn; số đạn này áp dụng thật trong trận.
+
+- v57: tank tự chế có công tắc VÔ HẠN ĐẠN trong TẠO TANK và tab Đạn ở gara; bật là bỏ giới hạn khoang đạn, bắn không trừ viên, HUD hiện ∞.

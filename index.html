@@ -12885,7 +12885,7 @@ function renderAmmoPips(p){
      p.cls.magType==="clip"?"BĂNG "+mag+" · NẠP TOÀN BỘ":
      p.cls.magType==="auto"?"BĂNG "+mag+" · NẠP TỪNG VIÊN":
      "PHÁO THƯỜNG · NẠP TỪNG PHÁT")+
-    (p.isPlayer&&(!p.cls.rocket||p.cls.sp==="satan")&&p.cls.sp!=="flame"?" · ĐẠN "+currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0):"");
+    (p.isPlayer&&(!p.cls.rocket||p.cls.sp==="satan")&&p.cls.sp!=="flame"?" · ĐẠN "+currentAmmo().id+" ×"+ammoCountText(currentAmmo().id):"");
 }
 /* Chỉ báo xuyên giáp ở tâm ngắm: tính đúng như đạn thật sẽ va chạm —
    vùng giáp (trước/sườn/sau), góc nghiêng hiệu dụng sau chuẩn hoá,
@@ -13707,21 +13707,31 @@ function defaultAmmoLoadout(d){
 }
 function normalizeAmmoLoadout(raw,cap,fallback){
   const valid=AMMO_TYPES.map(a=>a.id);let types=[],qty={};
+  const infinite=!!(raw&&raw.infinite);
   if(raw&&Array.isArray(raw.types)){
     for(const id of raw.types){
       const q=Math.floor(+((raw.qty||{})[id])||0);
-      if(valid.includes(id)&&q>0&&!types.includes(id)){types.push(id);qty[id]=q;}
+      if(valid.includes(id)&&!types.includes(id)&&(q>0||infinite)){
+        types.push(id);qty[id]=q>0?q:1;
+      }
     }
   }
   if(!types.length&&fallback)return normalizeAmmoLoadout(fallback,cap,null);
   if(!types.length){types=["AP"];qty={AP:Math.min(cap,20)};}
-  let total=types.reduce((a,id)=>a+qty[id],0);
-  while(total>cap){
-    const id=types.slice().sort((a,b)=>qty[b]-qty[a])[0];
-    if(qty[id]<=1)break;qty[id]--;total--;
+  if(!infinite){
+    let total=types.reduce((a,id)=>a+qty[id],0);
+    while(total>cap){
+      const id=types.slice().sort((a,b)=>qty[b]-qty[a])[0];
+      if(qty[id]<=1)break;qty[id]--;total--;
+    }
+    types=types.filter(id=>qty[id]>0);
   }
-  types=types.filter(id=>qty[id]>0);
-  return {types,qty,capacity:cap};
+  return {types,qty,capacity:cap,infinite};
+}
+function ammoInfinite(){return !!(typeof G!=="undefined"&&G.ammoInfinite);}
+function ammoCountText(id){
+  if(ammoInfinite())return "∞";
+  return String(typeof G!=="undefined"&&G.ammoStock?(G.ammoStock[id]||0):0);
 }
 function ammoLoadout(d){
   if(!G.ammoLoadouts)G.ammoLoadouts={};
@@ -13808,16 +13818,16 @@ function renderAmmoBar(){
   }
   if(taskbar)taskbar.classList.remove("hidden");
   bar.innerHTML=G.ammoTypes.map((id,i)=>{
-    const n=G.ammoStock?G.ammoStock[id]||0:0;
-    return '<button class="ammoBtn'+(i===G.ammoIdx?" on":"")+(n<=0?" empty":"")+
-      '" data-ammo-slot="'+i+'" aria-label="Đạn '+ammoById(id).name+' còn '+n+' viên">'+
+    const n=G.ammoStock?G.ammoStock[id]||0:0,inf=ammoInfinite();
+    return '<button class="ammoBtn'+(i===G.ammoIdx?" on":"")+(!inf&&n<=0?" empty":"")+
+      '" data-ammo-slot="'+i+'" aria-label="Đạn '+ammoById(id).name+(inf?' vô hạn':' còn '+n+' viên')+'">'+
       '<img class="shellIcon" src="'+ammoById(id).icon+'" alt="" aria-hidden="true" draggable="false">'+
-      '<span>'+id+' ×'+n+'</span><small>PHÍM '+(i+1)+'</small></button>';
+      '<span>'+id+' ×'+(inf?"∞":n)+'</span><small>PHÍM '+(i+1)+'</small></button>';
   }).join("");
   bar.querySelectorAll("[data-ammo-slot]").forEach(b=>
     b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
       const slot=+b.dataset.ammoSlot;
-      const ok=!G.ammoStock||G.ammoStock[G.ammoTypes[slot]]>0;
+      const ok=ammoInfinite()||!G.ammoStock||G.ammoStock[G.ammoTypes[slot]]>0;
       selectAmmoSlot(slot);
       // chọn được đạn thì thanh tự thu vào trả màn hình; hết đạn thì giữ
       // thanh mở để fen chọn loại khác
@@ -13826,26 +13836,26 @@ function renderAmmoBar(){
         ammoTaskCloseTimer=setTimeout(()=>setAmmoTaskbar(false),240);
       }}));
   const at=$("ammoType");
-  if(at)at.textContent=currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0);
+  if(at)at.textContent=currentAmmo().id+" ×"+ammoCountText(currentAmmo().id);
   const ai=$("abAmmoIcon");
   if(ai&&ai.getAttribute("src")!==currentAmmo().icon)ai.src=currentAmmo().icon;
   const ti=$("ammoTaskIcon"),tc=$("ammoTaskCur");
   if(ti&&ti.getAttribute("src")!==currentAmmo().icon)ti.src=currentAmmo().icon;
-  if(tc)tc.textContent=currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0);
+  if(tc)tc.textContent=currentAmmo().id+" ×"+ammoCountText(currentAmmo().id);
 }
 function selectAmmoSlot(i){
   if(!G.ammoTypes||i<0||i>=G.ammoTypes.length)return;
   const id=G.ammoTypes[i];
-  if(G.ammoStock&&G.ammoStock[id]<=0){showToast("Hết đạn "+id+" rồi fen!");return;}
+  if(!ammoInfinite()&&G.ammoStock&&G.ammoStock[id]<=0){showToast("Hết đạn "+id+" rồi fen!");return;}
   G.ammoIdx=i;
-  showToast("Đạn: "+ammoById(id).name+" · còn "+(G.ammoStock?G.ammoStock[id]:0)+" viên");
+  showToast("Đạn: "+ammoById(id).name+(ammoInfinite()?" · VÔ HẠN":" · còn "+(G.ammoStock?G.ammoStock[id]:0)+" viên"));
   AudioSys.click("ammo");renderAmmoBar();updateAbilityBar();
 }
 function cycleAmmo(){
   if(!G.ammoTypes)return;
   for(let k=1;k<=G.ammoTypes.length;k++){
     const i=(G.ammoIdx+k)%G.ammoTypes.length;
-    if(!G.ammoStock||G.ammoStock[G.ammoTypes[i]]>0){selectAmmoSlot(i);return;}
+    if(ammoInfinite()||!G.ammoStock||G.ammoStock[G.ammoTypes[i]]>0){selectAmmoSlot(i);return;}
   }
   showToast("Hết sạch đạn mang theo rồi fen!");
 }
@@ -14305,7 +14315,7 @@ function updateAbilityBar(){
       bd2.classList.toggle("on",d.state==="fly");bd2.classList.toggle("cooling",d.cd>0&&d.state==="ready");}}
   if(ba2){const has=!!(p2&&p2.cls.atgm)&&!G.realistic;ba2.classList.toggle("hidden",!has);
     if(has){const a=atgmState(p2);
-      const warTxt=p2.cls.missileOnly?" "+currentAmmo().id+" ×"+(G.ammoStock?G.ammoStock[currentAmmo().id]||0:0):" ×"+a.ammo;
+      const warTxt=p2.cls.missileOnly?" "+currentAmmo().id+" ×"+ammoCountText(currentAmmo().id):" ×"+a.ammo;
       $("abAtgmLabel").textContent=a.lock&&a.lockT>=1?"PHÓNG ATGM"+warTxt:a.lock?"ĐANG KHÓA "+Math.round(a.lockT*100)+"%":a.cd>0?"ATGM HỒI "+Math.ceil(a.cd)+"s":"ATGM KHÓA"+warTxt;
       ba2.classList.toggle("on",!!(a.lock&&a.lockT>=1));ba2.classList.toggle("cooling",a.cd>0||a.ammo<=0);}}
   const salvo=$("abSalvo");
@@ -14328,7 +14338,7 @@ function tryPlayerFire(salvo){
   const ammo=currentAmmo();
   if(!p.cls.rocket||p.cls.sp==="satan"){
     const need=salvo?2:1;
-    if(!G.ammoStock||(G.ammoStock[ammo.id]||0)<need){
+    if(!ammoInfinite()&&(!G.ammoStock||(G.ammoStock[ammo.id]||0)<need)){
       showToast("Hết đạn "+ammo.id+"! Bấm X hoặc phím 1/2/3 đổi loại khác");
       cycleAmmo();
       return false;
@@ -14380,7 +14390,7 @@ function tryPlayerFire(salvo){
       fired=fired&&fired2;
       if(fired){
         G.shake=Math.min(G.shake+0.3,0.65);input.bloom=Math.min(1,input.bloom+0.4);
-        if(G.ammoStock){G.ammoStock[ammo.id]-=2;renderAmmoBar();}
+        if(G.ammoStock&&!ammoInfinite()){G.ammoStock[ammo.id]-=2;renderAmmoBar();}
       }
       return fired;
     }
@@ -14400,7 +14410,7 @@ function tryPlayerFire(salvo){
   }
   if(fired){
     input.bloom=Math.min(1,input.bloom+0.18); // bắn xong vòng ngắm nở thêm
-    if((!p.cls.rocket||p.cls.sp==="satan")&&G.ammoStock){G.ammoStock[ammo.id]--;renderAmmoBar();}
+    if((!p.cls.rocket||p.cls.sp==="satan")&&G.ammoStock&&!ammoInfinite()){G.ammoStock[ammo.id]--;renderAmmoBar();}
   }
   return fired;
 }
@@ -14763,6 +14773,7 @@ function startBattle(){
   const loadout=ammoLoadout(selectedTank());
   G.ammoTypes=loadout.types.slice();
   G.ammoStock=Object.assign({},loadout.qty);
+  G.ammoInfinite=!!loadout.infinite;
   setAmmoTaskbar(false); // vào trận thanh đạn thu gọn ở mép phải
   renderAmmoBar();updateAbilityBar();
   if(typeof wotStartBattle==="function")wotStartBattle();
@@ -14928,7 +14939,11 @@ function renderTabPanel(){
     }else{
       const lo=ammoLoadout(d),cap=ammoCapacity(d);
       const total=lo.types.reduce((a,id)=>a+(lo.qty[id]||0),0);
-      h='<span class="tabItem">Chọn <b>'+(d.custom?'1–5 loại':'3 loại')+'</b> · khoang đạn <b>'+total+'/'+cap+' viên</b></span>';
+      h='<span class="tabItem">Chọn <b>'+(d.custom?'1–5 loại':'3 loại')+'</b> · '+
+        (lo.infinite?'đạn <b>VÔ HẠN ∞</b>':'khoang đạn <b>'+total+'/'+cap+' viên</b>')+'</span>';
+      if(d.custom)h+='<div class="ammoCard'+(lo.infinite?" sel":"")+'" data-ammo-infinite="1" role="button" tabindex="0">'+
+        '<div class="an"><span>VÔ HẠN ĐẠN '+(lo.infinite?"· ĐANG BẬT ✓":"· ĐANG TẮT")+'</span></div>'+
+        '<div class="as">Bật là bỏ giới hạn khoang đạn, bắn không trừ viên, HUD hiện ∞. Chạm để '+(lo.infinite?"tắt":"bật")+'.</div></div>';
       for(const a of AMMO_TYPES){
         const sel=lo.types.includes(a.id);
         const pen=Math.round(d.pen*a.penMult),dmg=Math.round(d.dmg*a.dmgMult);
@@ -14936,9 +14951,10 @@ function renderTabPanel(){
           '<div class="an"><img class="shellIcon" src="'+a.icon+'" alt="" aria-hidden="true" draggable="false">'+
             '<span>'+a.name+(sel?" ✓":"")+'</span></div>'+
           '<div class="as">Xuyên <b>'+pen+' mm</b> · Sát thương <b>'+dmg+'</b><br>'+a.desc+'</div>'+
-          (sel?'<div class="aq"><button data-ammo-act="dec" data-ammo-id="'+a.id+'">−</button>'+
+          (sel?(lo.infinite?'<div class="aq"><b>∞ viên · VÔ HẠN</b></div>'
+            :'<div class="aq"><button data-ammo-act="dec" data-ammo-id="'+a.id+'">−</button>'+
             '<b>'+(lo.qty[a.id]||0)+' viên</b>'+
-            '<button data-ammo-act="inc" data-ammo-id="'+a.id+'">+</button></div>'
+            '<button data-ammo-act="inc" data-ammo-id="'+a.id+'">+</button></div>')
            :'<div class="aq"><b>Chạm để mang theo</b></div>')+
           '</div>';
       }
@@ -14958,6 +14974,19 @@ function renderTabPanel(){
   }
   panel.innerHTML=h;
   if(typeof fxBindTabPanel==="function")fxBindTabPanel(panel,tab);
+  panel.querySelectorAll("[data-ammo-infinite]").forEach(card=>{
+    card.addEventListener("click",()=>{
+      const d=selectedTank();if(!d.custom)return;
+      const lo=ammoLoadout(d),cap=ammoCapacity(d);
+      lo.infinite=!lo.infinite;
+      d.customAmmoLoadout=normalizeAmmoLoadout(lo,cap,null);
+      window.dispatchEvent(new CustomEvent("steelstorm-ammo-loadout",
+        {detail:{id:d.id,loadout:d.customAmmoLoadout}}));
+      AudioSys.init();AudioSys.click();
+      showToast(d.customAmmoLoadout.infinite?"VÔ HẠN ĐẠN: BẬT — bắn không trừ viên":"VÔ HẠN ĐẠN: TẮT — dùng số viên đã chọn");
+      renderTabPanel();updateSelSummary();
+    });
+  });
   panel.querySelectorAll("[data-ammo-card]").forEach(card=>{
     card.addEventListener("click",e=>{
       const btn=e.target.closest("[data-ammo-act]");
@@ -14969,6 +14998,7 @@ function renderTabPanel(){
         const others=lo.types.filter(x=>x!==id);
         const totalNow=lo.types.reduce((a,x)=>a+(lo.qty[x]||0),0);
         if(delta>0){
+          if(custom&&lo.infinite){showToast("Đang VÔ HẠN ĐẠN — không cần cộng viên");return;}
           if(custom&&totalNow<cap)lo.qty[id]+=Math.min(2,cap-totalNow);
           else{
             const donor=others.sort((a,b)=>lo.qty[b]-lo.qty[a])[0];
@@ -14993,7 +15023,9 @@ function renderTabPanel(){
             return;
           }
           const totalNow=lo.types.reduce((a,x)=>a+(lo.qty[x]||0),0);
-          if(custom&&totalNow<cap){
+          if(custom&&lo.infinite){
+            lo.types.push(id);lo.qty[id]=1;
+          }else if(custom&&totalNow<cap){
             lo.types.push(id);lo.qty[id]=Math.min(10,cap-totalNow);
           }else{
             const donor=lo.types.slice().sort((a,b)=>lo.qty[b]-lo.qty[a])[0];
@@ -15087,7 +15119,7 @@ function syncHudPreview(){
   $("reloadArc").style.strokeDashoffset="0";
   const lo=ammoLoadout(d);
   const first=lo.types[0]||"AP";
-  $("ammoTaskCur").textContent=first+" ×"+(lo.qty[first]||0);
+  $("ammoTaskCur").textContent=first+" ×"+(lo.infinite?"∞":(lo.qty[first]||0));
   $("ammoLabel").textContent="";
 }
 function updateSelSummary(){
@@ -15100,7 +15132,7 @@ function updateSelSummary(){
       :G.grand?'Chế độ: <b>TRẬN CHIẾN LỚN 12v12</b> · Map: <b>'+(m?m.name:"Ngẫu nhiên")+'</b>'
       :G.realistic?'Trận: <b>'+battle.name+' '+battle.date+'</b> ('+battle.allyName+' đấu '+battle.enemyName+')'
       :'Map: <b>'+(m?m.name:"Ngẫu nhiên")+'</b>')+
-    (selectedTank().rocket?"":" · Đạn: <b>"+lo.types.map(id=>id+" ×"+lo.qty[id]).join(" · ")+"</b>")+
+    (selectedTank().rocket?"":" · Đạn: <b>"+lo.types.map(id=>id+" ×"+(lo.infinite?"∞":lo.qty[id])).join(" · ")+(lo.infinite?" · VÔ HẠN":"")+"</b>")+
     (G.enemyDoctrine?" · Địch trận trước: <b>"+G.enemyDoctrine.name+"</b> (trận sau đổi khác)":"")+
     (typeof fxSummaryText==="function"?fxSummaryText():"");
   syncHudPreview();
@@ -19533,7 +19565,7 @@ function fxUpdate(dt){
           d.ammoT=0;
           const load=ammoLoadout(selectedTank());
           let added=false;
-          for(const id of load.types){
+          if(!G.ammoInfinite)for(const id of load.types){
             if((G.ammoStock[id]||0)<load.qty[id]){G.ammoStock[id]++;added=true;}
           }
           if(added){renderAmmoBar();showToast("Kho tiếp tế nạp thêm đạn cho fen");}
@@ -23508,7 +23540,8 @@ ed.innerHTML=`
   <div class="ceCard"><h3>PHỤ KIỆN BLENDER</h3><div class="ceCheck" id="ceParts"></div></div>
   <div class="ceCard"><h3>THÔNG SỐ CHIẾN ĐẤU</h3><div id="ceStatSliders"></div></div>
   <div class="ceCard"><h3>TRANG BỊ ĐẠN · CHỌN LOẠI + SỐ LƯỢNG MANG THEO</h3>
-   <p class="ceHint">Tích loại đạn muốn mang (1–5 loại) và gõ số viên từng loại. Tổng không vượt khoang đạn theo lớp xe/cỡ nòng; vào trận bắn là trừ đúng số viên, hết loại nào thì không đổi sang loại đó được nữa.</p>
+   <p class="ceHint">Tích loại đạn muốn mang (1–5 loại) và gõ số viên từng loại. Tổng không vượt khoang đạn theo lớp xe/cỡ nòng; vào trận bắn là trừ đúng số viên, hết loại nào thì không đổi sang loại đó được nữa. Bật VÔ HẠN ĐẠN là bỏ giới hạn khoang, bắn không trừ viên.</p>
+   <label class="ceAmmoRow" style="cursor:pointer"><span><input type="checkbox" id="ceAmmoInfinite"> <b>VÔ HẠN ĐẠN</b> — không giới hạn khoang, bắn không trừ viên, HUD hiện ∞</span></label>
    <div id="ceAmmoLoadout"></div>
    <p class="ceHint" id="ceAmmoTotal"></p></div>
   <div class="ceCard"><h3>ĐẠN TỰ CHẾ · SÁT THƯƠNG TỪNG LOẠI</h3>
@@ -23854,22 +23887,27 @@ function editorAmmoCapacity(){
 }
 function readAmmoLoadout(){
   const types=[],qty={};
+  const infinite=!!($id("ceAmmoInfinite")&&$id("ceAmmoInfinite").checked);
   for(const a of AMMO_DMG_TYPES){
     if($id("ceCarry-"+a[0]).checked){
-      types.push(a[0]);qty[a[0]]=Math.max(0,Math.floor(+$id("ceQty-"+a[0]).value||0));
+      types.push(a[0]);
+      const q=Math.max(0,Math.floor(+$id("ceQty-"+a[0]).value||0));
+      qty[a[0]]=infinite&&q<1?1:q;
     }
   }
-  return {types,qty,capacity:editorAmmoCapacity()};
+  return {types,qty,capacity:editorAmmoCapacity(),infinite};
 }
 function validateAmmoLoadout(showMsg){
   const lo=readAmmoLoadout(),cap=lo.capacity;
   const total=lo.types.reduce((a,id)=>a+(lo.qty[id]||0),0);
   let err="";
   if(!lo.types.length)err="Chưa chọn loại đạn nào để mang theo.";
-  else if(lo.types.some(id=>(lo.qty[id]||0)<1))err="Loại đạn đã tích phải có ít nhất 1 viên.";
-  else if(total>cap)err="Tổng "+total+" viên vượt khoang đạn "+cap+" viên — giảm số lượng nha fen.";
+  else if(!lo.infinite&&lo.types.some(id=>(lo.qty[id]||0)<1))err="Loại đạn đã tích phải có ít nhất 1 viên.";
+  else if(!lo.infinite&&total>cap)err="Tổng "+total+" viên vượt khoang đạn "+cap+" viên — giảm số lượng hoặc bật VÔ HẠN ĐẠN nha fen.";
   const el=$id("ceAmmoTotal");
-  el.textContent="Khoang đạn: "+total+"/"+cap+" viên"+(err?" · "+err:" · hợp lệ, lưu tank là vào trận mang đúng số này.");
+  el.textContent=lo.infinite
+    ?"VÔ HẠN ĐẠN đang BẬT · mang "+lo.types.join(", ")+" · không giới hạn khoang, bắn không trừ viên."+(err?" · "+err:"")
+    :"Khoang đạn: "+total+"/"+cap+" viên"+(err?" · "+err:" · hợp lệ, lưu tank là vào trận mang đúng số này.");
   el.style.color=err?"#ff8a7a":"#9fd48a";
   if(err&&showMsg){try{showToast(err);}catch(e){}}
   return err?null:lo;
@@ -23878,17 +23916,27 @@ function writeAmmoLoadout(lo){
   const cap=editorAmmoCapacity();
   const norm=(typeof normalizeAmmoLoadout==="function")
     ?normalizeAmmoLoadout(lo,cap,null):lo;
+  if($id("ceAmmoInfinite"))$id("ceAmmoInfinite").checked=!!norm.infinite;
   for(const a of AMMO_DMG_TYPES){
     const on=norm.types.includes(a[0]);
     $id("ceCarry-"+a[0]).checked=on;
     $id("ceQty-"+a[0]).value=on?(norm.qty[a[0]]||0):0;
-    $id("ceQty-"+a[0]).disabled=!on;
+    $id("ceQty-"+a[0]).disabled=!on||!!norm.infinite;
   }
   validateAmmoLoadout(false);
 }
+if($id("ceAmmoInfinite"))$id("ceAmmoInfinite").addEventListener("change",e=>{
+  for(const a of AMMO_DMG_TYPES){
+    const on=$id("ceCarry-"+a[0]).checked,q=$id("ceQty-"+a[0]);
+    q.disabled=!on||e.target.checked;
+    if(on&&(+q.value||0)<1)q.value=1;
+  }
+  validateAmmoLoadout(false);
+});
 for(const a of AMMO_DMG_TYPES){
   $id("ceCarry-"+a[0]).addEventListener("change",e=>{
-    const q=$id("ceQty-"+a[0]);q.disabled=!e.target.checked;
+    const q=$id("ceQty-"+a[0]);
+    q.disabled=!e.target.checked||!!($id("ceAmmoInfinite")&&$id("ceAmmoInfinite").checked);
     if(e.target.checked&&(+q.value||0)<1)q.value=5;
     if(!e.target.checked)q.value=0;
     validateAmmoLoadout(false);
