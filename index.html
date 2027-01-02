@@ -12539,6 +12539,7 @@ function applyTurret(tank){
 
 /* ---------------- capture & win ---------------- */
 function updateCapture(dt){
+  if(G.mode==="training")return; /* huấn luyện không kết thúc, quân bổ sung liên tục */
   const inside=[0,0];
   for(const t of G.tanks){
     if(!t.alive)continue;
@@ -19189,6 +19190,105 @@ function placeEnemyTankInFront(){
   trainTeachOpen=false;syncTrainTeachBar();
   return t;
 }
+function addTrainingSoldiers(){
+  if(G.mode!=="training"||!G.player||G.state!=="battle")return 0;
+  const pp=G.player.group.position,yaw=G.player.yaw!==undefined?G.player.yaw:(G.aimYaw||0);
+  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;
+  let added=0;
+  const mkSoldier=(team,x,z,heading)=>{
+    const src=window.__soldierMpfb;
+    if(!src||!src.scene||!THREE.SkeletonUtils)return false;
+    const model=THREE.SkeletonUtils.clone(src.scene);
+    const tint=team===0?0x5a6b3a:0x7a5230;
+    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false;
+      if(o.material&&/Uniform|Vest|Helmet|Pants/.test(o.material.name||"")){
+        o.material=o.material.clone();o.material.color.multiply(new THREE.Color(tint).multiplyScalar(2.2));}}});
+    const sc=rand(0.98,1.10);model.scale.setScalar(sc);
+    model.position.set(x,groundHeightAt(x,z),z);model.rotation.y=heading+Math.PI;
+    scene.add(model);
+    const mixer=new THREE.AnimationMixer(model),acts={};
+    for(const clip of src.animations){const a=mixer.clipAction(clip);
+      a.setLoop(THREE.LoopRepeat,Infinity);acts[clip.name]=a;}
+    if(acts.Run){acts.Run.play();acts.Run.time=rand(0,1);}
+    const dir=team===0?-1:1;
+    infantry.push({team,x,z,heading,wantHeading:heading,hp:2,alive:true,speedCur:0,
+      crouch:0,recoilT:0,scale:sc,speedMul:rand(0.88,1.13),dmgMult:team===1?0.3:1,
+      phase:rand(0,TAU),shootCd:rand(0.2,1),thinkT:rand(0,0.3),target:null,stage:0,
+      lane:x,coverT:0,deadT:0,model,mixer,acts,animState:"Run",reinforcement:true,
+      stages:[104,58,12,-38,-92,-140].map(v=>dir*v)});
+    return true;
+  };
+  /* mỗi lần bấm: 6 lính ta ra hai sườn + 6 lính địch chặn trước mặt bắn chặn.
+     Bấm hoài được; chạm trần hiệu năng thì hồi sinh lính đã ngã thay vì tạo mới. */
+  for(let i=0;i<6;i++){
+    const side=i%2?1:-1,off=14+Math.floor(i/2)*9;
+    const ax=clamp(pp.x+rx*side*off-fx*8,-MAP_R+20,MAP_R-20);
+    const az=clamp(pp.z+rz*side*off-fz*8,-MAP_R+20,MAP_R-20);
+    const ex=clamp(pp.x+fx*72+rx*(i-2.5)*11,-MAP_R+20,MAP_R-20);
+    const ez=clamp(pp.z+fz*72+rz*(i-2.5)*11,-MAP_R+20,MAP_R-20);
+    if(infantry.filter(q=>q.alive).length<150){
+      if(mkSoldier(0,ax,az,yaw))added++;
+      if(mkSoldier(1,ex,ez,yaw+Math.PI))added++;
+    }else{
+      for(const team of [0,1]){
+        const dead=infantry.find(q=>q.team===team&&!q.alive);
+        if(dead){dead.alive=true;dead.hp=2;dead.deadT=0;dead.stage=0;
+          dead.x=team===0?ax:ex;dead.z=team===0?az:ez;
+          dead.heading=team===0?yaw:yaw+Math.PI;dead.wantHeading=dead.heading;
+          if(dead.model){dead.model.rotation.set(0,dead.heading+Math.PI,0);
+            dead.model.position.set(dead.x,groundHeightAt(dead.x,dead.z),dead.z);}
+          added++;}
+      }
+    }
+  }
+  const alive0=infantry.filter(q=>q.team===0&&q.alive).length;
+  const alive1=infantry.filter(q=>q.team===1&&q.alive).length;
+  showToast("ĐÃ ĐƯA THÊM LÍNH RA: ta "+alive0+" lính · địch chặn bắn "+alive1+
+    " lính — bấm nữa là ra tiếp, không hết quân!");
+  trainTeachOpen=false;syncTrainTeachBar();
+  return added;
+}
+function addTrainingAllyTank(){
+  if(G.mode!=="training"||!G.player||G.state!=="battle")return null;
+  const pool=trainingBestPool();if(!pool.length)return null;
+  const def=pool[(Math.random()*Math.min(24,pool.length))|0];
+  const pp=G.player.group.position,yaw=G.player.yaw!==undefined?G.player.yaw:(G.aimYaw||0);
+  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),side=Math.random()<0.5?-1:1;
+  const x=clamp(pp.x-fz*side*36-fx*14,-MAP_R+30,MAP_R-30);
+  const z=clamp(pp.z+fx*side*36-fz*14,-MAP_R+30,MAP_R-30);
+  const t=createTank(0,def,"[BỔ SUNG] "+def.name,false,x,z,yaw);
+  initAI(t,G.tanks.length);
+  const m=trainingMemory();
+  if(t.ai)t.ai.command={type:m.order,t:9999};
+  applyEquipment(t,["rammer","vent"]);
+  alignTankGround(t,0.016);applyTurret(t);
+  buildRosters();updateRosters();updateScore();
+  showToast("ĐÃ ĐƯA THÊM TANK ĐỒNG ĐỘI "+def.name+" ra tập trận — bấm nữa ra tiếp, không hết xe!");
+  trainTeachOpen=false;syncTrainTeachBar();
+  return t;
+}
+/* Bổ sung liên tục trong huấn luyện: tank nào chết (kể cả fen) 6 giây sau
+   có xe mới thay thế về điểm xuất phát — đang tập không bao giờ hết quân. */
+function trainingReinforceTick(){
+  if(G.mode!=="training"||G.state!=="battle")return;
+  for(const t of G.tanks){
+    if(t.alive){t._reinfT=undefined;continue;}
+    if(t._reinfT===undefined){t._reinfT=Date.now()+6000;continue;}
+    if(Date.now()<t._reinfT)continue;
+    t._reinfT=undefined;t.alive=true;t.hp=t.maxHp;
+    if(t.reloadT!==undefined)t.reloadT=Math.min(t.reloadT||0,2);
+    const sx=t.isPlayer?0:rand(-90,90),sz=t.team===0?SPAWN_Z:-SPAWN_Z;
+    t.group.position.set(sx,groundHeightAt(sx,sz),sz);
+    t.yaw=t.team===0?0:Math.PI;t.turretYaw=0;
+    if(t.group)t.group.visible=true;
+    if(t.ai){t.ai.target=null;t.ai.command={type:trainingMemory().order,t:9999};}
+    alignTankGround(t,0.016);applyTurret(t);
+    if(t.isPlayer){$("spectate").classList.add("hidden");G.spectateTarget=null;
+      showToast("Xe mới đã ra thay thế — huấn luyện bổ sung liên tục, không hết quân!");}
+    else showToast((t.team===0?"Tank đồng đội":"Tank địch")+" mới đã ra bổ sung — tập trận không hết quân!");
+    buildRosters();updateRosters();updateScore();
+  }
+}
 function renderTrainMemoryNote(){
   const el=$("trainMemoryNote");if(!el)return;
   const m=trainingMemory();
@@ -19225,7 +19325,9 @@ function initTrainTeachBar(){
       '<button type="button" data-order="'+k+'">'+TRAIN_ORDERS[k]+'</button>').join("")+
     '<button type="button" id="btnTrainObstacleType"></button>'+
     '<button type="button" id="btnTrainPlace">ĐẶT VẬT CẢN TRƯỚC XE</button>'+
-    '<button type="button" id="btnTrainPlaceEnemy">ĐẶT XE ĐỊCH NGẪU NHIÊN TRƯỚC XE</button>';
+    '<button type="button" id="btnTrainPlaceEnemy">ĐẶT XE ĐỊCH NGẪU NHIÊN TRƯỚC XE</button>'+
+    '<button type="button" id="btnTrainAddSoldiers">ĐƯA THÊM LÍNH RA (BẤM HOÀI)</button>'+
+    '<button type="button" id="btnTrainAddTank">ĐƯA THÊM TANK ĐỒNG ĐỘI RA</button>';
   document.body.appendChild(bar);
   $("btnTrainToggle").addEventListener("click",()=>{
     trainTeachOpen=!trainTeachOpen;syncTrainTeachBar();});
@@ -19238,8 +19340,10 @@ function initTrainTeachBar(){
   });
   $("btnTrainPlace").addEventListener("click",placeObstacleInFront);
   $("btnTrainPlaceEnemy").addEventListener("click",placeEnemyTankInFront);
+  $("btnTrainAddSoldiers").addEventListener("click",addTrainingSoldiers);
+  $("btnTrainAddTank").addEventListener("click",addTrainingAllyTank);
   setInterval(()=>{
-    syncTrainTeachBar();
+    syncTrainTeachBar();trainingReinforceTick();
     const tt=$("ttMem");
     if(tt&&G.training){const m=trainingMemory();
       tt.textContent="Nhớ: "+TRAIN_ORDERS[m.order]+" · "+m.obstacles.length+" vật cản";}
@@ -23649,7 +23753,7 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,REAL_MODELS,TANKS,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,toGarage,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,placeEnemyTankInFront,trainingPhase,trainingIsLv100,trainingIsSandbox,bossTeamSize,renderBossPanel,applyTrainingBot,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,placeEnemyTankInFront,trainingPhase,trainingIsLv100,trainingIsSandbox,bossTeamSize,renderBossPanel,addTrainingSoldiers,addTrainingAllyTank,trainingReinforceTick,applyTrainingBot,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
