@@ -1248,6 +1248,37 @@
     .battleRow #btnMode{width:108px;font-size:10px}
     .battleRow #btnMode .btnIcon{width:20px;height:20px}
   }
+  /* Nút HUẤN LUYỆN riêng, luôn hiện ở garage (không giấu trong cycle chế độ) */
+  #btnTraining{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;margin-top:7px;padding:11px 10px;border-radius:13px;cursor:pointer;
+    border:2px solid #ffc21c;background:linear-gradient(180deg,#6b4d10,#3d2c08);
+    color:#ffe9a8;font-weight:900;font-size:16px;letter-spacing:.03em;line-height:1.15;
+    box-shadow:0 4px 0 #8a5f06,0 0 18px rgba(255,194,28,.35);text-align:center}
+  #btnTraining .btnIcon{width:28px;height:28px;margin:0;flex:none}
+  #btnTraining small{display:block;font-size:10.5px;font-weight:800;color:#ffd75e;letter-spacing:.02em}
+  #btnTraining:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f06}
+  #btnTraining.on{background:linear-gradient(180deg,#8a6414,#54400c);border-color:#fff0b0;color:#fff6d8}
+  @media (orientation:portrait){#btnTraining{font-size:14.5px;padding:10px 6px}}
+  /* Panel huấn luyện portrait: cột dọc, cuộn riêng, không chồng sideMenu */
+  #trainingPanel{pointer-events:auto;touch-action:pan-y;box-sizing:border-box;width:100%}
+  #trainingPanel select{pointer-events:auto}
+  @media (orientation:portrait),(max-width:760px){
+    .battleCol{flex-direction:column!important;align-items:stretch!important}
+    #trainingPanel{max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch}
+    body.training-open #sideMenu,body.training-open #tankHead{display:none!important}
+  }
+  /* Thanh dạy lính + đặt vật cản trong trận huấn luyện */
+  #trainTeachBar{position:fixed;left:8px;top:118px;z-index:35;display:none;
+    flex-direction:column;gap:5px;max-width:118px}
+  #trainTeachBar.show{display:flex}
+  #trainTeachBar .ttTitle{background:rgba(20,26,12,.92);border:1.5px solid #c98a34;
+    color:#ffc21c;font-weight:900;font-size:10.5px;border-radius:9px;padding:5px 7px;line-height:1.25}
+  #trainTeachBar button{pointer-events:auto;border:1.5px solid rgba(255,194,28,.65);
+    background:rgba(24,30,16,.92);color:#ffe9a8;font-weight:900;font-size:11px;
+    border-radius:9px;padding:8px 6px;line-height:1.15;cursor:pointer}
+  #trainTeachBar button.on{background:#6b4d10;border-color:#fff0b0;color:#fff6d8}
+  #trainTeachBar button:active{transform:translateY(2px)}
 
   /* ============ GÓI TÍNH NĂNG WoT: vật phẩm · dự trữ · module · lệnh · huy chương ============ */
   .setTabs{flex-wrap:wrap}
@@ -2126,6 +2157,19 @@ body.airmode #btnAutoAim{display:none!important}
 #btnFire{box-shadow:0 0 0 3px rgba(255,210,62,.35),0 10px 26px rgba(0,0,0,.5)}
 </style>
 
+<style id="training-layout-fix">
+@media (orientation:portrait),(max-width:760px){
+  html.device-phone body.training-open #sideMenu,
+  body.training-open #sideMenu,body.training-open #tankHead{display:none!important}
+  .battleCol{flex-direction:column!important;align-items:stretch!important}
+  #trainingPanel{max-height:32dvh!important;overflow-y:auto!important}
+  /* sideMenu nằm DƯỚI nút HUẤN LUYỆN, không chồng che nút */
+  html.device-phone #sideMenu,#sideMenu{
+    top:calc(env(safe-area-inset-top,0px) + 182px)!important}
+  html.device-phone #tankHead,#tankHead{
+    top:calc(env(safe-area-inset-top,0px) + 238px)!important}
+}
+</style>
 <style id="serverGateStyle">
 #serverGate{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
   padding:18px;overflow:hidden;color:#f3ead2;font-family:Oswald,system-ui,sans-serif}
@@ -2304,6 +2348,7 @@ body.airmode #btnAutoAim{display:none!important}
         <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
         <button id="btnMode" aria-label="Chọn chế độ chơi: thường, thực tế, giả tưởng hoặc trận chiến lớn"><img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
+      <button id="btnTraining" aria-label="Vào chế độ Huấn luyện quân đội 100 level"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HUẤN LUYỆN QUÂN ĐỘI<small id="btnTrainingSub">100 LEVEL · BOT SIÊU KHÓ · THẮNG LV100 NHẬN TANK SIÊU VIP</small></span></button>
       <div id="trainingPanel" class="hidden" style="margin-top:6px;background:rgba(18,24,12,.92);border:1.5px solid #c98a34;border-radius:10px;padding:7px 9px;max-width:94vw;color:#f2e6c8;font-size:12px;font-weight:700">
         <div style="color:#ffc21c;letter-spacing:.04em;margin-bottom:5px">HUẤN LUYỆN QUÂN ĐỘI · CHỌN ĐỘI HÌNH</div>
         <label style="display:block;margin:3px 0">Tank mang theo
@@ -2313,6 +2358,8 @@ body.airmode #btnAutoAim{display:none!important}
         <label style="display:block;margin:3px 0">Lính tốt nhất 2
           <select id="trainAlly2Sel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
         <div id="trainPanelNote" style="opacity:.85;font-weight:600;margin-top:4px"></div>
+        <div id="trainMemoryNote" style="margin-top:6px;padding:6px 7px;border:1px solid rgba(255,194,28,.45);border-radius:8px;line-height:1.45"></div>
+        <button id="btnTrainForget" type="button" style="margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid #8fae4a;background:#222b16;color:#ffe9a8;font-weight:900">XÓA BỘ NHỚ LÍNH + VẬT CẢN ĐÃ LƯU</button>
       </div>
       <div class="battleSub">
         <button id="btnToMap"><img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
@@ -12928,7 +12975,7 @@ function updateDmgNumbers(dt){
 }
 function drawMinimap(){
   const c=$("minimap"),g=c.getContext("2d");
-  const W=c.width,H=c.height,scale=W/(MAP_R*2+16);
+  const W=c.width,H=c.height,scale=W/((G.training?260:MAP_R)*2+16);
   const px=x=>W/2+x*scale,pz=z=>H/2+z*scale;
   g.clearRect(0,0,W,H);
   g.fillStyle=currentMap.minimap;g.fillRect(0,0,W,H);
@@ -13143,7 +13190,7 @@ function updatePenIndicator(dt){
 }
 function updateHud(dt){
   updatePenIndicator(dt);
-  $("timer").textContent=fmtTime(G.timer);
+  $("timer").textContent=G.training?"∞ HUẤN LUYỆN":fmtTime(G.timer);
   $("capAlly").firstElementChild.style.width=clamp(G.cap[0],0,100)+"%";
   $("capEnemy").firstElementChild.style.width=clamp(G.cap[1],0,100)+"%";
   $("capAllyPct").textContent=Math.floor(G.cap[0]);
@@ -14790,8 +14837,8 @@ function startBattle(){
   }
   G.cap=[0,0];G.capContested=false;G.capInside=[0,0];
   /* ĐẠI CHIẾN 100v100: map rộng 720x720, cứ điểm to hơn, trận 15 phút */
-  MAP_R=G.ancient?700:G.mega?360:200;SPAWN_Z=G.ancient?340:G.mega?322:176;CAP_R=G.mega?24:16;
-  G.timer=G.ancient?900:G.mega?900:(G.grand||G.combined15||G.training)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
+  MAP_R=G.ancient?700:G.training?900:G.mega?360:200;SPAWN_Z=G.ancient?340:G.mega?322:176;CAP_R=G.mega?24:16;
+  G.elapsedBattleId=Date.now()+Math.random();G.timer=G.training?86400:G.ancient?900:G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
   G.stats={dmg:0,kills:0,shots:0,hits:0};
   setSniper(false);
   document.body.classList.toggle("realistic",!!G.realistic);
@@ -14814,6 +14861,16 @@ function startBattle(){
       fogFar:(mapDef.fogFar||360)*1.14,
       grass:Math.round((mapDef.grass||700)*1.4),
       bushes:Math.round((mapDef.bushes||40)*1.5)});
+  }
+  if(G.training){
+    /* Bãi huấn luyện riêng: 1800x1800m, sương xa, không giới hạn giờ.
+       Địa hình vẫn hữu hạn 1800m (không phải vô hạn thật), nhưng biên
+       rất xa + timer vô hạn nên huấn luyện không bị cắt giữa chừng. */
+    mapDef=Object.assign({},mapById("village"),{id:"training",layout:"village",
+      name:"BÃI HUẤN LUYỆN VÔ HẠN",megaTerrain:true,grandTerrain:true,
+      fogFar:1500,fogNear:240,seed:2027,
+      counts:{house:6,wall:14,rock:16,crate:10,barrel:8,tree:16},
+      grass:1100,bushes:64});
   }
   if(G.ancient){
     mapDef=Object.assign({},mapDef,{megaTerrain:true,grandTerrain:true,
@@ -15645,6 +15702,11 @@ function buildGarageUI(){
   $("btnMode").addEventListener("click",()=>{
     if(typeof fxCycleMode==="function")fxCycleMode();
   });
+  $("btnTraining").addEventListener("click",()=>{
+    AudioSys.init();AudioSys.resume();
+    if(typeof fxSetMode==="function")fxSetMode("training");
+    const p=$("trainingPanel");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
   $("btnSarmatAuto").addEventListener("click",()=>{
     const cam=G.sarmatCam;if(!cam)return;
     cam.auto=!cam.auto;
@@ -16254,14 +16316,33 @@ function updateInfantry(dt){
       }
     }else{
       // xung phong theo làn, thỉnh thoảng dừng nấp bụi cỏ bắn yểm trợ
-      const wz=s.stages[Math.min(s.stage,s.stages.length-1)];
-      const wx=s.lane+Math.sin(G.elapsed*0.11+i*1.7)*7;
+      let wz=s.stages[Math.min(s.stage,s.stages.length-1)];
+      let wx=s.lane+Math.sin(G.elapsed*0.11+i*1.7)*7;
+      /* Lệnh đã dạy lính phe ta trong huấn luyện (lưu localStorage,
+         trận sau tự áp dụng): bám theo / giữ vị trí / nấp bắn / rút lui */
+      if(G.training&&s.team===0&&typeof trainingMemory==="function"){
+        const ord=trainingMemory().order;
+        if(ord==="follow"&&G.player){
+          const pp=G.player.group.position;
+          wx=pp.x+((i%6)-2.5)*4.5;wz=pp.z+10+((i/6)|0)*4;
+        }else if(ord==="hold"){
+          if(s.holdX===undefined){s.holdX=s.x;s.holdZ=s.z;}
+          wx=s.holdX;wz=s.holdZ;
+        }else if(ord==="cover"){
+          let bo=null,bod=1e9;
+          for(const c of colliders){if(!c.trainingObstacle||c.dead)continue;
+            const dd=(c.x-s.x)*(c.x-s.x)+(c.z-s.z)*(c.z-s.z);
+            if(dd<bod){bod=dd;bo=c;}}
+          if(bo){wx=bo.x+((i%4)-1.5)*2.4;wz=bo.z+3.2;}
+          else{wx=s.lane;wz=Math.min(s.z+18,150);}
+        }else if(ord==="retreat"){wx=s.lane;wz=168;}
+      }
       const dx=wx-s.x,dz=wz-s.z,d=Math.hypot(dx,dz);
       if(d<6&&s.stage<s.stages.length-1){s.stage++;s.coverT=rand(1.5,4);}
       else if(s.coverT>0){s.coverT-=dt;}
       else if(d>1){
         s.wantHeading=headingOf(dx,dz);
-        s.speedCur=Math.min(3.4*(s.speedMul||1),(s.speedCur||0)+dt*7); // tăng tốc dần, không vọt
+        s.speedCur=Math.min((G.training&&s.team===0&&d>42?7.5:3.4)*(s.speedMul||1),(s.speedCur||0)+dt*7); // tăng tốc dần, không vọt
         s.x+=dx/d*s.speedCur*dt;s.z+=dz/d*s.speedCur*dt;moving=1;
         s.phase+=dt*(3+s.speedCur*2.1); // nhịp chân khớp tốc độ chạy
       }
@@ -16335,7 +16416,7 @@ function updateInfantry(dt){
 let minimapT=0,spotT=0,hudT=0;
 function updateBattle(dt){
   G.elapsed+=dt;
-  G.timer-=dt;
+  if(!G.training)G.timer-=dt;
   if(G.timer<=0){
     G.timer=0;
     if(G.cap[0]>G.cap[1]+1)endBattle(0,"Hết giờ! Đội ta chiếm cứ điểm nhiều hơn.");
@@ -18621,6 +18702,10 @@ function fxProfile(){
   if(!Array.isArray(f.replays))f.replays=[];
   if(f.madWins===undefined)f.madWins=0;
   if(!f.training||typeof f.training!=="object")f.training={level:1,cleared:0,wins:0,unlocked:false};
+  if(!f.training.memory||typeof f.training.memory!=="object")
+    f.training.memory={order:"attack",lessons:{},obstacles:[],taught:0};
+  if(!Array.isArray(f.training.memory.obstacles))f.training.memory.obstacles=[];
+  if(!f.training.memory.lessons||typeof f.training.memory.lessons!=="object")f.training.memory.lessons={};
   f.training.level=Math.min(100,Math.max(1,Math.floor(f.training.level)||1));
   f.training.cleared=Math.min(100,Math.max(0,Math.floor(f.training.cleared)||0));
   f.training.wins=Math.max(0,Math.floor(f.training.wins)||0);
@@ -18661,6 +18746,7 @@ function trainingAllyDefs(){
 function renderTrainingPanel(){
   const panel=$("trainingPanel");if(!panel)return;
   panel.classList.toggle("hidden",G.mode!=="training");
+  document.body.classList.toggle("training-open",G.mode==="training"&&G.state==="garage");
   if(G.mode!=="training")return;
   const pool=trainingBestPool(),top=pool.slice(0,48);
   const allTanks=TANKS.filter(d=>d.id!=="supervip"||superVipUnlocked())
@@ -18685,10 +18771,165 @@ function renderTrainingPanel(){
   };
   const ts=$("trainTankSel");
   if(ts)ts.onchange=()=>{selectTank(ts.value);renderTrainingPanel();};
+  initTrainTeachBar();
+  renderTrainMemoryNote();
+  const fb=$("btnTrainForget");
+  if(fb)fb.onclick=()=>{
+    trainingState().memory={order:"attack",lessons:{},obstacles:[],taught:0};
+    saveWallet(true);renderTrainMemoryNote();
+    showToast("Đã xóa bộ nhớ lính + vật cản đã lưu.");
+  };
   const a1=$("trainAlly1Sel"),a2=$("trainAlly2Sel");
   if(a1)a1.onchange=onAlly;
   if(a2)a2.onchange=onAlly;
 }
+
+/* ===== HUẤN LUYỆN: dạy lính AI + đặt vật cản realtime + bộ nhớ =====
+   Cơ chế học thật: KHÔNG phải AI tự học sâu. Đây là bộ nhớ lệnh:
+   mỗi lần fen dạy 1 lệnh (bám theo/giữ vị trí/tấn công/nấp bắn/rút lui)
+   hoặc đặt vật cản, game lưu vào localStorage (profile.training.memory)
+   và trận huấn luyện sau tự áp dụng lại đúng lệnh + dựng lại vật cản.
+   Số lần dạy từng lệnh được đếm để fen thấy lính đã "học" gì. */
+const TRAIN_ORDERS={follow:"BÁM THEO XE",hold:"GIỮ VỊ TRÍ",attack:"TẤN CÔNG",
+  cover:"NẤP BẮN SAU VẬT CẢN",retreat:"RÚT LUI"};
+const TRAIN_OBSTACLES=[["sandbag","BAO CÁT"],["wall","TƯỜNG"],["crate","THÙNG GỖ"],
+  ["rock","ĐÁ LỚN"],["barricade","CHƯỚNG NGẠI"]];
+let trainObstacleType="sandbag",trainRestoredFor=null;
+function trainingMemory(){
+  const tr=trainingState();
+  if(!tr.memory||typeof tr.memory!=="object")tr.memory={order:"attack",lessons:{},obstacles:[],taught:0};
+  if(!Array.isArray(tr.memory.obstacles))tr.memory.obstacles=[];
+  if(!tr.memory.lessons)tr.memory.lessons={};
+  if(!TRAIN_ORDERS[tr.memory.order])tr.memory.order="attack";
+  return tr.memory;
+}
+function teachSoldiers(order){
+  if(!TRAIN_ORDERS[order])return;
+  const m=trainingMemory();
+  m.order=order;m.lessons[order]=(m.lessons[order]||0)+1;m.taught=(m.taught||0)+1;
+  m.updatedAt=Date.now();
+  for(const s of infantry)if(s.team===0){s.holdX=s.x;s.holdZ=s.z;s.coverT=0;}
+  saveWallet(true);syncTrainTeachBar();renderTrainMemoryNote();
+  showToast("ĐÃ DẠY LÍNH: "+TRAIN_ORDERS[order]+" (lần "+m.lessons[order]+") — đã lưu, trận sau lính tự làm theo!");
+}
+function trainObstacleMesh(type){
+  const decor=(type==="sandbag"||type==="barricade")?decorTemplates[type]:null;
+  const prop=propTemplates[type];
+  let obj=null;
+  if(decor){obj=decor.group.clone(true);
+    if(type==="sandbag")obj.scale.set(1.15,1.25,1.25);}
+  else if(prop){obj=prop.group.clone(true);
+    const sc=type==="wall"?0.55:type==="rock"?0.8:1.15;obj.scale.setScalar(sc);}
+  if(!obj){
+    obj=new THREE.Mesh(new THREE.BoxGeometry(7,1.4,1.2),
+      new THREE.MeshStandardMaterial({color:0x8a7a52,roughness:0.95}));
+    obj.position.y=0.7;
+    const g=new THREE.Group();g.add(obj);obj=g;
+  }
+  obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return obj;
+}
+function placeTrainObstacle(type,x,z,rot,save){
+  if(!scene)return null;
+  const obj=trainObstacleMesh(type);
+  obj.position.set(x,groundHeightAt(x,z)-0.06,z);
+  obj.rotation.y=rot||0;
+  scene.add(obj);
+  const dims={sandbag:[4.0,0.85,1.5,3],barricade:[3.7,0.62,1.85,3],
+    wall:[3.4,0.7,3.0,4],crate:[1.7,1.7,2.2,2],rock:[2.6,2.2,3.2,999]}[type]||[3.5,0.8,1.6,3];
+  const c={x,z,r:Math.hypot(dims[0],dims[1]),h:dims[2],type:"wall",obj,dead:false,
+    ruined:false,holes:0,hp:dims[3],maxHp:dims[3],baseH:dims[2],
+    baseY:obj.position.y,baseScaleY:obj.scale.y,lean:0,
+    obb:true,hw:dims[0],hd:dims[1],rot:rot||0,
+    cos:Math.cos(rot||0),sin:Math.sin(rot||0),trainingObstacle:true,obsType:type};
+  colliders.push(c);
+  if(save){
+    const m=trainingMemory();
+    m.obstacles.push({type,x:Math.round(x*10)/10,z:Math.round(z*10)/10,
+      rot:Math.round((rot||0)*100)/100});
+    if(m.obstacles.length>60)m.obstacles=m.obstacles.slice(-60);
+    m.updatedAt=Date.now();saveWallet(true);renderTrainMemoryNote();
+  }
+  return c;
+}
+function placeObstacleInFront(){
+  if(!G.player||G.state!=="battle")return;
+  const pp=G.player.group.position;
+  const yaw=G.player.yaw!==undefined?G.player.yaw:(G.aimYaw||0);
+  const fx=-Math.sin(yaw),fz=-Math.cos(yaw); /* forward xe: headingOf(dx,dz)=atan2(-dx,-dz) */
+  const x=pp.x+fx*15,z=pp.z+fz*15;
+  const rot=Math.atan2(fx,fz)+Math.PI/2;
+  placeTrainObstacle(trainObstacleType,x,z,rot,true);
+  const label=(TRAIN_OBSTACLES.find(o=>o[0]===trainObstacleType)||[])[1];
+  showToast("ĐÃ ĐẶT "+label+" trước xe — đã lưu, trận huấn luyện sau tự dựng lại ("+
+    trainingMemory().obstacles.length+" vật cản).");
+}
+function restoreTrainObstacles(){
+  const m=trainingMemory();
+  for(const o of m.obstacles)
+    if(o&&TRAIN_OBSTACLES.some(t=>t[0]===o.type))
+      placeTrainObstacle(o.type,o.x,o.z,o.rot,false);
+  if(m.obstacles.length)
+    showToast("Bãi huấn luyện: dựng lại "+m.obstacles.length+
+      " vật cản fen đã đặt + lính nhớ lệnh "+TRAIN_ORDERS[m.order]+".");
+}
+function renderTrainMemoryNote(){
+  const el=$("trainMemoryNote");if(!el)return;
+  const m=trainingMemory();
+  const lessons=Object.keys(TRAIN_ORDERS)
+    .filter(k=>m.lessons[k]).map(k=>TRAIN_ORDERS[k]+" ×"+m.lessons[k]).join(" · ");
+  el.innerHTML="<b style='color:#ffc21c'>BỘ NHỚ LÍNH</b> · Lệnh đang nhớ: <b>"+
+    TRAIN_ORDERS[m.order]+"</b><br>Đã dạy: "+(lessons||"chưa dạy lệnh nào")+
+    "<br>Vật cản đã lưu: "+m.obstacles.length+
+    " · Bãi riêng 1800×1800m, không giới hạn giờ.<br>"+
+    "<span style='opacity:.8'>Học = lưu lệnh + vật cản vào máy, trận sau tự áp dụng. Không phải AI tự học sâu.</span>";
+}
+function syncTrainTeachBar(){
+  if(!$("trainTeachBar")){initTrainTeachBar();}
+  const bar=$("trainTeachBar");if(!bar)return;
+  const show=!!(G.training&&G.state==="battle");
+  bar.classList.toggle("show",show);
+  if(!show)return;
+  const m=trainingMemory();
+  bar.querySelectorAll("[data-order]").forEach(b=>
+    b.classList.toggle("on",b.dataset.order===m.order));
+  const ob=$("btnTrainObstacleType");
+  if(ob)ob.textContent="VẬT CẢN: "+
+    ((TRAIN_OBSTACLES.find(o=>o[0]===trainObstacleType)||[])[1]||"")+" (đổi)";
+}
+function initTrainTeachBar(){
+  if($("trainTeachBar"))return;
+  const bar=document.createElement("div");bar.id="trainTeachBar";
+  bar.innerHTML='<div class="ttTitle">DẠY LÍNH AI<br><span id="ttMem"></span></div>'+
+    Object.keys(TRAIN_ORDERS).map(k=>
+      '<button type="button" data-order="'+k+'">'+TRAIN_ORDERS[k]+'</button>').join("")+
+    '<button type="button" id="btnTrainObstacleType"></button>'+
+    '<button type="button" id="btnTrainPlace">ĐẶT VẬT CẢN TRƯỚC XE</button>';
+  document.body.appendChild(bar);
+  bar.querySelectorAll("[data-order]").forEach(b=>
+    b.addEventListener("click",()=>teachSoldiers(b.dataset.order)));
+  $("btnTrainObstacleType").addEventListener("click",()=>{
+    const i=TRAIN_OBSTACLES.findIndex(o=>o[0]===trainObstacleType);
+    trainObstacleType=TRAIN_OBSTACLES[(i+1)%TRAIN_OBSTACLES.length][0];
+    syncTrainTeachBar();
+  });
+  $("btnTrainPlace").addEventListener("click",placeObstacleInFront);
+  setInterval(()=>{
+    syncTrainTeachBar();
+    const tt=$("ttMem");
+    if(tt&&G.training){const m=trainingMemory();
+      tt.textContent="Nhớ: "+TRAIN_ORDERS[m.order]+" · "+m.obstacles.length+" vật cản";}
+    /* Vào trận huấn luyện: dựng lại vật cản đã lưu đúng 1 lần/trận */
+    if(G.training&&G.state==="battle"&&trainRestoredFor!==G.elapsedBattleId){
+      if(G.elapsed<3&&colliders.length){
+        trainRestoredFor=G.elapsedBattleId;
+        restoreTrainObstacles();
+      }
+    }
+    if(G.state!=="battle")trainRestoredFor=null;
+  },600);
+}
+
 function fxClanEnsure(){
   const f=G.profile&&G.profile.fx;if(!f||!f.clan)return;
   const wk=fxWeekKey();
@@ -18750,6 +18991,10 @@ function fxSetMode(mode,silent){
   if(mode==="grand")selectTank("sarmat");
   renderMapGrid();updateSelSummary();
   if(typeof renderTrainingPanel==="function")renderTrainingPanel();
+  const tb=$("btnTraining");
+  if(tb){tb.classList.toggle("on",G.mode==="training");
+    const sub=$("btnTrainingSub");
+    if(sub)sub.textContent="LEVEL "+trainingState().level+"/100 · BOT SIÊU KHÓ · THẮNG LV100 NHẬN TANK SIÊU VIP"+(G.mode==="training"?" · ĐANG CHỌN ĐỘI HÌNH, BẤM VÀO TRẬN":"");}
   if(!silent){
     AudioSys.init();AudioSys.click();
     const f=fxProfile(),lg=fxLeague(f.rating.points);
@@ -23080,7 +23325,7 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,toGarage,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
