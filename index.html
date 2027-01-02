@@ -2396,6 +2396,9 @@ body.airmode #btnAutoAim{display:none!important}
         </div>
         <label style="display:block;margin:6px 0 3px">Hoặc nhập số tank tùy ý mỗi bên (1–50)
           <input id="bossTeamSize" type="number" min="1" max="50" step="1" value="5" style="width:100%;margin-top:2px;padding:7px;border-radius:6px;background:#33150e;color:#fff;border:1px solid #ff8a6a;font-weight:900;font-size:15px"></label>
+        <div id="bossAllyHead" style="margin:8px 0 3px;color:#ffd9a8">CHỌN TỪNG TANK ĐỒNG ĐỘI</div>
+        <div id="bossAllyList" style="display:grid;gap:5px"></div>
+        <button type="button" id="bossAllyBest" style="width:100%;margin-top:6px;padding:7px;border-radius:6px;background:#5a2413;color:#ffd9a8;border:1px solid #ff8a6a;font-weight:900">TỰ CHỌN ĐỘI MẠNH NHẤT</button>
         <label style="display:block;margin:3px 0">Số lượng quân bộ binh mỗi phe
           <select id="bossTroopSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#33150e;color:#fff;border:1px solid #ff8a6a">
             <option value="0">0 quân</option><option value="6">6 quân</option><option value="12">12 quân</option>
@@ -15067,7 +15070,7 @@ function startBattle(){
   const c15Classes=["heavy","medium","td","light","spg","medium","heavy","medium","td","spg","light","medium","heavy","td"];
   if(G.training)G.trainingLevel=G.boss?trainingState().level:1;
   const trainCfg=G.training?trainingCfg(G.trainingLevel,!!G.boss):null;
-  const allyDefs=G.boss?[selectedTank()].concat(trainingAllyDefs(bossTeamSize()-1)):G.training?[selectedTank()].concat(trainingAllyDefs(trainingState().allyTanks)):G.ancient?[selectedTank(),pick("heavy"),pick("medium")]:G.combined15?
+  const allyDefs=G.boss?[selectedTank()].concat(bossAllyDefs(bossTeamSize()-1)):G.training?[selectedTank()].concat(trainingAllyDefs(trainingState().allyTanks)):G.ancient?[selectedTank(),pick("heavy"),pick("medium")]:G.combined15?
     [selectedTank()].concat(c15Classes.map(c=>pickPrem()||pick(c))):
     G.mega?
     [selectedTank()].concat(megaPickDefs(99,0.99)):
@@ -18935,6 +18938,8 @@ function fxProfile(){
   if(f.training.enemyTanks===undefined)f.training.enemyTanks="auto";
   if(f.training.bossTeamSize===undefined)f.training.bossTeamSize=5;
   f.training.bossTeamSize=Math.min(50,Math.max(1,Math.floor(f.training.bossTeamSize)||5));
+  if(!Array.isArray(f.training.bossAllyIds))f.training.bossAllyIds=[];
+  f.training.bossAllyIds=f.training.bossAllyIds.slice(0,49).map(x=>String(x));
   fxClanEnsure();
   return f;
 }
@@ -18966,6 +18971,36 @@ function trainingCfg(level,doubleDiff){
 }
 function trainingPhase(){return G.boss?"lv100":"sandbox";}
 function bossTeamSize(){return Math.min(50,Math.max(1,Math.floor(trainingState().bossTeamSize)||5));}
+/* ĐẤU BOSS: fen tự chọn TỪNG tank đồng đội riêng.
+   Chọn 5 tank = fen + 4 đồng đội chọn tay; 10 = fen + 9; 20 = fen + 19.
+   Danh sách lưu trong profile.training.bossAllyIds, giữ nguyên khi đổi
+   số lượng (thu nhỏ rồi mở rộng lại vẫn nhớ lựa chọn cũ). */
+function bossAllyPool(){
+  return TANKS.filter(d=>d.id!=="supervip"||superVipUnlocked())
+    .slice().sort((a,b)=>trainingPower(b)-trainingPower(a));
+}
+function bossEnsureAllyIds(){
+  const tr=trainingState(),need=bossTeamSize()-1;
+  if(!Array.isArray(tr.bossAllyIds))tr.bossAllyIds=[];
+  const pool=bossAllyPool(),valid=new Set(pool.map(d=>d.id));
+  tr.bossAllyIds=tr.bossAllyIds.slice(0,49).map(id=>valid.has(id)?id:null);
+  const used=new Set([G.selectedTankId,...tr.bossAllyIds.filter(Boolean)]);
+  for(let i=0;i<need;i++){
+    if(tr.bossAllyIds[i])continue;
+    const d=pool.find(x=>!used.has(x.id))||pool[i%pool.length];
+    tr.bossAllyIds[i]=d.id;used.add(d.id);
+  }
+  return tr.bossAllyIds;
+}
+function bossAllyDefs(count){
+  const want=count===undefined?bossTeamSize()-1:Math.max(0,Math.min(49,Math.floor(count)||0));
+  const ids=bossEnsureAllyIds(),pool=bossAllyPool();
+  const out=[];
+  for(let i=0;i<want;i++){
+    out.push(TANKS.find(t=>t.id===ids[i])||pool[i%pool.length]);
+  }
+  return out;
+}
 /* ===== ĐẤU BOSS LV10+: địch BIẾT đội fen chọn tank gì và counter đúng xe đó.
    Mỗi xe địch được bốc để khắc 1 xe bên fen: lớp khắc chế (nặng->TD/nặng
    xuyên cao, trung->nặng/TD, nhẹ->trung, TD->trung cơ động, pháo->nhẹ/trung
@@ -19147,8 +19182,29 @@ function renderBossPanel(){
   const ts=$("bossTroopSel");
   if(ts){ts.value=String(trS.troops);
     ts.onchange=()=>{trainingState().troops=Math.floor(+ts.value)||0;saveWallet(true);renderBossPanel();};}
+  /* Danh sách chọn từng tank đồng đội: đủ n-1 vị trí */
+  const allyIds=bossEnsureAllyIds();
+  const head=$("bossAllyHead");
+  if(head)head.textContent=n<=1?"ĐỘI FEN: 1 TANK (CHỈ FEN)":
+    "CHỌN TỪNG TANK ĐỒNG ĐỘI — ĐỘI FEN ĐỦ "+n+"/"+n+" TANK (VỊ TRÍ 1 LÀ FEN)";
+  const list=$("bossAllyList");
+  if(list){
+    const opts=allTanks.map(d=>'<option value="'+d.id+'">'+d.name+" · Máu "+d.hp+" · Đạn "+d.dmg+(d.prem?" · VIP":"")+"</option>").join("");
+    list.innerHTML=Array.from({length:Math.max(0,n-1)},(_,i)=>
+      '<label style="display:grid;grid-template-columns:86px 1fr;align-items:center;gap:6px;margin:0">Đồng đội '+(i+1)+
+      ' <select class="bossAllySel" data-i="'+i+'" style="width:100%;padding:6px;border-radius:6px;background:#33150e;color:#fff;border:1px solid #ff8a6a">'+opts+"</select></label>").join("");
+    list.querySelectorAll(".bossAllySel").forEach(sel=>{
+      sel.value=allyIds[+sel.dataset.i];
+      sel.onchange=()=>{trainingState().bossAllyIds[+sel.dataset.i]=sel.value;
+        saveWallet(true);
+        showToast("Đồng đội "+(+sel.dataset.i+1)+": "+tankById(sel.value).name+" — đội đã lưu!");};
+    });
+  }
+  const best=$("bossAllyBest");
+  if(best)best.onclick=()=>{trainingState().bossAllyIds=[];bossEnsureAllyIds();
+    saveWallet(true);renderBossPanel();showToast("Đã tự chọn đội đồng đội mạnh nhất!");};
   const cfg=trainingCfg(trS.level,true),note=$("bossPanelNote");
-  if(note)note.textContent="Level "+trS.level+"/100: bên fen "+n+" tank (fen + "+(n-1)+" đồng đội tốt nhất) đấu "+n+" tank Boss — hệ thống tự cân bằng hai bên bằng nhau. Bot Boss máu x"+cfg.hpMult.toFixed(2)+", hỏa lực x"+cfg.dmgMult.toFixed(2)+", càng lên level càng khủng, LV100 khó gấp đôi."+(trS.level>=10?" Từ LV10 địch biết đội fen chọn tank gì và bốc xe COUNTER đúng từng xe"+(trS.level>=50?", có xe Boss siêu mạnh":"")+"; địch còn 2 xe cuối tự tiếp tế thêm 5 tank, tối đa "+bossWavesTotal(trS.level)+" đợt.":"")+" Thắng lên level, thắng LV100 mở SIÊU VIP đánh trận thật.";
+  if(note)note.textContent="Level "+trS.level+"/100: bên fen "+n+" tank (fen + "+(n-1)+" đồng đội FEN TỰ CHỌN từng xe ở danh sách trên, đội được lưu lại) đấu "+n+" tank Boss — hệ thống tự cân bằng hai bên bằng nhau. Bot Boss máu x"+cfg.hpMult.toFixed(2)+", hỏa lực x"+cfg.dmgMult.toFixed(2)+", càng lên level càng khủng, LV100 khó gấp đôi."+(trS.level>=10?" Từ LV10 địch biết đội fen chọn tank gì và bốc xe COUNTER đúng từng xe"+(trS.level>=50?", có xe Boss siêu mạnh":"")+"; địch còn 2 xe cuối tự tiếp tế thêm 5 tank, tối đa "+bossWavesTotal(trS.level)+" đợt.":"")+" Thắng lên level, thắng LV100 mở SIÊU VIP đánh trận thật.";
 }/* ===== HUẤN LUYỆN: dạy lính AI + đặt vật cản realtime + bộ nhớ =====
    Cơ chế học thật: KHÔNG phải AI tự học sâu. Đây là bộ nhớ lệnh:
    mỗi lần fen dạy 1 lệnh (bám theo/giữ vị trí/tấn công/nấp bắn/rút lui)
@@ -23850,7 +23906,7 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,REAL_MODELS,TANKS,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,toGarage,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,placeEnemyTankInFront,trainingPhase,trainingIsLv100,trainingIsSandbox,bossTeamSize,bossCounterDefs,bossWavesTotal,bossReinforceCheck,bossSpawnWave,renderBossPanel,addTrainingSoldiers,addTrainingAllyTank,trainingReinforceTick,applyTrainingBot,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,placeEnemyTankInFront,trainingPhase,trainingIsLv100,trainingIsSandbox,bossTeamSize,bossAllyDefs,bossEnsureAllyIds,bossCounterDefs,bossWavesTotal,bossReinforceCheck,bossSpawnWave,renderBossPanel,addTrainingSoldiers,addTrainingAllyTank,trainingReinforceTick,applyTrainingBot,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
