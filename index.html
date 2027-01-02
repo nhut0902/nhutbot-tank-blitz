@@ -2304,6 +2304,16 @@ body.airmode #btnAutoAim{display:none!important}
         <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
         <button id="btnMode" aria-label="Chọn chế độ chơi: thường, thực tế, giả tưởng hoặc trận chiến lớn"><img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
+      <div id="trainingPanel" class="hidden" style="margin-top:6px;background:rgba(18,24,12,.92);border:1.5px solid #c98a34;border-radius:10px;padding:7px 9px;max-width:94vw;color:#f2e6c8;font-size:12px;font-weight:700">
+        <div style="color:#ffc21c;letter-spacing:.04em;margin-bottom:5px">HUẤN LUYỆN QUÂN ĐỘI · CHỌN ĐỘI HÌNH</div>
+        <label style="display:block;margin:3px 0">Tank mang theo
+          <select id="trainTankSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
+        <label style="display:block;margin:3px 0">Lính tốt nhất 1
+          <select id="trainAlly1Sel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
+        <label style="display:block;margin:3px 0">Lính tốt nhất 2
+          <select id="trainAlly2Sel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
+        <div id="trainPanelNote" style="opacity:.85;font-weight:600;margin-top:4px"></div>
+      </div>
       <div class="battleSub">
         <button id="btnToMap"><img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
       </div>
@@ -3004,7 +3014,8 @@ const TANK_RAW=[
  {id:"vulcanm61",n:"Vulcan M61",nat:"Mỹ",code:"US",cls:"light",spec:"overheat",heatRate:5.6,coolRate:14,spName:"QUÁ NHIỆT VULCAN M61",spDesc:"Pháo quay bắn liên tục tốc độ cao, đạn nhẹ. Quá nhiệt khóa bắn tới 28%, nóng cao đạn tản rộng.",hp:1020,sp:17.8,kmh:84,dmg:64,rl:0.15,tur:1.3,pen:268,armor:108,col:0x4c4a3c,col2:0xb88a3a,bar:0.98,cal:0.8,w:0.98,h:0.96,l:1.02,tw:1.0,th:0.94,tl:0.98,view:158,pref:48,gun:"Pháo quay nhiệt 57 mm M61",desc:"Vulcan M61 xe nhẹ pháo quay: xả đạn liên tục như mưa, nhớ nhả cò cho nòng nguội."},
  {id:"hoalong",n:"Hỏa Long",nat:"Việt Nam",code:"VN",cls:"medium",spec:"overheat",heatRate:6.8,coolRate:13.5,spName:"QUÁ NHIỆT HỎA LONG",spDesc:"Pháo nhiệt bắn liên tục. Mỗi phát nóng thêm, quá nhiệt khóa bắn tới khi nguội 28%, càng nóng càng tản.",hp:1380,sp:14.0,kmh:64,dmg:98,rl:0.19,tur:1.05,pen:300,armor:172,col:0x44502e,col2:0xd86a28,bar:1.06,cal:0.9,w:1.03,h:1.0,l:1.02,tw:1.0,th:0.98,tl:1.0,view:148,pref:57,gun:"Pháo nhiệt 85 mm Hỏa Long",desc:"Hỏa Long của Việt Nam: tăng trung pháo nhiệt bắn liên tục, nòng đỏ như rồng phun lửa."},
  {id:"pele",n:"Pele Núi Lửa",nat:"Anh",code:"GB",cls:"td",spec:"overheat",heatRate:8,coolRate:11.5,spName:"QUÁ NHIỆT PELE",spDesc:"TD pháo nhiệt đạn nặng bắn liên tục, nóng nhanh nguội chậm. Quá nhiệt khóa bắn tới 28%, giữ loạt ngắn để đạn khỏi tản.",hp:1260,sp:12.4,kmh:56,dmg:126,rl:0.26,tur:0.9,pen:330,armor:158,col:0x4a4038,col2:0xc45a28,bar:1.22,cal:0.94,w:1.02,h:0.97,l:1.06,tw:0.98,th:0.95,tl:1.0,view:156,pref:82,gun:"Pháo nhiệt 105 mm Pele",desc:"Pele Núi Lửa: TD đạn nhiệt nặng, xả loạt ngắn là san phẳng sườn địch."},
- {id:"agni",n:"Agni Thần Lửa",nat:"Ấn Độ",code:"IN",cls:"heavy",spec:"overheat",heatRate:9,coolRate:11,spName:"QUÁ NHIỆT AGNI",spDesc:"Tăng nặng pháo nhiệt đạn rất nặng, mỗi phát nóng nhiều. Quá nhiệt khóa bắn tới khi nguội 28%, nóng cao đạn tản mạnh.",hp:1980,sp:10.2,kmh:50,dmg:152,rl:0.32,tur:0.8,pen:326,armor:244,col:0x4e4234,col2:0xcc7028,bar:1.12,cal:1.02,w:1.07,h:1.04,l:1.05,tw:1.0,th:1.0,tl:1.02,view:142,pref:58,gun:"Pháo nhiệt 120 mm Agni",desc:"Agni Thần Lửa: tăng nặng pháo nhiệt, mỗi loạt đạn như núi lửa phun."}
+ {id:"agni",n:"Agni Thần Lửa",nat:"Ấn Độ",code:"IN",cls:"heavy",spec:"overheat",heatRate:9,coolRate:11,spName:"QUÁ NHIỆT AGNI",spDesc:"Tăng nặng pháo nhiệt đạn rất nặng, mỗi phát nóng nhiều. Quá nhiệt khóa bắn tới khi nguội 28%, nóng cao đạn tản mạnh.",hp:1980,sp:10.2,kmh:50,dmg:152,rl:0.32,tur:0.8,pen:326,armor:244,col:0x4e4234,col2:0xcc7028,bar:1.12,cal:1.02,w:1.07,h:1.04,l:1.05,tw:1.0,th:1.0,tl:1.02,view:142,pref:58,gun:"Pháo nhiệt 120 mm Agni",desc:"Agni Thần Lửa: tăng nặng pháo nhiệt, mỗi loạt đạn như núi lửa phun."},
+ {id:"supervip",n:"SIÊU VIP · Chiến Thần Thép",nat:"Việt Nam",code:"VN",cls:"heavy",prem:1,model:"fx-boss",spec:"titan",spName:"SIÊU VIP · THƯỞNG HUẤN LUYỆN 100 LEVEL",spDesc:"Tank mạnh nhất garage: máu, pháo, xuyên giáp, giáp và tốc độ đều vượt mọi xe thường/VIP hiện có. Chỉ mở khi thắng Level 100 HUẤN LUYỆN QUÂN ĐỘI, mở xong đem đánh trận thật mọi chế độ.",hp:4300,sp:14.8,kmh:66,dmg:1480,rl:4.6,tur:1.25,pen:560,armor:460,col:0x2a2418,col2:0xffc21c,bar:1.42,cal:1.62,w:1.22,h:1.16,l:1.28,tw:1.28,th:1.14,tl:1.18,view:172,pref:66,clsName:"Tăng SIÊU VIP",clsShort:"SIÊU VIP",gun:"Pháo 180 mm Chiến Thần",desc:"Chiến Thần Thép SIÊU VIP: phần thưởng tối thượng của HUẤN LUYỆN QUÂN ĐỘI 100 level. Giáp vàng đen, pháo 180 mm, máu và hỏa lực vượt mọi tank trong garage — mở khóa xong là đem đi đánh trận thật."}
 ];
 function makeTankDef(r){
   const base=CLASSES[r.cls];
@@ -3054,7 +3065,7 @@ for(const [id,pen,armor] of [["leo2",338,232],["abrams",332,238],["challenger2",
 }
 const tankById=id=>TANKS.find(t=>t.id===id)||TANKS[0];
 function randomTankOfClass(cls,excludeIds){
-  const pool=TANKS.filter(t=>t.baseKey===cls&&!(excludeIds&&excludeIds.has(t.id)));
+  const pool=TANKS.filter(t=>t.baseKey===cls&&t.id!=="supervip"&&!(excludeIds&&excludeIds.has(t.id)));
   return pool[(Math.random()*pool.length)|0]||TANKS[0];
 }
 
@@ -4343,6 +4354,12 @@ async function loadGLB(url){
   throw lastErr||new Error("loadGLB "+url);
 }
 
+async function loadGLBFull(url){
+  const res=await fetch(url);
+  if(!res.ok)throw new Error(url+" HTTP "+res.status);
+  const buf=await res.arrayBuffer();
+  return await new Promise((resolve,reject)=>gltfLoader.parse(buf,"",resolve,reject));
+}
 /* ---------------- audio: TIẾNG THẬT CC0 (không synth "tích tích") ----------------
    Mẫu ghi âm thật từ Freesound, giấy phép Creative Commons 0:
    pháo tăng qubodup 239135/189344, pháo hải quân MK45 184728, nổ lớn
@@ -14663,7 +14680,7 @@ function megaPickDefs(count,quotaScale){
   const usedCaps={rocket1:0,rocket2:0,flame:0};
   const defs=[];
   const pickOf=cls=>{
-    let pool=TANKS.filter(t=>t.baseKey===cls&&t.id!=="satanvip"&&!t.rocket3);
+    let pool=TANKS.filter(t=>t.baseKey===cls&&t.id!=="satanvip"&&t.id!=="supervip"&&!t.rocket3);
     pool=pool.filter(t=>{
       if(t.rocket===3)return false; // Sarmat/Satan không bốc ngẫu nhiên
       if(t.rocket===1&&usedCaps.rocket1>=caps.rocket1)return false;
@@ -14774,7 +14791,7 @@ function startBattle(){
   G.cap=[0,0];G.capContested=false;G.capInside=[0,0];
   /* ĐẠI CHIẾN 100v100: map rộng 720x720, cứ điểm to hơn, trận 15 phút */
   MAP_R=G.ancient?700:G.mega?360:200;SPAWN_Z=G.ancient?340:G.mega?322:176;CAP_R=G.mega?24:16;
-  G.timer=G.ancient?900:G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
+  G.timer=G.ancient?900:G.mega?900:(G.grand||G.combined15||G.training)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
   G.stats={dmg:0,kills:0,shots:0,hits:0};
   setSniper(false);
   document.body.classList.toggle("realistic",!!G.realistic);
@@ -14833,11 +14850,13 @@ function startBattle(){
   const grandEnemy=["abrams","leo2","merkava4","k2","type10","challenger3",
     "pzh2000","himars","m270","k9","type99","leclerc"];
   const pickPrem=()=>{
-    const pool=TANKS.filter(t=>t.prem&&t.id!=="satanvip"&&!used.has(t.id)); // Satan 112 đầu đạn chỉ fen lái, bot không bốc ngẫu nhiên
+    const pool=TANKS.filter(t=>t.prem&&t.id!=="satanvip"&&t.id!=="supervip"&&!used.has(t.id)); // Satan 112 đầu đạn chỉ fen lái, bot không bốc ngẫu nhiên
     if(!pool.length)return null;
     const d=pool[(Math.random()*pool.length)|0];used.add(d.id);return d;};
   const c15Classes=["heavy","medium","td","light","spg","medium","heavy","medium","td","spg","light","medium","heavy","td"];
-  const allyDefs=G.ancient?[selectedTank(),pick("heavy"),pick("medium")]:G.combined15?
+  if(G.training)G.trainingLevel=trainingState().level;
+  const trainCfg=G.training?trainingCfg(G.trainingLevel):null;
+  const allyDefs=G.training?[selectedTank()].concat(trainingAllyDefs()):G.ancient?[selectedTank(),pick("heavy"),pick("medium")]:G.combined15?
     [selectedTank()].concat(c15Classes.map(c=>pickPrem()||pick(c))):
     G.mega?
     [selectedTank()].concat(megaPickDefs(99,0.99)):
@@ -14851,7 +14870,11 @@ function startBattle(){
     G.realistic?
     [selectedTank()].concat(battle.ally.map(id=>tankById(id))):
     [selectedTank(),pickPrem()||pick("heavy"),pick("medium"),pick("td"),pick("light"),pick("spg"),pick("medium")];
-  let enemyDefs=G.ancient?[]:G.combined15?
+  let enemyDefs=G.training?(()=>{const clsCycle=["heavy","medium","td","medium","heavy","spg","light","td","heavy","medium","spg","heavy"];
+      const out=[];for(let i=0;i<trainCfg.enemies;i++){
+        const wantPrem=Math.random()<trainCfg.premChance||(trainCfg.level%10===0&&i===0);
+        out.push((wantPrem?pickPrem():null)||pick(clsCycle[i%clsCycle.length]));}
+      return out;})():G.ancient?[]:G.combined15?
     c15Classes.concat(["heavy"]).map(c=>pickPrem()||pick(c)):
     G.mega?
     megaPickDefs(98,0.98).concat([tankById("satanvip"),tankById("satanvip")]):
@@ -14862,7 +14885,8 @@ function startBattle(){
      [pickPrem()||pick("heavy"),pick("td"),pick("medium"),pick("spg"),pickPrem()||pick("heavy"),pick("light"),pick("medium")]);
   if(!G.mega&&typeof fxPickEnemyDefs==="function")enemyDefs=fxPickEnemyDefs(enemyDefs);
   if(!G.mega)G.lastEnemyIds=enemyDefs.map(d=>d.id);
-  if(G.ancient){/* lính cổ đại instanced riêng, không bộ binh thường */}
+  if(G.training)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x6a4a30,0x4e3620]},{perSide:isLiteDevice()?8:12,dmgMult:0.5});
+  else if(G.ancient){/* lính cổ đại instanced riêng, không bộ binh thường */}
   else if(G.mega){/* 200 xe tăng đã kín chiến trường, bỏ bộ binh cho nhẹ máy */}
   else if(G.realistic)spawnInfantry(battle);
   else if(G.grand)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x5c6248,0x474e38]});
@@ -14929,6 +14953,17 @@ function startBattle(){
     };
     spawnSide(allyDefs,0,allyNames);
     spawnSide(enemyDefs,1,enemyNames);
+  }else if(G.training){
+    const spawnX=[0,-34,34];
+    for(let i=0;i<3;i++){const isP=i===0;
+      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[i-1],isP,spawnX[i],SPAWN_Z,0);
+      if(!isP)initAI(t,i);else G.player=t;}
+    for(let i=0;i<enemyDefs.length;i++){
+      const row=Math.floor(i/6),col=i%6,nRow=Math.min(6,enemyDefs.length-row*6);
+      const x=(col-(nRow-1)/2)*34;
+      const t=createTank(1,enemyDefs[i],"[LV"+G.trainingLevel+"] "+enemyNames[i%enemyNames.length],false,x,-SPAWN_Z+row*26,Math.PI);
+      initAI(t,i);
+    }
   }else if(G.ancient){
     const spawnX=[0,-42,42];
     for(let i=0;i<3;i++){const isP=i===0;
@@ -15034,7 +15069,7 @@ function startBattle(){
     else if(n===0){cd.textContent="CHIẾN!";AudioSys.click("go");}
     else{clearInterval(iv);cd.classList.add("hidden");if(G.state==="countdown")G.state="battle";}
   },750);
-  announce(G.ancient?("CỔ ĐẠI 1.000.000 — "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name+"! 3 xe tăng trước thành lũy: bắn phá cổng, quét lính charge, né tên lửa cổ + pháo đá. Counter 1.000.000 giảm theo mỗi loạt đạn — hết đạn/dầu là thua dần!"):G.mega?
+  announce(G.training?("HUẤN LUYỆN QUÂN ĐỘI LEVEL "+G.trainingLevel+"/100 — diệt sạch "+enemyDefs.length+" bot siêu khó! Bot level này: máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+", ngắm chuẩn hơn hẳn. Thắng lên level"+(G.trainingLevel>=100?" — thắng trận này mở SIÊU VIP đem đánh trận thật!":"!")):G.ancient?("CỔ ĐẠI 1.000.000 — "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name+"! 3 xe tăng trước thành lũy: bắn phá cổng, quét lính charge, né tên lửa cổ + pháo đá. Counter 1.000.000 giảm theo mỗi loạt đạn — hết đạn/dầu là thua dần!"):G.mega?
     "ĐẠI CHIẾN 100v100 trên "+currentMap.name+" — map rộng 720m, 200 xe tăng! "+
     "CẢNH BÁO: địch có 2 SATAN VIP ở hàng sau (đã lộ vị trí trên minimap) — "+
     "săn diệt chúng trước khi 112 đầu đạn giáng xuống! Diệt sạch 100 xe địch hoặc chiếm cứ điểm giữa!":
@@ -15472,11 +15507,12 @@ function renderTankGrid(){
   }
   for(const d of shown){
     const card=document.createElement("button");
-    card.className="tcard"+(d.prem?" prem":"")+(d.id===G.selectedTankId?" sel":"");
+    const lockedVip=d.id==="supervip"&&!(typeof superVipUnlocked==="function"&&superVipUnlocked());
+    card.className="tcard"+(d.prem?" prem":"")+(d.id===G.selectedTankId?" sel":"")+(lockedVip?" lockedVip":"");
     card.dataset.tankId=d.id;
     card.innerHTML=
       '<div class="flagStrip" style="background-image:url('+flagDataURL(d.code)+')">'+
-      (d.prem?'<span class="premTag">PREMIUM</span>':"")+
+      (d.id==="supervip"?'<span class="premTag">'+(lockedVip?"KHÓA · LV100":"SIÊU VIP")+'</span>':d.prem?'<span class="premTag">PREMIUM</span>':"")+
       '<span class="tier">'+ROMAN[d.tier]+'</span></div>'+
       '<div class="body"><div class="row1"><span class="code">'+d.code+'</span><span class="cls">'+(d.clsShort||d.clsName)+'</span></div>'+
       '<div class="nm">'+d.name+'</div>'+
@@ -15489,6 +15525,10 @@ function renderTankGrid(){
   }
 }
 function selectTank(id){
+  if(id==="supervip"&&!(typeof superVipUnlocked==="function"&&superVipUnlocked())){
+    showToast("SIÊU VIP đang khóa: thắng Level 100 HUẤN LUYỆN QUÂN ĐỘI để mở, mở xong đem đánh trận thật!");
+    AudioSys.init();AudioSys.click();return;
+  }
   G.selectedTankId=id;
   document.querySelectorAll("#tankGrid .tcard").forEach(el=>{
     const on=el.dataset.tankId===id;
@@ -16039,6 +16079,7 @@ function updateCamera(dt){
 /* ---------------- bộ binh AI hai phía (chế độ thực tế) ---------------- */
 let infantry=[],infantryMeshes=null;
 function clearInfantry(){
+  for(const s of infantry){if(s.model)scene.remove(s.model);}
   if(infantryMeshes){
     for(const m of infantryMeshes){scene.remove(m);m.geometry.dispose();m.material.dispose();}
     infantryMeshes=null;
@@ -16049,6 +16090,39 @@ function spawnInfantry(battle,opts){
   clearInfantry();
   opts=opts||{};
   const perSide=opts.perSide||(isLiteDevice()?10:isStrongPhone()?20:IS_MOBILE?16:24),total=perSide*2;
+  if(window.__soldierMpfb&&window.__soldierMpfb.scene&&THREE.SkeletonUtils){
+    /* Lính Blender MPFB có xương + clip Run/Shoot trong GLB, clone từng lính */
+    const src=window.__soldierMpfb;
+    for(let team=0;team<2;team++){
+      const dir=team===0?-1:1;
+      for(let i=0;i<perSide;i++){
+        const lane=[-84,-48,-16,16,48,84][i%6]+rand(-7,7);
+        const x=lane,z=-dir*(138+rand(0,26));
+        const model=THREE.SkeletonUtils.clone(src.scene);
+        const tint=team===0?0x5a6b3a:0x7a5230;
+        model.traverse(o=>{
+          if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false;
+            if(o.material&&/Uniform|Vest|Helmet|Pants/.test(o.material.name||"")){
+              o.material=o.material.clone();o.material.color.multiply(new THREE.Color(tint).multiplyScalar(2.2));}}
+        });
+        const sc=rand(0.98,1.10);model.scale.setScalar(sc);
+        model.position.set(x,groundHeightAt(x,z),z);
+        scene.add(model);
+        const mixer=new THREE.AnimationMixer(model);
+        const acts={};
+        for(const clip of src.animations){
+          const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);acts[clip.name]=a;
+        }
+        if(acts.Run){acts.Run.play();acts.Run.time=rand(0,1);}
+        infantry.push({team,x,z,heading:dir<0?0:Math.PI,wantHeading:dir<0?0:Math.PI,
+          hp:2,alive:true,speedCur:0,crouch:0,recoilT:0,scale:sc,speedMul:rand(0.88,1.13),
+          dmgMult:opts.dmgMult||1,phase:rand(0,TAU),shootCd:rand(0.4,2),thinkT:rand(0,0.3),
+          target:null,stage:0,lane,coverT:0,deadT:0,model,mixer,acts,animState:"Run",
+          stages:[104,58,12,-38,-92,-140].map(v=>dir*v)});
+      }
+    }
+    return;
+  }
   /* lính Blender: thân/mũ/ba lô, hai chân riêng vung ngược pha, súng riêng */
   const bodyGeo=decorGeometry("soldier-body");
   const legGeoL=decorGeometry("soldier-leg-l");
@@ -16105,12 +16179,21 @@ function damageInfantryRadius(pos,r,src,big){
 }
 const _infDummy=new THREE.Object3D();
 function updateInfantry(dt){
-  if(!infantry.length||!infantryMeshes)return;
-  const [bodies,legsL,legsR,rifles]=infantryMeshes;
+  if(!infantry.length)return;
+  const bodies=infantryMeshes?infantryMeshes[0]:null,legsL=infantryMeshes?infantryMeshes[1]:null,
+    legsR=infantryMeshes?infantryMeshes[2]:null,rifles=infantryMeshes?infantryMeshes[3]:null;
   for(let i=0;i<infantry.length;i++){
     const s=infantry[i];
     const gy=groundHeightAt(s.x,s.z);
     if(!s.alive){
+      if(s.model){
+        s.deadT+=dt;
+        const ft2=clamp(s.deadT/0.5,0,1),fe2=1-Math.pow(1-ft2,3);
+        s.model.position.set(s.x,gy+0.15*fe2,s.z);
+        s.model.rotation.set(-(Math.PI/2-0.12)*fe2,s.heading+Math.PI,(i%2?1:-1)*0.3*fe2);
+        if(s.mixer)s.mixer.update(dt*0.2);
+        continue;
+      }
       // ngã xuống có đà trong 0,5s thay vì nằm bẹp tức thì
       s.deadT+=dt;
       const ft=clamp(s.deadT/0.5,0,1),fe=1-Math.pow(1-ft,3);
@@ -16207,6 +16290,20 @@ function updateInfantry(dt){
     const px=s.x+Math.cos(s.heading)*swayLat,pz=s.z-Math.sin(s.heading)*swayLat;
     const breath=moving?0:Math.sin(G.elapsed*1.9+i*2.3)*0.012;
     const sc=s.scale||1;
+    if(s.model){
+      s.model.position.set(px,gy+bob*0.4,pz);
+      s.model.rotation.set(0,s.heading+Math.PI,0);
+      const want=moving?"Run":"Shoot";
+      if(s.animState!==want&&s.acts&&s.acts[want]){
+        const prev=s.acts[s.animState];
+        s.acts[want].reset().setEffectiveWeight(1).play();
+        if(prev)prev.crossFadeTo(s.acts[want],0.22,false);
+        s.animState=want;
+      }
+      if(s.acts&&s.acts.Run)s.acts.Run.setEffectiveTimeScale(0.7+runF*0.7);
+      if(s.mixer)s.mixer.update(dt);
+      continue;
+    }
     _infDummy.position.set(px,gy+bob-crouchY,pz);
     _infDummy.rotation.set(lean,s.heading+Math.sin(s.phase)*0.09*runF,
       Math.sin(s.phase)*0.08*runF);
@@ -16233,7 +16330,7 @@ function updateInfantry(dt){
     _infDummy.updateMatrix();
     legsR.setMatrixAt(i,_infDummy.matrix);
   }
-  for(const m of infantryMeshes)m.instanceMatrix.needsUpdate=true;
+  if(infantryMeshes)for(const m of infantryMeshes)m.instanceMatrix.needsUpdate=true;
 }
 let minimapT=0,spotT=0,hudT=0;
 function updateBattle(dt){
@@ -18237,6 +18334,11 @@ async function boot(){
       if(window.__antFrac[key])continue;
       jobs.push(async()=>{window.__antFrac[key]=await loadGLB("assets/"+key+".glb");});
     if(!window.__ancientFortress)jobs.push(async()=>{window.__ancientFortress=await loadGLB("assets/ancient-fortress.glb");});
+    if(!window.__soldierMpfb)jobs.push(async()=>{
+      const g=await loadGLBFull("assets/soldier-mpfb.glb");
+      window.__soldierMpfb={scene:g.scene,animations:g.animations||[]};
+      console.log("soldier MPFB animations",window.__soldierMpfb.animations.map(a=>a.name));
+    });
     }
     for(const key of DECOR_FILES){
       if(decorTemplates[key])continue;
@@ -18451,7 +18553,7 @@ pwaInit();
    địch AI như trận thường, chơi offline.)
    Tiến trình lưu trong profile.fx cùng localStorage với ví.
    ============================================================ */
-const FX_MODES=["normal","rating","mad","realistic","fantasy","combined15","grand","mega","ancient"];
+const FX_MODES=["normal","rating","mad","realistic","fantasy","combined15","grand","mega","ancient","training"];
 const FX_LEAGUES=[
   {name:"ĐỒNG",min:0,col:"#c98a5a"},{name:"BẠC",min:120,col:"#cfd8dc"},
   {name:"VÀNG",min:320,col:"#dfc07c"},{name:"BẠCH KIM",min:620,col:"#9fe0ff"},
@@ -18518,8 +18620,74 @@ function fxProfile(){
   if(!f.tech||typeof f.tech!=="object")f.tech={};
   if(!Array.isArray(f.replays))f.replays=[];
   if(f.madWins===undefined)f.madWins=0;
+  if(!f.training||typeof f.training!=="object")f.training={level:1,cleared:0,wins:0,unlocked:false};
+  f.training.level=Math.min(100,Math.max(1,Math.floor(f.training.level)||1));
+  f.training.cleared=Math.min(100,Math.max(0,Math.floor(f.training.cleared)||0));
+  f.training.wins=Math.max(0,Math.floor(f.training.wins)||0);
+  f.training.unlocked=!!f.training.unlocked||f.training.cleared>=100;
   fxClanEnsure();
   return f;
+}
+function trainingState(){return fxProfile().training;}
+function superVipUnlocked(){try{return !!trainingState().unlocked;}catch(e){return false;}}
+function trainingCfg(level){
+  const lv=Math.min(100,Math.max(1,Math.floor(level)||1)),k=lv-1;
+  return{level:lv,
+    enemies:Math.min(12,3+Math.floor(k/8)),
+    hpMult:1+0.018*k,dmgMult:1+0.012*k,armorMult:1+0.006*k,
+    rlMult:Math.max(0.55,1-0.004*k),aimErrMult:Math.max(0.28,1-0.0072*k),
+    skillMult:1+0.01*k,viewMult:1+0.004*k,speedMult:1+0.002*k,
+    premChance:lv>=100?1:lv>=50?0.55:lv>=25?0.35:lv>=10?0.2:0.08};
+}
+function trainingPower(d){return d.hp+d.dmg*2.2+d.armor*3+d.pen*1.5+(d.prem?500:0);}
+function trainingBestPool(){
+  return TANKS.filter(d=>d.id!=="satanvip"&&!d.rocket3&&!d.missileOnly&&
+    (d.id!=="supervip"||superVipUnlocked()))
+    .slice().sort((a,b)=>trainingPower(b)-trainingPower(a));
+}
+function trainingAllyDefs(){
+  const tr=trainingState(),pool=trainingBestPool();
+  const chosen=[];
+  for(const id of (Array.isArray(tr.allyIds)?tr.allyIds:[])){
+    const d=TANKS.find(t=>t.id===id);
+    if(d&&d.id!==G.selectedTankId&&!chosen.includes(d)&&pool.includes(d))chosen.push(d);
+  }
+  for(const d of pool){
+    if(chosen.length>=2)break;
+    if(d.id!==G.selectedTankId&&!chosen.includes(d))chosen.push(d);
+  }
+  return chosen.slice(0,2);
+}
+function renderTrainingPanel(){
+  const panel=$("trainingPanel");if(!panel)return;
+  panel.classList.toggle("hidden",G.mode!=="training");
+  if(G.mode!=="training")return;
+  const pool=trainingBestPool(),top=pool.slice(0,48);
+  const allTanks=TANKS.filter(d=>d.id!=="supervip"||superVipUnlocked())
+    .slice().sort((a,b)=>trainingPower(b)-trainingPower(a));
+  const fill=(sel,cur,src)=>{
+    if(!sel)return;
+    const list=(src||top).slice();
+    if(cur&&!list.find(d=>d.id===cur)){const d=TANKS.find(t=>t.id===cur);if(d)list.unshift(d);}
+    sel.innerHTML=list.map(d=>'<option value="'+d.id+'">'+d.name+" · Máu "+d.hp+" · Đạn "+d.dmg+(d.prem?" · VIP":"")+"</option>").join("");
+    sel.value=cur||(list[0]&&list[0].id)||"";
+  };
+  const allies=trainingAllyDefs();
+  fill($("trainTankSel"),G.selectedTankId,allTanks);
+  fill($("trainAlly1Sel"),allies[0]&&allies[0].id);
+  fill($("trainAlly2Sel"),allies[1]&&allies[1].id);
+  const note=$("trainPanelNote");
+  if(note)note.textContent="Level "+trainingState().level+"/100 · mặc định lính tốt nhất theo sức mạnh, fen đổi được. Thắng LV100 mở SIÊU VIP đánh trận thật.";
+  const onAlly=()=>{
+    const a=$("trainAlly1Sel").value,b=$("trainAlly2Sel").value;
+    trainingState().allyIds=[a,b];saveWallet(true);
+    showToast("Đội huấn luyện: "+tankById(a).name+" + "+tankById(b).name);
+  };
+  const ts=$("trainTankSel");
+  if(ts)ts.onchange=()=>{selectTank(ts.value);renderTrainingPanel();};
+  const a1=$("trainAlly1Sel"),a2=$("trainAlly2Sel");
+  if(a1)a1.onchange=onAlly;
+  if(a2)a2.onchange=onAlly;
 }
 function fxClanEnsure(){
   const f=G.profile&&G.profile.fx;if(!f||!f.clan)return;
@@ -18552,7 +18720,7 @@ function fxSummaryText(){
   const f=fxProfile(),lg=fxLeague(f.rating.points);
   const modeName={normal:"THƯỜNG 7v7",rating:"RATING · hạng "+lg.cur.name+" ("+f.rating.points+"đ)",
     mad:"MAD GAMES luật điên",realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG · phòng không + trực thăng",grand:"TRẬN CHIẾN LỚN 12v12",combined15:"TANK + MÁY BAY 15v15",
-    mega:"ĐẠI CHIẾN 100v100 MAP RỘNG",ancient:"CỔ ĐẠI 1.000.000 · 3 XE TĂNG vs 6 CHIẾN DỊCH"}[G.mode]||G.mode;
+    mega:"ĐẠI CHIẾN 100v100 MAP RỘNG",ancient:"CỔ ĐẠI 1.000.000 · 3 XE TĂNG vs 6 CHIẾN DỊCH",training:"HUẤN LUYỆN QUÂN ĐỘI · LEVEL "+trainingState().level+"/100"}[G.mode]||G.mode;
   return " · Chế độ: <b>"+modeName+"</b>"+
     (f.platoon.on&&!G.mega?" · Platoon <b>3 xe</b> ("+({follow:"bám theo fen",focus:"tập trung hỏa lực",cap:"giữ cứ điểm"}[f.platoon.style]||"")+")":"")+
     " · Camo: <b>"+(FX_CAMOS.find(c=>c.id===f.camo)||FX_CAMOS[0]).name+"</b>"+
@@ -18567,11 +18735,12 @@ function fxModeLabel(){
     G.mode==="combined15"?"TANK + MÁY BAY · 15v15":
     G.mode==="grand"?"TRẬN CHIẾN LỚN · 12v12 HIỆN ĐẠI":
     G.mode==="mega"?"ĐẠI CHIẾN · 100v100 MAP RỘNG":
-    G.mode==="ancient"?"CỔ ĐẠI 1.000.000 · "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name:"CHẾ ĐỘ: THƯỜNG";
+    G.mode==="ancient"?"CỔ ĐẠI 1.000.000 · "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name:
+    G.mode==="training"?"HUẤN LUYỆN QUÂN ĐỘI · LV "+trainingState().level+"/100"+(superVipUnlocked()?" · SIÊU VIP ĐÃ MỞ":""):"CHẾ ĐỘ: THƯỜNG";
 }
 function fxSetMode(mode,silent){
   if(!FX_MODES.includes(mode))mode="normal";
-  G.mode=mode;G.realistic=mode==="realistic";G.fantasy=mode==="fantasy";G.grand=mode==="grand";G.mega=mode==="mega";G.combined15=mode==="combined15";G.ancient=mode==="ancient";if(G.combined15)G.selectedMapId="combined";if(G.ancient){G.ancientIdx=((G.ancientIdx||0)+ (G._ancientCycle?1:0))%6;G._ancientCycle=true;G.selectedMapId=ANCIENT_CAMPAIGNS[G.ancientIdx].map;}
+  G.mode=mode;G.realistic=mode==="realistic";G.fantasy=mode==="fantasy";G.grand=mode==="grand";G.mega=mode==="mega";G.combined15=mode==="combined15";G.ancient=mode==="ancient";G.training=mode==="training";if(G.training)G.trainingLevel=trainingState().level;if(G.combined15)G.selectedMapId="combined";if(G.ancient){G.ancientIdx=((G.ancientIdx||0)+ (G._ancientCycle?1:0))%6;G._ancientCycle=true;G.selectedMapId=ANCIENT_CAMPAIGNS[G.ancientIdx].map;}
   const btn=$("btnMode");
   if(btn){btn.querySelector(".btnLabel").textContent=fxModeLabel();
     btn.classList.toggle("on",G.realistic||mode==="rating");
@@ -18580,6 +18749,7 @@ function fxSetMode(mode,silent){
   if(mode==="realistic")selectTank(battleById(G.battleId).playerTank);
   if(mode==="grand")selectTank("sarmat");
   renderMapGrid();updateSelSummary();
+  if(typeof renderTrainingPanel==="function")renderTrainingPanel();
   if(!silent){
     AudioSys.init();AudioSys.click();
     const f=fxProfile(),lg=fxLeague(f.rating.points);
@@ -18591,6 +18761,7 @@ function fxSetMode(mode,silent){
       mode==="grand"?"TRẬN CHIẾN LỚN 12v12: fen lái RS-28 Sarmat đấu 12 xe hiện đại địch!":
       mode==="mega"?"ĐẠI CHIẾN 100v100: map rộng 720m, 200 xe tăng, địch có 2 SATAN VIP — chọn xe fen thích rồi VÀO TRẬN!":
       mode==="ancient"?"CỔ ĐẠI 1.000.000: 3 xe tăng vs "+ANCIENT_CAMPAIGNS[G.ancientIdx].name+" — phá cổng thành, cung thủ + pháo cổ bắn trả, lính tràn charge. Bấm đổi chế độ tiếp để chuyển 6 chiến dịch: Trung Hoa, La Mã, Ai Cập, Mông Cổ, Samurai, Viking. Hết đạn/dầu là thua dần!":
+      mode==="training"?"HUẤN LUYỆN QUÂN ĐỘI LEVEL "+trainingState().level+"/100: fen + 2 đồng đội đấu đội bot siêu khó tăng dần theo level (đông hơn, máu/hỏa lực/giáp cao hơn, ngắm chuẩn hơn). Thắng lên level, thắng Level 100 mở tank SIÊU VIP mạnh nhất garage rồi đem đánh trận thật!":
       "Chế độ thường 7v7");
   }
 }
@@ -19589,6 +19760,29 @@ function fxStartBattle(){
     }
   }
   fxSpawnBattleObjects();
+  if(G.mode==="training"){
+    const cfg=trainingCfg(G.trainingLevel||trainingState().level);
+    for(const t of G.tanks){
+      if(t.team===1){
+        t.maxHp=Math.round(t.maxHp*cfg.hpMult);t.hp=t.maxHp;
+        t.fxDmgMult=(t.fxDmgMult||1)*cfg.dmgMult;
+        t.armorMult*=cfg.armorMult;t.rlMult*=cfg.rlMult;
+        t.viewMult*=cfg.viewMult;t.speedMult*=cfg.speedMult;
+        t.turretMult*=1+0.003*(cfg.level-1);
+        if(t.ai){t.ai.aimErrMult=(t.ai.aimErrMult||1)*cfg.aimErrMult;
+          t.ai.skill=(t.ai.skill||1)*cfg.skillMult;
+          t.ai.focusPlayer=true;t.ai.focusWeak=true;t.ai.elite=true;}
+        t.trainingBot=true;t.trainingLevel=cfg.level;
+      }else if(!t.isPlayer){
+        const allyK=1+0.006*(cfg.level-1);
+        t.maxHp=Math.round(t.maxHp*allyK);t.hp=t.maxHp;
+        t.fxDmgMult=(t.fxDmgMult||1)*(1+0.004*(cfg.level-1));
+        if(t.ai){t.ai.skill=(t.ai.skill||1)*(1+0.005*(cfg.level-1));
+          t.ai.aimErrMult=(t.ai.aimErrMult||1)*Math.max(0.55,1-0.003*(cfg.level-1));}
+      }
+    }
+    st.training=cfg;
+  }
   // lưu hệ số gốc để hiệu ứng động (băng giá/axit/cuồng nộ...) nhân lên
   for(const t of G.tanks){
     t.fxBase={speed:t.speedMult,rl:t.rlMult,turret:t.turretMult,
@@ -19615,6 +19809,8 @@ function fxAnnounceMode(){
     txt="MAD GAMES luật điên: "+st.mad.map(m=>m.name).join(" · ")+"!";
   else if(G.mode==="fantasy")
     txt="GIẢ TƯỞNG: radar phòng không tự khóa trực thăng/drone — H bật/tắt pháo, J gọi trực thăng hỗ trợ, K tàng hình EMP, L mưa Katyusha, U sửa nano, I khiên, O lội nước, P mìn+radar!";
+  else if(G.mode==="training")
+    txt="HUẤN LUYỆN QUÂN ĐỘI LV "+(G.trainingLevel||1)+"/100 — bot siêu khó, diệt sạch đội địch để lên level!";
   else if(G.mode==="mega")
     txt="ĐẠI CHIẾN 100v100 — 2 SATAN địch ở hàng sau hai sườn, vị trí luôn lộ trên minimap. Diệt chúng trước khi chúng phóng!";
   else if(st.weather!=="clear"||st.night)
@@ -19632,7 +19828,7 @@ function fxUpdateEnvBar(extra){
     "Kho "+(i===0?"T":"P")+": "+
     (d.owner===0?"TA":d.owner===1?"ĐỊCH":d.prog>0.05?("chiếm "+Math.round(d.prog*100)+"%"):"trống")).join(" · ");
   const modeTxt={rating:"RATING",mad:"MAD: "+st.mad.map(m=>m.name).join(" + "),
-    realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG",grand:"12v12",mega:"100v100",normal:"7v7"}[G.mode]||"";
+    realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG",grand:"12v12",mega:"100v100",training:"HUẤN LUYỆN LV "+(G.trainingLevel||1)+"/100",normal:"7v7"}[G.mode]||"";
   bar.textContent=modeTxt+" · "+FX_WEATHER_NAME[st.weather]+(st.night?" · ĐÊM":"")+
     " · "+depotTxt+(st.bridge&&st.bridge.down?" · CẦU ĐÃ SẬP":
     st.bridge&&st.bridge.hp<st.bridge.maxHp?" · Cầu "+Math.ceil(st.bridge.hp)+"/"+st.bridge.maxHp:"")+
@@ -20404,6 +20600,29 @@ function fxEndBattle(winner,why){
     }
     wallet().gold+=30;wallet().star+=2;
     notes.push("Thắng Mad Games +30 vàng +2 sao");
+  }
+  if(G.mode==="training"){
+    const tr=f.training,played=G.trainingLevel||tr.level;
+    if(win){
+      tr.wins++;tr.cleared=Math.max(tr.cleared,played);
+      const gold=20+played*2,silver=800+played*60;
+      wallet().gold+=gold;wallet().silver+=silver;
+      if(played>=100){
+        const wasLocked=!tr.unlocked;
+        tr.unlocked=true;tr.level=100;
+        notes.push("THẮNG LEVEL 100! MỞ TANK SIÊU VIP · Chiến Thần Thép — đã chọn sẵn trong garage, bấm VÀO TRẬN đánh trận thật luôn!");
+        notes.push("Thưởng huấn luyện +"+gold+" vàng +"+silver.toLocaleString("vi-VN")+" bạc");
+        setTimeout(()=>{try{renderTankGrid();selectTank("supervip");
+          showToast("SIÊU VIP đã mở và chọn sẵn — đổi chế độ thường rồi VÀO TRẬN đánh thật nha fen!");}catch(e){}},1600);
+      }else{
+        tr.level=Math.min(100,played+1);
+        notes.push("HUẤN LUYỆN thắng Level "+played+" → mở Level "+tr.level+"/100");
+        notes.push("Thưởng huấn luyện +"+gold+" vàng +"+silver.toLocaleString("vi-VN")+" bạc");
+      }
+    }else{
+      notes.push("HUẤN LUYỆN Level "+played+" chưa qua — đánh lại level này, tiến trình đã lưu ("+tr.cleared+"/100)");
+    }
+    saveWallet(true);
   }
   if(win){
     f.containers++;
@@ -21899,7 +22118,7 @@ function bombWarnShow(on,txt){
 }
 function combinedSpawn(){
   combinedClear();
-  if(G.ancient)return; /* CỔ ĐẠI: không máy bay/trực thăng/drone */
+  if(G.ancient||G.training)return; /* CỔ ĐẠI/HUẤN LUYỆN: không máy bay ném bom gây nhiễu */
   if(G.air&&G.air.active)return; // máy bay hai phe ở TẤT CẢ map/chế độ tank
   /* Có MÁY BAY NÉM BOM thật hai phe (B-52 / Tu-95) + tiêm kích hộ tống */
   const defs=(G.combined15||G.grand||G.mega)?
@@ -22861,14 +23080,14 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,toGarage,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
   MAPS,TANKS,mapFx,useAbility,toggleLock,droneButton,atgmButton,droneState,atgmState,updateDroneAtgm,AMMO_TYPES,deploySmoke,
   sniperSpots:()=>sniperSpots,hills:()=>hills,
   EQUIPMENT,ammoLoadout,equipLoadout,concealmentAt,detectionRange,
-  infantry:()=>infantry,AudioSys,selectAmmoSlot,renderAmmoBar,setAmmoTaskbar,
+  infantry:()=>infantry,soldierMpfb:()=>window.__soldierMpfb?{animations:window.__soldierMpfb.animations.map(a=>a.name)}:null,AudioSys,selectAmmoSlot,renderAmmoBar,setAmmoTaskbar,
   ammoTaskbarOpen:()=>ammoTaskOpen,HIST_BATTLES,battleById,renderMapGrid,airStart,combinedPlanes:()=>combinedPlanes,
   fps:()=>G.fps,
   drawCalls:()=>renderer.info.render.calls,
