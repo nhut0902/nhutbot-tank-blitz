@@ -14148,6 +14148,7 @@ function droneAttack(t){
   return true;
 }
 function droneButton(t){
+  if(G.ancient){showToast("CỔ ĐẠI: không drone/máy bay");return;}
   if(G.realistic){showToast("THỰC TẾ thuần thật: không drone điều khiển");return;}
   if(!t.cls.droneCtl){showToast("Xe này không có drone điều khiển");return;}
   const d=droneState(t);
@@ -14720,7 +14721,7 @@ function startBattle(){
   }
   G.cap=[0,0];G.capContested=false;G.capInside=[0,0];
   /* ĐẠI CHIẾN 100v100: map rộng 720x720, cứ điểm to hơn, trận 15 phút */
-  MAP_R=G.mega?360:200;SPAWN_Z=G.mega?322:176;CAP_R=G.mega?24:16;
+  MAP_R=G.ancient?700:G.mega?360:200;SPAWN_Z=G.ancient?340:G.mega?322:176;CAP_R=G.mega?24:16;
   G.timer=G.ancient?900:G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
   G.stats={dmg:0,kills:0,shots:0,hits:0};
   setSniper(false);
@@ -14744,6 +14745,11 @@ function startBattle(){
       fogFar:(mapDef.fogFar||360)*1.14,
       grass:Math.round((mapDef.grass||700)*1.4),
       bushes:Math.round((mapDef.bushes||40)*1.5)});
+  }
+  if(G.ancient){
+    mapDef=Object.assign({},mapDef,{megaTerrain:true,grandTerrain:true,
+      fogFar:1500,fogNear:260,grass:Math.round((mapDef.grass||700)*1.3),
+      bushes:Math.round((mapDef.bushes||40)*1.3)});
   }
   if(G.mega){
     /* Map rộng gấp ~3,2 lần diện tích: đồi cao rõ, sương xa để thấy cả
@@ -14872,9 +14878,9 @@ function startBattle(){
     spawnSide(allyDefs,0,allyNames);
     spawnSide(enemyDefs,1,enemyNames);
   }else if(G.ancient){
-    const spawnX=[0,-24,24];
+    const spawnX=[0,-42,42];
     for(let i=0;i<3;i++){const isP=i===0;
-      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[i-1],isP,spawnX[i],150,0);
+      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[i-1],isP,spawnX[i],340,0);
       if(!isP)initAI(t,i);else G.player=t;}
   }else if(G.grand||G.combined15){
     /* Đội hình 12 xe: hàng trước xung phong, hàng sau pháo binh/tên lửa
@@ -21838,6 +21844,7 @@ function bombWarnShow(on,txt){
 }
 function combinedSpawn(){
   combinedClear();
+  if(G.ancient)return; /* CỔ ĐẠI: không máy bay/trực thăng/drone */
   if(G.air&&G.air.active)return; // máy bay hai phe ở TẤT CẢ map/chế độ tank
   /* Có MÁY BAY NÉM BOM thật hai phe (B-52 / Tu-95) + tiêm kích hộ tống */
   const defs=(G.combined15||G.grand||G.mega)?
@@ -22867,7 +22874,7 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   AIRCRAFT,airStart,airHangar,airDropBomb,airMissileButton,airFlare,atgmWarheadPick,ATGM_WARHEADS,
   currentMap:()=>currentMap,
   startAncient:(idx,tankId)=>{G.ancientIdx=idx||0;G._ancientCycle=false;fxSetMode("ancient",true);if(tankId)G.selectedTankId=tankId;startBattle();},
-  ancientState:()=>ancient?{counter:ancient.counter,rendered:ancient.N,perInstance:ancient.perInstance,gateHp:ancient.gateHp,gateOpen:ancient.gateOpen,fuel:ancient.fuel,camp:ancient.camp.id,tanks:G.tanks.length}:null,
+  ancientState:()=>ancient?{counter:ancient.counter,rendered:ancient.N,perInstance:ancient.perInstance,gateHp:ancient.gateHp,gateOpen:ancient.gateOpen,fuel:ancient.fuel,camp:ancient.camp.id,tanks:G.tanks.length,mapR:MAP_R,wallZ:ancient.wallZ,planes:(window.__combinedPlanes||[]).length,front:ancient.soldiers.filter(x=>x.alive&&!x.archer&&x.z>ancient.wallZ).length,playerZ:G.player?G.player.group.position.z:null}:null,
   startFantasy:(mapId,tankId)=>{fxSetMode("fantasy",true);
     if(mapId)G.selectedMapId=mapId;if(tankId)G.selectedTankId=tankId;startBattle();},
   startRealistic:(battleId)=>{if(battleId)G.battleId=battleId;
@@ -22916,7 +22923,7 @@ function ancientStart(){
   const weak=isLiteDevice();
   const N=weak?1400:IS_MOBILE?2200:3200; // lính render thật (instanced)
   const grp=new THREE.Group();scene.add(grp);const fort=new THREE.Group();grp.add(fort);
-  const wallZ=-120,gateW=26;
+  const wallZ=-380,gateW=64;
   const stoneCv=document.createElement('canvas');stoneCv.width=stoneCv.height=256;
   const sg=stoneCv.getContext('2d');sg.fillStyle='#'+camp.wall.toString(16).padStart(6,'0');sg.fillRect(0,0,256,256);
   for(let ry=0;ry<8;ry++)for(let rx=0;rx<4;rx++){const off=ry%2?32:0;
@@ -22935,54 +22942,54 @@ function ancientStart(){
   const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||matWall);
     o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;fort.add(o);return o;};
   // thành lũy: 2 đoạn tường + cổng giữa + 2 tháp + mái + cờ
-  const segW=(340-gateW)/2;
-  box(segW,22,10,-(gateW/2+segW/2),11,wallZ);box(segW,22,10,(gateW/2+segW/2),11,wallZ);
-  for(let x=-165;x<=165;x+=11){if(Math.abs(x)<gateW/2+4)continue;box(5,3,11,x,23.5,wallZ);}
-  const gate=box(gateW,17,4,0,8.5,wallZ,new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.9}));
-  box(gateW+10,4,12,0,19,wallZ); // lầu cổng
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(gateW*0.85,7,4),matRoof);
-  roof.position.set(0,24.5,wallZ);roof.rotation.y=Math.PI/4;roof.scale.z=.55;fort.add(roof);
+  const segW=(980-gateW)/2;
+  box(segW,58,26,-(gateW/2+segW/2),29,wallZ);box(segW,58,26,(gateW/2+segW/2),29,wallZ);
+  for(let x=-480;x<=480;x+=24){if(Math.abs(x)<gateW/2+10)continue;box(13,8,28,x,62,wallZ);}
+  const gate=box(gateW,44,8,0,22,wallZ,new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.9}));
+  box(gateW+34,12,34,0,50,wallZ); // lầu cổng khổng lồ
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(gateW*0.95,20,4),matRoof);
+  roof.position.set(0,66,wallZ);roof.rotation.y=Math.PI/4;roof.scale.z=.55;fort.add(roof);
   for(const sx of[-1,1]){
-    box(18,30,16,sx*(gateW/2+16),15,wallZ);
-    const r=new THREE.Mesh(new THREE.ConeGeometry(14,8,4),matRoof);
-    r.position.set(sx*(gateW/2+16),34,wallZ);r.rotation.y=Math.PI/4;fort.add(r);
-    for(const fx of[-70,-35,35,70]){
+    box(52,86,46,sx*(gateW/2+44),43,wallZ);
+    const r=new THREE.Mesh(new THREE.ConeGeometry(42,24,4),matRoof);
+    r.position.set(sx*(gateW/2+44),98,wallZ);r.rotation.y=Math.PI/4;fort.add(r);
+    for(const fx of[-420,-300,-180,-90,90,180,300,420]){
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,12),matWall);
-      pole.position.set(fx,28,wallZ);fort.add(pole);
-      const fl=new THREE.Mesh(new THREE.PlaneGeometry(7,4.4),matFlag);
-      fl.position.set(fx+3.5,31.5,wallZ);fort.add(fl);
+      pole.position.set(fx,72,wallZ);pole.scale.set(2.5,2.5,2.5);fort.add(pole);
+      const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,12),matFlag);
+      fl.position.set(fx+10,82,wallZ);fort.add(fl);
     }
   }
   // chi tiết premium: đuốc lửa, banner dọc, sân đá trước cổng, chông gỗ
-  for(const tx of[-150,-105,-60,-24,24,60,105,150]){
+  for(const tx of[-440,-330,-220,-120,-48,48,120,220,330,440]){
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,7),new THREE.MeshStandardMaterial({color:0x4a3420,roughness:.9}));
-    pole.position.set(tx,25.5,wallZ+4);fort.add(pole);
+    pole.position.set(tx,66,wallZ+10);pole.scale.set(3,3,3);fort.add(pole);
     const flame=new THREE.Mesh(new THREE.ConeGeometry(1.1,3,8),
       new THREE.MeshBasicMaterial({color:0xff9a2e,transparent:true,opacity:.92}));
-    flame.position.set(tx,30.4,wallZ+4);flame.name="ancientFlame";fort.add(flame);
-    const banner=new THREE.Mesh(new THREE.PlaneGeometry(4.6,13),
+    flame.position.set(tx,78,wallZ+10);flame.scale.set(3,3,3);flame.name="ancientFlame";fort.add(flame);
+    const banner=new THREE.Mesh(new THREE.PlaneGeometry(13,36),
       new THREE.MeshStandardMaterial({color:camp.flag,side:THREE.DoubleSide,roughness:.85}));
-    banner.position.set(tx,13,wallZ+5.4);fort.add(banner);
+    banner.position.set(tx,34,wallZ+14);fort.add(banner);
   }
-  const plaza=new THREE.Mesh(new THREE.BoxGeometry(90,.5,70),
+  const plaza=new THREE.Mesh(new THREE.BoxGeometry(260,.5,300),
     new THREE.MeshStandardMaterial({color:0x9a8f7c,roughness:1}));
-  plaza.position.set(0,.25,wallZ+42);plaza.receiveShadow=true;fort.add(plaza);
+  plaza.position.set(0,.25,wallZ+170);plaza.receiveShadow=true;fort.add(plaza);
   for(let i=0;i<46;i++){ // chông gỗ chống tăng cổ
     const spike=new THREE.Mesh(new THREE.ConeGeometry(.55,5.5,6),
       new THREE.MeshStandardMaterial({color:0x6a4a2a,roughness:.95}));
-    spike.position.set(rand(-150,150),2,wallZ+rand(18,34));
+    spike.position.set(rand(-460,460),4,wallZ+rand(45,90));spike.scale.set(2.4,2.4,2.4);
     spike.rotation.x=-0.7;spike.castShadow=true;fort.add(spike);
   }
   // collider tường (cổng phá được thì bỏ collider cổng)
-  const colL={x:-(gateW/2+segW/2),z:wallZ,r:segW/2,h:24,type:"wall",ancient:true};
-  const colR={x:(gateW/2+segW/2),z:wallZ,r:segW/2,h:24,type:"wall",ancient:true};
-  const colG={x:0,z:wallZ,r:gateW/2,h:18,type:"wall",ancient:true};
+  const colL={x:-(gateW/2+segW/2),z:wallZ,r:segW/2,h:62,type:"wall",ancient:true};
+  const colR={x:(gateW/2+segW/2),z:wallZ,r:segW/2,h:62,type:"wall",ancient:true};
+  const colG={x:0,z:wallZ,r:gateW/2,h:48,type:"wall",ancient:true};
   colliders.push(colL,colR,colG);
   grp.attach(gate); // cổng procedural mở được, giữ lại trên model Blender
   if(window.__ancientFortress){
     fort.visible=false;
     const model=window.__ancientFortress.clone(true);
-    model.position.set(0,0,wallZ);model.rotation.y=Math.PI;
+    model.position.set(0,0,wallZ);model.rotation.y=Math.PI;model.scale.set(2.9,2.9,2.9);
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
       o.material=o.material.clone();
       const mn=o.material.name||"";
@@ -22993,9 +23000,9 @@ function ancientStart(){
     grp.add(model);
   }
   // lính instanced: thân + đầu gộp 1 geometry đơn giản (2 box merge thủ công bằng group geometry)
-  const bodyGeo=new THREE.BoxGeometry(.62,1.25,.4);bodyGeo.translate(0,.95,0);
-  const headGeo=new THREE.BoxGeometry(.34,.36,.34);headGeo.translate(0,1.78,0);
-  const spearGeo=new THREE.CylinderGeometry(.03,.03,2.6);spearGeo.translate(.42,1.5,0);
+  const bodyGeo=new THREE.BoxGeometry(1.05,2.1,.68);bodyGeo.translate(0,1.6,0);
+  const headGeo=new THREE.BoxGeometry(.58,.6,.58);headGeo.translate(0,3.0,0);
+  const spearGeo=new THREE.CylinderGeometry(.06,.06,4.6);spearGeo.translate(.72,2.6,0);
   const soldierMat=new THREE.MeshStandardMaterial({roughness:.9});
   const bodies=new THREE.InstancedMesh(bodyGeo,soldierMat,N);
   const heads=new THREE.InstancedMesh(headGeo,new THREE.MeshStandardMaterial({color:0xd8a878,roughness:.9}),N);
@@ -23003,14 +23010,16 @@ function ancientStart(){
   bodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   heads.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   spears.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  grp.add(bodies,heads,spears);
+  bodies.frustumCulled=heads.frustumCulled=spears.frustumCulled=false;grp.add(bodies,heads,spears);
   const soldiers=[];
   const colTmp=new THREE.Color();
   for(let i=0;i<N;i++){
     const archer=i%5===0; // 20% cung thủ trên thành
-    const s={x:rand(-160,160),z:archer?wallZ+rand(-2,2):rand(wallZ-95,wallZ-14),
-      y:archer?22:0,archer,alive:true,phase:rand(0,6.28),spd:rand(2.2,3.6)*camp.charge,
-      lane:rand(-150,150)};
+    const row=(i/160)|0,col=i%160;
+    const s={x:archer?rand(-460,460):-440+col*5.5+rand(-1.5,1.5),
+      z:archer?wallZ+rand(-4,6):wallZ+60+row*38+rand(-3,3),
+      y:archer?58:0,archer,alive:true,phase:rand(0,6.28),spd:rand(4.5,7)*camp.charge,
+      lane:rand(-420,420)};
     if(!archer&&Math.abs(s.x)<gateW/2+3)s.x+=Math.sign(s.x||1)*(gateW/2+6);
     soldiers.push(s);
     bodies.setColorAt(i,colTmp.setHex(camp.cloth[i%camp.cloth.length]));
@@ -23018,8 +23027,8 @@ function ancientStart(){
   if(bodies.instanceColor)bodies.instanceColor.needsUpdate=true;
   // pháo cổ trên tháp/thành: bệ gỗ + tay đòn
   const artys=[];
-  for(const ax of[-95,-55,55,95]){
-    const a=new THREE.Group();a.position.set(ax,22,wallZ);
+  for(const ax of[-300,-170,170,300]){
+    const a=new THREE.Group();a.position.set(ax,58,wallZ);a.scale.set(2.6,2.6,2.6);
     const base=new THREE.Mesh(new THREE.BoxGeometry(5,2.4,6),new THREE.MeshStandardMaterial({color:0x6a4a2a,roughness:.9}));
     base.position.y=1.2;a.add(base);
     const arm=new THREE.Mesh(new THREE.BoxGeometry(.7,9,.7),new THREE.MeshStandardMaterial({color:0x7a5636,roughness:.9}));
@@ -23055,7 +23064,7 @@ function ancientKillAt(pos,radius,big){
     if(G.player)G.stats.kills+=n;
   }
   // phá cổng
-  if(!a.gateOpen&&Math.abs(pos.z-a.wallZ)<24&&Math.abs(pos.x)<a.gateW/2+14&&pos.y<28){
+  if(!a.gateOpen&&Math.abs(pos.z-a.wallZ)<60&&Math.abs(pos.x)<a.gateW/2+36&&pos.y<70){
     a.gateHp-=big?950:560;
     spawnDebris(new THREE.Vector3(pos.x,Math.min(pos.y,14),a.wallZ),0x8a6a4a,10,null,1.2);
     if(a.gateHp<=0){a.gateOpen=true;a.gate.rotation.x=-1.25;a.gate.position.y=2.2;
@@ -23091,7 +23100,7 @@ function ancientUpdate(dt){
             if(d<bd){bd=d;best=t;}}
           tx=best.group.position.x;tz=best.group.position.z;
           // chưa phá cổng: lính trong thành phải vòng ra 2 đầu tường
-          if(!a.gateOpen&&s.z<a.wallZ-4&&tz>a.wallZ){tx=s.x<0?-175:175;tz=a.wallZ+6;}
+          if(!a.gateOpen&&s.z<a.wallZ-4&&tz>a.wallZ){tx=s.x<0?-510:510;tz=a.wallZ+20;}
           if(bd<30){ // áp sát xe: chọc giáo/đốt xe gây dmg nhỏ dồn
             if(Math.random()<dt*0.5)damageTank(best,rand(2,5),null,best.group.position.clone(),"LÍNH CỔ ĐẠI ÁP SÁT");
           }
@@ -23105,7 +23114,7 @@ function ancientUpdate(dt){
     const gy=s.archer?s.y:groundHeightAt(s.x,s.z);
     a.dummy.position.set(s.x,gy+bob,s.z);
     a.dummy.rotation.set(s.alive?0:-Math.PI/2,s.heading||0,0);
-    a.dummy.scale.setScalar(s.alive?1:0.001);
+    a.dummy.scale.setScalar(s.alive?1.55:0.001);
     a.dummy.updateMatrix();
     a.bodies.setMatrixAt(i,a.dummy.matrix);
     a.heads.setMatrixAt(i,a.dummy.matrix);
@@ -23120,8 +23129,8 @@ function ancientUpdate(dt){
     for(const s of a.soldiers){
       if(respawn>=Math.ceil(dt*26))break;
       if(!s.alive&&Math.random()<0.6){s.alive=true;s.archer=false;
-        s.x=a.gateOpen?rand(-9,9):(Math.random()<0.5?-172:172);
-        s.z=a.wallZ-8;s.y=0;respawn++;}
+        s.x=a.gateOpen?rand(-24,24):rand(-440,440);
+        s.z=a.wallZ+40;s.y=0;respawn++;}
     }
   }
   // cung thủ bắn tên lửa cổ / tên thường vào xe
@@ -23129,7 +23138,7 @@ function ancientUpdate(dt){
   if(a.arrowT<=0&&aliveTanks.length){
     a.arrowT=rand(1.1,1.9);
     const t=aliveTanks[(Math.random()*aliveTanks.length)|0];
-    const from=new THREE.Vector3(rand(-130,130),24,a.wallZ);
+    const from=new THREE.Vector3(rand(-420,420),62,a.wallZ);
     const to=t.group.position.clone();to.y+=1.4;
     to.x+=rand(-7,7);to.z+=rand(-7,7);
     for(let k=0;k<7;k++){
@@ -23146,7 +23155,7 @@ function ancientUpdate(dt){
     if(ar.cd<=0&&aliveTanks.length){
       ar.cd=rand(6,10);ar.arm.rotation.x=-0.9;
       const t=aliveTanks[(Math.random()*aliveTanks.length)|0];
-      const from=new THREE.Vector3(ar.x,27,a.wallZ);
+      const from=new THREE.Vector3(ar.x,72,a.wallZ);
       const to=t.group.position.clone();to.x+=rand(-11,11);to.z+=rand(-11,11);to.y=1;
       G.shells.push({pos:from.clone(),vel:ballisticVel(from,to,9.8),team:1,owner:{cls:{dmg:260,pen:60},isPlayer:false},
         mesh:makeShellMesh(0xff7a2e),splash:9,dmgMult:0.5,ancientRock:true,life:8,prev:from.clone(),dist:0,grav:9.8,bouncedFrom:new Set(),pierced:new Set()});
@@ -23160,8 +23169,8 @@ function ancientUpdate(dt){
     if(t._ancientFireT<=0&&typeof canFire==="function"&&canFire(t)){
       t._ancientFireT=rand(4.5,7.5);
       const target=a.gateOpen||Math.random()<0.45?
-        new THREE.Vector3(rand(-70,70),1,rand(a.wallZ-40,a.wallZ+30)):
-        new THREE.Vector3(rand(-8,8),9,a.wallZ);
+        new THREE.Vector3(rand(-260,260),1,rand(a.wallZ+50,a.wallZ+300)):
+        new THREE.Vector3(rand(-20,20),24,a.wallZ);
       const from=t.group.position.clone();from.y+=2.2;
       const dir=target.sub(from).normalize();
       t.turretYaw=Math.atan2(dir.x,dir.z)-t.heading;
