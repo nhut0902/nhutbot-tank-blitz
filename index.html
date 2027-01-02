@@ -10230,7 +10230,7 @@ function fireShell(tank,dirOverride,opts){
       (tank.barrelT[tank.nextBarrel]<=0?tank.nextBarrel:1-tank.nextBarrel);
     if(tank.barrelT[barrel]>0)return false;
     // SALVO bắn cả 2 cùng lúc nên cả hai nòng nạp lâu hơn 2,5s
-    tank.barrelT[barrel]=(def.reload+(opts.salvo?2.5:0))*(tank.rlMult||1);
+    tank.barrelT[barrel]=(def.reload+(opts.salvo&&def.sp!=="overheat"?2.5:0))*(tank.rlMult||1);
     tank.nextBarrel=1-barrel;
     tank.lastBarrel=barrel;
   }
@@ -10385,7 +10385,7 @@ function fireShell(tank,dirOverride,opts){
   if(!opts.autoSalvo||tank.ammo<=0){ // xả loạt: chỉ kêu nạp khi dàn đã rỗng
     const rlTotal=def.magType==="clip"?(tank.ammo<=0?def.clipReload*(tank.rlMult||1):0):
       def.magType==="auto"?(tank.reloadQueue.length?tank.reloadQueue[tank.reloadQueue.length-1].total:0):
-      def.magType==="twin"?(def.reload+(opts.salvo?2.5:0))*(tank.rlMult||1):
+      def.magType==="twin"?(def.reload+(opts.salvo&&def.sp!=="overheat"?2.5:0))*(tank.rlMult||1):
       def.reload*(tank.rlMult||1);
     if(!(G.mega&&distP>200))AudioSys.reloadStart(def,rlTotal,distP,tank.isPlayer,tank.id);
   }
@@ -13193,6 +13193,7 @@ function updateHud(dt){
     if(p.cls.sp==="overheat"&&p.alive){
       rtxt=p.overheated?"QUÁ NHIỆT — KHÓA BẮN · CHỜ NGUỘI 28%":
         (p.heat||0)>72?"NÒNG NÓNG RỰC · ĐẠN TẢN MẠNH · NHẢ CÒ CHO NGUỘI":
+        p.cls.twin?"QUÁ NHIỆT 2 NÒNG · LUÂN PHIÊN + SALVO · GIỮ NHIỆT DƯỚI 100%":
         "BẮN LIÊN TỤC · GIỮ NHIỆT DƯỚI 100%";
       /* Vòng quanh tâm ngắm là VÒNG NHIỆT: đầy dần theo nhiệt, quá
          nhiệt vòng đỏ đầy nhấp nháy. Bản cũ frac=1-nhiệt nên đúng
@@ -23782,26 +23783,37 @@ function customMapDef(m){
 }
 function customTankDef(t){
   const twin=t.barrels===2;
+  const overheat=t.fireType==="overheat";
   const calMm=Math.round(t.calMm||(t.cal||1)*100);
+  /* QUÁ NHIỆT tự tạo: bắn liên tục, giãn cách theo cỡ nòng; 2 nòng thì
+     luân phiên từng nòng (mỗi nòng hồi sau 2 nhịp) + SALVO cả 2, nhiệt
+     cộng dồn khóa bắn 100% tới khi nguội 28% như dòng Ares. */
+  const ohIntra=calMm<=60?0.13:calMm<=90?0.16:calMm<=120?0.2:calMm<=160?0.26:0.34;
   const d=makeTankDef({id:t.id,n:t.name,nat:t.nation||"Việt Nam",code:t.code||"VN",cls:t.cls,model:t.model,
-    hp:t.hp,sp:t.sp,kmh:Math.round(t.sp*4.2),dmg:t.dmg,rl:t.rl,tur:t.tur,pen:t.pen,armor:t.armor,
-    mag:twin?2:1,magType:twin?"twin":"single",twin:twin?1:0,intra:0.5,
+    hp:t.hp,sp:t.sp,kmh:Math.round(t.sp*4.2),dmg:t.dmg,
+    rl:overheat?(twin?ohIntra*2:ohIntra):t.rl,tur:t.tur,pen:t.pen,armor:t.armor,
+    spec:overheat?"overheat":undefined,
+    heatRate:overheat?Math.min(11,4.6+calMm/28):0,
+    coolRate:overheat?Math.max(10,16-calMm/45):0,
+    mag:twin?2:1,magType:twin?"twin":"single",twin:twin?1:0,intra:overheat?ohIntra:0.5,
     splash:calMm>=300?12:calMm>=200?8:0,
     shellScale:Math.min(3,Math.max(0.6,calMm/100)),
     col:parseInt(t.col.slice(1),16),col2:parseInt(t.col2.slice(1),16),
     bar:t.bar,cal:Math.min(2.35,Math.max(0.3,0.55+calMm/220)),w:t.w,h:t.h,l:t.l,tw:t.tw,th:t.th,tl:t.tl,view:t.view,pref:60,
-    gun:(twin?"2 × pháo tự tạo ":"Pháo tự tạo ")+calMm+" mm",
-    desc:"Tank tự tạo "+(t.nation||"Việt Nam")+": thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank.",
-    spName:"TANK TỰ TẠO",spDesc:"Xe do fen tự dựng: đổi thân, tháp, nòng, xích, phụ kiện, màu và thông số rồi lưu/chơi."});
+    gun:(twin?"2 × pháo tự tạo ":"Pháo tự tạo ")+calMm+" mm"+(overheat?" · QUÁ NHIỆT":""),
+    desc:"Tank tự tạo "+(t.nation||"Việt Nam")+": thân/tháp/nòng/xích/phụ kiện/màu/thông số do fen chỉnh trong trình tạo tank."+(overheat?" Pháo quá nhiệt bắn liên tục"+(twin?", 2 nòng luân phiên + SALVO cả 2":"")+", quá nhiệt khóa bắn tới khi nguội 28%.":""),
+    spName:overheat?(twin?"QUÁ NHIỆT 2 NÒNG + SALVO":"QUÁ NHIỆT · BẮN LIÊN TỤC"):"TANK TỰ TẠO",
+    spDesc:overheat?"Bắn liên tục không nạp băng"+(twin?", giữ BẮN luân phiên 2 nòng, cả 2 sẵn sàng bấm SALVO bắn chùm":"")+". Mỗi phát nòng nóng thêm, quá nhiệt 100% khóa bắn tới khi nguội 28%, càng nóng đạn càng tản."
+      :"Xe do fen tự dựng: đổi thân, tháp, nòng, xích, phụ kiện, màu và thông số rồi lưu/chơi."});
   d.custom=true;d.customParts=t.parts||[];d.hpRegen=t.hpRegen||0;
   d.turretModel=t.turretModel||null;d.gunModel=t.gunModel||null;
-  d.calMm=calMm;d.barrels=twin?2:1;d.customAmmoDmg=t.ammoDmg||{};
+  d.calMm=calMm;d.barrels=twin?2:1;d.fireType=overheat?"overheat":"normal";d.customAmmoDmg=t.ammoDmg||{};
   const capByCls={light:54,medium:48,heavy:42,td:40,spg:36}[t.cls]||42;
-  const cap=calMm>=300?24:calMm>=200?30:capByCls;
+  const cap=overheat?900:(calMm>=300?24:calMm>=200?30:capByCls);
   d.customAmmoLoadout=(typeof normalizeAmmoLoadout==="function")
     ?normalizeAmmoLoadout(t.ammoLoadout,cap,defaultAmmoLoadout(d))
     :(t.ammoLoadout||defaultAmmoLoadout(d));
-  d.resist={bullet:t.resBullet||0,expl:t.resExpl||0,fire:t.resFire||0,emp:t.resEmp||0};d.clsName="Tank tự tạo";d.clsShort="TỰ TẠO";
+  d.resist={bullet:t.resBullet||0,expl:t.resExpl||0,fire:t.resFire||0,emp:t.resEmp||0};d.clsName=overheat?"Tank quá nhiệt tự tạo":"Tank tự tạo";d.clsShort=overheat?"QUÁ NHIỆT":"TỰ TẠO";
   return d;
 }
 function registerCustom(){
@@ -24416,10 +24428,13 @@ ed.innerHTML=`
    <div class="ceRow" style="margin-top:8px">
     <label>Số nòng <select class="ceSel" id="ceBarrels">
       <option value="1">1 nòng</option><option value="2">2 nòng + SALVO</option></select></label>
+    <label>Kiểu bắn <select class="ceSel" id="ceFireType">
+      <option value="normal">Thường · nạp từng phát</option>
+      <option value="overheat">Quá nhiệt · bắn liên tục</option></select></label>
     <label>Tháp pháo của xe <select class="ceSel" id="ceTurretModel"></select></label>
     <label>Nòng của xe <select class="ceSel" id="ceGunModel"></select></label>
    </div>
-   <p class="ceHint">Chế tự do mọi lớp: xe nhẹ gắn 2 nòng, pháo tự hành gắn tháp tăng nặng, nòng Sturmtiger 380mm gắn lên xe nhẹ đều được. Cỡ nòng kéo tới 500mm, sát thương gõ số tới 55.000/phát ở dưới.</p>
+   <p class="ceHint">Quá nhiệt + 2 nòng kết hợp được: giữ BẮN luân phiên 2 nòng liên tục, SALVO bắn cả 2, nóng 100% khóa bắn tới khi nguội 28%. Chế tự do mọi lớp: xe nhẹ gắn 2 nòng, pháo tự hành gắn tháp tăng nặng, nòng Sturmtiger 380mm gắn lên xe nhẹ đều được. Cỡ nòng kéo tới 500mm, sát thương gõ số tới 55.000/phát ở dưới.</p>
    <div class="ceRow" style="margin-top:8px">
     <label>Màu thân <input type="color" id="ceCol" value="#4a5d3a" style="width:58px;height:44px"></label>
     <label>Màu nhấn <input type="color" id="ceCol2" value="#d8a428" style="width:58px;height:44px"></label>
@@ -24920,6 +24935,7 @@ function cloneOriginalTank(id){
   set("tw",(d.tw||1)*100);set("th",(d.th||1)*100);set("tl",(d.tl||1)*100);
   set("bar",(d.barrel||1)*100);set("calMm",Math.round((d.caliber||1)*100));
   $id("ceBarrels").value=d.twin?"2":"1";
+  $id("ceFireType").value=d.sp==="overheat"?"overheat":"normal";
   $id("ceTurretModel").value="";$id("ceGunModel").value="";
   for(const a of AMMO_DMG_TYPES)$id("ceAmmo-"+a[0]).value=0;
   try{writeAmmoLoadout(defaultAmmoLoadout(d));}catch(e){}
@@ -24949,7 +24965,7 @@ function readTank(){
     name:$id("ceTankName").value.trim()||"Tank của tôi",
     nation:$id("ceTankNation").value,code:NATION_CODES[$id("ceTankNation").value]||"VN",
     cls:$id("ceTankCls").value,model:$id("ceTankModel").value,
-    barrels:+$id("ceBarrels").value||1,
+    barrels:+$id("ceBarrels").value||1,fireType:$id("ceFireType").value||"normal",
     turretModel:$id("ceTurretModel").value||null,
     gunModel:$id("ceGunModel").value||null,
     ammoDmg:Object.fromEntries(AMMO_DMG_TYPES.map(a=>[a[0],
@@ -24972,6 +24988,7 @@ function writeTank(t){
   set("tl",t.tl*100);set("bar",t.bar*100);
   set("calMm",t.calMm||Math.round((t.cal||1)*100));
   $id("ceBarrels").value=t.barrels===2?"2":"1";
+  $id("ceFireType").value=t.fireType==="overheat"?"overheat":"normal";
   $id("ceTurretModel").value=t.turretModel||"";
   $id("ceGunModel").value=t.gunModel||"";
   for(const a of AMMO_DMG_TYPES)
