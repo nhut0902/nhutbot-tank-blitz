@@ -13158,7 +13158,12 @@ function updateHud(dt){
     if(p.alive&&needsSupplyCrane(p.cls)&&!ammoInfinite()){
       if(p.resupplying&&G.resupply){
         const rp=clamp(G.resupply.t/G.resupply.total,0,1);frac=rp;
-        rtxt="CẦN CẨU ĐANG CẨU "+(G.resupply.missile?"TÊN LỬA":"ĐẠN")+
+        rtxt=G.resupply.kind==="mlrs"?"CẦN CẨU NẠP ỐNG "+(G.resupply.filled||0)+
+            "/"+G.resupply.tubes+" · ĐỨNG YÊN":
+          G.resupply.kind==="ballistic"?(rp<.38?"XE NẠP ĐANG DỰNG TÊN LỬA THẲNG ĐỨNG…":
+            rp<.75?"CẦN CẨU ĐƯA TÊN LỬA LÊN BỆ PHÓNG…":"HẠ TÊN LỬA VÀO BỆ…")+
+            " "+Math.round(rp*100)+"%":
+          "CẦN CẨU ĐANG CẨU "+(G.resupply.missile?"TÊN LỬA":"ĐẠN")+
           " LÊN BỆ · "+Math.round(rp*100)+"% · ĐỨNG YÊN";
       }else if(ammoStockTotal()<=0){
         frac=0;
@@ -19046,23 +19051,71 @@ function buildSupplyTruck(x,y,z,flip){
   const ring=new THREE.Mesh(new THREE.RingGeometry(13.6,15,40),
     new THREE.MeshBasicMaterial({color:0xd8a428,transparent:true,opacity:.35,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.set(x,y+.12,z);scene.add(ring);
-  return{group:g,crane,cable,hook,payload,ring,bedLocal:new THREE.Vector3(0,1.9,.4)};
+  // xe nạp tên lửa đạn đạo riêng: xe chở + khung dựng (erector) + tên lửa nằm ngang
+  const trans=new THREE.Group();trans.position.set(x+(flip?-8.5:8.5),y,z+7.5);
+  trans.rotation.y=flip?0.55:-0.55;scene.add(trans);
+  const tbox=(w,h,d,m,px,py,pz,parent)=>box(w,h,d,m,px,py,pz,parent||trans);
+  tbox(2.4,1.6,2.1,M.body,0,1.3,-3.4);tbox(2.1,.8,.1,M.dark,0,1.6,-4.47);
+  tbox(2.5,.35,7.2,M.dark,0,.95,.6);
+  for(const sx of[-1,1])for(const zz of[-3.4,2.6]){
+    const w=cyl(.55,.42,M.dark,sx*1.2,.55,zz,trans);w.rotation.z=Math.PI/2;}
+  for(const sx of[-1,1]){ // chân chống thủy lực
+    const leg=tbox(.16,1.5,.16,M.steel,sx*1.7,.7,3.2);leg.rotation.z=sx*.5;
+    tbox(.7,.12,.7,M.dark,sx*2.05,.06,3.2);}
+  const erector=new THREE.Group();erector.position.set(0,1.35,3.4);trans.add(erector);
+  for(const sx of[-1,1])tbox(.16,.16,7.4,M.steel,sx*.62,.1,-3.4,erector);
+  for(let i=0;i<5;i++)tbox(1.4,.12,.14,M.dark,0,.1,-.6-i*1.5,erector);
+  const bigMissile=new THREE.Group();bigMissile.position.set(0,.75,-3.4);erector.add(bigMissile);
+  const bm=cyl(.52,6.6,M.shell,0,0,0,bigMissile);bm.rotation.x=Math.PI/2;
+  const bt=new THREE.Mesh(new THREE.ConeGeometry(.52,1.5,16),M.tip);
+  bt.rotation.x=-Math.PI/2;bt.position.z=-4.05;bigMissile.add(bt);
+  for(const zz of[-2.2,0,2.2]){const b=cyl(.56,.3,M.band,0,0,zz,bigMissile);b.rotation.x=Math.PI/2;}
+  for(let i=0;i<4;i++){const f=tbox(.07,1.15,.95,M.dark,Math.sin(i*Math.PI/2)*.58,
+    Math.cos(i*Math.PI/2)*.58,3.15,bigMissile);f.rotation.z=i*Math.PI/2;}
+  trans.visible=false;
+  // rocket hiện dần trong từng ống MLRS khi nạp (world space)
+  const tubeGroup=new THREE.Group();tubeGroup.visible=false;scene.add(tubeGroup);
+  const tubeRockets=[];
+  for(let i=0;i<24;i++){
+    const r=new THREE.Group();
+    const rb=cyl(.15,2.6,M.shell,0,0,0,r);rb.rotation.x=Math.PI/2;
+    const rt=new THREE.Mesh(new THREE.ConeGeometry(.15,.55,12),M.tip);
+    rt.rotation.x=-Math.PI/2;rt.position.z=-1.55;r.add(rt);
+    r.visible=false;tubeGroup.add(r);tubeRockets.push(r);
+  }
+  return{group:g,crane,cable,hook,payload,ring,trans,erector,bigMissile,
+    tubeGroup,tubeRockets,bedLocal:new THREE.Vector3(0,1.9,.4)};
 }
+function hideSupplyFx(sup){if(!sup)return;
+  sup.payload.visible=sup.cable.visible=sup.hook.visible=false;
+  if(sup.trans)sup.trans.visible=false;
+  if(sup.tubeGroup){sup.tubeGroup.visible=false;
+    for(const r of sup.tubeRockets)r.visible=false;}}
+function mlrsRack(def){return{katyusha:[8,2],tos1a:[8,3],tos2:[6,3],smerch:[6,2],
+  himars:[3,2],himarsvip:[4,2],m270:[6,1],gradvn:[5,4]}[def.id]||
+  [Math.min(8,def.mag||8),Math.ceil((def.mag||8)/Math.min(8,def.mag||8))];}
 function updateSupplyCrane(dt){
   const st=G.fx,p=G.player;
   if(!st||!st.depots)return;
   for(const d of st.depots)if(d.supply&&d.supply.ring)
     d.supply.ring.material.opacity=d.owner===0?.45+.25*Math.sin(G.elapsed*4):.15;
   if(!p||!p.alive||G.state!=="battle"||!needsSupplyCrane(p.cls)||ammoInfinite()){
-    if(G.resupply){G.resupply=null;p&&(p.resupplying=false);}return;}
+    if(G.resupply){hideSupplyFx(G.resupply.depot&&G.resupply.depot.supply);
+      G.resupply=null;p&&(p.resupplying=false);}return;}
   const total=ammoStockTotal();
   const near=st.depots.find(d=>Math.hypot(p.group.position.x-d.x,p.group.position.z-d.z)<15);
   if(!G.resupply){
     if(total<=0&&near&&near.owner===0){
       const missile=!!(p.cls.rocket||p.cls.missileOnly);
-      G.resupply={depot:near,t:0,total:missile?12:9,lifts:0,missile};
+      const kind=p.cls.rocket===1?"mlrs":p.cls.rocket>=2?"ballistic":
+        missile?"missile":"spg";
+      const tubes=kind==="mlrs"?Math.min(24,p.cls.mag||16):kind==="ballistic"?1:3;
+      G.resupply={depot:near,t:0,total:kind==="mlrs"?tubes*.8:
+        kind==="ballistic"?16:missile?12:9,lifts:0,missile,kind,tubes,filled:0};
       p.resupplying=true;
-      announce(missile?"XE TIẾP TẾ ĐANG CẨU TÊN LỬA LÊN BỆ — ĐỨNG YÊN TRONG VÒNG!":
+      announce(kind==="mlrs"?"CẦN CẨU NẠP TỪNG ỐNG ROCKET — ĐỨNG YÊN TRONG VÒNG!":
+        kind==="ballistic"?"XE NẠP ĐẠN ĐẠO ĐANG DỰNG TÊN LỬA — ĐỨNG YÊN TRONG VÒNG!":
+        missile?"XE TIẾP TẾ ĐANG CẨU TÊN LỬA LÊN BỆ — ĐỨNG YÊN TRONG VÒNG!":
         "XE TIẾP TẾ ĐANG CẨU ĐẠN PHÁO LÊN XE — ĐỨNG YÊN TRONG VÒNG!");
     }else if(total<=0&&near&&near.owner!==0&&!G.supplyHintT||total<=0&&near&&near.owner!==0&&G.elapsed>G.supplyHintT){
       G.supplyHintT=G.elapsed+6;
@@ -19074,28 +19127,62 @@ function updateSupplyCrane(dt){
   const dist=Math.hypot(p.group.position.x-d.x,p.group.position.z-d.z);
   if(dist>=15){ // rời vòng: hủy nạp, đạn chưa cẩu xong không tính
     G.resupply=null;p.resupplying=false;
-    if(sup){sup.payload.visible=sup.cable.visible=sup.hook.visible=false;}
+    hideSupplyFx(sup);
     showToast("Rời vòng tiếp tế — cần cẩu dừng nạp! Quay lại đứng yên để nạp tiếp");
     return;
   }
   if(Math.abs(p.speedCur||0)>2.2){showToast("Đứng yên hẳn để cần cẩu cẩu đạn lên bệ nha fen");return;}
   r.t+=dt;
   const prog=clamp(r.t/r.total,0,1);
-  const liftF=prog*3,liftIdx=Math.min(2,Math.floor(liftF)),lp=liftF-liftIdx;
-  // each completed lift refills a third of the rack (firing stays locked)
-  while(r.lifts<Math.min(3,Math.floor(liftF))){
-    r.lifts++;
+  const liftN=r.kind==="ballistic"?1:r.tubes;
+  const liftF=prog*liftN,liftIdx=Math.min(liftN-1,Math.floor(liftF)),lp=liftF-liftIdx;
+  // MLRS: mỗi lượt cẩu = 1 rocket vào 1 ống, ống đầy dần; kho đầy theo tỉ lệ
+  while(r.lifts<Math.min(liftN,Math.floor(liftF))){
+    r.lifts++;r.filled=r.lifts;
     const load=ammoLoadout(p.cls);
     for(const id of load.types){
-      const want=Math.ceil(load.qty[id]*r.lifts/3);
+      const want=Math.ceil(load.qty[id]*r.lifts/liftN);
       if((G.ammoStock[id]||0)<want)G.ammoStock[id]=Math.min(load.qty[id],want);
     }
     renderAmmoBar();
-    showToast("Cần cẩu đã đưa đợt "+r.lifts+"/3 "+(r.missile?"tên lửa":"đạn pháo")+" lên bệ");
+    if(r.kind==="mlrs")showToast("Đã nạp ống "+r.lifts+"/"+r.tubes);
+    else if(r.kind!=="ballistic")
+      showToast("Cần cẩu đã đưa đợt "+r.lifts+"/3 "+(r.missile?"tên lửa":"đạn pháo")+" lên bệ");
   }
   if(sup){
     const bed=sup.bedLocal.clone();sup.group.localToWorld(bed);
     const target=p.group.position.clone();target.y+=3.1;
+    if(r.kind==="mlrs"){ // ống đích theo lưới dàn phóng, xoay theo hướng xe
+      const[cols,rows]=mlrsRack(p.cls);
+      const col=liftIdx%cols,row=Math.floor(liftIdx/cols)%rows;
+      const lx=(col-(cols-1)/2)*.42,ly=3.0+row*.38,lz=.4+row*.24;
+      const cs=Math.cos(p.heading),sn=Math.sin(p.heading);
+      target.set(p.group.position.x+lx*cs+lz*sn,p.group.position.y+ly,
+        p.group.position.z-lx*sn+lz*cs);
+      // rocket đã nạp hiện trong ống, đầy dần
+      sup.tubeGroup.visible=true;
+      for(let i=0;i<sup.tubeRockets.length;i++){
+        const tr=sup.tubeRockets[i];tr.visible=i<r.filled;
+        if(!tr.visible)continue;
+        const c2=i%cols,r2=Math.floor(i/cols)%rows;
+        const ax=(c2-(cols-1)/2)*.42,ay=3.0+r2*.38,az=.4+r2*.24;
+        tr.position.set(p.group.position.x+ax*cs+az*sn,p.group.position.y+ay,
+          p.group.position.z-ax*sn+az*cs);
+        tr.rotation.set(-.46,p.heading,0,"YXZ");
+      }
+    }
+    if(r.kind==="ballistic"&&sup.trans){
+      sup.trans.visible=true;
+      // pha 1: khung dựng tên lửa thẳng đứng; pha 2: cẩu đưa lên bệ; pha 3: hạ vào bệ
+      const erect=sturmSS(0,.38,prog);
+      sup.erector.rotation.x=erect*1.35;
+      sup.bigMissile.visible=prog<.42;
+      if(prog>=.42){
+        const wp=new THREE.Vector3();sup.bigMissile.getWorldPosition(wp);
+        bed.copy(wp);
+      }
+      target.y=p.group.position.y+(p.cls.rocket===3?6.2:4.4);
+    }
     let pos;
     if(lp<.35){const t=sturmSS(0,.35,lp);pos=bed.clone();pos.y+=t*3.4;}
     else if(lp<.7){const t=sturmSS(.35,.7,lp);pos=bed.clone().lerp(target,t);
@@ -19103,8 +19190,10 @@ function updateSupplyCrane(dt){
     else{const t=sturmSS(.7,1,lp);pos=target.clone();pos.y+= (1-t)*1.2;}
     sup.payload.visible=sup.cable.visible=sup.hook.visible=true;
     sup.payload.position.copy(pos);
-    sup.payload.rotation.y=p.heading;
-    sup.payload.scale.setScalar(r.missile?1.25:.8);
+    sup.payload.rotation.set(r.kind==="ballistic"?-Math.PI/2*sturmSS(.42,.75,prog):
+      r.kind==="mlrs"?-.46:0,p.heading,0,"YXZ");
+    sup.payload.scale.setScalar(r.kind==="ballistic"?2.6:r.kind==="mlrs"?.75:
+      r.missile?1.25:.8);
     const topY=pos.y+3.2;
     sup.cable.position.set(pos.x,(topY+pos.y+.3)/2,pos.z);
     sup.cable.scale.y=Math.max(.1,topY-(pos.y+.3));
@@ -19119,9 +19208,11 @@ function updateSupplyCrane(dt){
     for(const id of load.types)G.ammoStock[id]=load.qty[id];
     p.ammo=p.cls.mag;p.clipReloadT=0;p.reloadT=0;
     G.resupply=null;p.resupplying=false;
-    if(sup){sup.payload.visible=sup.cable.visible=sup.hook.visible=false;}
+    hideSupplyFx(sup);
     renderAmmoBar();AudioSys.reloadDone(p.cls);crewSay("reload",true);
-    announce(r.missile?"ĐÃ CẨU ĐỦ TÊN LỬA LÊN BỆ — PHÓNG TIẾP ĐƯỢC RỒI!":
+    announce(r.kind==="mlrs"?"ĐÃ NẠP ĐỦ "+r.tubes+" ỐNG — PHÓNG TIẾP ĐƯỢC RỒI!":
+      r.kind==="ballistic"?"TÊN LỬA ĐẠN ĐẠO ĐÃ LÊN BỆ — PHÓNG TIẾP ĐƯỢC RỒI!":
+      r.missile?"ĐÃ CẨU ĐỦ TÊN LỬA LÊN BỆ — PHÓNG TIẾP ĐƯỢC RỒI!":
       "ĐÃ CẨU ĐỦ ĐẠN PHÁO LÊN XE — BẮN TIẾP ĐƯỢC RỒI!");
   }
 }
