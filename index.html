@@ -1270,13 +1270,16 @@
   }
   /* Thanh dạy lính + đặt vật cản trong trận huấn luyện */
   #trainTeachBar{position:fixed;left:8px;top:118px;z-index:35;display:none;
-    flex-direction:column;gap:5px;max-width:118px}
+    flex-direction:column;gap:4px;max-width:104px;max-height:62dvh;overflow-y:auto}
+  #trainTeachBar.collapsed>*:not(#btnTrainToggle){display:none!important}
+  #trainTeachBar #btnTrainToggle{background:rgba(20,26,12,.88);color:#ffc21c;
+    font-size:10.5px;padding:6px 5px}
   #trainTeachBar.show{display:flex}
   #trainTeachBar .ttTitle{background:rgba(20,26,12,.92);border:1.5px solid #c98a34;
     color:#ffc21c;font-weight:900;font-size:10.5px;border-radius:9px;padding:5px 7px;line-height:1.25}
   #trainTeachBar button{pointer-events:auto;border:1.5px solid rgba(255,194,28,.65);
-    background:rgba(24,30,16,.92);color:#ffe9a8;font-weight:900;font-size:11px;
-    border-radius:9px;padding:8px 6px;line-height:1.15;cursor:pointer}
+    background:rgba(24,30,16,.92);color:#ffe9a8;font-weight:900;font-size:10.5px;
+    border-radius:9px;padding:6px 5px;line-height:1.15;cursor:pointer}
   #trainTeachBar button.on{background:#6b4d10;border-color:#fff0b0;color:#fff6d8}
   #trainTeachBar button:active{transform:translateY(2px)}
 
@@ -10543,6 +10546,14 @@ function fireShell(tank,dirOverride,opts){
 }
 function damageTank(target,amount,attacker,hitPos,label){
   if(!target.alive)return;
+  /* Tank địch user ĐẶT TAY trong huấn luyện: không bắn giết được user —
+     user bất tử trước tank đặt tay (đạn/nổ/húc đều 0 sát thương). */
+  if(target.isPlayer&&attacker&&attacker.placedEnemy){
+    if(hitPos&&(!G._placedImmuneT||G.elapsed-G._placedImmuneT>2.5)){
+      G._placedImmuneT=G.elapsed;
+      spawnDmgNumber(hitPos,"BẤT TỬ TRƯỚC TANK ĐẶT TAY","bounce");}
+    return;
+  }
   /* KHÁNG CỰ tank tự tạo: đạn/nổ/lửa/EMP giảm theo % đã chỉnh */
   if(target.cls&&target.cls.resist&&amount>0){
     const L=String(label||"").toUpperCase(),R=target.cls.resist;
@@ -12227,7 +12238,7 @@ function aiThink(tank,dt){
           }
         }else{
           for(const e of G.tanks){
-            if(e.team===tank.team||!e.alive)continue;
+            if(e.team===tank.team||!e.alive||(tank.placedEnemy&&e.isPlayer))continue;
             const d=p.distanceTo(e.group.position);
             if(d>420||d<40)continue;
             const seen=tank.team===0?e.spotted:
@@ -15049,9 +15060,14 @@ function startBattle(){
     G.realistic?
     [selectedTank()].concat(battle.ally.map(id=>tankById(id))):
     [selectedTank(),pickPrem()||pick("heavy"),pick("medium"),pick("td"),pick("light"),pick("spg"),pick("medium")];
-  let enemyDefs=G.training?(()=>{const clsCycle=["heavy","medium","td","medium","heavy","spg","light","td","heavy","medium","spg","heavy"];
-      const wantN=trainingState().enemyTanks==="auto"?trainCfg.enemies:
+  let enemyDefs=G.training?(()=>{const clsCycle=trainingIsLv100()?
+        ["heavy","medium","td","medium","heavy","spg","light","td","heavy","medium","spg","heavy"]:
+        ["medium","light","medium","light","td","medium","heavy","light","td","medium","spg","heavy"];
+      let wantN=trainingState().enemyTanks==="auto"?trainCfg.enemies:
         Math.max(0,Math.min(15,Math.floor(trainingState().enemyTanks)||0));
+      /* Huấn luyện thường: dù lỡ chọn nhiều tank địch cũng không 1v8 ở
+         level thấp — trần = số bot theo level +2 (sandbox/LV100 giữ nguyên) */
+      if(trainingPhase()==="practice")wantN=Math.min(wantN,trainCfg.enemies+2);
       const out=[];for(let i=0;i<wantN;i++){
         const wantPrem=Math.random()<trainCfg.premChance||(trainCfg.level%10===0&&i===0);
         out.push((wantPrem?pickPrem():null)||pick(clsCycle[i%clsCycle.length]));}
@@ -15067,7 +15083,7 @@ function startBattle(){
   if(!G.mega&&typeof fxPickEnemyDefs==="function")enemyDefs=fxPickEnemyDefs(enemyDefs);
   if(!G.mega)G.lastEnemyIds=enemyDefs.map(d=>d.id);
   if(G.training){const trN=Math.max(0,Math.min(36,Math.floor(trainingState().troops)||0));
-    if(trN>0)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x6a4a30,0x4e3620]},{perSide:trN,dmgMult:0.5});
+    if(trN>0)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x6a4a30,0x4e3620]},{perSide:trN,dmgMult:trainingIsLv100()?0.5:0.3});
     else clearInfantry();}
   else if(G.ancient){/* lính cổ đại instanced riêng, không bộ binh thường */}
   else if(G.mega){/* 200 xe tăng đã kín chiến trường, bỏ bộ binh cho nhẹ máy */}
@@ -15256,7 +15272,7 @@ function startBattle(){
     "TẬP ĐÁNH TỰ DO trong bãi tập riêng — "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot siêu khó. Bấm ĐẶT TANK ĐỊCH thả thêm tank địch, dạy bot/lính cách đánh ở thanh bên trái, lệnh được lưu nhớ!":
     trainingIsLv100()?
     "CHẾ ĐỘ LEVEL 100 — BOT SIÊU KHÓ GẤP ĐÔI huấn luyện thường! "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot: máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+", ngắm chuẩn gấp đôi. Thắng mở SIÊU VIP đem đánh trận thật!":
-    "HUẤN LUYỆN QUÂN ĐỘI LEVEL "+G.trainingLevel+"/100 trong bãi tập riêng — "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot siêu khó (máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+"). Thắng lên level!"):G.ancient?("CỔ ĐẠI 1.000.000 — "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name+"! 3 xe tăng trước thành lũy: bắn phá cổng, quét lính charge, né tên lửa cổ + pháo đá. Counter 1.000.000 giảm theo mỗi loạt đạn — hết đạn/dầu là thua dần!"):G.mega?
+    "HUẤN LUYỆN QUÂN ĐỘI LEVEL "+G.trainingLevel+"/100 trong bãi tập riêng — "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot vừa sức (máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+", lính chết có lính mới thay). Thắng lên level, LV100 mới siêu khó!"):G.ancient?("CỔ ĐẠI 1.000.000 — "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name+"! 3 xe tăng trước thành lũy: bắn phá cổng, quét lính charge, né tên lửa cổ + pháo đá. Counter 1.000.000 giảm theo mỗi loạt đạn — hết đạn/dầu là thua dần!"):G.mega?
     "ĐẠI CHIẾN 100v100 trên "+currentMap.name+" — map rộng 720m, 200 xe tăng! "+
     "CẢNH BÁO: địch có 2 SATAN VIP ở hàng sau (đã lộ vị trí trên minimap) — "+
     "săn diệt chúng trước khi 112 đầu đạn giáng xuống! Diệt sạch 100 xe địch hoặc chiếm cứ điểm giữa!":
@@ -16379,8 +16395,28 @@ function updateInfantry(dt){
     const s=infantry[i];
     const gy=groundHeightAt(s.x,s.z);
     if(!s.alive){
-      if(s.model){
+      /* HUẤN LUYỆN: lính chết 4s có lính MỚI thay thế về điểm xuất phát,
+         giữ nguyên số quân hai phe (cả lính ta lẫn lính địch) */
+      if(G.training&&G.state==="battle"){
         s.deadT+=dt;
+        if(s.deadT>=4){
+          const dir=s.team===0?-1:1;
+          s.alive=true;s.hp=2;s.deadT=0;s.target=null;s.stage=0;s.coverT=0;
+          s.x=(s.lane!==undefined?s.lane:rand(-70,70))+rand(-6,6);
+          s.z=-dir*(138+rand(0,26));
+          s.heading=dir<0?0:Math.PI;s.wantHeading=s.heading;s.speedCur=0;
+          s.holdX=undefined;s.holdZ=undefined;s.replacements=(s.replacements||0)+1;
+          if(s.model){s.model.rotation.set(0,s.heading+Math.PI,0);
+            s.model.position.set(s.x,groundHeightAt(s.x,s.z),s.z);
+            if(s.acts&&s.acts.Run){s.acts.Run.reset().play();s.animState="Run";}}
+          if(s.team===0&&(!G._infRespawnToastT||G.elapsed-G._infRespawnToastT>6)){
+            G._infRespawnToastT=G.elapsed;
+            showToast("Lính mới thay thế đã vào vị trí — quân huấn luyện không hao hụt!");}
+          continue;
+        }
+      }
+      if(s.model){
+        if(!G.training)s.deadT+=dt;
         const ft2=clamp(s.deadT/0.5,0,1),fe2=1-Math.pow(1-ft2,3);
         s.model.position.set(s.x,gy+0.15*fe2,s.z);
         s.model.rotation.set(-(Math.PI/2-0.12)*fe2,s.heading+Math.PI,(i%2?1:-1)*0.3*fe2);
@@ -16388,7 +16424,7 @@ function updateInfantry(dt){
         continue;
       }
       // ngã xuống có đà trong 0,5s thay vì nằm bẹp tức thì
-      s.deadT+=dt;
+      if(!G.training)s.deadT+=dt;
       const ft=clamp(s.deadT/0.5,0,1),fe=1-Math.pow(1-ft,3);
       _infDummy.position.set(s.x,gy+0.22*fe+Math.sin(ft*Math.PI)*0.05,s.z);
       _infDummy.rotation.set(-(Math.PI/2-0.12)*fe,s.heading,(i%2?1:-1)*0.38*fe);
@@ -18438,6 +18474,7 @@ function wotInitBotBrain(tank,index){
   if(G.mega&&ai.path)ai.path=ai.path.map(([x,z])=>[x*1.9,z*1.8]);
 }
 function wotTargetScore(tank,e,d,base){
+  if(tank.placedEnemy&&e.isPlayer)return 1e9; /* tank đặt tay không nhắm user */
   const ai=tank.ai;if(!ai||!ai.trait)return base;
   let s=base;
   if(ai.focusPlayer&&e.isPlayer)s-=85;               // bot SĂN FEN bám fen
@@ -18868,22 +18905,26 @@ function fxProfile(){
 function trainingState(){return fxProfile().training;}
 function superVipUnlocked(){try{return !!trainingState().unlocked;}catch(e){return false;}}
 function trainingCfg(level,doubleDiff){
-  const lv=Math.min(100,Math.max(1,Math.floor(level)||1)),k=lv-1;
+  const lv=Math.min(100,Math.max(1,Math.floor(level)||1)),k=lv-1,t=k/99;
+  /* Huấn luyện THƯỜNG dễ hơn rõ: level thấp bot yếu hơn xe thường
+     (máu/hỏa lực dưới 1, ngắm lệch gấp đôi, nạp chậm, ít xe, không
+     premium, không dồn bắn user) rồi mới tăng dần theo level.
+     Chỉ chế độ LEVEL 100 riêng mới siêu khó gấp đôi như cũ. */
   const cfg={level:lv,double:!!doubleDiff,
-    enemies:Math.min(12,3+Math.floor(k/8)),
-    hpMult:1+0.018*k,dmgMult:1+0.012*k,armorMult:1+0.006*k,
-    rlMult:Math.max(0.55,1-0.004*k),aimErrMult:Math.max(0.28,1-0.0072*k),
-    skillMult:1+0.01*k,viewMult:1+0.004*k,speedMult:1+0.002*k,
-    premChance:lv>=100?1:lv>=50?0.55:lv>=25?0.35:lv>=10?0.2:0.08};
-  if(doubleDiff){ /* LEVEL 100 chế độ riêng: độ khó gấp đôi huấn luyện thường
-       (phần tăng chỉ số nhân 2, sai số ngắm giảm một nửa) */
-    cfg.enemies=Math.max(cfg.enemies,12);
-    cfg.hpMult=1+(cfg.hpMult-1)*2;cfg.dmgMult=1+(cfg.dmgMult-1)*2;
-    cfg.armorMult=1+(cfg.armorMult-1)*2;cfg.skillMult=1+(cfg.skillMult-1)*2;
-    cfg.viewMult=1+(cfg.viewMult-1)*2;cfg.speedMult=1+(cfg.speedMult-1)*2;
-    cfg.rlMult=Math.max(0.34,cfg.rlMult*0.72);
-    cfg.aimErrMult=Math.max(0.12,cfg.aimErrMult*0.5);
-    cfg.premChance=1;
+    enemies:Math.min(10,2+Math.floor(k/12)),
+    hpMult:0.75+1.35*Math.pow(t,1.3),dmgMult:0.55+1.0*Math.pow(t,1.3),
+    armorMult:0.85+0.5*t,
+    rlMult:1.35-0.55*t,aimErrMult:2.0-1.55*t,
+    skillMult:0.65+1.1*t,viewMult:0.85+0.3*t,speedMult:0.92+0.13*t,
+    focusPlayer:lv>=70,
+    premChance:lv>=100?0.8:lv>=50?0.35:lv>=25?0.15:0};
+  if(doubleDiff){ /* LEVEL 100 chế độ riêng: bot SIÊU KHÓ gấp đôi,
+       giữ nguyên mức khủng cũ (máu x4,56, hỏa lực x3,38, 12 xe premium) */
+    cfg.enemies=12;
+    cfg.hpMult=4.56;cfg.dmgMult=3.38;cfg.armorMult=2.19;
+    cfg.skillMult=2.98;cfg.viewMult=1.79;cfg.speedMult=1.4;
+    cfg.rlMult=0.4;cfg.aimErrMult=0.14;cfg.premChance=1;
+    cfg.focusPlayer=true;
   }
   return cfg;
 }
@@ -18981,7 +19022,7 @@ const TRAIN_ORDERS={follow:"BÁM THEO XE",hold:"GIỮ VỊ TRÍ",attack:"TẤN C
   cover:"NẤP BẮN SAU VẬT CẢN",retreat:"RÚT LUI"};
 const TRAIN_OBSTACLES=[["sandbag","BAO CÁT"],["wall","TƯỜNG"],["crate","THÙNG GỖ"],
   ["rock","ĐÁ LỚN"],["barricade","CHƯỚNG NGẠI"]];
-let trainObstacleType="sandbag",trainRestoredFor=null;
+let trainObstacleType="sandbag",trainRestoredFor=null,trainTeachOpen=false;
 function trainingMemory(){
   const tr=trainingState();
   if(!tr.memory||typeof tr.memory!=="object")tr.memory={order:"attack",lessons:{},obstacles:[],taught:0};
@@ -19006,6 +19047,7 @@ function teachSoldiers(order){
   showToast("LỆNH "+TRAIN_ORDERS[order]+" (lần "+m.lessons[order]+"): "+
     infantry.filter(s=>s.team===0&&s.alive).length+" lính + "+botN+
     " tank bot đồng đội NGHE LỆNH NGAY — đã lưu, trận sau tự làm theo!");
+  trainTeachOpen=false;syncTrainTeachBar();
 }
 function trainObstacleMesh(type){
   const decor=(type==="sandbag"||type==="barricade")?decorTemplates[type]:null;
@@ -19058,6 +19100,7 @@ function placeObstacleInFront(){
   const label=(TRAIN_OBSTACLES.find(o=>o[0]===trainObstacleType)||[])[1];
   showToast("ĐÃ ĐẶT "+label+" trước xe — đã lưu, trận huấn luyện sau tự dựng lại ("+
     trainingMemory().obstacles.length+" vật cản).");
+  trainTeachOpen=false;syncTrainTeachBar();
 }
 function restoreTrainObstacles(){
   const m=trainingMemory();
@@ -19077,7 +19120,8 @@ function applyTrainingBot(t,cfg){
   t.turretMult*=1+0.003*(cfg.level-1)*(cfg.double?2:1);
   if(t.ai){t.ai.aimErrMult=(t.ai.aimErrMult||1)*cfg.aimErrMult;
     t.ai.skill=(t.ai.skill||1)*cfg.skillMult;
-    t.ai.focusPlayer=true;t.ai.focusWeak=true;t.ai.elite=true;}
+    t.ai.focusPlayer=!!cfg.focusPlayer&&!t.placedEnemy;
+    t.ai.focusWeak=!!cfg.double||cfg.level>=50;t.ai.elite=!!cfg.double;}
   t.trainingBot=true;t.trainingLevel=cfg.level;t.trainingDouble=!!cfg.double;
 }
 function trainEnemyPool(){return trainingBestPool().slice(0,24);}
@@ -19099,8 +19143,9 @@ function placeEnemyTankInFront(){
   alignTankGround(t,0.016);applyTurret(t);
   buildRosters();updateRosters();updateScore();
   const m=trainingMemory();m.enemyPlaced=(m.enemyPlaced||0)+1;saveWallet(true);
-  showToast("ĐÃ ĐẶT TANK ĐỊCH "+def.name+" cách xe 78m — giờ dạy bot/lính cách đánh: "+
-    TRAIN_ORDERS[m.order]+" (đổi lệnh ở thanh dạy bên trái)!");
+  showToast("ĐÃ ĐẶT TANK ĐỊCH "+def.name+" cách xe 78m — tank đặt tay KHÔNG bắn giết được fen, dạy bot/lính đánh nó: "+
+    TRAIN_ORDERS[m.order]+"!");
+  trainTeachOpen=false;syncTrainTeachBar();
   return t;
 }
 function renderTrainMemoryNote(){
@@ -19119,7 +19164,10 @@ function syncTrainTeachBar(){
   const bar=$("trainTeachBar");if(!bar)return;
   const show=!!(G.training&&G.state==="battle");
   bar.classList.toggle("show",show);
-  if(!show)return;
+  bar.classList.toggle("collapsed",!trainTeachOpen);
+  const tg=$("btnTrainToggle");
+  if(tg)tg.textContent=trainTeachOpen?"DẠY BOT ▾ THU GỌN":"DẠY BOT ▸";
+  if(!show){trainTeachOpen=false;return;}
   const m=trainingMemory();
   bar.querySelectorAll("[data-order]").forEach(b=>
     b.classList.toggle("on",b.dataset.order===m.order));
@@ -19132,7 +19180,8 @@ function syncTrainTeachBar(){
 function initTrainTeachBar(){
   if($("trainTeachBar"))return;
   const bar=document.createElement("div");bar.id="trainTeachBar";
-  bar.innerHTML='<div class="ttTitle">DẠY BOT + LÍNH AI<br><span id="ttMem"></span></div>'+
+  bar.innerHTML='<button type="button" id="btnTrainToggle">DẠY BOT ▸</button>'+
+    '<div class="ttTitle">DẠY BOT + LÍNH AI<br><span id="ttMem"></span></div>'+
     Object.keys(TRAIN_ORDERS).map(k=>
       '<button type="button" data-order="'+k+'">'+TRAIN_ORDERS[k]+'</button>').join("")+
     '<button type="button" id="btnTrainObstacleType"></button>'+
@@ -19140,6 +19189,8 @@ function initTrainTeachBar(){
     '<button type="button" id="btnTrainEnemyType"></button>'+
     '<button type="button" id="btnTrainPlaceEnemy">ĐẶT TANK ĐỊCH TRƯỚC XE</button>';
   document.body.appendChild(bar);
+  $("btnTrainToggle").addEventListener("click",()=>{
+    trainTeachOpen=!trainTeachOpen;syncTrainTeachBar();});
   bar.querySelectorAll("[data-order]").forEach(b=>
     b.addEventListener("click",()=>teachSoldiers(b.dataset.order)));
   $("btnTrainObstacleType").addEventListener("click",()=>{
@@ -20253,12 +20304,15 @@ function fxStartBattle(){
     const cfg=trainingCfg(G.trainingLevel||trainingState().level,trainingIsLv100());
     for(const t of G.tanks){
       if(t.team===1){applyTrainingBot(t,cfg);
-      }else if(!t.isPlayer){
-        const allyK=1+0.006*(cfg.level-1);
+      }else if(t.isPlayer){
+        /* Huấn luyện thường: user trâu hơn để không chết trước (LV100 x2 thì không) */
+        if(!cfg.double){t.maxHp=Math.round(t.maxHp*(1.35-0.25*(cfg.level-1)/99));t.hp=t.maxHp;}
+      }else{
+        const allyK=cfg.double?1+0.006*(cfg.level-1):1.35+0.006*(cfg.level-1);
         t.maxHp=Math.round(t.maxHp*allyK);t.hp=t.maxHp;
-        t.fxDmgMult=(t.fxDmgMult||1)*(1+0.004*(cfg.level-1));
-        if(t.ai){t.ai.skill=(t.ai.skill||1)*(1+0.005*(cfg.level-1));
-          t.ai.aimErrMult=(t.ai.aimErrMult||1)*Math.max(0.55,1-0.003*(cfg.level-1));}
+        t.fxDmgMult=(t.fxDmgMult||1)*((cfg.double?1:1.25)+0.005*(cfg.level-1));
+        if(t.ai){t.ai.skill=(t.ai.skill||1)*((cfg.double?1:1.3)+0.005*(cfg.level-1));
+          t.ai.aimErrMult=(t.ai.aimErrMult||1)*Math.max(0.55,(cfg.double?1:0.75)-0.003*(cfg.level-1));}
       }
     }
     st.training=cfg;
