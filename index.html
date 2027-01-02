@@ -4868,6 +4868,11 @@ function groundHeightAt(x,z){
   f=lerp(f,1,smoothstep(TERRAIN_FADE.outer[0],TERRAIN_FADE.outer[1],dc)); // outer scenery hills full height
   h*=f;
   h*=1-smoothstep(TERRAIN_FADE.horizon[0],TERRAIN_FADE.horizon[1],dc)*0.88; // hạ dần về chân trời
+  if(typeof G!=="undefined"&&G.ancient){
+    /* CỔ ĐẠI: chiến trường trước thành san phẳng gần hết (đồi map thường
+       chắn đạn/lính/xe trên đường 720m tới cổng), mép ngoài giữ đồi. */
+    h*=0.12+0.88*smoothstep(430,640,Math.abs(x));
+  }
   if(window.__airFlat){ // hành lang sân bay phẳng tuyệt đối, đồi không chui qua đường băng
     h*=1-smoothstep(235,295,Math.abs(z)); // toàn dải bắc/nam phẳng: sân bay + đường cất cánh không đồi chắn
   }
@@ -9451,7 +9456,7 @@ function damageProp(c,amount,dir,hitPos){
   /* VẬT LÝ PHÁ HỦY: nhà/cây/tường hư dần theo từng phát bắn —
      nhà nứt, nghiêng, mái sụp từng phần rồi sập hẳn thành đống gạch;
      cây nghiêng dần rồi đổ; tường đổ sập. */
-  if(!c||c.dead||c.type==="rock"||c.type==="depot"||c.type==="rubble")return;
+  if(!c||c.dead||c.ancient||c.type==="rock"||c.type==="depot"||c.type==="rubble")return; /* thành cổ đại hư theo gateHp riêng */
   if(c.type==="bridge"){if(typeof fxDamageBridge==="function")fxDamageBridge(c,amount,dir,hitPos);return;}
   c.hp-=amount;c.holes=(c.holes||0)+1;
   const colors={tree:0x4a6a2e,wall:0x9a8a74,crate:0x8a6a3e,barrel:0x7a4a2e,house:0xa89880,pole:0x6d5a3a};
@@ -10325,7 +10330,7 @@ function fireShell(tank,dirOverride,opts){
     vel.multiplyScalar(rand(0.965,1.035));
   }
   const shellObj={mesh,pos:V1.clone(),vel,team:tank.team,owner:tank,dist:0,trailAcc:0,
-    life:def.rocket===3?16:def.rocket?8:(def.splash?6.5:3.4),
+    life:def.rocket===3?16:(G.ancient&&tank.team===0)?9:def.rocket?8:(def.splash?6.5:3.4), /* cổ đại đạn phải bay tới thành 720m */
     grav:def.rocket===3?0:(opts.grav||(def.rocket||def.clsType==="spg"?def.shellGrav:(G.ballGrav||3.4))),
     splash:opts.splash!==undefined?opts.splash:(def.splash||0),
     rocket:def.rocket||0,burn:def.rocket===3?3.6:def.rocket===2?2.6:(def.rocket?1.5:0),
@@ -10544,8 +10549,7 @@ function killTank(target,attacker){
 }
 function explodeSplash(pos,shell){
   explosionFX(pos,true);
-  if(G.ancient&&shell.team===0&&typeof ancientKillAt==="function")ancientKillAt(pos,(shell.splash||10)*1.35,true);
-  damageInfantryRadius(pos,(shell.splash||10)*0.95);
+  damageInfantryRadius(pos,(shell.splash||10)*0.95,shell.owner,true);
   spawnCraterFX(pos,clamp((shell.splash||10)*rand(0.38,0.48),3.4,8));
   const distP=G.player?pos.distanceTo(G.player.group.position):90;
   AudioSys.boom(1.05,distP,"splash");
@@ -10680,7 +10684,7 @@ function satanWarheadImpact(s,tgt){
   const now=performance.now();
   if(now-lastSatanBoom>170){lastSatanBoom=now;
     AudioSys.boom(0.85,G.player?pos.distanceTo(G.player.group.position):90,"splash");}
-  damageInfantryRadius(pos,6);
+  damageInfantryRadius(pos,6,s.owner,true);
   /* Đầu đạn chạm đất sát xe đích (<=9,5m) vẫn nổ đủ sát thương lên xe đó;
      xe địch khác trong 8,5m ăn thêm nổ văng — trước đây trượt vài mét là
      0 sát thương nên 112 đầu đạn không giết được ai trong 100v100. */
@@ -10880,7 +10884,7 @@ function flameStream(tank,dt){
       burned++;
     }
     V1.copy(origin).addScaledVector(dir,RANGE*0.55);
-    damageInfantryRadius(V1,9);
+    damageInfantryRadius(V1,9,tank,false);
   }
   if(tank.isPlayer)G.shake=Math.min(G.shake+dt*0.12,0.3);
   return true;
@@ -11254,6 +11258,20 @@ function updateShells(dt){
         }
       }
       if(dead)break;
+      /* CỔ ĐẠI trúng trực tiếp lính: đạn bay ngang tầm người (y<9) quét
+         lính trong 3,6m là nổ ngay tại chỗ, không bay xuyên biển quân. */
+      if(G.ancient&&s.team===0&&s.pos.y<9&&k%3===0&&typeof ancientSoldierNear==="function"
+         &&ancientSoldierNear(s.pos.x,s.pos.z,3.6)){
+        if(s.splash>0){explodeSplash(s.pos.clone(),s);dead=true;break;}
+        /* Đạn AP xuyên biển quân: quét lính trên đường bay rồi bay tiếp
+           tới thành (tối đa 10 lần xuyên), không nổ ngay ở hàng lính đầu
+           làm bắn thành mãi không tới. */
+        explosionFX(s.pos.clone(),false);
+        if(typeof ancientKillAt==="function")ancientKillAt(s.pos.clone(),11,false,s.owner);
+        s._ancientPierce=(s._ancientPierce||0)+1;
+        if(s._ancientPierce>=10){explosionFX(s.pos.clone(),true);dead=true;break;}
+        s.pos.addScaledVector(dirN,5);
+      }
       // obstacle hit: AP shell pierces trees/walls/crates/houses, rock stops it
       for(const c of (G.mega?colQuery(s.pos.x,s.pos.z,18):colliders)){
         if(s.fixedDmg)continue; // tên lửa Heavy bay vòng cung đánh nóc, không nổ vào cây/nhà dọc đường
@@ -11263,7 +11281,22 @@ function updateShells(dt){
         if(cdx*cdx+cdz*cdz>(c.r+0.4)*(c.r+0.4))continue;
         if(shapeContains(c,s.pos.x,s.pos.z,0.05)&&s.pos.y<colliderTop(c)&&s.pos.y>groundHeightAt(c.x,c.z)-0.6){
           const hitPos=s.pos.clone();
-          if(G.ancient&&s.team===0&&typeof ancientKillAt==="function")ancientKillAt(hitPos,8,false);
+          if(G.ancient&&s.team===0&&typeof ancientKillAt==="function"){
+            if(c.ancient&&!(s.splash>0)){ /* AP/HE chạm thành/cổng: NỔ thật + trừ HP thành, không xuyên/hụt im lặng */
+              explosionFX(hitPos,true);sparkFX(hitPos,dirN,18);
+              ancientKillAt(hitPos,17,false,s.owner);
+              AudioSys.boom(0.9,G.player?hitPos.distanceTo(G.player.group.position):90,"splash");
+              dead=true;break;
+            }
+            if(!c.ancient){
+              ancientKillAt(hitPos,15,false,s.owner);
+              /* CỔ ĐẠI: đạn pháo xuyên nhà/cây/vật cản trên đường tới
+                 thành (phá vật cản rồi bay tiếp), không chết đạn vào
+                 nhà làng giữa chiến trường. */
+              if(!(s.splash>0)){damageProp(c,2,dirN,hitPos);explosionFX(hitPos,false);
+                s.pierced.add(c);continue;}
+            }
+          }
           if(s.splash>0||s.explodeOnProp){
             // HE/HEAT/pháo binh: nổ phá nhà-cây-tường mạnh gấp đôi đạn AP
             if(s.splash>0)explodeSplash(hitPos,s); // nổ diện rộng tự phá vật thể quanh đó
@@ -11309,7 +11342,10 @@ function updateShells(dt){
         }
       }
       if(!dead&&s.pos.y<=groundHeightAt(s.pos.x,s.pos.z)+0.06){
-        if(G.ancient&&s.team===0&&typeof ancientKillAt==="function")ancientKillAt(s.pos.clone(),9,false);
+        if(G.ancient&&s.team===0&&typeof ancientKillAt==="function"){
+          ancientKillAt(s.pos.clone(),16,false,s.owner);
+          if(!(s.splash>0))explosionFX(s.pos.clone(),true); /* đạn pháo chạm đất giữa biển quân phải nổ thấy rõ */
+        }
         if(s.splash>0){explodeSplash(s.pos.clone(),s);dead=true;break;}
         if(s.explodeOnProp)explosionFX(s.pos.clone(),false);
         V1.copy(s.pos);V1.y=groundHeightAt(s.pos.x,s.pos.z)+0.45;
@@ -13039,7 +13075,8 @@ function updatePenIndicator(dt){
     if(hitTank)break;
     if(y<=groundHeightAt(x,z)+0.05)break; // tâm ngắm chạm đất trước khi tới địch
     for(const c of colliders){
-      if(c.dead||c.h<1.7||(c.type==="wall"&&c.h<2.3)||c.type==="tree"||c.type==="pole")continue; // bao cát/hàng rào/gỗ thấp đạn xuyên được: không kéo điểm ngắm về vật che // bao cát thấp/cây không che chỉ báo xuyên giáp
+      if(c.dead||c.h<1.7||(c.type==="wall"&&c.h<2.3)||c.type==="tree"||c.type==="pole")continue; // bao cát/hàng rào/gỗ thấp đạn xuyên được: không kéo điểm ngắm về vật che
+      if(G.ancient&&!c.ancient)continue; /* cổ đại: tâm ngắm chụm vào thành/lính, không bị nhà làng kéo điểm ngắm */ // bao cát thấp/cây không che chỉ báo xuyên giáp
       const dx=x-c.x,dz=z-c.z,reach=c.r+0.3;
       if(dx*dx+dz*dz>reach*reach)continue;
       if(y<colliderTop(c)&&y>groundHeightAt(c.x,c.z)-0.5&&shapeContains(c,x,z,0.05)){
@@ -13681,7 +13718,7 @@ function playerAimPoint(out){
      point metres away from the reticle — the "ống ngắm lỗi" on every tank. */
   const dir=aimRayDir(new THREE.Vector3());
   const o=camera.position;
-  const maxT=360,step=1.15;
+  const maxT=G.ancient?920:360,step=G.ancient?2.0:1.15; /* cổ đại: cổng cách spawn 720m, tầm ngắm cũ 360m chụm đạn giữa đường */
   let prevT=2,prevClear=o.y+dir.y*prevT-groundHeightAt(o.x+dir.x*prevT,o.z+dir.z*prevT);
   for(let t=prevT+step;t<=maxT;t+=step){
     const x=o.x+dir.x*t,y=o.y+dir.y*t,z=o.z+dir.z*t;
@@ -14435,6 +14472,20 @@ function updateAbilities(dt){
       const wantPitch=aimPitchFor(best,d);
       G.aimPitch+=(wantPitch-G.aimPitch)*k;
       G.aimAssist=best;
+    }else if(G.ancient&&typeof ancient!=="undefined"&&ancient&&!ancient.gateOpen
+        &&G.aimPitch>0.045&&p.group.position.z>ancient.wallZ+30){
+      /* CỔ ĐẠI auto-aim cổng: không có xe địch để bám, ngắm cao về
+         phía thành thì tâm bám nhẹ vào cổng; ngắm thấp bắn lính
+         (pitch<=0.045) không bị kéo. */
+      const dx=0-p.group.position.x,dz=ancient.wallZ-p.group.position.z;
+      const d=Math.hypot(dx,dz),want=headingOf(dx,dz);
+      if(Math.abs(angNorm(want-G.aimYaw))<0.28){
+        const k=1-Math.exp(-dt*(input.aimId===null?3.2:1.4));
+        G.aimYaw=angLerp(G.aimYaw,want,k);
+        const wantPitch=clamp(Math.atan2(22-(p.group.position.y+2.5),Math.max(d,1)),-0.16,0.38);
+        G.aimPitch+=(wantPitch-G.aimPitch)*k;
+      }
+      G.aimAssist=null;
     }else G.aimAssist=null;
   }
 }
@@ -16040,8 +16091,11 @@ function killSoldier(s){
   V1.set(s.x,groundHeightAt(s.x,s.z)+0.7,s.z);
   spawnParticle(V1,V2.set(0,0.6,0),0.7,1.1,0x8a2e22,0.55,false,1.6,0.4);
 }
-function damageInfantryRadius(pos,r){
-  if(G.ancient&&typeof ancientKillAt==="function")ancientKillAt(pos,r*1.5,false);
+function damageInfantryRadius(pos,r,src,big){
+  /* Chỉ đạn phe ta mới quét quân cổ đại: tên lửa/đá cổ của địch nổ
+     gần xe trước đây cũng tự trừ counter + HP cổng của chính nó. */
+  if(G.ancient&&src&&src.team===0&&typeof ancientKillAt==="function")
+    ancientKillAt(pos,Math.max(20,r*2),!!big,src);
   for(const s of infantry){
     if(!s.alive)continue;
     const dx=s.x-pos.x,dz=s.z-pos.z;
@@ -22873,8 +22927,9 @@ window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor
   fanUse,fanState,fanAliveAir,fanDamageAir,FAN_FEATURES,fanInWater,
   AIRCRAFT,airStart,airHangar,airDropBomb,airMissileButton,airFlare,atgmWarheadPick,ATGM_WARHEADS,
   currentMap:()=>currentMap,
+  aimPoint:()=>{const v=new THREE.Vector3();playerAimPoint(v);return[Math.round(v.x),Math.round(v.y),Math.round(v.z)];},
   startAncient:(idx,tankId)=>{G.ancientIdx=idx||0;G._ancientCycle=false;fxSetMode("ancient",true);if(tankId)G.selectedTankId=tankId;startBattle();},
-  ancientState:()=>ancient?{counter:ancient.counter,rendered:ancient.N,perInstance:ancient.perInstance,gateHp:ancient.gateHp,gateOpen:ancient.gateOpen,fuel:ancient.fuel,camp:ancient.camp.id,tanks:G.tanks.length,mapR:MAP_R,wallZ:ancient.wallZ,planes:(window.__combinedPlanes||[]).length,front:ancient.soldiers.filter(x=>x.alive&&!x.archer&&x.z>ancient.wallZ).length,playerZ:G.player?G.player.group.position.z:null}:null,
+  ancientState:()=>ancient?{counter:ancient.counter,rendered:ancient.N,perInstance:ancient.perInstance,gateHp:ancient.gateHp,gateOpen:ancient.gateOpen,fuel:ancient.fuel,camp:ancient.camp.id,tanks:G.tanks.length,mapR:MAP_R,wallZ:ancient.wallZ,planes:(window.__combinedPlanes||[]).length,front:ancient.soldiers.filter(x=>x.alive&&!x.archer&&x.z>ancient.wallZ).length,playerZ:G.player?G.player.group.position.z:null,aliveSoldiers:ancient.soldiers.filter(x=>x.alive).length,lastHit:ancient.lastHit||null,aim:[+G.aimYaw.toFixed(3),+G.aimPitch.toFixed(3)],shells:G.shells.length}:null,
   startFantasy:(mapId,tankId)=>{fxSetMode("fantasy",true);
     if(mapId)G.selectedMapId=mapId;if(tankId)G.selectedTankId=tankId;startBattle();},
   startRealistic:(battleId)=>{if(battleId)G.battleId=battleId;
@@ -22981,9 +23036,12 @@ function ancientStart(){
     spike.rotation.x=-0.7;spike.castShadow=true;fort.add(spike);
   }
   // collider tường (cổng phá được thì bỏ collider cổng)
-  const colL={x:-(gateW/2+segW/2),z:wallZ,r:segW/2,h:62,type:"wall",ancient:true};
-  const colR={x:(gateW/2+segW/2),z:wallZ,r:segW/2,h:62,type:"wall",ancient:true};
-  const colG={x:0,z:wallZ,r:gateW/2,h:48,type:"wall",ancient:true};
+  /* Collider OBB đúng hình thành (hw= nửa dài tường, hd= nửa dày):
+     vòng tròn r=229m cũ chặn đạn giữa không trung cách thành 229m,
+     đạn nổ/hụt vô hình trước biển quân — bắn không trúng ai. */
+  const colL={x:-(gateW/2+segW/2),z:wallZ,r:segW/2,h:62,type:"wall",ancient:true,obb:true,hw:segW/2,hd:14,cos:1,sin:0,hp:1e9,maxHp:1e9};
+  const colR={x:(gateW/2+segW/2),z:wallZ,r:segW/2,h:62,type:"wall",ancient:true,obb:true,hw:segW/2,hd:14,cos:1,sin:0,hp:1e9,maxHp:1e9};
+  const colG={x:0,z:wallZ,r:gateW/2,h:48,type:"wall",ancient:true,obb:true,hw:gateW/2,hd:6,cos:1,sin:0,hp:1e9,maxHp:1e9};
   colliders.push(colL,colR,colG);
   grp.attach(gate); // cổng procedural mở được, giữ lại trên model Blender
   if(window.__ancientFortress){
@@ -23050,28 +23108,54 @@ function ancientDrawHud(){
    "<div style='font-size:12px'>3 XE TĂNG · còn sống "+tanks+" · CỔNG "+(a.gateOpen?"ĐÃ PHÁ":Math.max(0,Math.ceil(a.gateHp/a.gateMax*100))+"%")+"</div>"+
    "<div style='font-size:12px'>DẦU "+Math.max(0,Math.round(a.fuel))+"% · ĐẠN "+(typeof ammoStockTotal==="function"?ammoStockTotal():"-")+"</div>";
 }
-function ancientKillAt(pos,radius,big){
-  if(!ancient||ancient.ended)return;const a=ancient;
+function ancientSoldierNear(x,z,r){
+  if(!ancient)return false;
+  for(const s of ancient.soldiers){
+    if(!s.alive||s.archer)continue;
+    const dx=s.x-x;if(dx>r||dx<-r)continue;
+    const dz=s.z-z;if(dx*dx+dz*dz<r*r)return true;
+  }
+  return false;
+}
+function ancientKillAt(pos,radius,big,src){
+  if(!ancient||ancient.ended)return{n:0,dec:0,gateDmg:0};
+  const a=ancient;
   let n=0;
   for(const s of a.soldiers){
     if(!s.alive)continue;
     const dx=s.x-pos.x,dz=s.z-pos.z,dy=(s.y||0)-pos.y;
-    if(dx*dx+dz*dz<radius*radius&&Math.abs(dy)<16){s.alive=false;n++;}
+    if(dx*dx+dz*dz<radius*radius&&Math.abs(dy)<20){s.alive=false;n++;}
   }
+  let dec=0;
   if(n>0){
-    const dec=n*a.perInstance*(big?1.6:1);
+    dec=n*a.perInstance*(big?1.6:1);
     a.counter=Math.max(0,a.counter-dec);a.killed+=dec;
-    if(G.player)G.stats.kills+=n;
+    if(src&&src.isPlayer)G.stats.kills+=n;
   }
-  // phá cổng
-  if(!a.gateOpen&&Math.abs(pos.z-a.wallZ)<60&&Math.abs(pos.x)<a.gateW/2+36&&pos.y<70){
-    a.gateHp-=big?950:560;
-    spawnDebris(new THREE.Vector3(pos.x,Math.min(pos.y,14),a.wallZ),0x8a6a4a,10,null,1.2);
+  /* Phá cổng/thành: bắn trúng đoạn tường nào cũng trừ sức bền thành
+     (cổng trúng trực tiếp trừ nặng hơn), không còn bắn thành mà
+     không có tác dụng gì. */
+  let gateDmg=0;
+  if(!a.gateOpen&&Math.abs(pos.z-a.wallZ)<34&&Math.abs(pos.x)<510&&pos.y<85){
+    const onGate=Math.abs(pos.x)<a.gateW/2+36;
+    gateDmg=onGate?(big?950:560):(big?460:300);
+    a.gateHp-=gateDmg;
+    spawnDebris(new THREE.Vector3(pos.x,Math.min(Math.max(pos.y,2),30),a.wallZ),0x8a6a4a,14,null,1.4);
     if(a.gateHp<=0){a.gateOpen=true;a.gate.rotation.x=-1.25;a.gate.position.y=2.2;
       a.colG.dead=true;announce("CỔNG THÀNH ĐÃ BỊ PHÁ! Lính cổ đại tràn ra — giữ vững 3 xe tăng!");}
-    else announce("Cổng thành còn "+Math.ceil(a.gateHp/a.gateMax*100)+"% — bắn tiếp phá cổng!");
+    else if(G.elapsed-(a._gateAnnT||-9)>2.5){a._gateAnnT=G.elapsed;
+      announce((onGate?"Trúng cổng! ":"Trúng thành lũy! ")+"Sức bền thành còn "
+        +Math.ceil(a.gateHp/a.gateMax*100)+"% — bắn tiếp phá cổng!");}
   }
+  if(src&&src.isPlayer&&(n>0||gateDmg>0)){
+    showHitmark();AudioSys.clang(0.8,"hit");
+    const label=gateDmg>0&&n===0?"THÀNH LŨY -"+gateDmg
+      :"QUÉT "+Math.round(dec).toLocaleString("vi-VN")+" QUÂN";
+    spawnDmgNumber(new THREE.Vector3(pos.x,Math.max(pos.y,2)+2,pos.z),label+"<b>-"+Math.round(dec+gateDmg)+"</b>","pen");
+  }
+  a.lastHit={x:Math.round(pos.x),y:Math.round(pos.y),z:Math.round(pos.z),n,gateDmg};
   ancientDrawHud();
+  return{n,dec,gateDmg};
 }
 function ancientCleanup(){
   if(ancient){scene.remove(ancient.grp);
@@ -23181,7 +23265,7 @@ function ancientUpdate(dt){
   for(const t of aliveTanks){
     if(Math.abs(t.speedCur)>2.5){
       const pos=t.group.position;
-      ancientKillAt({x:pos.x,y:pos.y,z:pos.z},4.6,false);
+      ancientKillAt({x:pos.x,y:pos.y,z:pos.z},4.6,false,t);
     }
   }
   a.grp.traverse(o=>{if(o.name==="ancientFlame")o.scale.set(1,0.9+Math.sin(G.elapsed*11+o.position.x)*0.18,1);});
