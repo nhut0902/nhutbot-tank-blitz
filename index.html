@@ -11263,6 +11263,7 @@ function updateShells(dt){
         if(cdx*cdx+cdz*cdz>(c.r+0.4)*(c.r+0.4))continue;
         if(shapeContains(c,s.pos.x,s.pos.z,0.05)&&s.pos.y<colliderTop(c)&&s.pos.y>groundHeightAt(c.x,c.z)-0.6){
           const hitPos=s.pos.clone();
+          if(G.ancient&&s.team===0&&typeof ancientKillAt==="function")ancientKillAt(hitPos,8,false);
           if(s.splash>0||s.explodeOnProp){
             // HE/HEAT/pháo binh: nổ phá nhà-cây-tường mạnh gấp đôi đạn AP
             if(s.splash>0)explodeSplash(hitPos,s); // nổ diện rộng tự phá vật thể quanh đó
@@ -11308,6 +11309,7 @@ function updateShells(dt){
         }
       }
       if(!dead&&s.pos.y<=groundHeightAt(s.pos.x,s.pos.z)+0.06){
+        if(G.ancient&&s.team===0&&typeof ancientKillAt==="function")ancientKillAt(s.pos.clone(),9,false);
         if(s.splash>0){explodeSplash(s.pos.clone(),s);dead=true;break;}
         if(s.explodeOnProp)explosionFX(s.pos.clone(),false);
         V1.copy(s.pos);V1.y=groundHeightAt(s.pos.x,s.pos.z)+0.45;
@@ -18173,6 +18175,7 @@ async function boot(){
     for(const key of ["ant-volcano","ant-hill","frac-house","frac-dam","frac-airfield"]){
       if(window.__antFrac[key])continue;
       jobs.push(async()=>{window.__antFrac[key]=await loadGLB("assets/"+key+".glb");});
+    if(!window.__ancientFortress)jobs.push(async()=>{window.__ancientFortress=await loadGLB("assets/ancient-fortress.glb");});
     }
     for(const key of DECOR_FILES){
       if(decorTemplates[key])continue;
@@ -22903,7 +22906,7 @@ let ancient=null;
 function ancientHudEl(){
   let el=document.getElementById("ancientHud");
   if(!el){el=document.createElement("div");el.id="ancientHud";
-    el.style.cssText="position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:40;color:#fff;text-shadow:0 2px 8px #000;font-family:Oswald,Arial;pointer-events:none";
+    el.style.cssText="position:fixed;left:64px;top:calc(env(safe-area-inset-top,0px) + 86px);z-index:40;color:#fff;text-shadow:0 2px 8px #000;font-family:Oswald,Arial;pointer-events:none";
     document.body.appendChild(el);}
   return el;
 }
@@ -22912,7 +22915,7 @@ function ancientStart(){
   const camp=ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%ANCIENT_CAMPAIGNS.length];
   const weak=isLiteDevice();
   const N=weak?1400:IS_MOBILE?2200:3200; // lính render thật (instanced)
-  const grp=new THREE.Group();scene.add(grp);
+  const grp=new THREE.Group();scene.add(grp);const fort=new THREE.Group();grp.add(fort);
   const wallZ=-120,gateW=26;
   const stoneCv=document.createElement('canvas');stoneCv.width=stoneCv.height=256;
   const sg=stoneCv.getContext('2d');sg.fillStyle='#'+camp.wall.toString(16).padStart(6,'0');sg.fillRect(0,0,256,256);
@@ -22930,7 +22933,7 @@ function ancientStart(){
   const matRoof=new THREE.MeshStandardMaterial({color:camp.roof,roughness:.8});
   const matFlag=new THREE.MeshStandardMaterial({color:camp.flag,side:THREE.DoubleSide});
   const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||matWall);
-    o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;grp.add(o);return o;};
+    o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;fort.add(o);return o;};
   // thành lũy: 2 đoạn tường + cổng giữa + 2 tháp + mái + cờ
   const segW=(340-gateW)/2;
   box(segW,22,10,-(gateW/2+segW/2),11,wallZ);box(segW,22,10,(gateW/2+segW/2),11,wallZ);
@@ -22938,43 +22941,57 @@ function ancientStart(){
   const gate=box(gateW,17,4,0,8.5,wallZ,new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.9}));
   box(gateW+10,4,12,0,19,wallZ); // lầu cổng
   const roof=new THREE.Mesh(new THREE.ConeGeometry(gateW*0.85,7,4),matRoof);
-  roof.position.set(0,24.5,wallZ);roof.rotation.y=Math.PI/4;roof.scale.z=.55;grp.add(roof);
+  roof.position.set(0,24.5,wallZ);roof.rotation.y=Math.PI/4;roof.scale.z=.55;fort.add(roof);
   for(const sx of[-1,1]){
     box(18,30,16,sx*(gateW/2+16),15,wallZ);
     const r=new THREE.Mesh(new THREE.ConeGeometry(14,8,4),matRoof);
-    r.position.set(sx*(gateW/2+16),34,wallZ);r.rotation.y=Math.PI/4;grp.add(r);
+    r.position.set(sx*(gateW/2+16),34,wallZ);r.rotation.y=Math.PI/4;fort.add(r);
     for(const fx of[-70,-35,35,70]){
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,12),matWall);
-      pole.position.set(fx,28,wallZ);grp.add(pole);
+      pole.position.set(fx,28,wallZ);fort.add(pole);
       const fl=new THREE.Mesh(new THREE.PlaneGeometry(7,4.4),matFlag);
-      fl.position.set(fx+3.5,31.5,wallZ);grp.add(fl);
+      fl.position.set(fx+3.5,31.5,wallZ);fort.add(fl);
     }
   }
   // chi tiết premium: đuốc lửa, banner dọc, sân đá trước cổng, chông gỗ
   for(const tx of[-150,-105,-60,-24,24,60,105,150]){
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,7),new THREE.MeshStandardMaterial({color:0x4a3420,roughness:.9}));
-    pole.position.set(tx,25.5,wallZ+4);grp.add(pole);
+    pole.position.set(tx,25.5,wallZ+4);fort.add(pole);
     const flame=new THREE.Mesh(new THREE.ConeGeometry(1.1,3,8),
       new THREE.MeshBasicMaterial({color:0xff9a2e,transparent:true,opacity:.92}));
-    flame.position.set(tx,30.4,wallZ+4);flame.name="ancientFlame";grp.add(flame);
+    flame.position.set(tx,30.4,wallZ+4);flame.name="ancientFlame";fort.add(flame);
     const banner=new THREE.Mesh(new THREE.PlaneGeometry(4.6,13),
       new THREE.MeshStandardMaterial({color:camp.flag,side:THREE.DoubleSide,roughness:.85}));
-    banner.position.set(tx,13,wallZ+5.4);grp.add(banner);
+    banner.position.set(tx,13,wallZ+5.4);fort.add(banner);
   }
   const plaza=new THREE.Mesh(new THREE.BoxGeometry(90,.5,70),
     new THREE.MeshStandardMaterial({color:0x9a8f7c,roughness:1}));
-  plaza.position.set(0,.25,wallZ+42);plaza.receiveShadow=true;grp.add(plaza);
+  plaza.position.set(0,.25,wallZ+42);plaza.receiveShadow=true;fort.add(plaza);
   for(let i=0;i<46;i++){ // chông gỗ chống tăng cổ
     const spike=new THREE.Mesh(new THREE.ConeGeometry(.55,5.5,6),
       new THREE.MeshStandardMaterial({color:0x6a4a2a,roughness:.95}));
     spike.position.set(rand(-150,150),2,wallZ+rand(18,34));
-    spike.rotation.x=-0.7;spike.castShadow=true;grp.add(spike);
+    spike.rotation.x=-0.7;spike.castShadow=true;fort.add(spike);
   }
   // collider tường (cổng phá được thì bỏ collider cổng)
   const colL={x:-(gateW/2+segW/2),z:wallZ,r:segW/2,h:24,type:"wall",ancient:true};
   const colR={x:(gateW/2+segW/2),z:wallZ,r:segW/2,h:24,type:"wall",ancient:true};
   const colG={x:0,z:wallZ,r:gateW/2,h:18,type:"wall",ancient:true};
   colliders.push(colL,colR,colG);
+  grp.attach(gate); // cổng procedural mở được, giữ lại trên model Blender
+  if(window.__ancientFortress){
+    fort.visible=false;
+    const model=window.__ancientFortress.clone(true);
+    model.position.set(0,0,wallZ);model.rotation.y=Math.PI;
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+      o.material=o.material.clone();
+      const mn=o.material.name||"";
+      if(mn.includes("ancient_wall")&&!mn.includes("dark"))o.material.color.setHex(camp.wall);
+      else if(mn.includes("ancient_roof"))o.material.color.setHex(camp.roof);
+      else if(mn.includes("ancient_flag"))o.material.color.setHex(camp.flag);
+      o.material.envMapIntensity=0.5;}});
+    grp.add(model);
+  }
   // lính instanced: thân + đầu gộp 1 geometry đơn giản (2 box merge thủ công bằng group geometry)
   const bodyGeo=new THREE.BoxGeometry(.62,1.25,.4);bodyGeo.translate(0,.95,0);
   const headGeo=new THREE.BoxGeometry(.34,.36,.34);headGeo.translate(0,1.78,0);
@@ -23038,8 +23055,8 @@ function ancientKillAt(pos,radius,big){
     if(G.player)G.stats.kills+=n;
   }
   // phá cổng
-  if(!a.gateOpen&&Math.abs(pos.z-a.wallZ)<16&&Math.abs(pos.x)<a.gateW/2+8&&pos.y<24){
-    a.gateHp-=big?650:320;
+  if(!a.gateOpen&&Math.abs(pos.z-a.wallZ)<24&&Math.abs(pos.x)<a.gateW/2+14&&pos.y<28){
+    a.gateHp-=big?950:560;
     spawnDebris(new THREE.Vector3(pos.x,Math.min(pos.y,14),a.wallZ),0x8a6a4a,10,null,1.2);
     if(a.gateHp<=0){a.gateOpen=true;a.gate.rotation.x=-1.25;a.gate.position.y=2.2;
       a.colG.dead=true;announce("CỔNG THÀNH ĐÃ BỊ PHÁ! Lính cổ đại tràn ra — giữ vững 3 xe tăng!");}
