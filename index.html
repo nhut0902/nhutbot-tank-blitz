@@ -8510,6 +8510,119 @@ function animateDrone(d,t,heading,speedRatio){
       l.material.emissiveIntensity=3.2*blink;
   if(d.beam)d.beam.material.opacity=0.10+0.045*Math.sin(t*3.1+d.phase);
 }
+
+/* ===== STURMTIGER 380mm REAL RELOAD ANIMATION =====
+   Crane lifts the rocket shell from rear rack -> swings over open hatch ->
+   lowers it into compartment -> two loaders push it into breech ->
+   breech block closes -> hatch closes -> crane folds. Driven by reloadT. */
+function sturmSS(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+function sturmLerp(a,b,t){return a+(b-a)*t;}
+function buildSturmReload(group){
+  const M={
+    steel:new THREE.MeshStandardMaterial({color:0x4a4d45,roughness:.5,metalness:.75}),
+    dark:new THREE.MeshStandardMaterial({color:0x2c2e28,roughness:.6,metalness:.6}),
+    shell:new THREE.MeshStandardMaterial({color:0x5d663e,roughness:.42,metalness:.45}),
+    tip:new THREE.MeshStandardMaterial({color:0x8a332c,roughness:.45,metalness:.35}),
+    band:new THREE.MeshStandardMaterial({color:0xd8a428,roughness:.35,metalness:.7}),
+    uniform:new THREE.MeshStandardMaterial({color:0x4b5138,roughness:.9,metalness:0}),
+    skin:new THREE.MeshStandardMaterial({color:0xc9a07a,roughness:.8,metalness:0}),
+    helmet:new THREE.MeshStandardMaterial({color:0x3d4234,roughness:.55,metalness:.45})
+  };
+  const root=new THREE.Group();group.add(root);
+  const box=(w,h,d,m,x,y,z,parent)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+    o.position.set(x,y,z);o.castShadow=true;(parent||root).add(o);return o;};
+  const cyl=(r,h,m,x,y,z,parent,seg)=>{const o=new THREE.Mesh(
+    new THREE.CylinderGeometry(r,r,h,seg||14),m);
+    o.position.set(x,y,z);o.castShadow=true;(parent||root).add(o);return o;};
+  // rear shell rack rails
+  box(.08,.12,1.9,M.dark,-.95,2.62,3.0);box(.08,.12,1.9,M.dark,-.45,2.62,3.0);
+  // hatch doors on casemate roof rear
+  const hatchL=new THREE.Group();hatchL.position.set(-.55,3.18,1.25);root.add(hatchL);
+  box(.55,.07,1.15,M.steel,.27,0,0,hatchL);
+  const hatchR=new THREE.Group();hatchR.position.set(.55,3.18,1.25);root.add(hatchR);
+  box(.55,.07,1.15,M.steel,-.27,0,0,hatchR);
+  box(1.25,.08,.12,M.dark,0,3.16,.62);box(1.25,.08,.12,M.dark,0,3.16,1.88);
+  // breech block visible at rear of casemate opening
+  const breech=box(.72,.72,.22,M.dark,.85,2.9,.35);
+  cyl(.24,.3,M.steel,.85,2.9,.2).rotation.x=Math.PI/2;
+  // crane: pedestal + pivoting boom + cable + hook
+  cyl(.22,.55,M.dark,1.05,2.85,2.95);
+  const crane=new THREE.Group();crane.position.set(1.05,3.12,2.95);root.add(crane);
+  const boom=box(.13,.13,2.7,M.steel,0,.55,-1.05,crane);boom.rotation.x=.42;
+  box(.09,.09,1.5,M.dark,0,.28,-.55,crane).rotation.x=-.25;
+  const cable=cyl(.018,1,M.dark,0,4.8,3.0,root,6);
+  const hook=box(.16,.2,.16,M.band,0,4.2,3.0);
+  // 380mm rocket shell (1.5m long) with fins, bands, red tip
+  const shell=new THREE.Group();root.add(shell);
+  const body=cyl(.19,1.15,M.shell,0,0,0,shell,18);body.rotation.x=Math.PI/2;
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.19,.42,18),M.tip);
+  tip.rotation.x=-Math.PI/2;tip.position.z=-.78;tip.castShadow=true;shell.add(tip);
+  for(const z of[-.35,.05,.45]){const b=cyl(.205,.09,M.band,0,0,z,shell,18);b.rotation.x=Math.PI/2;}
+  for(let i=0;i<4;i++){const f=box(.04,.42,.34,M.dark,0,0,.68,shell);
+    f.position.x=Math.sin(i*Math.PI/2)*.2;f.position.y=Math.cos(i*Math.PI/2)*.2;
+    f.rotation.z=i*Math.PI/2;}
+  // two loaders standing on rear deck
+  function loader(x){
+    const g=new THREE.Group();g.position.set(x,2.62,1.95);root.add(g);
+    box(.17,.62,.2,M.uniform,-.11,.31,0,g);box(.17,.62,.2,M.uniform,.11,.31,0,g); // legs
+    const torso=box(.44,.62,.27,M.uniform,0,.93,0,g);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),M.skin);
+    head.position.y=1.42;head.castShadow=true;g.add(head);
+    const helm=new THREE.Mesh(new THREE.SphereGeometry(.21,12,8,0,Math.PI*2,0,Math.PI/2),M.helmet);
+    helm.position.y=1.47;g.add(helm);
+    const arms=[];
+    for(const sx of[-1,1]){
+      const piv=new THREE.Group();piv.position.set(sx*.27,1.16,0);g.add(piv);
+      box(.13,.58,.15,M.uniform,0,-.26,0,piv);arms.push(piv);
+    }
+    return{g,arms,torso};
+  }
+  const crew=[loader(-.78),loader(.78)];
+  const st={root,shell,crane,cable,hook,hatchL,hatchR,breech,crew,phase:"loaded"};
+  shell.visible=false;crew.forEach(c=>c.g.visible=false);
+  cable.visible=hook.visible=false;
+  return st;
+}
+function updateSturmReload(tank){
+  const st=tank.sturm;if(!st)return;
+  const total=Math.max(.01,(tank.cls.reload||23)*(tank.rlMult||1));
+  const p=tank.alive&&tank.reloadT>0?clamp(1-tank.reloadT/total,0,1):1;
+  tank.sturmPhase=p>=1?"loaded":p<.15?"hatch":p<.45?"crane-lift":p<.65?"crane-swing":
+    p<.88?"loader-push":p<.96?"breech-close":"fold";
+  if(p>=1){st.shell.visible=false;st.cable.visible=st.hook.visible=false;
+    st.crew.forEach(c=>c.g.visible=false);
+    st.hatchL.rotation.z=st.hatchR.rotation.z=0;st.crane.rotation.y=.9;
+    st.breech.position.x=0;return;}
+  st.shell.visible=p<.90;st.crew.forEach(c=>c.g.visible=p>.08&&p<.97);
+  const open=sturmSS(.02,.15,p)*(1-sturmSS(.88,.97,p));
+  st.hatchL.rotation.z=-open*1.85;st.hatchR.rotation.z=open*1.85;
+  // shell keyframes: rack -> lift -> swing -> lower -> loader push into breech
+  let x,y,z;
+  if(p<.45){const t=sturmSS(.15,.45,p);x=-.7;y=sturmLerp(2.88,4.75,t);z=3.0;}
+  else if(p<.65){const t=sturmSS(.45,.65,p);x=sturmLerp(-.7,0,t);
+    y=sturmLerp(4.75,3.35,t);z=sturmLerp(3.0,1.25,t);}
+  else{const t=sturmSS(.65,.90,p);x=0;y=sturmLerp(3.35,2.92,t);
+    z=sturmLerp(1.25,-.55,t);}
+  st.shell.position.set(x,y,z);
+  st.shell.rotation.x=sturmSS(.45,.65,p)*.12*(1-sturmSS(.65,.8,p));
+  // crane follows shell, folds at end
+  st.crane.rotation.y=sturmLerp(.9,0,sturmSS(.05,.3,p))+
+    sturmSS(.92,1,p)*.9;
+  st.crane.rotation.x=-.12*sturmSS(.15,.45,p)*(1-sturmSS(.65,.9,p));
+  const cableOn=p>.12&&p<.66;
+  st.cable.visible=st.hook.visible=cableOn;
+  if(cableOn){const top=5.35;st.cable.position.set(x,(top+y+.25)/2,z);
+    st.cable.scale.y=Math.max(.1,top-(y+.25));st.hook.position.set(x,y+.32,z);}
+  // loaders lean + arms push shell forward into breech, then step back
+  const push=sturmSS(.63,.72,p)*(1-sturmSS(.88,.96,p));
+  st.crew.forEach((c,i)=>{
+    c.g.position.z=sturmLerp(1.95,1.55,push);
+    c.g.rotation.x=-.38*push;
+    c.arms.forEach(a=>{a.rotation.x=sturmLerp(-.25,-1.45,push);});
+  });
+  // breech block slides shut after shell is in
+  st.breech.position.x=sturmLerp(.85,0,sturmSS(.88,.96,p));
+}
 function createTank(team,def,name,isPlayer,x,z,heading){
   const cls=def,tpl=templateFor(def);
   const hull=tpl.hull.clone(true);
@@ -8575,6 +8688,7 @@ function createTank(team,def,name,isPlayer,x,z,heading){
     wreckYaw:undefined,wreckList:0,wreckRoll:0,
     ai:null,plate:null
   };
+  if(def.id==="sturmtiger")tank.sturm=buildSturmReload(group);
   tank.hullR=tank.halfW+0.04;
   tank.segHalf=Math.max(0.7,tank.halfL-tank.halfW*0.55);
   tank.barrelReach=tank.halfL+2.55*(def.barrel||1);
@@ -9792,6 +9906,7 @@ function healReloadState(tank){
 }
 function updateTankReload(tank,dt){
   healReloadState(tank);
+  updateSturmReload(tank);
   if(tank.cls.sp==="overheat"&&tank.alive){
     /* Tản nhiệt thật: nhả cò nguội nhanh, giữ cò bắn nguội chậm;
        quá nhiệt phải nguội xuống 28% mới mở khóa bắn lại. */
@@ -9882,6 +9997,7 @@ function updateTankReload(tank,dt){
     }
   }
 }
+
 const rocketGeos={
   body:new THREE.CylinderGeometry(0.5,0.5,1,10),
   tip:new THREE.ConeGeometry(0.5,1,10),
@@ -13014,7 +13130,11 @@ function updateHud(dt){
       rtxt="ĐANG XẢ LOẠT TỰ ĐỘNG… CÒN "+p.salvoLeft+" QUẢ";
       frac=1-p.salvoLeft/Math.max(1,p.cls.mag);
     }else if(p.reloadT>0){
-      rtxt=p.cls.sp==="satan"?"ĐANG NẠP TÊN LỬA SATAN… "+p.reloadT.toFixed(1)+"s":
+      rtxt=p.cls.id==="sturmtiger"?({hatch:"MỞ NẮP KHOANG ĐẠN…", "crane-lift":"CẦN CẨU ĐƯA ĐẠN 380MM LÊN…",
+        "crane-swing":"CẦN CẨU HẠ ĐẠN VÀO KHOANG…","loader-push":"KÍP LÁI ĐẨY ĐẠN VÀO KHÓA NÒNG…",
+        "breech-close":"ĐÓNG KHÓA NÒNG…",fold:"GẬP CẦN CẨU…"}[p.sturmPhase]||"ĐANG NẠP ĐẠN 380MM…")+
+        " "+p.reloadT.toFixed(1)+"s":
+        p.cls.sp==="satan"?"ĐANG NẠP TÊN LỬA SATAN… "+p.reloadT.toFixed(1)+"s":
         p.cls.clsType==="spg"?"ĐANG NẠP LỰU PHÁO… "+p.reloadT.toFixed(1)+"s":
         p.cls.mag>1?"ĐANG LÊN ĐẠN TRONG BĂNG…":"ĐANG NẠP ĐẠN…";
       frac=1-p.reloadT/Math.max(0.01,p.cls.mag>1?p.cls.intra:p.cls.reload);
@@ -13034,6 +13154,19 @@ function updateHud(dt){
          nhiệt vòng đỏ đầy nhấp nháy. Bản cũ frac=1-nhiệt nên đúng
          lúc quá nhiệt vòng biến mất, fen không thấy báo đỏ đâu. */
       frac=(p.heat||0)/100;
+    }
+    if(p.alive&&needsSupplyCrane(p.cls)&&!ammoInfinite()){
+      if(p.resupplying&&G.resupply){
+        const rp=clamp(G.resupply.t/G.resupply.total,0,1);frac=rp;
+        rtxt="CẦN CẨU ĐANG CẨU "+(G.resupply.missile?"TÊN LỬA":"ĐẠN")+
+          " LÊN BỆ · "+Math.round(rp*100)+"% · ĐỨNG YÊN";
+      }else if(ammoStockTotal()<=0){
+        frac=0;
+        let bd=1e9;if(G.fx)for(const d of G.fx.depots)
+          bd=Math.min(bd,Math.hypot(p.group.position.x-d.x,p.group.position.z-d.z));
+        rtxt="HẾT "+(p.cls.rocket||p.cls.missileOnly?"TÊN LỬA":"ĐẠN")+
+          " · VỀ XE TIẾP TẾ (VÒNG VÀNG)"+(bd<1e8?" CÁCH "+Math.round(bd)+"M":"");
+      }
     }
     $("reloadTxt").textContent=rtxt;
     const heatWrap=$("heatWrap");
@@ -14336,7 +14469,17 @@ function tryPlayerFire(salvo){
   if(salvo&&(!p.cls.twin||p.ammo<2))return false;
   if(!salvo&&!canFire(p))return false;
   const ammo=currentAmmo();
-  if(!p.cls.rocket||p.cls.sp==="satan"){
+  if(p.resupplying){
+    showToast("Cần cẩu đang cẩu đạn/tên lửa lên bệ — nạp xong mới bắn được fen");
+    return false;
+  }
+  if(needsSupplyCrane(p.cls)&&!ammoInfinite()&&ammoStockTotal()<=0){
+    showToast(p.cls.rocket||p.cls.missileOnly?
+      "HẾT TÊN LỬA! Về xe tiếp tế ở kho (vòng vàng) để cần cẩu nạp lại":
+      "HẾT ĐẠN PHÁO! Về xe tiếp tế ở kho (vòng vàng) để cần cẩu nạp lại");
+    return false;
+  }
+  {
     const need=salvo?2:1;
     if(!ammoInfinite()&&(!G.ammoStock||(G.ammoStock[ammo.id]||0)<need)){
       showToast("Hết đạn "+ammo.id+"! Bấm X hoặc phím 1/2/3 đổi loại khác");
@@ -14410,7 +14553,7 @@ function tryPlayerFire(salvo){
   }
   if(fired){
     input.bloom=Math.min(1,input.bloom+0.18); // bắn xong vòng ngắm nở thêm
-    if((!p.cls.rocket||p.cls.sp==="satan")&&G.ammoStock&&!ammoInfinite()){G.ammoStock[ammo.id]--;renderAmmoBar();}
+    if(G.ammoStock&&!ammoInfinite()){G.ammoStock[ammo.id]--;renderAmmoBar();}
   }
   return fired;
 }
@@ -18852,6 +18995,136 @@ function fxDecorClone(key){
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   return g;
 }
+
+/* ===== XE TIẾP TẾ + CẦN CẨU NẠP ĐẠN/TÊN LỬA =====
+   Pháo tự hành + xe tên lửa (rocket/ATGM) hết sạch đạn trong khoang thì
+   không bắn tiếp được: phải về kho/xe tiếp tế đã chiếm, đứng yên trong
+   vòng, cần cẩu cẩu từng đợt đạn/tên lửa từ thùng xe tiếp tế lên bệ
+   phóng (3 lượt cẩu) rồi mới mở khóa bắn. */
+function needsSupplyCrane(def){return !!(def&&(def.clsType==="spg"||def.rocket||def.missileOnly));}
+function ammoStockTotal(){if(!G.ammoStock)return 0;
+  return Object.values(G.ammoStock).reduce((a,b)=>a+(+b||0),0);}
+function buildSupplyTruck(x,y,z,flip){
+  const M={body:new THREE.MeshStandardMaterial({color:0x55603e,roughness:.7,metalness:.25}),
+    dark:new THREE.MeshStandardMaterial({color:0x2c2e28,roughness:.6,metalness:.6}),
+    steel:new THREE.MeshStandardMaterial({color:0x5a5c58,roughness:.45,metalness:.8}),
+    crate:new THREE.MeshStandardMaterial({color:0x6d5a38,roughness:.9,metalness:0}),
+    shell:new THREE.MeshStandardMaterial({color:0x5d663e,roughness:.42,metalness:.45}),
+    tip:new THREE.MeshStandardMaterial({color:0x8a332c,roughness:.45,metalness:.35}),
+    band:new THREE.MeshStandardMaterial({color:0xd8a428,roughness:.35,metalness:.7})};
+  const g=new THREE.Group();g.position.set(x+(flip?7.5:-7.5),y,z+5.5);
+  g.rotation.y=flip?-0.5:0.5;scene.add(g);
+  const box=(w,h,d,m,px,py,pz,parent)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+    o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;(parent||g).add(o);return o;};
+  const cyl=(r,h,m,px,py,pz,parent)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),m);
+    o.position.set(px,py,pz);o.castShadow=true;(parent||g).add(o);return o;};
+  box(2.3,1.5,2.0,M.body,0,1.25,-2.6);            // cab
+  box(2.0,.8,.1,M.dark,0,1.55,-3.62);              // windshield
+  box(2.4,.35,4.6,M.dark,0,.95,.6);                // bed
+  box(2.4,.7,.12,M.body,0,1.45,2.85);box(.12,.7,4.6,M.body,-1.15,1.45,.6);
+  box(.12,.7,4.6,M.body,1.15,1.45,.6);
+  for(const sx of[-1,1])for(const zz of[-2.6,1.9]){
+    const w=cyl(.52,.4,M.dark,sx*1.15,.52,zz);w.rotation.z=Math.PI/2;}
+  for(let i=0;i<3;i++)box(.95,.75,1.25,M.crate,-.55+(i%2)*1.1,1.5,-.6+Math.floor(i/2)*1.5);
+  // crane pedestal at rear of bed + pivoting boom
+  cyl(.3,1.1,M.dark,.85,1.65,2.2);
+  const crane=new THREE.Group();crane.position.set(.85,2.25,2.2);g.add(crane);
+  const boom=box(.16,.16,5.6,M.steel,0,1.15,-2.2,crane);boom.rotation.x=.42;
+  box(.1,.1,3.2,M.dark,0,.55,-1.1,crane).rotation.x=-.3;
+  // cable/hook/payload in world space (scene) so it can reach the player
+  const cable=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,6),M.dark);
+  cable.visible=false;scene.add(cable);
+  const hook=box(.22,.28,.22,M.band,0,-99,0,scene);hook.visible=false;
+  const payload=new THREE.Group();payload.visible=false;scene.add(payload);
+  const pb=cyl(.24,2.2,M.shell,0,0,0,payload);pb.rotation.x=Math.PI/2;
+  const pt=new THREE.Mesh(new THREE.ConeGeometry(.24,.6,14),M.tip);
+  pt.rotation.x=-Math.PI/2;pt.position.z=-1.4;payload.add(pt);
+  for(const zz of[-.7,0,.7]){const b=cyl(.26,.12,M.band,0,0,zz,payload);b.rotation.x=Math.PI/2;}
+  for(let i=0;i<4;i++){const f=box(.05,.55,.45,M.dark,Math.sin(i*Math.PI/2)*.26,
+    Math.cos(i*Math.PI/2)*.26,1.15,payload);f.rotation.z=i*Math.PI/2;}
+  // glowing supply ring on ground
+  const ring=new THREE.Mesh(new THREE.RingGeometry(13.6,15,40),
+    new THREE.MeshBasicMaterial({color:0xd8a428,transparent:true,opacity:.35,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(x,y+.12,z);scene.add(ring);
+  return{group:g,crane,cable,hook,payload,ring,bedLocal:new THREE.Vector3(0,1.9,.4)};
+}
+function updateSupplyCrane(dt){
+  const st=G.fx,p=G.player;
+  if(!st||!st.depots)return;
+  for(const d of st.depots)if(d.supply&&d.supply.ring)
+    d.supply.ring.material.opacity=d.owner===0?.45+.25*Math.sin(G.elapsed*4):.15;
+  if(!p||!p.alive||G.state!=="battle"||!needsSupplyCrane(p.cls)||ammoInfinite()){
+    if(G.resupply){G.resupply=null;p&&(p.resupplying=false);}return;}
+  const total=ammoStockTotal();
+  const near=st.depots.find(d=>Math.hypot(p.group.position.x-d.x,p.group.position.z-d.z)<15);
+  if(!G.resupply){
+    if(total<=0&&near&&near.owner===0){
+      const missile=!!(p.cls.rocket||p.cls.missileOnly);
+      G.resupply={depot:near,t:0,total:missile?12:9,lifts:0,missile};
+      p.resupplying=true;
+      announce(missile?"XE TIẾP TẾ ĐANG CẨU TÊN LỬA LÊN BỆ — ĐỨNG YÊN TRONG VÒNG!":
+        "XE TIẾP TẾ ĐANG CẨU ĐẠN PHÁO LÊN XE — ĐỨNG YÊN TRONG VÒNG!");
+    }else if(total<=0&&near&&near.owner!==0&&!G.supplyHintT||total<=0&&near&&near.owner!==0&&G.elapsed>G.supplyHintT){
+      G.supplyHintT=G.elapsed+6;
+      showToast("Chiếm kho tiếp tế này trước (đứng trong vòng 7s) rồi cần cẩu mới nạp đạn được fen");
+    }
+    return;
+  }
+  const r=G.resupply,d=r.depot,sup=d.supply;
+  const dist=Math.hypot(p.group.position.x-d.x,p.group.position.z-d.z);
+  if(dist>=15){ // rời vòng: hủy nạp, đạn chưa cẩu xong không tính
+    G.resupply=null;p.resupplying=false;
+    if(sup){sup.payload.visible=sup.cable.visible=sup.hook.visible=false;}
+    showToast("Rời vòng tiếp tế — cần cẩu dừng nạp! Quay lại đứng yên để nạp tiếp");
+    return;
+  }
+  if(Math.abs(p.speedCur||0)>2.2){showToast("Đứng yên hẳn để cần cẩu cẩu đạn lên bệ nha fen");return;}
+  r.t+=dt;
+  const prog=clamp(r.t/r.total,0,1);
+  const liftF=prog*3,liftIdx=Math.min(2,Math.floor(liftF)),lp=liftF-liftIdx;
+  // each completed lift refills a third of the rack (firing stays locked)
+  while(r.lifts<Math.min(3,Math.floor(liftF))){
+    r.lifts++;
+    const load=ammoLoadout(p.cls);
+    for(const id of load.types){
+      const want=Math.ceil(load.qty[id]*r.lifts/3);
+      if((G.ammoStock[id]||0)<want)G.ammoStock[id]=Math.min(load.qty[id],want);
+    }
+    renderAmmoBar();
+    showToast("Cần cẩu đã đưa đợt "+r.lifts+"/3 "+(r.missile?"tên lửa":"đạn pháo")+" lên bệ");
+  }
+  if(sup){
+    const bed=sup.bedLocal.clone();sup.group.localToWorld(bed);
+    const target=p.group.position.clone();target.y+=3.1;
+    let pos;
+    if(lp<.35){const t=sturmSS(0,.35,lp);pos=bed.clone();pos.y+=t*3.4;}
+    else if(lp<.7){const t=sturmSS(.35,.7,lp);pos=bed.clone().lerp(target,t);
+      pos.y=Math.max(bed.y+3.4,target.y+1.2)+Math.sin(t*Math.PI)*.8;}
+    else{const t=sturmSS(.7,1,lp);pos=target.clone();pos.y+= (1-t)*1.2;}
+    sup.payload.visible=sup.cable.visible=sup.hook.visible=true;
+    sup.payload.position.copy(pos);
+    sup.payload.rotation.y=p.heading;
+    sup.payload.scale.setScalar(r.missile?1.25:.8);
+    const topY=pos.y+3.2;
+    sup.cable.position.set(pos.x,(topY+pos.y+.3)/2,pos.z);
+    sup.cable.scale.y=Math.max(.1,topY-(pos.y+.3));
+    sup.hook.position.set(pos.x,pos.y+.42,pos.z);
+    // boom swings toward the player
+    const wp=new THREE.Vector3();sup.crane.getWorldPosition(wp);
+    sup.crane.rotation.y=Math.atan2(p.group.position.x-wp.x,p.group.position.z-wp.z)
+      -sup.group.rotation.y+Math.PI;
+  }
+  if(prog>=1){
+    const load=ammoLoadout(p.cls);
+    for(const id of load.types)G.ammoStock[id]=load.qty[id];
+    p.ammo=p.cls.mag;p.clipReloadT=0;p.reloadT=0;
+    G.resupply=null;p.resupplying=false;
+    if(sup){sup.payload.visible=sup.cable.visible=sup.hook.visible=false;}
+    renderAmmoBar();AudioSys.reloadDone(p.cls);crewSay("reload",true);
+    announce(r.missile?"ĐÃ CẨU ĐỦ TÊN LỬA LÊN BỆ — PHÓNG TIẾP ĐƯỢC RỒI!":
+      "ĐÃ CẨU ĐỦ ĐẠN PHÁO LÊN XE — BẮN TIẾP ĐƯỢC RỒI!");
+  }
+}
 function fxSpawnBattleObjects(){
   const st=G.fx;
   // --- kho tiếp tế 2 bên sườn ---
@@ -18862,7 +19135,8 @@ function fxSpawnBattleObjects(){
     if(mesh){mesh.position.set(x,y,z);mesh.rotation.y=x<0?0.5:-0.5;scene.add(mesh);}
     const col={x,z,r:3.6,h:4.4,hp:9999,maxHp:9999,type:"depot",obj:mesh,dead:false};
     colliders.push(col);
-    st.depots.push({x,z,y,mesh,col,owner:-1,prog:0,progTeam:-1,ammoT:0});
+    st.depots.push({x,z,y,mesh,col,owner:-1,prog:0,progTeam:-1,ammoT:0,
+      supply:buildSupplyTruck(x,y,z,x>0)});
   }
   // --- cầu phá được ở làn phải (x=58), mặt cầu dọc trục Z ---
   // Khu Mỏ: giữa là hố mỏ, không đặt cầu lơ lửng trong hố
@@ -19114,7 +19388,10 @@ function fxClearBattle(){
   if(st.nightFill)scene.remove(st.nightFill);
   if(st.cloudSaved)for(const c of st.cloudSaved){
     c.m.color.setHex(c.col);c.m.opacity=c.op;c.m.emissiveIntensity=c.ei;}
-  for(const d of st.depots)if(d.mesh)scene.remove(d.mesh);
+  for(const d of st.depots){if(d.mesh)scene.remove(d.mesh);
+    if(d.supply){scene.remove(d.supply.group);scene.remove(d.supply.cable);
+      scene.remove(d.supply.hook);scene.remove(d.supply.payload);scene.remove(d.supply.ring);}}
+  G.resupply=null;
   if(st.bridge&&st.bridge.mesh)scene.remove(st.bridge.mesh);
   for(const m of st.mines)if(m.mesh)scene.remove(m.mesh);
   if(st.envSaved){
@@ -19437,6 +19714,7 @@ function fxArtyStrike(x,z,owner){
   }
 }
 function fxUpdate(dt){
+  updateSupplyCrane(dt);
   try{document.body.classList.toggle("hazaraHud",!!(currentMap&&currentMap.id==="hazara"&&G.state==="battle"));const pl=G.player;if(pl){const hd=((pl.heading*180/Math.PI)%360+360)%360;const cs=document.getElementById("compassStrip");if(cs)cs.style.transform="translateX("+(-hd*0.55)+"px)";const mt=document.getElementById("mapTitle");if(mt&&currentMap)mt.textContent=currentMap.name;}}catch(e){}
   const st=G.fx;if(!st||G.state!=="battle")return;
   // mưa/tuyết/cát bám theo người chơi
@@ -19561,7 +19839,7 @@ function fxUpdate(dt){
          Math.hypot(G.player.group.position.x-d.x,G.player.group.position.z-d.z)<15){
         // nạp lại đạn + hồi kỹ năng nhanh trong kho
         d.ammoT+=scanDt;
-        if(d.ammoT>1.6){
+        if(d.ammoT>1.6&&!needsSupplyCrane(G.player.cls)){
           d.ammoT=0;
           const load=ammoLoadout(selectedTank());
           let added=false;
@@ -22311,7 +22589,7 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
