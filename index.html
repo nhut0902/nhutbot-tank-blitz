@@ -1249,22 +1249,29 @@
     .battleRow #btnMode .btnIcon{width:20px;height:20px}
   }
   /* Nút HUẤN LUYỆN riêng, luôn hiện ở garage (không giấu trong cycle chế độ) */
-  #btnTraining{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:9px;
+  #btnTraining,#btnBoss{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:9px;
     width:100%;margin-top:7px;padding:11px 10px;border-radius:13px;cursor:pointer;
     border:2px solid #ffc21c;background:linear-gradient(180deg,#6b4d10,#3d2c08);
     color:#ffe9a8;font-weight:900;font-size:16px;letter-spacing:.03em;line-height:1.15;
     box-shadow:0 4px 0 #8a5f06,0 0 18px rgba(255,194,28,.35);text-align:center}
-  #btnTraining .btnIcon{width:28px;height:28px;margin:0;flex:none}
-  #btnTraining small{display:block;font-size:10.5px;font-weight:800;color:#ffd75e;letter-spacing:.02em}
-  #btnTraining:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f06}
-  #btnTraining.on{background:linear-gradient(180deg,#8a6414,#54400c);border-color:#fff0b0;color:#fff6d8}
-  @media (orientation:portrait){#btnTraining{font-size:14.5px;padding:10px 6px}}
+  #btnTraining .btnIcon,#btnBoss .btnIcon{width:28px;height:28px;margin:0;flex:none}
+  #btnTraining small,#btnBoss small{display:block;font-size:10.5px;font-weight:800;color:#ffd75e;letter-spacing:.02em}
+  #btnTraining:active,#btnBoss:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f06}
+  #btnTraining.on,#btnBoss.on{background:linear-gradient(180deg,#8a6414,#54400c);border-color:#fff0b0;color:#fff6d8}
+  @media (orientation:portrait){#btnTraining,#btnBoss{font-size:14.5px;padding:10px 6px}}
+  #btnBoss{border-color:#ff5a3c;background:linear-gradient(180deg,#7a1e10,#43100a);color:#ffd9c9;
+    box-shadow:0 4px 0 #8a2a12,0 0 18px rgba(255,90,60,.35)}
+  #btnBoss small{color:#ffb59d}
+  #btnBoss.on{background:linear-gradient(180deg,#9a2a16,#5c1a0e);border-color:#ffc9b0;color:#fff0e8}
+  .bossPreset{pointer-events:auto;padding:7px 0;border-radius:8px;border:1px solid #ff8a6a;
+    background:#3a140c;color:#ffd9c9;font-weight:900;font-size:13px;cursor:pointer}
+  .bossPreset.on{background:#a8321a;color:#fff;border-color:#ffc9b0}
   /* Panel huấn luyện portrait: cột dọc, cuộn riêng, không chồng sideMenu */
-  #trainingPanel{pointer-events:auto;touch-action:pan-y;box-sizing:border-box;width:100%}
-  #trainingPanel select{pointer-events:auto}
+  #trainingPanel,#bossPanel{pointer-events:auto;touch-action:pan-y;box-sizing:border-box;width:100%}
+  #trainingPanel select,#bossPanel select,#bossPanel input{pointer-events:auto}
   @media (orientation:portrait),(max-width:760px){
     .battleCol{flex-direction:column!important;align-items:stretch!important}
-    #trainingPanel{max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;
+    #trainingPanel,#bossPanel{max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;
       -webkit-overflow-scrolling:touch}
     body.training-open #sideMenu,body.training-open #tankHead{display:none!important}
   }
@@ -2165,12 +2172,12 @@ body.airmode #btnAutoAim{display:none!important}
   html.device-phone body.training-open #sideMenu,
   body.training-open #sideMenu,body.training-open #tankHead{display:none!important}
   .battleCol{flex-direction:column!important;align-items:stretch!important}
-  #trainingPanel{max-height:32dvh!important;overflow-y:auto!important}
-  /* sideMenu nằm DƯỚI nút HUẤN LUYỆN, không chồng che nút */
+  #trainingPanel,#bossPanel{max-height:32dvh!important;overflow-y:auto!important}
+  /* sideMenu nằm DƯỚI hai nút HUẤN LUYỆN + ĐẤU BOSS, không chồng che nút */
   html.device-phone #sideMenu,#sideMenu{
-    top:calc(env(safe-area-inset-top,0px) + 182px)!important}
+    top:calc(env(safe-area-inset-top,0px) + 242px)!important}
   html.device-phone #tankHead,#tankHead{
-    top:calc(env(safe-area-inset-top,0px) + 238px)!important}
+    top:calc(env(safe-area-inset-top,0px) + 298px)!important}
 }
 </style>
 <style id="serverGateStyle">
@@ -2351,21 +2358,16 @@ body.airmode #btnAutoAim{display:none!important}
         <button id="btnBattleMain"><img class="btnIcon" src="assets/icons/battle.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">VÀO TRẬN</span></button>
         <button id="btnMode" aria-label="Chọn chế độ chơi: thường, thực tế, giả tưởng hoặc trận chiến lớn"><img class="btnIcon" src="assets/icons/shield.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">CHẾ ĐỘ: THƯỜNG</span></button>
       </div>
-      <button id="btnTraining" aria-label="Vào chế độ Huấn luyện quân đội 100 level"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HUẤN LUYỆN QUÂN ĐỘI<small id="btnTrainingSub">100 LEVEL · BOT SIÊU KHÓ · THẮNG LV100 NHẬN TANK SIÊU VIP</small></span></button>
+      <button id="btnTraining" aria-label="Vào chế độ Huấn luyện dạy bot"><img class="btnIcon" src="assets/icons/crew.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">HUẤN LUYỆN<small id="btnTrainingSub">MAP RỘNG 2400M · DẠY BOT · ĐẶT XE ĐỊCH NGẪU NHIÊN ĐỂ BẮN</small></span></button>
+      <button id="btnBoss" aria-label="Vào chế độ Đấu Boss 100 level"><img class="btnIcon" src="assets/icons/trophy.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">ĐẤU BOSS 100 LEVEL<small id="btnBossSub">BOT SIÊU KHÓ · CHỌN BAO NHIÊU TANK, HAI BÊN BẰNG NHAU</small></span></button>
       <div id="trainingPanel" class="hidden" style="margin-top:6px;background:rgba(18,24,12,.92);border:1.5px solid #c98a34;border-radius:10px;padding:7px 9px;max-width:94vw;color:#f2e6c8;font-size:12px;font-weight:700">
-        <div style="color:#ffc21c;letter-spacing:.04em;margin-bottom:5px">HUẤN LUYỆN QUÂN ĐỘI · CHỌN ĐỘI HÌNH</div>
+        <div style="color:#ffc21c;letter-spacing:.04em;margin-bottom:5px">HUẤN LUYỆN · DẠY BOT + LÍNH (MAP RIÊNG RỘNG 2400M)</div>
         <label style="display:block;margin:3px 0">Tank mang theo
           <select id="trainTankSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
         <label style="display:block;margin:3px 0">Lính tốt nhất 1
           <select id="trainAlly1Sel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
         <label style="display:block;margin:3px 0">Lính tốt nhất 2
           <select id="trainAlly2Sel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a"></select></label>
-        <label style="display:block;margin:3px 0">Chế độ đánh trong bãi tập riêng
-          <select id="trainPhaseSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a">
-            <option value="practice">HUẤN LUYỆN THEO LEVEL 1-100</option>
-            <option value="lv100">CHẾ ĐỘ LEVEL 100 · BOT SIÊU KHÓ GẤP ĐÔI (x2)</option>
-            <option value="sandbox">TẬP ĐÁNH TỰ DO · ĐẶT TANK ĐỊCH DẠY BOT</option>
-          </select></label>
         <label style="display:block;margin:3px 0">Số lượng quân bộ binh mỗi phe
           <select id="trainTroopSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a">
             <option value="0">0 quân</option><option value="6">6 quân</option><option value="12">12 quân</option>
@@ -2377,16 +2379,29 @@ body.airmode #btnAutoAim{display:none!important}
             <option value="2">2 tank</option><option value="3">3 tank</option><option value="4">4 tank</option>
             <option value="5">5 tank</option><option value="6">6 tank</option>
           </select></label>
-        <label style="display:block;margin:3px 0">Tank địch bot SIÊU KHÓ
-          <select id="trainEnemyCountSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#222b16;color:#fff;border:1px solid #8fae4a">
-            <option value="auto">Tự động theo level</option><option value="0">0 (chỉ tank địch đặt tay)</option>
-            <option value="3">3 tank địch</option><option value="6">6 tank địch</option>
-            <option value="9">9 tank địch</option><option value="12">12 tank địch</option>
-            <option value="15">15 tank địch</option>
-          </select></label>
         <div id="trainPanelNote" style="opacity:.85;font-weight:600;margin-top:4px"></div>
         <div id="trainMemoryNote" style="margin-top:6px;padding:6px 7px;border:1px solid rgba(255,194,28,.45);border-radius:8px;line-height:1.45"></div>
         <button id="btnTrainForget" type="button" style="margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid #8fae4a;background:#222b16;color:#ffe9a8;font-weight:900">XÓA BỘ NHỚ LÍNH + VẬT CẢN ĐÃ LƯU</button>
+      </div>
+      <div id="bossPanel" class="hidden" style="margin-top:6px;background:rgba(34,14,10,.94);border:1.5px solid #ff5a3c;border-radius:10px;padding:7px 9px;max-width:94vw;color:#ffe3d6;font-size:12px;font-weight:700">
+        <div style="color:#ff8a6a;letter-spacing:.04em;margin-bottom:5px">ĐẤU BOSS · <span id="bossLevelLabel">LEVEL 1/100</span></div>
+        <label style="display:block;margin:3px 0">Tank mang theo
+          <select id="bossTankSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#33150e;color:#fff;border:1px solid #ff8a6a"></select></label>
+        <div style="margin:6px 0 3px">Số tank mỗi bên — chọn bao nhiêu cũng được, hai bên bằng nhau</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <button type="button" class="bossPreset" data-n="5">5 v 5</button>
+          <button type="button" class="bossPreset" data-n="10">10 v 10</button>
+          <button type="button" class="bossPreset" data-n="15">15 v 15</button>
+          <button type="button" class="bossPreset" data-n="20">20 v 20</button>
+        </div>
+        <label style="display:block;margin:6px 0 3px">Hoặc nhập số tank tùy ý mỗi bên (1–50)
+          <input id="bossTeamSize" type="number" min="1" max="50" step="1" value="5" style="width:100%;margin-top:2px;padding:7px;border-radius:6px;background:#33150e;color:#fff;border:1px solid #ff8a6a;font-weight:900;font-size:15px"></label>
+        <label style="display:block;margin:3px 0">Số lượng quân bộ binh mỗi phe
+          <select id="bossTroopSel" style="width:100%;margin-top:2px;padding:6px;border-radius:6px;background:#33150e;color:#fff;border:1px solid #ff8a6a">
+            <option value="0">0 quân</option><option value="6">6 quân</option><option value="12">12 quân</option>
+            <option value="18">18 quân</option><option value="24">24 quân</option><option value="36">36 quân</option>
+          </select></label>
+        <div id="bossPanelNote" style="opacity:.9;font-weight:600;margin-top:4px;line-height:1.45"></div>
       </div>
       <div class="battleSub">
         <button id="btnToMap"><img class="btnIcon" src="assets/icons/map.png" alt="" aria-hidden="true" draggable="false"><span class="btnLabel">BẢN ĐỒ: LÀNG QUÊ</span></button>
@@ -13327,7 +13342,7 @@ function updatePenIndicator(dt){
 }
 function updateHud(dt){
   updatePenIndicator(dt);
-  $("timer").textContent=G.training?"∞ HUẤN LUYỆN":fmtTime(G.timer);
+  $("timer").textContent=G.boss?("BOSS LV"+(G.trainingLevel||1)+" · "+fmtTime(G.timer)):G.training?"∞ HUẤN LUYỆN":fmtTime(G.timer);
   $("capAlly").firstElementChild.style.width=clamp(G.cap[0],0,100)+"%";
   $("capEnemy").firstElementChild.style.width=clamp(G.cap[1],0,100)+"%";
   $("capAllyPct").textContent=Math.floor(G.cap[0]);
@@ -14974,8 +14989,8 @@ function startBattle(){
   }
   G.cap=[0,0];G.capContested=false;G.capInside=[0,0];
   /* ĐẠI CHIẾN 100v100: map rộng 720x720, cứ điểm to hơn, trận 15 phút */
-  MAP_R=G.ancient?700:G.training?900:G.mega?360:200;SPAWN_Z=G.ancient?340:G.mega?322:176;CAP_R=G.mega?24:16;
-  G.elapsedBattleId=Date.now()+Math.random();G.timer=G.training?86400:G.ancient?900:G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
+  MAP_R=G.ancient?700:G.boss?900:G.training?1200:G.mega?360:200;SPAWN_Z=G.ancient?340:G.mega?322:176;CAP_R=G.mega?24:16;
+  G.elapsedBattleId=Date.now()+Math.random();G.timer=G.boss?900:G.training?86400:G.ancient?900:G.mega?900:(G.grand||G.combined15)?600:BATTLE_TIME;G.elapsed=0;G.shake=0;G.hillToastSpot=-1;G.hillToastT=-99;
   G.stats={dmg:0,kills:0,shots:0,hits:0};
   setSniper(false);
   document.body.classList.toggle("realistic",!!G.realistic);
@@ -15004,8 +15019,8 @@ function startBattle(){
        Địa hình vẫn hữu hạn 1800m (không phải vô hạn thật), nhưng biên
        rất xa + timer vô hạn nên huấn luyện không bị cắt giữa chừng. */
     mapDef=Object.assign({},mapById("village"),{id:"training",layout:"village",
-      name:"BÃI HUẤN LUYỆN VÔ HẠN",megaTerrain:true,grandTerrain:true,
-      fogFar:1500,fogNear:240,seed:2027,
+      name:G.boss?"ĐẤU TRƯỜNG BOSS 100 LEVEL":"BÃI HUẤN LUYỆN RỘNG 2400M",megaTerrain:true,grandTerrain:true,
+      fogFar:G.boss?1500:2200,fogNear:240,seed:2027,
       counts:{house:6,wall:14,rock:16,crate:10,barrel:8,tree:16},
       grass:1100,bushes:64});
   }
@@ -15048,9 +15063,9 @@ function startBattle(){
     if(!pool.length)return null;
     const d=pool[(Math.random()*pool.length)|0];used.add(d.id);return d;};
   const c15Classes=["heavy","medium","td","light","spg","medium","heavy","medium","td","spg","light","medium","heavy","td"];
-  if(G.training)G.trainingLevel=trainingPhase()==="lv100"?100:trainingState().level;
-  const trainCfg=G.training?trainingCfg(G.trainingLevel,trainingIsLv100()):null;
-  const allyDefs=G.training?[selectedTank()].concat(trainingAllyDefs(trainingState().allyTanks)):G.ancient?[selectedTank(),pick("heavy"),pick("medium")]:G.combined15?
+  if(G.training)G.trainingLevel=G.boss?trainingState().level:1;
+  const trainCfg=G.training?trainingCfg(G.trainingLevel,!!G.boss):null;
+  const allyDefs=G.boss?[selectedTank()].concat(trainingAllyDefs(bossTeamSize()-1)):G.training?[selectedTank()].concat(trainingAllyDefs(trainingState().allyTanks)):G.ancient?[selectedTank(),pick("heavy"),pick("medium")]:G.combined15?
     [selectedTank()].concat(c15Classes.map(c=>pickPrem()||pick(c))):
     G.mega?
     [selectedTank()].concat(megaPickDefs(99,0.99)):
@@ -15064,14 +15079,12 @@ function startBattle(){
     G.realistic?
     [selectedTank()].concat(battle.ally.map(id=>tankById(id))):
     [selectedTank(),pickPrem()||pick("heavy"),pick("medium"),pick("td"),pick("light"),pick("spg"),pick("medium")];
-  let enemyDefs=G.training?(()=>{const clsCycle=trainingIsLv100()?
+  let enemyDefs=G.training?(()=>{const clsCycle=G.boss?
         ["heavy","medium","td","medium","heavy","spg","light","td","heavy","medium","spg","heavy"]:
         ["medium","light","medium","light","td","medium","heavy","light","td","medium","spg","heavy"];
-      let wantN=trainingState().enemyTanks==="auto"?trainCfg.enemies:
-        Math.max(0,Math.min(15,Math.floor(trainingState().enemyTanks)||0));
-      /* Huấn luyện thường: dù lỡ chọn nhiều tank địch cũng không 1v8 ở
-         level thấp — trần = số bot theo level +2 (sandbox/LV100 giữ nguyên) */
-      if(trainingPhase()==="practice")wantN=Math.min(wantN,trainCfg.enemies+2);
+      /* ĐẤU BOSS: chọn N tank thì địch đúng N — hai bên bằng nhau.
+         HUẤN LUYỆN: chỉ 3 xe địch yếu làm bia tập, đặt thêm ngẫu nhiên trong trận. */
+      let wantN=G.boss?bossTeamSize():3;
       const out=[];for(let i=0;i<wantN;i++){
         const wantPrem=Math.random()<trainCfg.premChance||(trainCfg.level%10===0&&i===0);
         out.push((wantPrem?pickPrem():null)||pick(clsCycle[i%clsCycle.length]));}
@@ -15087,7 +15100,7 @@ function startBattle(){
   if(!G.mega&&typeof fxPickEnemyDefs==="function")enemyDefs=fxPickEnemyDefs(enemyDefs);
   if(!G.mega)G.lastEnemyIds=enemyDefs.map(d=>d.id);
   if(G.training){const trN=Math.max(0,Math.min(36,Math.floor(trainingState().troops)||0));
-    if(trN>0)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x6a4a30,0x4e3620]},{perSide:trN,dmgMult:trainingIsLv100()?0.5:0.3});
+    if(trN>0)spawnInfantry({inf:[0x4a5a3c,0x35422c,0x6a4a30,0x4e3620]},{perSide:trN,dmgMult:G.boss?0.5:0.3});
     else clearInfantry();}
   else if(G.ancient){/* lính cổ đại instanced riêng, không bộ binh thường */}
   else if(G.mega){/* 200 xe tăng đã kín chiến trường, bỏ bộ binh cho nhẹ máy */}
@@ -15157,14 +15170,17 @@ function startBattle(){
     spawnSide(allyDefs,0,allyNames);
     spawnSide(enemyDefs,1,enemyNames);
   }else if(G.training){
-    const offs=[0,-34,34,-68,68,-102,102];
+    const cols=Math.min(10,Math.max(1,allyDefs.length));
     for(let i=0;i<allyDefs.length;i++){const isP=i===0;
-      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[(i-1)%allyNames.length],isP,offs[i]||0,SPAWN_Z+(i>4?22:0),0);
+      const row=Math.floor(i/cols),col=i%cols,nRow=Math.min(cols,allyDefs.length-row*cols);
+      const x=isP?0:(col-(nRow-1)/2)*34+(row%2?17:0);
+      const t=createTank(0,allyDefs[i],isP?(steelstormPlayerName()||"Chỉ huy")+" (Bạn)":allyNames[(i-1)%allyNames.length],isP,x,SPAWN_Z+row*26,0);
       if(!isP)initAI(t,i);else G.player=t;}
+    const ecols=Math.min(10,Math.max(1,enemyDefs.length));
     for(let i=0;i<enemyDefs.length;i++){
-      const row=Math.floor(i/6),col=i%6,nRow=Math.min(6,enemyDefs.length-row*6);
-      const x=(col-(nRow-1)/2)*34;
-      const t=createTank(1,enemyDefs[i],(trainingIsLv100()?"[LV100 x2] ":"[LV"+G.trainingLevel+"] ")+enemyNames[i%enemyNames.length],false,x,-SPAWN_Z+row*26,Math.PI);
+      const row=Math.floor(i/ecols),col=i%ecols,nRow=Math.min(ecols,enemyDefs.length-row*ecols);
+      const x=(col-(nRow-1)/2)*34+(row%2?17:0);
+      const t=createTank(1,enemyDefs[i],(G.boss?"[BOSS LV"+G.trainingLevel+"] ":"[TẬP] ")+enemyNames[i%enemyNames.length],false,x,-SPAWN_Z-row*26,Math.PI);
       initAI(t,i);
     }
   }else if(G.ancient){
@@ -15272,11 +15288,10 @@ function startBattle(){
     else if(n===0){cd.textContent="CHIẾN!";AudioSys.click("go");}
     else{clearInterval(iv);cd.classList.add("hidden");if(G.state==="countdown")G.state="battle";}
   },750);
-  announce(G.training?(trainingIsSandbox()?
-    "TẬP ĐÁNH TỰ DO trong bãi tập riêng — "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot siêu khó. Bấm ĐẶT TANK ĐỊCH thả thêm tank địch, dạy bot/lính cách đánh ở thanh bên trái, lệnh được lưu nhớ!":
-    trainingIsLv100()?
-    "CHẾ ĐỘ LEVEL 100 — BOT SIÊU KHÓ GẤP ĐÔI huấn luyện thường! "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot: máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+", ngắm chuẩn gấp đôi. Thắng mở SIÊU VIP đem đánh trận thật!":
-    "HUẤN LUYỆN QUÂN ĐỘI LEVEL "+G.trainingLevel+"/100 trong bãi tập riêng — "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe vs "+enemyDefs.length+" bot vừa sức (máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+", lính chết có lính mới thay). Thắng lên level, LV100 mới siêu khó!"):G.ancient?("CỔ ĐẠI 1.000.000 — "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name+"! 3 xe tăng trước thành lũy: bắn phá cổng, quét lính charge, né tên lửa cổ + pháo đá. Counter 1.000.000 giảm theo mỗi loạt đạn — hết đạn/dầu là thua dần!"):G.mega?
+  announce(G.boss?
+    "ĐẤU BOSS LEVEL "+G.trainingLevel+"/100 — "+allyDefs.length+"v"+enemyDefs.length+" hai bên bằng nhau! Bot Boss máu x"+trainCfg.hpMult.toFixed(2)+", hỏa lực x"+trainCfg.dmgMult.toFixed(2)+". Thắng lên level, thắng LV100 mở SIÊU VIP đem đánh trận thật!":
+    G.training?
+    "HUẤN LUYỆN map riêng rộng 2400m — "+allyDefs.length+" tank ta + "+trainingState().troops+" quân/phe, 3 xe địch yếu làm bia. Bấm DẠY BOT đặt xe địch NGẪU NHIÊN trước mặt, đồng đội cùng bắn, dạy lệnh cho bot/lính — lệnh được lưu nhớ!":G.ancient?("CỔ ĐẠI 1.000.000 — "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name+"! 3 xe tăng trước thành lũy: bắn phá cổng, quét lính charge, né tên lửa cổ + pháo đá. Counter 1.000.000 giảm theo mỗi loạt đạn — hết đạn/dầu là thua dần!"):G.mega?
     "ĐẠI CHIẾN 100v100 trên "+currentMap.name+" — map rộng 720m, 200 xe tăng! "+
     "CẢNH BÁO: địch có 2 SATAN VIP ở hàng sau (đã lộ vị trí trên minimap) — "+
     "săn diệt chúng trước khi 112 đầu đạn giáng xuống! Diệt sạch 100 xe địch hoặc chiếm cứ điểm giữa!":
@@ -15857,6 +15872,11 @@ function buildGarageUI(){
     AudioSys.init();AudioSys.resume();
     if(typeof fxSetMode==="function")fxSetMode("training");
     const p=$("trainingPanel");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+  $("btnBoss").addEventListener("click",()=>{
+    AudioSys.init();AudioSys.resume();
+    if(typeof fxSetMode==="function")fxSetMode("boss");
+    const p=$("bossPanel");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"});
   });
   $("btnSarmatAuto").addEventListener("click",()=>{
     const cam=G.sarmatCam;if(!cam)return;
@@ -16603,7 +16623,7 @@ function updateInfantry(dt){
 let minimapT=0,spotT=0,hudT=0;
 function updateBattle(dt){
   G.elapsed+=dt;
-  if(!G.training)G.timer-=dt;
+  if(!G.training||G.boss)G.timer-=dt;
   if(G.timer<=0){
     G.timer=0;
     if(G.cap[0]>G.cap[1]+1)endBattle(0,"Hết giờ! Đội ta chiếm cứ điểm nhiều hơn.");
@@ -18823,7 +18843,7 @@ pwaInit();
    địch AI như trận thường, chơi offline.)
    Tiến trình lưu trong profile.fx cùng localStorage với ví.
    ============================================================ */
-const FX_MODES=["normal","rating","mad","realistic","fantasy","combined15","grand","mega","ancient","training"];
+const FX_MODES=["normal","rating","mad","realistic","fantasy","combined15","grand","mega","ancient","training","boss"];
 const FX_LEAGUES=[
   {name:"ĐỒNG",min:0,col:"#c98a5a"},{name:"BẠC",min:120,col:"#cfd8dc"},
   {name:"VÀNG",min:320,col:"#dfc07c"},{name:"BẠCH KIM",min:620,col:"#9fe0ff"},
@@ -18903,6 +18923,8 @@ function fxProfile(){
   if(f.training.troops===undefined)f.training.troops=12;
   if(f.training.allyTanks===undefined)f.training.allyTanks=2;
   if(f.training.enemyTanks===undefined)f.training.enemyTanks="auto";
+  if(f.training.bossTeamSize===undefined)f.training.bossTeamSize=5;
+  f.training.bossTeamSize=Math.min(50,Math.max(1,Math.floor(f.training.bossTeamSize)||5));
   fxClanEnsure();
   return f;
 }
@@ -18922,17 +18944,18 @@ function trainingCfg(level,doubleDiff){
     skillMult:0.65+1.1*t,viewMult:0.85+0.3*t,speedMult:0.92+0.13*t,
     focusPlayer:lv>=70,
     premChance:lv>=100?0.8:lv>=50?0.35:lv>=25?0.15:0};
-  if(doubleDiff){ /* LEVEL 100 chế độ riêng: bot SIÊU KHÓ gấp đôi,
-       giữ nguyên mức khủng cũ (máu x4,56, hỏa lực x3,38, 12 xe premium) */
-    cfg.enemies=12;
-    cfg.hpMult=4.56;cfg.dmgMult=3.38;cfg.armorMult=2.19;
-    cfg.skillMult=2.98;cfg.viewMult=1.79;cfg.speedMult=1.4;
-    cfg.rlMult=0.4;cfg.aimErrMult=0.14;cfg.premChance=1;
-    cfg.focusPlayer=true;
+  if(doubleDiff){ /* ĐẤU BOSS 100 LEVEL: bot khó tăng dần theo level,
+       LV100 đạt mức khủng cũ (máu x4,56, hỏa lực x3,38, toàn premium) */
+    const bt=Math.pow(t,1.15);
+    cfg.hpMult=1.15+3.41*bt;cfg.dmgMult=0.95+2.43*bt;cfg.armorMult=1.05+1.14*bt;
+    cfg.skillMult=1.25+1.73*bt;cfg.viewMult=1.1+0.69*bt;cfg.speedMult=1.05+0.35*bt;
+    cfg.rlMult=0.95-0.55*bt;cfg.aimErrMult=0.85-0.71*bt;
+    cfg.premChance=0.3+0.7*bt;cfg.focusPlayer=lv>=30;
   }
   return cfg;
 }
-function trainingPhase(){return trainingState().phase||"practice";}
+function trainingPhase(){return G.boss?"lv100":"sandbox";}
+function bossTeamSize(){return Math.min(50,Math.max(1,Math.floor(trainingState().bossTeamSize)||5));}
 function trainingIsLv100(){return G.training&&trainingPhase()==="lv100";}
 function trainingIsSandbox(){return G.training&&trainingPhase()==="sandbox";}
 function trainingPower(d){return d.hp+d.dmg*2.2+d.armor*3+d.pen*1.5+(d.prem?500:0);}
@@ -18943,7 +18966,7 @@ function trainingBestPool(){
 }
 function trainingAllyDefs(count){
   const tr=trainingState(),pool=trainingBestPool();
-  const want=count===undefined?2:Math.max(0,Math.min(6,Math.floor(count)||0));
+  const want=count===undefined?2:Math.max(0,Math.min(49,Math.floor(count)||0));
   const chosen=[];
   for(const id of (Array.isArray(tr.allyIds)?tr.allyIds:[])){
     const d=TANKS.find(t=>t.id===id);
@@ -18958,7 +18981,9 @@ function trainingAllyDefs(count){
 function renderTrainingPanel(){
   const panel=$("trainingPanel");if(!panel)return;
   panel.classList.toggle("hidden",G.mode!=="training");
-  document.body.classList.toggle("training-open",G.mode==="training"&&G.state==="garage");
+  const bp=$("bossPanel");if(bp)bp.classList.toggle("hidden",G.mode!=="boss");
+  document.body.classList.toggle("training-open",(G.mode==="training"||G.mode==="boss")&&G.state==="garage");
+  if(G.mode==="boss"){renderBossPanel();return;}
   if(G.mode!=="training")return;
   const pool=trainingBestPool(),top=pool.slice(0,48);
   const allTanks=TANKS.filter(d=>d.id!=="supervip"||superVipUnlocked())
@@ -18976,14 +19001,10 @@ function renderTrainingPanel(){
   fill($("trainAlly2Sel"),allies[1]&&allies[1].id);
   const trS=trainingState();
   const setSel=(id,v)=>{const el=$(id);if(el)el.value=String(v);};
-  setSel("trainPhaseSel",trS.phase);setSel("trainTroopSel",trS.troops);
-  setSel("trainAllyCountSel",trS.allyTanks);setSel("trainEnemyCountSel",trS.enemyTanks);
+  setSel("trainTroopSel",trS.troops);
+  setSel("trainAllyCountSel",trS.allyTanks);
   const note=$("trainPanelNote");
-  if(note)note.textContent=trS.phase==="lv100"?
-    "CHẾ ĐỘ LEVEL 100 riêng: bot SIÊU KHÓ gấp đôi huấn luyện thường (chỉ số tăng x2, ngắm chuẩn gấp đôi), đánh trong bãi tập riêng. Thắng mở SIÊU VIP đánh trận thật.":
-    trS.phase==="sandbox"?
-    "TẬP ĐÁNH TỰ DO trong bãi tập riêng, không giới hạn giờ, không kết thúc khi diệt hết địch: vào trận bấm ĐẶT TANK ĐỊCH để thả tank địch trước xe, rồi dạy bot/lính cách đánh (bám theo/giữ vị trí/tấn công/nấp bắn/rút lui) — lệnh được lưu và áp dụng thật.":
-    "Level "+trS.level+"/100 · chọn số quân + tank tham chiến rồi VÀO TRẬN. Thắng lên level, thắng LV100 (chế độ x2) mở SIÊU VIP đánh trận thật.";
+  if(note)note.textContent="Map huấn luyện riêng rộng 2400×2400m, không giới hạn giờ, không kết thúc khi diệt hết địch. Vào trận bấm DẠY BOT: đặt xe địch NGẪU NHIÊN trước mặt để fen + đồng đội bắn, đặt vật cản, dạy lệnh bám theo/giữ vị trí/tấn công/nấp bắn/rút lui — lệnh được lưu nhớ. Đấu Boss 100 Level là nút riêng bên dưới.";
   const onAlly=()=>{
     const a=$("trainAlly1Sel").value,b=$("trainAlly2Sel").value;
     trainingState().allyIds=[a,b];saveWallet(true);
@@ -19005,18 +19026,32 @@ function renderTrainingPanel(){
   const bindNum=(id,key,msg)=>{const el=$(id);if(!el)return;
     el.onchange=()=>{trainingState()[key]=el.value==="auto"?"auto":Math.floor(+el.value)||0;
       saveWallet(true);renderTrainingPanel();showToast(msg);};};
-  bindNum("trainTroopSel","troops","Số quân bộ binh mỗi phe đã lưu.");
-  bindNum("trainAllyCountSel","allyTanks","Số tank đồng đội tham chiến đã lưu.");
-  bindNum("trainEnemyCountSel","enemyTanks","Số tank địch bot siêu khó đã lưu.");
-  const ph=$("trainPhaseSel");
-  if(ph)ph.onchange=()=>{trainingState().phase=ph.value;saveWallet(true);
-    if(typeof fxSetMode==="function")fxSetMode("training",true);renderTrainingPanel();
-    showToast(ph.value==="lv100"?"CHẾ ĐỘ LEVEL 100 · BOT SIÊU KHÓ GẤP ĐÔI — chọn quân/tank rồi VÀO TRẬN!":
-      ph.value==="sandbox"?"TẬP ĐÁNH TỰ DO — vào trận đặt tank địch dạy bot cách đánh!":
-      "HUẤN LUYỆN theo level "+trainingState().level+"/100");};
 }
 
-/* ===== HUẤN LUYỆN: dạy lính AI + đặt vật cản realtime + bộ nhớ =====
+function renderBossPanel(){
+  const trS=trainingState(),n=bossTeamSize();
+  const lv=$("bossLevelLabel");if(lv)lv.textContent="LEVEL "+trS.level+"/100"+(superVipUnlocked()?" · SIÊU VIP ĐÃ MỞ":"");
+  const allTanks=TANKS.filter(d=>d.id!=="supervip"||superVipUnlocked())
+    .slice().sort((a,b)=>trainingPower(b)-trainingPower(a));
+  const sel=$("bossTankSel");
+  if(sel){sel.innerHTML=allTanks.map(d=>'<option value="'+d.id+'">'+d.name+" · Máu "+d.hp+" · Đạn "+d.dmg+(d.prem?" · VIP":"")+"</option>").join("");
+    sel.value=G.selectedTankId;
+    sel.onchange=()=>{selectTank(sel.value);renderBossPanel();};}
+  const inp=$("bossTeamSize");
+  if(inp){inp.value=n;
+    inp.onchange=()=>{trainingState().bossTeamSize=Math.min(50,Math.max(1,Math.floor(+inp.value)||5));
+      saveWallet(true);renderBossPanel();
+      showToast("ĐẤU BOSS "+bossTeamSize()+"v"+bossTeamSize()+" — hai bên bằng nhau!");};}
+  document.querySelectorAll(".bossPreset").forEach(b=>{
+    b.classList.toggle("on",+b.dataset.n===n);
+    b.onclick=()=>{trainingState().bossTeamSize=+b.dataset.n;saveWallet(true);renderBossPanel();
+      showToast("ĐẤU BOSS "+b.dataset.n+"v"+b.dataset.n+" — hai bên bằng nhau!");};});
+  const ts=$("bossTroopSel");
+  if(ts){ts.value=String(trS.troops);
+    ts.onchange=()=>{trainingState().troops=Math.floor(+ts.value)||0;saveWallet(true);renderBossPanel();};}
+  const cfg=trainingCfg(trS.level,true),note=$("bossPanelNote");
+  if(note)note.textContent="Level "+trS.level+"/100: bên fen "+n+" tank (fen + "+(n-1)+" đồng đội tốt nhất) đấu "+n+" tank Boss — hệ thống tự cân bằng hai bên bằng nhau. Bot Boss máu x"+cfg.hpMult.toFixed(2)+", hỏa lực x"+cfg.dmgMult.toFixed(2)+", càng lên level càng khủng, LV100 khó gấp đôi. Thắng lên level, thắng LV100 mở SIÊU VIP đánh trận thật.";
+}/* ===== HUẤN LUYỆN: dạy lính AI + đặt vật cản realtime + bộ nhớ =====
    Cơ chế học thật: KHÔNG phải AI tự học sâu. Đây là bộ nhớ lệnh:
    mỗi lần fen dạy 1 lệnh (bám theo/giữ vị trí/tấn công/nấp bắn/rút lui)
    hoặc đặt vật cản, game lưu vào localStorage (profile.training.memory)
@@ -19130,25 +19165,27 @@ function applyTrainingBot(t,cfg){
 }
 function trainEnemyPool(){return trainingBestPool().slice(0,24);}
 function placeEnemyTankInFront(){
-  if(!G.training||!G.player||G.state!=="battle")return null;
+  if(G.mode!=="training"||!G.player||G.state!=="battle")return null;
   const placed=G.tanks.filter(t=>t.placedEnemy&&t.alive).length;
   if(placed>=6){showToast("Đã có 6 tank địch đặt tay đang sống — diệt bớt rồi đặt tiếp.");return null;}
   const pool=trainEnemyPool();if(!pool.length)return null;
-  const def=pool[trainEnemyTypeIdx%pool.length];
+  const def=pool[(Math.random()*pool.length)|0]; /* xe địch NGẪU NHIÊN mỗi lần đặt */
   const pp=G.player.group.position,yaw=G.player.yaw!==undefined?G.player.yaw:(G.aimYaw||0);
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
   const x=clamp(pp.x+fx*78,-MAP_R+30,MAP_R-30),z=clamp(pp.z+fz*78,-MAP_R+30,MAP_R-30);
   const t=createTank(1,def,"[TẬP] "+def.name,false,x,z,headingOf(pp.x-x,pp.z-z));
   t.placedEnemy=true;initAI(t,G.tanks.length);
-  const cfg=trainingCfg(G.trainingLevel||trainingState().level,trainingIsLv100());
+  const cfg=trainingCfg(1,false); /* bia tập yếu, dễ dạy bot */
   applyTrainingBot(t,cfg);
   const poolEq=["rammer","vent","spall","turbo","camonet"];
   applyEquipment(t,[poolEq[(Math.random()*poolEq.length)|0],"vent"]);
   alignTankGround(t,0.016);applyTurret(t);
   buildRosters();updateRosters();updateScore();
   const m=trainingMemory();m.enemyPlaced=(m.enemyPlaced||0)+1;saveWallet(true);
-  showToast("ĐÃ ĐẶT TANK ĐỊCH "+def.name+" cách xe 78m — tank đặt tay KHÔNG bắn giết được fen, dạy bot/lính đánh nó: "+
-    TRAIN_ORDERS[m.order]+"!");
+  /* đồng đội bắn ngay xe vừa đặt */
+  for(const a of G.tanks)if(a.team===0&&!a.isPlayer&&a.alive&&a.ai){
+    a.ai.command={type:"attack",t:9999};a.ai.target=t;a.ai.focusTank=t;}
+  showToast("ĐÃ ĐẶT XE ĐỊCH NGẪU NHIÊN "+def.name+" cách xe 78m — đồng đội đang bắn nó, xe đặt tay KHÔNG bắn giết được fen!");
   trainTeachOpen=false;syncTrainTeachBar();
   return t;
 }
@@ -19160,13 +19197,13 @@ function renderTrainMemoryNote(){
   el.innerHTML="<b style='color:#ffc21c'>BỘ NHỚ LÍNH</b> · Lệnh đang nhớ: <b>"+
     TRAIN_ORDERS[m.order]+"</b><br>Đã dạy: "+(lessons||"chưa dạy lệnh nào")+
     "<br>Vật cản đã lưu: "+m.obstacles.length+
-    " · Bãi riêng 1800×1800m, không giới hạn giờ.<br>"+
+    " · Map huấn luyện riêng 2400×2400m, không giới hạn giờ.<br>"+
     "<span style='opacity:.8'>Học = lưu lệnh + vật cản vào máy, trận sau tự áp dụng. Không phải AI tự học sâu.</span>";
 }
 function syncTrainTeachBar(){
   if(!$("trainTeachBar")){initTrainTeachBar();}
   const bar=$("trainTeachBar");if(!bar)return;
-  const show=!!(G.training&&G.state==="battle");
+  const show=!!(G.mode==="training"&&G.state==="battle");
   bar.classList.toggle("show",show);
   bar.classList.toggle("collapsed",!trainTeachOpen);
   const tg=$("btnTrainToggle");
@@ -19178,8 +19215,6 @@ function syncTrainTeachBar(){
   const ob=$("btnTrainObstacleType");
   if(ob)ob.textContent="VẬT CẢN: "+
     ((TRAIN_OBSTACLES.find(o=>o[0]===trainObstacleType)||[])[1]||"")+" (đổi)";
-  const eb=$("btnTrainEnemyType"),ep=trainEnemyPool();
-  if(eb&&ep.length)eb.textContent="TANK ĐỊCH: "+ep[trainEnemyTypeIdx%ep.length].name+" (đổi)";
 }
 function initTrainTeachBar(){
   if($("trainTeachBar"))return;
@@ -19190,8 +19225,7 @@ function initTrainTeachBar(){
       '<button type="button" data-order="'+k+'">'+TRAIN_ORDERS[k]+'</button>').join("")+
     '<button type="button" id="btnTrainObstacleType"></button>'+
     '<button type="button" id="btnTrainPlace">ĐẶT VẬT CẢN TRƯỚC XE</button>'+
-    '<button type="button" id="btnTrainEnemyType"></button>'+
-    '<button type="button" id="btnTrainPlaceEnemy">ĐẶT TANK ĐỊCH TRƯỚC XE</button>';
+    '<button type="button" id="btnTrainPlaceEnemy">ĐẶT XE ĐỊCH NGẪU NHIÊN TRƯỚC XE</button>';
   document.body.appendChild(bar);
   $("btnTrainToggle").addEventListener("click",()=>{
     trainTeachOpen=!trainTeachOpen;syncTrainTeachBar();});
@@ -19203,9 +19237,6 @@ function initTrainTeachBar(){
     syncTrainTeachBar();
   });
   $("btnTrainPlace").addEventListener("click",placeObstacleInFront);
-  $("btnTrainEnemyType").addEventListener("click",()=>{
-    trainEnemyTypeIdx=(trainEnemyTypeIdx+1)%Math.max(1,trainEnemyPool().length);
-    syncTrainTeachBar();});
   $("btnTrainPlaceEnemy").addEventListener("click",placeEnemyTankInFront);
   setInterval(()=>{
     syncTrainTeachBar();
@@ -19213,7 +19244,7 @@ function initTrainTeachBar(){
     if(tt&&G.training){const m=trainingMemory();
       tt.textContent="Nhớ: "+TRAIN_ORDERS[m.order]+" · "+m.obstacles.length+" vật cản";}
     /* Vào trận huấn luyện: dựng lại vật cản đã lưu đúng 1 lần/trận */
-    if(G.training&&G.state==="battle"&&trainRestoredFor!==G.elapsedBattleId){
+    if(G.mode==="training"&&G.state==="battle"&&trainRestoredFor!==G.elapsedBattleId){
       if(G.elapsed<3&&colliders.length){
         trainRestoredFor=G.elapsedBattleId;
         restoreTrainObstacles();
@@ -19254,7 +19285,7 @@ function fxSummaryText(){
   const f=fxProfile(),lg=fxLeague(f.rating.points);
   const modeName={normal:"THƯỜNG 7v7",rating:"RATING · hạng "+lg.cur.name+" ("+f.rating.points+"đ)",
     mad:"MAD GAMES luật điên",realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG · phòng không + trực thăng",grand:"TRẬN CHIẾN LỚN 12v12",combined15:"TANK + MÁY BAY 15v15",
-    mega:"ĐẠI CHIẾN 100v100 MAP RỘNG",ancient:"CỔ ĐẠI 1.000.000 · 3 XE TĂNG vs 6 CHIẾN DỊCH",training:"HUẤN LUYỆN QUÂN ĐỘI · LEVEL "+trainingState().level+"/100"}[G.mode]||G.mode;
+    mega:"ĐẠI CHIẾN 100v100 MAP RỘNG",ancient:"CỔ ĐẠI 1.000.000 · 3 XE TĂNG vs 6 CHIẾN DỊCH",training:"HUẤN LUYỆN · DẠY BOT",boss:"ĐẤU BOSS · LEVEL "+trainingState().level+"/100 · "+bossTeamSize()+"v"+bossTeamSize()}[G.mode]||G.mode;
   return " · Chế độ: <b>"+modeName+"</b>"+
     (f.platoon.on&&!G.mega?" · Platoon <b>3 xe</b> ("+({follow:"bám theo fen",focus:"tập trung hỏa lực",cap:"giữ cứ điểm"}[f.platoon.style]||"")+")":"")+
     " · Camo: <b>"+(FX_CAMOS.find(c=>c.id===f.camo)||FX_CAMOS[0]).name+"</b>"+
@@ -19270,13 +19301,12 @@ function fxModeLabel(){
     G.mode==="grand"?"TRẬN CHIẾN LỚN · 12v12 HIỆN ĐẠI":
     G.mode==="mega"?"ĐẠI CHIẾN · 100v100 MAP RỘNG":
     G.mode==="ancient"?"CỔ ĐẠI 1.000.000 · "+ANCIENT_CAMPAIGNS[(G.ancientIdx||0)%6].name:
-    G.mode==="training"?(trainingPhase()==="lv100"?"LEVEL 100 · BOT SIÊU KHÓ x2":
-      trainingPhase()==="sandbox"?"TẬP ĐÁNH TỰ DO · DẠY BOT":
-      "HUẤN LUYỆN QUÂN ĐỘI · LV "+trainingState().level+"/100")+(superVipUnlocked()?" · SIÊU VIP ĐÃ MỞ":""):"CHẾ ĐỘ: THƯỜNG";
+    G.mode==="boss"?"ĐẤU BOSS · LV "+trainingState().level+"/100 · "+bossTeamSize()+"v"+bossTeamSize()+(superVipUnlocked()?" · SIÊU VIP ĐÃ MỞ":""):
+    G.mode==="training"?"HUẤN LUYỆN · DẠY BOT · MAP 2400M":"CHẾ ĐỘ: THƯỜNG";
 }
 function fxSetMode(mode,silent){
   if(!FX_MODES.includes(mode))mode="normal";
-  G.mode=mode;G.realistic=mode==="realistic";G.fantasy=mode==="fantasy";G.grand=mode==="grand";G.mega=mode==="mega";G.combined15=mode==="combined15";G.ancient=mode==="ancient";G.training=mode==="training";if(G.training)G.trainingLevel=trainingState().level;if(G.combined15)G.selectedMapId="combined";if(G.ancient){G.ancientIdx=((G.ancientIdx||0)+ (G._ancientCycle?1:0))%6;G._ancientCycle=true;G.selectedMapId=ANCIENT_CAMPAIGNS[G.ancientIdx].map;}
+  G.mode=mode;G.realistic=mode==="realistic";G.fantasy=mode==="fantasy";G.grand=mode==="grand";G.mega=mode==="mega";G.combined15=mode==="combined15";G.ancient=mode==="ancient";G.training=mode==="training"||mode==="boss";G.boss=mode==="boss";if(G.training)G.trainingLevel=trainingState().level;if(G.combined15)G.selectedMapId="combined";if(G.ancient){G.ancientIdx=((G.ancientIdx||0)+ (G._ancientCycle?1:0))%6;G._ancientCycle=true;G.selectedMapId=ANCIENT_CAMPAIGNS[G.ancientIdx].map;}
   const btn=$("btnMode");
   if(btn){btn.querySelector(".btnLabel").textContent=fxModeLabel();
     btn.classList.toggle("on",G.realistic||mode==="rating");
@@ -19287,11 +19317,11 @@ function fxSetMode(mode,silent){
   renderMapGrid();updateSelSummary();
   if(typeof renderTrainingPanel==="function")renderTrainingPanel();
   const tb=$("btnTraining");
-  if(tb){tb.classList.toggle("on",G.mode==="training");
-    const sub=$("btnTrainingSub");
-    if(sub)sub.textContent=(trainingPhase()==="lv100"?"LEVEL 100 · BOT SIÊU KHÓ GẤP ĐÔI · THẮNG NHẬN SIÊU VIP":
-      trainingPhase()==="sandbox"?"TẬP ĐÁNH TỰ DO · ĐẶT TANK ĐỊCH DẠY BOT":
-      "LEVEL "+trainingState().level+"/100 · BOT SIÊU KHÓ · LV100 KHÓ GẤP ĐÔI")+(G.mode==="training"?" · CHỌN QUÂN/TANK RỒI VÀO TRẬN":"");}
+  if(tb)tb.classList.toggle("on",G.mode==="training");
+  const bb=$("btnBoss");
+  if(bb){bb.classList.toggle("on",G.mode==="boss");
+    const sub=$("btnBossSub");
+    if(sub)sub.textContent="LEVEL "+trainingState().level+"/100 · "+bossTeamSize()+"v"+bossTeamSize()+" · HAI BÊN BẰNG NHAU"+(G.mode==="boss"?" · VÀO TRẬN":"");}
   if(!silent){
     AudioSys.init();AudioSys.click();
     const f=fxProfile(),lg=fxLeague(f.rating.points);
@@ -19303,9 +19333,8 @@ function fxSetMode(mode,silent){
       mode==="grand"?"TRẬN CHIẾN LỚN 12v12: fen lái RS-28 Sarmat đấu 12 xe hiện đại địch!":
       mode==="mega"?"ĐẠI CHIẾN 100v100: map rộng 720m, 200 xe tăng, địch có 2 SATAN VIP — chọn xe fen thích rồi VÀO TRẬN!":
       mode==="ancient"?"CỔ ĐẠI 1.000.000: 3 xe tăng vs "+ANCIENT_CAMPAIGNS[G.ancientIdx].name+" — phá cổng thành, cung thủ + pháo cổ bắn trả, lính tràn charge. Bấm đổi chế độ tiếp để chuyển 6 chiến dịch: Trung Hoa, La Mã, Ai Cập, Mông Cổ, Samurai, Viking. Hết đạn/dầu là thua dần!":
-      mode==="training"?(trainingPhase()==="lv100"?"CHẾ ĐỘ LEVEL 100: bot SIÊU KHÓ gấp đôi huấn luyện thường trong bãi tập riêng — chọn số quân + tank tham chiến, thắng mở SIÊU VIP đánh trận thật!":
-        trainingPhase()==="sandbox"?"TẬP ĐÁNH TỰ DO: bãi tập riêng, đặt tank địch + vật cản realtime, dạy bot/lính cách đánh, lệnh lưu nhớ qua trận sau!":
-        "HUẤN LUYỆN QUÂN ĐỘI LEVEL "+trainingState().level+"/100 trong bãi tập riêng: chọn số quân + tank tham chiến đấu bot siêu khó tăng dần. Thắng lên level, Level 100 là chế độ riêng khó gấp đôi!"):
+      mode==="boss"?"ĐẤU BOSS 100 LEVEL riêng: chọn bao nhiêu tank thì hai bên bằng nhau ("+bossTeamSize()+"v"+bossTeamSize()+"), bot Boss càng lên level càng khủng, LV100 khó gấp đôi — thắng LV100 mở SIÊU VIP!":
+      mode==="training"?"HUẤN LUYỆN riêng: map rộng 2400m, dạy bot/lính dễ dàng, đặt xe địch ngẫu nhiên trước mặt để fen + đồng đội bắn, lệnh lưu nhớ qua trận sau!":
       "Chế độ thường 7v7");
   }
 }
@@ -20305,7 +20334,7 @@ function fxStartBattle(){
   }
   fxSpawnBattleObjects();
   if(G.mode==="training"){
-    const cfg=trainingCfg(G.trainingLevel||trainingState().level,trainingIsLv100());
+    const cfg=trainingCfg(G.trainingLevel||trainingState().level,!!G.boss);
     for(const t of G.tanks){
       if(t.team===1){applyTrainingBot(t,cfg);
       }else if(t.isPlayer){
@@ -20347,10 +20376,10 @@ function fxAnnounceMode(){
     txt="MAD GAMES luật điên: "+st.mad.map(m=>m.name).join(" · ")+"!";
   else if(G.mode==="fantasy")
     txt="GIẢ TƯỞNG: radar phòng không tự khóa trực thăng/drone — H bật/tắt pháo, J gọi trực thăng hỗ trợ, K tàng hình EMP, L mưa Katyusha, U sửa nano, I khiên, O lội nước, P mìn+radar!";
+  else if(G.mode==="boss")
+    txt="ĐẤU BOSS LV "+(G.trainingLevel||1)+"/100 · "+bossTeamSize()+"v"+bossTeamSize()+" — diệt sạch Boss để lên level, LV100 mở SIÊU VIP!";
   else if(G.mode==="training")
-    txt=trainingIsLv100()?"LEVEL 100 · BOT SIÊU KHÓ GẤP ĐÔI — thắng mở SIÊU VIP!":
-      trainingIsSandbox()?"TẬP ĐÁNH TỰ DO — đặt tank địch, dạy bot/lính cách đánh!":
-      "HUẤN LUYỆN LV "+(G.trainingLevel||1)+"/100 — diệt sạch bot siêu khó để lên level!";
+    txt="HUẤN LUYỆN — đặt xe địch ngẫu nhiên, dạy bot/lính cách đánh, đồng đội cùng bắn!";
   else if(G.mode==="mega")
     txt="ĐẠI CHIẾN 100v100 — 2 SATAN địch ở hàng sau hai sườn, vị trí luôn lộ trên minimap. Diệt chúng trước khi chúng phóng!";
   else if(st.weather!=="clear"||st.night)
@@ -20368,7 +20397,7 @@ function fxUpdateEnvBar(extra){
     "Kho "+(i===0?"T":"P")+": "+
     (d.owner===0?"TA":d.owner===1?"ĐỊCH":d.prog>0.05?("chiếm "+Math.round(d.prog*100)+"%"):"trống")).join(" · ");
   const modeTxt={rating:"RATING",mad:"MAD: "+st.mad.map(m=>m.name).join(" + "),
-    realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG",grand:"12v12",mega:"100v100",training:"HUẤN LUYỆN LV "+(G.trainingLevel||1)+"/100",normal:"7v7"}[G.mode]||"";
+    realistic:"THỰC TẾ",fantasy:"GIẢ TƯỞNG",grand:"12v12",mega:"100v100",training:"HUẤN LUYỆN",boss:"ĐẤU BOSS LV "+(G.trainingLevel||1)+"/100",normal:"7v7"}[G.mode]||"";
   bar.textContent=modeTxt+" · "+FX_WEATHER_NAME[st.weather]+(st.night?" · ĐÊM":"")+
     " · "+depotTxt+(st.bridge&&st.bridge.down?" · CẦU ĐÃ SẬP":
     st.bridge&&st.bridge.hp<st.bridge.maxHp?" · Cầu "+Math.ceil(st.bridge.hp)+"/"+st.bridge.maxHp:"")+
@@ -21141,7 +21170,7 @@ function fxEndBattle(winner,why){
     wallet().gold+=30;wallet().star+=2;
     notes.push("Thắng Mad Games +30 vàng +2 sao");
   }
-  if(G.mode==="training"&&trainingPhase()!=="sandbox"){
+  if(G.mode==="boss"){
     const tr=f.training,played=G.trainingLevel||tr.level;
     if(win){
       tr.wins++;tr.cleared=Math.max(tr.cleared,played);
@@ -21150,17 +21179,17 @@ function fxEndBattle(winner,why){
       if(played>=100){
         const wasLocked=!tr.unlocked;
         tr.unlocked=true;tr.level=100;
-        notes.push("THẮNG CHẾ ĐỘ LEVEL 100 (bot khó gấp đôi)! MỞ TANK SIÊU VIP · Chiến Thần Thép — đã chọn sẵn trong garage, bấm VÀO TRẬN đánh trận thật luôn!");
-        notes.push("Thưởng huấn luyện +"+gold+" vàng +"+silver.toLocaleString("vi-VN")+" bạc");
+        notes.push("THẮNG ĐẤU BOSS LEVEL 100 (bot khó gấp đôi)! MỞ TANK SIÊU VIP · Chiến Thần Thép — đã chọn sẵn trong garage, bấm VÀO TRẬN đánh trận thật luôn!");
+        notes.push("Thưởng Đấu Boss +"+gold+" vàng +"+silver.toLocaleString("vi-VN")+" bạc");
         setTimeout(()=>{try{renderTankGrid();selectTank("supervip");
           showToast("SIÊU VIP đã mở và chọn sẵn — đổi chế độ thường rồi VÀO TRẬN đánh thật nha fen!");}catch(e){}},1600);
       }else{
         tr.level=Math.min(100,played+1);
-        notes.push("HUẤN LUYỆN thắng Level "+played+" → mở Level "+tr.level+"/100");
-        notes.push("Thưởng huấn luyện +"+gold+" vàng +"+silver.toLocaleString("vi-VN")+" bạc");
+        notes.push("ĐẤU BOSS thắng Level "+played+" → mở Level "+tr.level+"/100");
+        notes.push("Thưởng Đấu Boss +"+gold+" vàng +"+silver.toLocaleString("vi-VN")+" bạc");
       }
     }else{
-      notes.push("HUẤN LUYỆN Level "+played+" chưa qua — đánh lại level này, tiến trình đã lưu ("+tr.cleared+"/100)");
+      notes.push("ĐẤU BOSS Level "+played+" chưa qua — đánh lại level này, tiến trình đã lưu ("+tr.cleared+"/100)");
     }
     saveWallet(true);
   }
@@ -23620,7 +23649,7 @@ function airInitGarageButton(){
 window.NTB={G,input,colliders,templates,propTemplates,decorTemplates,templateFor,REAL_MODELS,TANKS,SETTINGS,openSettings,closeSettings,renderSettings,applySettings,boot,groundHeightAt,isPortrait,updateRotateBlock,startBattle,toGarage,renderer,scene,camera,
   PWA,pwaDownloadOffline,
   wallet,saveWallet,updateResources,SAVE_KEY,
-  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,placeEnemyTankInFront,trainingPhase,trainingIsLv100,trainingIsSandbox,applyTrainingBot,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
+  tryPlayerFire,canFire,selectTank,trainingState,trainingCfg,superVipUnlocked,fxSetMode,fxProfile,damageTank,endBattle,aliveCount,trainingAllyDefs,trainingBestPool,renderTrainingPanel,trainingMemory,teachSoldiers,placeTrainObstacle,placeObstacleInFront,placeEnemyTankInFront,trainingPhase,trainingIsLv100,trainingIsSandbox,bossTeamSize,renderBossPanel,applyTrainingBot,restoreTrainObstacles,initTrainTeachBar,TRAIN_ORDERS,createTank,updateTankReload,needsSupplyCrane,ammoStockTotal,applyLayout,startLayoutEdit,stopLayoutEdit,showGarageStep,resetInputs,crewSay,CREW,CREW_VN,
   CREW_PACK_LINES,CREW_PACK_DIR,preloadCrewPack,
   crewAudioState:()=>crewAudio?{src:crewAudio.src,paused:crewAudio.paused,ended:crewAudio.ended,
     currentTime:crewAudio.currentTime,duration:crewAudio.duration,readyState:crewAudio.readyState}:null,
